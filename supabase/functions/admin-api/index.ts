@@ -20,7 +20,6 @@ async function attachMemberCodes(db: any, rows: any[]) {
       ...row,
       member_code: member.member_code ?? null,
       member_name: member.name ?? member.display_name ?? member.line_display_name ?? member.customer_name ?? null,
-      line_user_id: member.line_user_id ?? null,
     };
   });
 }
@@ -207,6 +206,10 @@ Deno.serve(async (req) => {
       }
       const [orderWithMemberCode] = await attachMemberCodes(db, [order]);
       orderWithMemberCode.customer_code = orderWithMemberCode.member_code;
+      const { data: orderCustomer, error: orderCustomerError } = await db.from("customers")
+        .select("line_user_id").eq("id", order.customer_id).maybeSingle();
+      if (orderCustomerError) throw orderCustomerError;
+      orderWithMemberCode.line_user_id = orderCustomer?.line_user_id ?? null;
       return reply({ success: true, data: { order: orderWithMemberCode, items: items || [], credentials, wallet_payment: {
         balance_before: walletUse?.balance_before ?? null,
         balance_after: walletUse?.balance_after ?? null,
