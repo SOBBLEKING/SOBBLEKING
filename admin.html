@@ -79,7 +79,7 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
 <div id="newOrderToast" role="status" style="display:none;position:sticky;top:12px;z-index:20;margin:14px 0;padding:16px 18px;border-radius:15px;background:#fff3d9;border:1px solid #f1d18a;color:#805719;box-shadow:0 8px 24px #0001;font-weight:700;cursor:pointer"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="logout" id="testLineBtn" type="button">💬 測試 LINE 重要通知</button><button class="logout" id="enableNotificationsBtn" type="button">🔔 開啟桌面通知</button></div>
     <nav class="module-nav" id="moduleNav">
-      <button data-action="orders">訂單管理</button><button data-action="topups">儲值管理</button><button data-action="members">會員管理</button><button data-action="wallet_transactions">錢包交易</button><button data-action="audit_logs">操作紀錄</button>
+      <button data-action="orders">訂單管理</button><button data-action="topups">儲值申請</button><button data-action="members">會員管理</button><button data-action="wallet_transactions">錢包交易</button><button data-action="audit_logs">操作紀錄</button>
     </nav>
     <section class="data-panel">
       <div class="panel-head"><div><h2 id="panelTitle">近期訂單</h2><p id="panelHint">最新 50 筆資料</p></div><button class="logout" id="refreshBtn">重新整理</button></div>
@@ -148,10 +148,10 @@ let orderPollReady=false;
 let lastSeenTopupId=null;
 let topupPollReady=false;
 let adminSession=null;
-const labels={orders:"訂單管理",topups:"儲值管理",members:"會員管理",wallet_transactions:"錢包交易紀錄",audit_logs:"管理員操作紀錄"};
+const labels={orders:"訂單管理",topups:"儲值申請",members:"會員管理",wallet_transactions:"錢包交易紀錄",audit_logs:"管理員操作紀錄"};
 const columns={
- orders:[["order_number","訂單編號"],["total_amount","金額"],["wallet_amount_used","會員卡扣款"],["external_due","剩餘應付"],["payment_method","付款方式"],["payment_status","付款狀態"],["order_status","訂單狀態"],["created_at","建立時間"]],
- topups:[["id","申請編號"],["amount","儲值金額"],["payment_method","付款方式"],["payment_bank","銀行"],["status","狀態"],["created_at","申請時間"]],
+ orders:[["order_number","訂單編號"],["member_name","會員名稱"],["total_amount","金額"],["wallet_amount_used","會員卡扣款"],["external_due","剩餘應付"],["payment_method","付款方式"],["payment_status","付款狀態"],["order_status","訂單狀態"],["created_at","建立時間"]],
+ topups:[["display_request_id","儲值申請編號"],["amount","儲值金額"],["payment_method","付款方式"],["payment_bank","銀行"],["status","狀態"],["created_at","申請時間"]],
  members:[["id","會員編號"],["name","會員名稱"],["line_user_id","LINE User ID"],["wallet_balance","錢包餘額"],["created_at","加入時間"]],
  wallet_transactions:[["transaction_type","類型"],["amount","金額"],["balance_before","異動前"],["balance_after","異動後"],["description","說明"],["created_at","時間"]],
  audit_logs:[["admin_email","管理員"],["action","操作"],["target_type","資料類型"],["target_id","資料編號"],["created_at","時間"]]
@@ -199,12 +199,37 @@ async function openOrderDetail(orderId){
       detailNode("剩餘應付","NT$"+Number(o.external_due||0).toLocaleString("zh-TW")),
       detailNode("付款狀態",o.payment_status==="paid"?"已付款":"待確認"),
       detailNode("訂單狀態",o.order_status),
-      detailNode("會員編號",o.customer_id),
+      detailNode("會員名稱",o.member_name||"未命名會員"),
+      detailNode("會員編號",o.member_code||o.customer_id),
       detailNode("付款方式",o.payment_method),
       detailNode("建立時間",fmt(o.created_at)),
       detailNode("付款時間",fmt(o.paid_at))
     );
+    if(o.payment_status==="paid"){
+      grid.append(
+        detailNode("實際收到金額","NT$"+Number(o.received_amount||0).toLocaleString("zh-TW")),
+        detailNode("超額存入錢包","NT$"+Number(o.excess_amount||0).toLocaleString("zh-TW"))
+      );
+    }
     content.append(grid);
+    let receivedAmountInput=null;
+    if(o.payment_status==="unpaid"){
+      const paymentBox=document.createElement("div");paymentBox.className="credential-box";
+      const paymentTitle=document.createElement("strong");paymentTitle.textContent="確認收款金額";paymentBox.append(paymentTitle);
+      const paymentHint=document.createElement("p");paymentHint.style.cssText="font-size:12px;color:#71869b;margin:6px 0 10px";paymentHint.textContent="請輸入實際收到的金額；若超過剩餘應付，差額會自動存入會員錢包。";paymentBox.append(paymentHint);
+      receivedAmountInput=document.createElement("input");receivedAmountInput.type="number";receivedAmountInput.min="0";receivedAmountInput.step="1";receivedAmountInput.inputMode="numeric";receivedAmountInput.value=String(Number(o.external_due??o.total_amount??0));receivedAmountInput.style.cssText="width:100%;height:46px;border:1px solid #dceaf5;border-radius:10px;padding:0 12px;color:#315f85;font-size:16px";
+      paymentBox.append(receivedAmountInput);content.append(paymentBox);
+    }
+    if(o.line_user_id){
+      const lineBox=document.createElement("div");lineBox.className="credential-box";
+      const lineTitle=document.createElement("strong");lineTitle.textContent="會員 LINE 聯絡";lineBox.append(lineTitle);
+      const lineName=document.createElement("p");lineName.style.cssText="margin:7px 0;color:#456783";lineName.textContent=o.member_name||"已綁定 LINE 會員";lineBox.append(lineName);
+      const lineActions=document.createElement("div");lineActions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px";
+      const copyLine=document.createElement("button");copyLine.type="button";copyLine.className="order-action";copyLine.textContent="複製 LINE 識別碼";
+      copyLine.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(o.line_user_id);copyLine.textContent="已複製";}catch(e){alert("複製失敗，請手動查找。");}});
+      const openLine=document.createElement("a");openLine.href="https://manager.line.biz/";openLine.target="_blank";openLine.rel="noopener noreferrer";openLine.className="order-action";openLine.style.cssText="text-decoration:none;display:inline-flex;align-items:center";openLine.textContent="開啟 LINE 官方帳號管理後台";
+      lineActions.append(copyLine,openLine);lineBox.append(lineActions);content.append(lineBox);
+    }
     const itemBox=document.createElement("div");itemBox.className="credential-box";
     const itemTitle=document.createElement("strong");itemTitle.textContent="商品明細";itemBox.append(itemTitle);
     if(items.length){items.forEach(x=>{const row=document.createElement("div");row.className="credential-line";const name=document.createElement("span");name.textContent=(x.product_name||"商品")+" × "+x.quantity;const price=document.createElement("strong");price.textContent="NT$"+Number(x.subtotal||0).toLocaleString("zh-TW");row.append(name,price);itemBox.append(row);});}
@@ -230,9 +255,11 @@ async function openOrderDetail(orderId){
     if(o.payment_status==="unpaid"){
       const confirmBtn=document.createElement("button");confirmBtn.type="button";confirmBtn.textContent="確認已收到款項";
       confirmBtn.addEventListener("click",async()=>{
-        if(!confirm("確認已實際收到這筆訂單的全部剩餘款項？確認後訂單將進入處理狀態。"))return;
+        const receivedAmount=Number(receivedAmountInput?.value);
+        if(!Number.isSafeInteger(receivedAmount)||receivedAmount<0){alert("請輸入有效的實際收款金額（0 或正整數）。");receivedAmountInput?.focus();return;}
+        if(!confirm("確認實際收到 NT$"+receivedAmount.toLocaleString("zh-TW")+"？系統會依照實收金額確認付款，超額部分自動存入會員錢包。"))return;
         confirmBtn.disabled=true;confirmBtn.textContent="確認中…";
-        try{await adminRequest("confirm_order_payment","",{order_id:orderId});await openOrderDetail(orderId);await loadModule("orders",currentSearch);}
+        try{await adminRequest("confirm_order_payment","",{order_id:orderId,received_amount:receivedAmount});await openOrderDetail(orderId);await loadModule("orders",currentSearch);}
         catch(err){alert("付款確認失敗："+err.message);confirmBtn.disabled=false;confirmBtn.textContent="確認已收到款項";}
       });
       actions.append(confirmBtn);
@@ -321,7 +348,7 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
         <div id="newOrderToast" role="status" style="display:none;position:sticky;top:12px;z-index:20;margin:14px 0;padding:16px 18px;border-radius:15px;background:#fff3d9;border:1px solid #f1d18a;color:#805719;box-shadow:0 8px 24px #0001;font-weight:700;cursor:pointer"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="logout" id="testLineBtn" type="button">💬 測試 LINE 通知</button><button class="logout" id="enableNotificationsBtn" type="button">🔔 開啟桌面通知</button></div>
     <nav class="module-nav" id="moduleNav">
-      <button data-action="orders">訂單管理</button><button data-action="topups">儲值管理</button><button data-action="members">會員管理</button><button data-action="wallet_transactions">錢包交易</button><button data-action="audit_logs">操作紀錄</button>
+      <button data-action="orders">訂單管理</button><button data-action="topups">儲值申請</button><button data-action="members">會員管理</button><button data-action="wallet_transactions">錢包交易</button><button data-action="audit_logs">操作紀錄</button>
     </nav>
     <section class="data-panel">
       <div class="panel-head"><div><h2 id="panelTitle">近期訂單</h2><p id="panelHint">最新 50 筆資料</p></div><button class="logout" id="refreshBtn">重新整理</button></div>
@@ -388,10 +415,10 @@ let toastHideTimer=null;
 let lastSeenOrderId=null;
 let orderPollReady=false;
 let adminSession=null;
-const labels={orders:"訂單管理",topups:"儲值管理",members:"會員管理",wallet_transactions:"錢包交易紀錄",audit_logs:"管理員操作紀錄"};
+const labels={orders:"訂單管理",topups:"儲值申請",members:"會員管理",wallet_transactions:"錢包交易紀錄",audit_logs:"管理員操作紀錄"};
 const columns={
- orders:[["order_number","訂單編號"],["total_amount","金額"],["wallet_amount_used","會員卡扣款"],["external_due","剩餘應付"],["payment_method","付款方式"],["payment_status","付款狀態"],["order_status","訂單狀態"],["created_at","建立時間"]],
- topups:[["id","申請編號"],["amount","儲值金額"],["payment_method","付款方式"],["payment_bank","銀行"],["status","狀態"],["created_at","申請時間"]],
+ orders:[["order_number","訂單編號"],["member_name","會員名稱"],["total_amount","金額"],["wallet_amount_used","會員卡扣款"],["external_due","剩餘應付"],["payment_method","付款方式"],["payment_status","付款狀態"],["order_status","訂單狀態"],["created_at","建立時間"]],
+ topups:[["display_request_id","儲值申請編號"],["amount","儲值金額"],["payment_method","付款方式"],["payment_bank","銀行"],["status","狀態"],["created_at","申請時間"]],
  members:[["id","會員編號"],["name","會員名稱"],["line_user_id","LINE User ID"],["wallet_balance","錢包餘額"],["created_at","加入時間"]],
  wallet_transactions:[["transaction_type","類型"],["amount","金額"],["balance_before","異動前"],["balance_after","異動後"],["description","說明"],["created_at","時間"]],
  audit_logs:[["admin_email","管理員"],["action","操作"],["target_type","資料類型"],["target_id","資料編號"],["created_at","時間"]]
@@ -439,12 +466,37 @@ async function openOrderDetail(orderId){
       detailNode("剩餘應付","NT$"+Number(o.external_due||0).toLocaleString("zh-TW")),
       detailNode("付款狀態",o.payment_status==="paid"?"已付款":"待確認"),
       detailNode("訂單狀態",o.order_status),
-      detailNode("會員編號",o.customer_id),
+      detailNode("會員名稱",o.member_name||"未命名會員"),
+      detailNode("會員編號",o.member_code||o.customer_id),
       detailNode("付款方式",o.payment_method),
       detailNode("建立時間",fmt(o.created_at)),
       detailNode("付款時間",fmt(o.paid_at))
     );
+    if(o.payment_status==="paid"){
+      grid.append(
+        detailNode("實際收到金額","NT$"+Number(o.received_amount||0).toLocaleString("zh-TW")),
+        detailNode("超額存入錢包","NT$"+Number(o.excess_amount||0).toLocaleString("zh-TW"))
+      );
+    }
     content.append(grid);
+    let receivedAmountInput=null;
+    if(o.payment_status==="unpaid"){
+      const paymentBox=document.createElement("div");paymentBox.className="credential-box";
+      const paymentTitle=document.createElement("strong");paymentTitle.textContent="確認收款金額";paymentBox.append(paymentTitle);
+      const paymentHint=document.createElement("p");paymentHint.style.cssText="font-size:12px;color:#71869b;margin:6px 0 10px";paymentHint.textContent="請輸入實際收到的金額；若超過剩餘應付，差額會自動存入會員錢包。";paymentBox.append(paymentHint);
+      receivedAmountInput=document.createElement("input");receivedAmountInput.type="number";receivedAmountInput.min="0";receivedAmountInput.step="1";receivedAmountInput.inputMode="numeric";receivedAmountInput.value=String(Number(o.external_due??o.total_amount??0));receivedAmountInput.style.cssText="width:100%;height:46px;border:1px solid #dceaf5;border-radius:10px;padding:0 12px;color:#315f85;font-size:16px";
+      paymentBox.append(receivedAmountInput);content.append(paymentBox);
+    }
+    if(o.line_user_id){
+      const lineBox=document.createElement("div");lineBox.className="credential-box";
+      const lineTitle=document.createElement("strong");lineTitle.textContent="會員 LINE 聯絡";lineBox.append(lineTitle);
+      const lineName=document.createElement("p");lineName.style.cssText="margin:7px 0;color:#456783";lineName.textContent=o.member_name||"已綁定 LINE 會員";lineBox.append(lineName);
+      const lineActions=document.createElement("div");lineActions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px";
+      const copyLine=document.createElement("button");copyLine.type="button";copyLine.className="order-action";copyLine.textContent="複製 LINE 識別碼";
+      copyLine.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(o.line_user_id);copyLine.textContent="已複製";}catch(e){alert("複製失敗，請手動查找。");}});
+      const openLine=document.createElement("a");openLine.href="https://manager.line.biz/";openLine.target="_blank";openLine.rel="noopener noreferrer";openLine.className="order-action";openLine.style.cssText="text-decoration:none;display:inline-flex;align-items:center";openLine.textContent="開啟 LINE 官方帳號管理後台";
+      lineActions.append(copyLine,openLine);lineBox.append(lineActions);content.append(lineBox);
+    }
     const itemBox=document.createElement("div");itemBox.className="credential-box";
     const itemTitle=document.createElement("strong");itemTitle.textContent="商品明細";itemBox.append(itemTitle);
     if(items.length){items.forEach(x=>{const row=document.createElement("div");row.className="credential-line";const name=document.createElement("span");name.textContent=(x.product_name||"商品")+" × "+x.quantity;const price=document.createElement("strong");price.textContent="NT$"+Number(x.subtotal||0).toLocaleString("zh-TW");row.append(name,price);itemBox.append(row);});}
@@ -470,9 +522,11 @@ async function openOrderDetail(orderId){
     if(o.payment_status==="unpaid"){
       const confirmBtn=document.createElement("button");confirmBtn.type="button";confirmBtn.textContent="確認已收到款項";
       confirmBtn.addEventListener("click",async()=>{
-        if(!confirm("確認已實際收到這筆訂單的全部剩餘款項？確認後訂單將進入處理狀態。"))return;
+        const receivedAmount=Number(receivedAmountInput?.value);
+        if(!Number.isSafeInteger(receivedAmount)||receivedAmount<0){alert("請輸入有效的實際收款金額（0 或正整數）。");receivedAmountInput?.focus();return;}
+        if(!confirm("確認實際收到 NT$"+receivedAmount.toLocaleString("zh-TW")+"？系統會依照實收金額確認付款，超額部分自動存入會員錢包。"))return;
         confirmBtn.disabled=true;confirmBtn.textContent="確認中…";
-        try{await adminRequest("confirm_order_payment","",{order_id:orderId});await openOrderDetail(orderId);await loadModule("orders",currentSearch);}
+        try{await adminRequest("confirm_order_payment","",{order_id:orderId,received_amount:receivedAmount});await openOrderDetail(orderId);await loadModule("orders",currentSearch);}
         catch(err){alert("付款確認失敗："+err.message);confirmBtn.disabled=false;confirmBtn.textContent="確認已收到款項";}
       });
       actions.append(confirmBtn);
