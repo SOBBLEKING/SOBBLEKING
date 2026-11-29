@@ -11,13 +11,18 @@ const reply = (body: Record<string, unknown>, status = 200) =>
 async function attachMemberCodes(db: any, rows: any[]) {
   const ids = [...new Set((rows || []).map((row: any) => String(row.customer_id ?? row.id ?? "")).filter(Boolean))];
   if (!ids.length) return (rows || []).map((row: any) => ({ ...row, member_code: null }));
-  const { data, error } = await db.from("customers").select("id,member_code").in("id", ids);
+  const { data, error } = await db.from("customers").select("*").in("id", ids);
   if (error) throw error;
-  const codes = new Map((data || []).map((row: any) => [String(row.id), row.member_code]));
-  return (rows || []).map((row: any) => ({
-    ...row,
-    member_code: codes.get(String(row.customer_id ?? row.id ?? "")) ?? null,
-  }));
+  const members = new Map((data || []).map((row: any) => [String(row.id), row]));
+  return (rows || []).map((row: any) => {
+    const member: any = members.get(String(row.customer_id ?? row.id ?? "")) || {};
+    return {
+      ...row,
+      member_code: member.member_code ?? null,
+      member_name: member.name ?? member.display_name ?? member.line_display_name ?? member.customer_name ?? null,
+      line_user_id: member.line_user_id ?? null,
+    };
+  });
 }
 
 function hexToBytes(hex: string): Uint8Array {
