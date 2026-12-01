@@ -235,17 +235,17 @@ async function sendMemberLineMessage(memberId,memberName="會員"){
 
 function buildOrderNotificationMessage(template,order,items){
  const orderNumber=String(order.order_number||"—");
- const products=(items||[]).map(item=>String(item.product_name||"商品")+" × "+Number(item.quantity||1)).join("、")||"—";
+ const products=(items||[]).map(item=>String(item.product_name||"商品")+" × "+Number(item.quantity||1)).join("　")||"—";
  const status=template==="processing"?"處理中":template==="completed"?"已完成":"待確認";
  const info=["【訂單資訊】","訂單編號｜"+orderNumber,"訂購商品｜"+products,"訂單狀態｜"+status];
  const reminder=["若您在非營業時間收到通知","可以先留下訊息給我們📩","我們會在營業時間依序處理","謝謝您的支持與耐心等候💦","","SOBBLEKING 淚眼蜥王國"];
  if(template==="processing"){
-  return ["✨SOBBLEKING💦｜訂單處理中","","您好～","目前正在為您安排商品交付","再請您稍等一下下","我們會盡快為您處理 ✨","",...info,"","商品交付完成後","我們會再傳送通知給您 請不用擔心💦","",...reminder].join("\\n");
+  return ["✨SOBBLEKING💦｜訂單處理中","","您好～","目前正在為您安排商品交付","再請您稍等一下下","我們會盡快為您處理 ✨","",...info,"","商品交付完成後","我們會再傳送通知給您 請不用擔心💦","",...reminder].join("\n");
  }
  if(template==="completed"){
-  return ["✨SOBBLEKING💦｜訂單已完成","","您好～","","您的商品已成功交付","可以登入遊戲檢查有無問題嘍","有問題再留言跟我們說～","祝您遊戲愉快","",...info,"",...reminder].join("\\n");
+  return ["✨SOBBLEKING💦｜訂單已完成","","您好～","","您的商品已成功交付","可以登入遊戲檢查有無問題嘍","有問題再留言跟我們說～","祝您遊戲愉快","",...info,"",...reminder].join("\n");
  }
- return ["✨SOBBLEKING💦｜訂單等待確認","","您好～","我們已收到您的訂單","目前正在安排處理🔥","",...info,"","請稍候 完成確認後將另行通知您","感謝您耐心等候 如有疑問請留言","",...reminder].join("\\n");
+ return ["✨SOBBLEKING💦｜訂單等待確認","","您好～","我們已收到您的訂單","目前正在安排處理🔥","",...info,"","請稍候 完成確認後將另行通知您","感謝您耐心等候 如有疑問請留言","",...reminder].join("\n");
 }
 async function loadLoginSurchargeSettings(){
  const status=$("loginSurchargeStatus"),enabled=$("loginSurchargeEnabled"),amount=$("loginSurchargeAmount"),notice=$("loginSurchargeNotice"),msg=$("loginSurchargeMessage");
@@ -461,7 +461,7 @@ async function openOrderDetail(orderId){
     const messageText=notificationMessage.value.trim();
     if(!messageText){alert("訊息內容不可空白。");return;}
     if(!o.customer_id||!o.line_user_id){alert("此會員尚未取得 LINE User ID，無法直接傳送訊息。");return;}
-    if(!confirm("確定要透過 SOBBLEKING 官方 LINE 傳送這則訂單通知給 "+(o.member_name||"會員")+"？\\n\\n訂單編號："+(o.order_number||"—")+"\\n\\n請確認訊息內容及訂單狀態正確。"))return;
+    if(!confirm("確定要透過 SOBBLEKING 官方 LINE 傳送這則訂單通知給 "+(o.member_name||"會員")+"？\n\n訂單編號："+(o.order_number||"—")+"\n\n請確認訊息內容及訂單狀態正確。"))return;
     sendNotificationBtn.disabled=true;sendNotificationBtn.textContent="傳送中…";
     try{
      await adminRequest("send_member_line_message","",{member_id:o.customer_id,message:messageText});
