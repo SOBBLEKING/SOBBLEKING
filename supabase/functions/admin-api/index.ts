@@ -45,6 +45,31 @@ function fromBase64(value: string): Uint8Array {
   return Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
 }
 
+function formatTopupRequestCode(value: unknown) {
+  const raw = String(value || "").trim().toUpperCase();
+  const match = raw.match(/^SKT-?([0-9A-F]{8})$/);
+  if (match) return "SKT-" + match[1];
+  const compact = raw.replace(/-/g, "");
+  return "SKT-" + (compact.length >= 8 ? compact.slice(0, 8) : compact);
+}
+
+async function sendCustomerLinePush(lineUserId: string | null | undefined, message: string) {
+  if (!lineUserId) return { sent: false, error: "customer_line_user_id_missing" };
+  const token = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
+  if (!token) return { sent: false, error: "LINE_CHANNEL_ACCESS_TOKEN_missing" };
+  const response = await fetch("https://api.line.me/v2/bot/message/push", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+    body: JSON.stringify({ to: lineUserId, messages: [{ type: "text", text: message }] }),
+  });
+  if (!response.ok) {
+    const detail = (await response.text()).slice(0, 500);
+    console.error("Customer LINE notification failed:", response.status, detail);
+    return { sent: false, error: "LINE HTTP " + response.status };
+  }
+  return { sent: true };
+}
+
 async function sendTopupLineNotification(db: any, queueId: string) {
   const { data: item, error: readError } = await db.from("sk_line_notification_queue")
     .select("*").eq("id", queueId).maybeSingle();
@@ -69,17 +94,18 @@ async function sendTopupLineNotification(db: any, queueId: string) {
     }).eq("id", queueId);
     return { sent: false, error: "customer_line_user_id_missing" };
   }
-  const money = (n: unknown) => "NT$" + Number(n || 0).toLocaleString("zh-TW");
+  const money = (n: unknown) => "NT$ " + Number(n || 0).toLocaleString("zh-TW");
   const message = [
-    "✅ SOBBLEKING 儲值成功通知",
-    "",
-    "儲值單號：" + item.request_id,
-    "儲值金額：" + money(item.requested_amount),
-    "額外入帳：" + money(Number(item.excess_amount || 0) + Number(item.bonus_amount || 0)),
-    "本次入帳：" + money(item.wallet_credit),
-    "目前餘額：" + money(item.balance_after),
-    "",
-    "感謝支持 SOBBLE PARADISE！",
+    "💧 SOBBLEKING｜錢包儲值成功", "",
+    "您的會員錢包已完成入帳！", "",
+    "【儲值資訊】",
+    "申請編號｜" + formatTopupRequestCode(item.request_id),
+    "申請金額｜" + money(item.requested_amount),
+    "本次入帳｜" + money(item.wallet_credit),
+    "目前餘額｜" + money(item.balance_after),
+    "儲值狀態｜已入帳", "",
+    "款項已存入會員錢包，可於下次消費時使用。", "",
+    "SOBBLEKING｜淚眼蜥王國",
   ].join("\n");
   const response = await fetch("https://api.line.me/v2/bot/message/push", {
     method: "POST",
@@ -276,19 +302,20 @@ Deno.serve(async (req) => {
         if (value === "refunded" && order.payment_status !== "paid") return reply({ success: false, error: "only_paid_orders_can_be_marked_refunded" }, 409);
       }
       if (field === "order_status" && value === "cancelled" && order.payment_status !== "unpaid") return reply({ success: false, error: "paid_orders_cannot_be_cancelled_without_refund" }, 409);
+      const cancellationReason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+      if (field === "order_status" && value === "cancelled" && !cancellationReason) return reply({ success: false, error: "order_cancellation_reason_required" }, 400);
       const now = new Date().toISOString();
       const update: Record<string, unknown> = { [field]: value, updated_at: now };
       if (field === "payment_status" && value === "paid") { update.paid_at = now; if (order.order_status === "pending") update.order_status = "processing"; }
       const { data: updated, error: updateError } = await db.from("sk_orders").update(update).eq("id", orderId).eq(field, order[field]).select("id,order_number,payment_status,order_status,paid_at,updated_at").maybeSingle();
       if (updateError) throw updateError;
       if (!updated) return reply({ success: false, error: "order_status_changed_retry" }, 409);
-      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({ admin_email: email, action: "update_order_field", target_type: "order", target_id: orderId, details: { order_number: order.order_number, field, previous_value: order[field], new_value: value } });
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({ admin_email: email, action: "update_order_field", target_type: "order", target_id: orderId, details: { order_number: order.order_number, field, previous_value: order[field], new_value: value, ...(field === "order_status" && value === "cancelled" ? { reason: cancellationReason } : {}) } });
       if (auditError) console.error("Order status audit log failed:", auditError.message);
 
-      // Notify the customer only when an order first transitions to completed.
-      // Never include account credentials or other sensitive order details in LINE messages.
+      // Notify once when an order first enters a customer-visible terminal state.
       let customerNotification: Record<string, unknown> | null = null;
-      if (field === "order_status" && value === "completed" && order.order_status !== "completed") {
+      if (field === "order_status" && order.order_status !== value && (value === "completed" || value === "cancelled")) {
         try {
           const [{ data: fullOrder }, { data: items }] = await Promise.all([
             db.from("sk_orders").select("id,order_number,customer_id").eq("id", orderId).maybeSingle(),
@@ -297,38 +324,28 @@ Deno.serve(async (req) => {
           const { data: customer } = fullOrder?.customer_id
             ? await db.from("customers").select("line_user_id").eq("id", fullOrder.customer_id).maybeSingle()
             : { data: null };
-          const lineToken = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
-          if (!lineToken) {
-            customerNotification = { sent: false, error: "LINE_CHANNEL_ACCESS_TOKEN_missing" };
-          } else if (!customer?.line_user_id) {
-            customerNotification = { sent: false, error: "customer_line_user_id_missing" };
-          } else {
-            const itemLines = (items || []).map((item: any) => `・${String(item.product_name || "商品")} × ${Number(item.quantity || 1)}`);
-            const message = [
-              "🎉 SOBBLEKING 代儲完成通知",
-              "",
-              "你的訂單已完成！",
-              "訂單編號：" + String(fullOrder?.order_number || order.order_number),
-              ...itemLines,
-              "",
-              "感謝你的支持，祝你遊戲愉快！",
-              "SOBBLEKING",
-            ].join("\n");
-            const lineResponse = await fetch("https://api.line.me/v2/bot/message/push", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + lineToken },
-              body: JSON.stringify({ to: customer.line_user_id, messages: [{ type: "text", text: message }] }),
-            });
-            if (lineResponse.ok) {
-              customerNotification = { sent: true };
-            } else {
-              const detail = (await lineResponse.text()).slice(0, 500);
-              console.error("Customer order completion LINE push failed:", lineResponse.status, detail);
-              customerNotification = { sent: false, error: "LINE HTTP " + lineResponse.status };
-            }
-          }
+          const itemLines = (items || []).map((item: any) => "・" + String(item.product_name || "商品") + " × " + Number(item.quantity || 1));
+          const orderNumber = String(fullOrder?.order_number || order.order_number);
+          const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+          const message = value === "completed"
+            ? [
+                "💧 SOBBLEKING｜訂單已完成", "",
+                "您的商品已成功交付！", "",
+                "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
+                "訂單狀態｜已完成", "", "祝您遊戲愉快！✨", "",
+                "SOBBLEKING｜淚眼蜥王國",
+              ].join("\n")
+            : [
+                "💧 SOBBLEKING｜訂單處理異常", "",
+                "很抱歉，您的訂單目前無法完成。", "",
+                "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
+                "訂單狀態｜處理失敗", "處理原因｜" + (reason || "本次訂單未能完成，請聯繫官方客服。"),
+                "", "若有疑問，歡迎聯繫 SOBBLEKING 官方客服。", "",
+                "SOBBLEKING｜淚眼蜥王國",
+              ].join("\n");
+          customerNotification = await sendCustomerLinePush(customer?.line_user_id, message);
         } catch (notifyError) {
-          console.error("Customer order completion LINE notification error:", notifyError);
+          console.error("Customer order status LINE notification error:", notifyError);
           customerNotification = { sent: false, error: "notification_failed" };
         }
       }
@@ -702,7 +719,31 @@ Deno.serve(async (req) => {
         p_request_id: requestId, p_admin_email: email, p_reason: reason,
       });
       if (error) return reply({ success: false, error: error.message || "topup_rejection_failed" }, 409);
-      return reply({ success: true, data });
+      let customerNotification: Record<string, unknown> | null = null;
+      try {
+        const { data: request, error: requestError } = await db.from("sk_wallet_topup_requests")
+          .select("id,customer_id,amount,status").eq("id", requestId).maybeSingle();
+        if (requestError) throw requestError;
+        const { data: customer, error: customerError } = request?.customer_id
+          ? await db.from("customers").select("line_user_id").eq("id", request.customer_id).maybeSingle()
+          : { data: null, error: null };
+        if (customerError) throw customerError;
+        const message = [
+          "💧 SOBBLEKING｜儲值申請未通過", "",
+          "很抱歉，本次儲值申請未能完成。", "",
+          "【儲值資訊】",
+          "申請編號｜" + formatTopupRequestCode(request?.id || requestId),
+          "申請金額｜NT$ " + Number(request?.amount || 0).toLocaleString("zh-TW"),
+          "申請狀態｜未通過", "處理原因｜" + reason, "",
+          "若您已完成付款，請聯繫官方客服協助確認款項。", "",
+          "SOBBLEKING｜淚眼蜥王國",
+        ].join("\n");
+        customerNotification = await sendCustomerLinePush(customer?.line_user_id, message);
+      } catch (notifyError) {
+        console.error("Customer top-up rejection LINE notification error:", notifyError);
+        customerNotification = { sent: false, error: "notification_failed" };
+      }
+      return reply({ success: true, data, customer_notification: customerNotification });
     }
 
     if (action === "search_topups") {
