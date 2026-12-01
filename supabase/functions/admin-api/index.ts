@@ -10,7 +10,7 @@ const reply = (body: Record<string, unknown>, status = 200) =>
 
 async function attachMemberCodes(db: any, rows: any[]) {
   const ids = [...new Set((rows || []).map((row: any) => String(row.customer_id ?? row.id ?? "")).filter(Boolean))];
-  if (!ids.length) return (rows || []).map((row: any) => ({ ...row, member_code: null }));
+  if (!ids.length) return (rows || []).map((row: any) => ({ ...row, member_code: null, member_name: null }));
   const { data, error } = await db.from("customers").select("*").in("id", ids);
   if (error) throw error;
   const members = new Map((data || []).map((row: any) => [String(row.id), row]));
@@ -22,6 +22,19 @@ async function attachMemberCodes(db: any, rows: any[]) {
       member_name: member.name ?? member.display_name ?? member.line_display_name ?? member.customer_name ?? null,
     };
   });
+}
+
+async function findMatchingCustomerIds(db: any, query: string): Promise<string[]> {
+  const needle = String(query || "").trim().toLowerCase();
+  if (!needle) return [];
+  const { data, error } = await db.from("customers").select("*")
+    .order("created_at", { ascending: false }).limit(2000);
+  if (error) throw error;
+  return (data || []).filter((member: any) => [
+    member.member_code, member.name, member.display_name, member.line_display_name,
+    member.customer_name, member.line_user_id, member.id,
+  ].some(value => String(value ?? "").toLowerCase().includes(needle)))
+    .map((member: any) => String(member.id)).filter(Boolean).slice(0, 200);
 }
 
 function hexToBytes(hex: string): Uint8Array {
@@ -408,12 +421,25 @@ Deno.serve(async (req) => {
     if (action === "search_orders") {
       const query = typeof body.query === "string" ? body.query.trim().slice(0, 100) : "";
       if (!query) return reply({ success: false, error: "query_required" }, 400);
-      const { data, error } = await db.from("sk_orders")
-        .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,payment_bank,note,created_at,updated_at,paid_at")
-        .ilike("order_number", `%${query}%`)
-        .order("created_at", { ascending: false }).limit(100);
-      if (error) throw error;
-      return reply({ success: true, data: await attachMemberCodes(db, data || []) });
+      const customerIds = await findMatchingCustomerIds(db, query);
+      const [numberResult, memberResult] = await Promise.all([
+        db.from("sk_orders")
+          .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,payment_bank,note,created_at,updated_at,paid_at")
+          .ilike("order_number", `%${query}%`)
+          .order("created_at", { ascending: false }).limit(100),
+        customerIds.length
+          ? db.from("sk_orders")
+              .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,payment_bank,note,created_at,updated_at,paid_at")
+              .in("customer_id", customerIds)
+              .order("created_at", { ascending: false }).limit(100)
+          : Promise.resolve({ data: [], error: null }),
+      ]);
+      if (numberResult.error) throw numberResult.error;
+      if (memberResult.error) throw memberResult.error;
+      const unique = new Map<string, any>();
+      [...(numberResult.data || []), ...(memberResult.data || [])].forEach((row: any) => unique.set(String(row.id), row));
+      const rows = [...unique.values()].sort((a: any, b: any) => Date.parse(b.created_at || "") - Date.parse(a.created_at || "")).slice(0, 100);
+      return reply({ success: true, data: await attachMemberCodes(db, rows) });
     }
 
     if (action === "search_members") {
@@ -551,8 +577,9 @@ Deno.serve(async (req) => {
       const { data: wallet, error: walletError } = await db.from("sk_wallet_accounts")
         .select("balance").eq("customer_id", data.customer_id).maybeSingle();
       if (walletError) throw walletError;
+      const [topupWithMember] = await attachMemberCodes(db, [data]);
       const displayRequestId = "SKT" + String(data.id || "").replace(/-/g, "").slice(0, 8).toUpperCase();
-      return reply({ success: true, data: { topup: { ...data, display_request_id: displayRequestId }, wallet_balance: wallet?.balance ?? 0 } });
+      return reply({ success: true, data: { topup: { ...topupWithMember, display_request_id: displayRequestId }, wallet_balance: wallet?.balance ?? 0 } });
     }
 
     if (action === "confirm_wallet_topup") {
@@ -606,19 +633,33 @@ Deno.serve(async (req) => {
     }
 
     if (action === "search_topups") {
-      const query = typeof body.query === "string" ? body.query.trim().toUpperCase() : "";
-      const isShortCode = /^SKT[0-9A-F]{8}$/.test(query);
+      const rawQuery = typeof body.query === "string" ? body.query.trim() : "";
+      if (!rawQuery) return reply({ success: false, error: "query_required" }, 400);
+      const query = rawQuery.toUpperCase();
+      const normalizedCode = query.replace(/-/g, "");
+      const isShortCode = /^SKT[0-9A-F]{8}$/.test(normalizedCode);
       const isUuid = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/.test(query);
-      if (!isShortCode && !isUuid) return reply({ success: false, error: "invalid_topup_request_id" }, 400);
-      let searchQuery = db.from("sk_wallet_topup_requests")
-        .select("id,customer_id,amount,payment_method,payment_bank,status,created_at,updated_at,confirmed_at,received_amount,excess_amount,admin_note,reviewed_at,reviewed_by");
-      searchQuery = isShortCode
-        ? searchQuery.filter("id::text", "ilike", `${query.slice(3)}%`).limit(2)
-        : searchQuery.eq("id", query).limit(1);
-      const { data, error } = await searchQuery;
-      if (error) throw error;
-      if ((data || []).length > 1) return reply({ success: false, error: "topup_request_code_ambiguous" }, 409);
-      const rows = await attachMemberCodes(db, data || []);
+      const fields = "id,customer_id,amount,payment_method,payment_bank,status,created_at,updated_at,confirmed_at,received_amount,excess_amount,admin_note,reviewed_at,reviewed_by";
+      let data: any[] = [];
+      if (isShortCode || isUuid) {
+        let searchQuery = db.from("sk_wallet_topup_requests").select(fields);
+        searchQuery = isShortCode
+          ? searchQuery.filter("id::text", "ilike", `${normalizedCode.slice(3)}%`).limit(2)
+          : searchQuery.eq("id", query).limit(1);
+        const result = await searchQuery;
+        if (result.error) throw result.error;
+        data = result.data || [];
+        if (data.length > 1) return reply({ success: false, error: "topup_request_code_ambiguous" }, 409);
+      } else {
+        const customerIds = await findMatchingCustomerIds(db, rawQuery);
+        if (customerIds.length) {
+          const result = await db.from("sk_wallet_topup_requests").select(fields)
+            .in("customer_id", customerIds).order("created_at", { ascending: false }).limit(100);
+          if (result.error) throw result.error;
+          data = result.data || [];
+        }
+      }
+      const rows = await attachMemberCodes(db, data);
       return reply({ success: true, data: rows.map((row: any) => ({
         ...row, display_request_id: "SKT" + String(row.id || "").replace(/-/g, "").slice(0, 8).toUpperCase(),
       })) });
