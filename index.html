@@ -829,6 +829,11 @@ button {
 }
 </style>
 
+<style>
+#site-order-pause-banner[hidden]{display:none}
+#site-order-pause-banner:not([hidden]){display:block}
+#checkout-submit-button:disabled[data-site-paused="true"]{opacity:.55;cursor:not-allowed}
+</style>
 </head>
 <body>
 
@@ -859,6 +864,7 @@ button {
     <a href="#cart" class="nav-cart">購物車 <span id="cart-count">0</span></a>
   </nav>
 </header>
+<div id="site-order-pause-banner" role="status" hidden style="margin:14px auto 0;width:min(92%,1000px);padding:14px 18px;border:1px solid #f0d3d3;border-radius:14px;background:#fff1f1;color:#a34d4d;text-align:center;font-size:14px;font-weight:700;line-height:1.7"></div>
 
 <main>
 <section class="hero">
@@ -1729,7 +1735,37 @@ async function submitWalletTopup(){
 
 
 /* 購物車前往下單頁 */
+async function refreshSiteOrderStatus(){
+ const banner=document.getElementById("site-order-pause-banner");
+ const submit=document.getElementById("checkout-submit-button");
+ try{
+  const {data,error}=await supabaseClient.rpc("sk_get_ordering_status");
+  if(error)throw error;
+  const open=data?.accepting_orders!==false;
+  window.SOBBLEKING_ACCEPTING_ORDERS=open;
+  if(!open){
+   banner.textContent=data?.pause_notice||"目前暫停接單中，商品仍可瀏覽，恢復時間請留意官方公告。";
+   banner.hidden=false;
+   if(submit){submit.disabled=true;submit.dataset.sitePaused="true";submit.textContent="目前暫停接單";}
+  }else{
+   banner.hidden=true;
+   if(submit?.dataset.sitePaused==="true"){
+    delete submit.dataset.sitePaused;
+    submit.disabled=!(window.liff&&liff.isLoggedIn());
+    submit.textContent=submit.disabled?"請先登入 LINE 會員":"確認送出訂單";
+   }
+  }
+ }catch(error){
+  console.warn("Site order status unavailable:",error);
+  // The database trigger remains the authoritative protection if this public status read is unavailable.
+ }
+}
 async function submitOrder(){
+  if(window.SOBBLEKING_ACCEPTING_ORDERS===false){
+    const box=document.getElementById("checkout-result");
+    if(box)box.textContent="目前暫停接單中，暫時無法建立新訂單。";
+    return;
+  }
   const button = document.getElementById("checkout-submit-button");
   const resultBox = document.getElementById("checkout-result");
   if(orderWasCreated){
@@ -2220,6 +2256,8 @@ try{
 }catch(error){savedPaymentDetails=null;}
 loadProducts();
 initializeLIFF();
+refreshSiteOrderStatus();
+setInterval(refreshSiteOrderStatus,60000);
 </script>
 <script>
 /* 將彈出視窗移到 body 最外層，避免被 main／section／footer 的圖層蓋住 */
