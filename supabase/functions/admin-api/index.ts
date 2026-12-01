@@ -343,6 +343,34 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: data || [] });
     }
 
+    if (action === "get_site_settings") {
+      const { data, error } = await db.from("sk_site_settings")
+        .select("accepting_orders,pause_notice,updated_at").eq("id", true).maybeSingle();
+      if (error) throw error;
+      return reply({ success: true, data: data || { accepting_orders: true, pause_notice: "" } });
+    }
+
+    if (action === "update_site_settings") {
+      if (typeof body.accepting_orders !== "boolean") {
+        return reply({ success: false, error: "invalid_accepting_orders_value" }, 400);
+      }
+      const pauseNotice = typeof body.pause_notice === "string" ? body.pause_notice.trim().slice(0, 300) : "";
+      const { data, error } = await db.from("sk_site_settings").upsert({
+        id: true, accepting_orders: body.accepting_orders, pause_notice: pauseNotice,
+        updated_at: new Date().toISOString(), updated_by: email,
+      }, { onConflict: "id" }).select("accepting_orders,pause_notice,updated_at").single();
+      if (error) throw error;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email,
+        action: body.accepting_orders ? "resume_site_orders" : "pause_site_orders",
+        target_type: "site_settings",
+        target_id: "order_acceptance",
+        details: { accepting_orders: body.accepting_orders, pause_notice: pauseNotice },
+      });
+      if (auditError) console.error("Site order settings audit log failed:", auditError.message);
+      return reply({ success: true, data });
+    }
+
     if (action === "overview") {
       const [orders, paid, members, topups, wallet] = await Promise.all([
         db.from("sk_orders").select("id", { count: "exact", head: true }),
