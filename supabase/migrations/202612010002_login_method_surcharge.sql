@@ -3,7 +3,7 @@ alter table public.sk_site_settings
   add column if not exists login_surcharge_enabled boolean not null default false,
   add column if not exists login_surcharge_amount integer not null default 50 check (login_surcharge_amount >= 0),
   add column if not exists login_surcharge_notice text not null default '';
-update public.sk_site_settings set login_surcharge_notice="📢 因應本次寶可夢活動期間作業需求，使用 Google／Facebook 登入方式將酌收 NT$50 活動處理費，PTC 登入不另收費。活動結束後將恢復原價，感謝您的理解！" where id=true and coalesce(login_surcharge_notice,'')='';
+update public.sk_site_settings set login_surcharge_notice='📢 因應本次寶可夢活動期間作業需求，使用 Google／Facebook 登入方式將酌收 NT$50 活動處理費，PTC 登入不另收費。活動結束後將恢復原價，感謝您的理解！' where id=true and coalesce(login_surcharge_notice,'')='';
 
 alter table public.sk_orders
   add column if not exists login_method text,
