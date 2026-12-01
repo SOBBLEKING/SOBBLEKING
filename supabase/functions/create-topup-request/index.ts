@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
     });
     const { data: customer, error: customerError } = await admin
       .from("customers")
-      .select("id,member_code")
+      .select("id,member_code,line_user_id,name,display_name,line_display_name,customer_name")
       .eq("line_user_id", profile.userId).maybeSingle();
     if (customerError) throw customerError;
     if (!customer?.id) return respond({ success: false, error: "member_record_not_found" }, 404);
@@ -134,6 +134,41 @@ Deno.serve(async (req) => {
 
     // Use one customer-facing request code everywhere; retain the UUID in the database.
     const displayRequestId = "SKT" + String(inserted.id || "").replace(/-/g, "").slice(0, 8).toUpperCase();
+
+    // Notify the customer once after a new pending top-up request is committed.
+    // Idempotent replays return above and never send duplicate notices.
+    let customerNotification: Record<string, unknown> = { sent: false, skipped: true };
+    const customerLineToken = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
+    if (customerLineToken && customer.line_user_id) {
+      const message = [
+        "💧 SOBBLEKING｜儲值申請已收到", "",
+        "您的儲值申請已成功送出，目前等待款項確認。", "",
+        "【儲值資訊】",
+        "申請編號｜SKT-" + String(inserted.id || "").replace(/-/g, "").slice(0, 8).toUpperCase(),
+        "申請金額｜NT$ " + Number(inserted.amount || 0).toLocaleString("zh-TW"),
+        "申請狀態｜待確認", "",
+        "款項確認完成後，將為您安排錢包入帳。", "",
+        "SOBBLEKING｜淚眼蜥王國",
+      ].join("\n");
+      try {
+        const lineResponse = await fetch("https://api.line.me/v2/bot/message/push", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + customerLineToken },
+          body: JSON.stringify({ to: customer.line_user_id, messages: [{ type: "text", text: message }] }),
+        });
+        if (lineResponse.ok) customerNotification = { sent: true };
+        else {
+          const detail = (await lineResponse.text()).slice(0, 500);
+          console.error("Customer top-up pending LINE notification failed:", lineResponse.status, detail);
+          customerNotification = { sent: false, error: "LINE HTTP " + lineResponse.status };
+        }
+      } catch (notifyError) {
+        console.error("Customer top-up pending LINE notification error:", notifyError);
+        customerNotification = { sent: false, error: "notification_failed" };
+      }
+    } else {
+      customerNotification = { sent: false, error: customerLineToken ? "customer_line_user_id_missing" : "LINE_CHANNEL_ACCESS_TOKEN_missing" };
+    }
 
     // Notify the administrator only after a new pending request is committed.
     // Notification failure must never cancel the customer's valid top-up request.
@@ -243,6 +278,7 @@ Deno.serve(async (req) => {
       amount: inserted.amount,
       status: inserted.status,
       reused: false,
+      customer_notification: customerNotification,
       admin_notification: adminNotification,
       email_notification: emailNotification,
     });
