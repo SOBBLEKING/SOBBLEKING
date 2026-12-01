@@ -1065,6 +1065,7 @@ button {
     <div id="checkout-member-state" class="checkout-hint">會員登入狀態確認中⋯</div>
     <div id="checkout-member-number-row" class="checkout-member-number" hidden><span>會員編號</span><strong id="checkout-member-number"></strong><span id="checkout-member-copy-status" class="checkout-member-copy-status" aria-live="polite"></span><button type="button" class="checkout-member-copy" onclick="copyCheckoutMemberNumber()" aria-label="複製會員編號" title="複製會員編號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div>
     <div id="checkout-summary" class="checkout-summary"></div>
+    <div class="checkout-field" id="checkout-login-field"><span>遊戲登入方式</span><div class="payment-methods" role="radiogroup" aria-label="遊戲登入方式"><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC" checked><span>PTC</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Google"><span>Google</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Facebook"><span>Facebook</span></label></div><p id="login-surcharge-notice" hidden style="margin:9px 0 0;padding:10px 12px;border:1px solid #d5e8f5;border-radius:11px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7"></p></div>
     <div class="checkout-grand-total"><span>訂單總額</span><span id="checkout-total">NT$0</span></div>
     <div id="wallet-checkout-summary" class="checkout-hint" style="margin-top:10px;padding:13px 15px;border:1px solid #cfe1ee;border-radius:13px;background:#f2f9fd;line-height:1.8">會員卡餘額：登入後讀取</div>
     <div class="checkout-field" id="checkout-payment-field">
@@ -1176,7 +1177,7 @@ button {
         <input id="credential-game-nickname" type="text" maxlength="100" placeholder="請輸入遊戲內顯示的名稱" autocomplete="off" required>
       </label>
       <label class="checkout-field">登入方式
-        <input id="credential-login-method" type="text" maxlength="60" placeholder="例如：Google、PTC、Facebook" autocomplete="off" required>
+        <select id="credential-login-method" required style="width:100%;padding:12px;border:1px solid #d7e7f2;border-radius:12px;background:#fff;color:#315f85;font:inherit"><option value="PTC">PTC</option><option value="Google">Google</option><option value="Facebook">Facebook</option></select>
       </label>
       <label class="checkout-field">登入帳號
         <input id="credential-account" type="text" maxlength="200" placeholder="請輸入登入帳號／Email" autocomplete="off" required>
@@ -1322,6 +1323,22 @@ let currentWalletBalance = 0;
 let checkoutRequestId = null;
 let orderWasCreated = false;
 let savedPaymentDetails = null;
+let loginSurchargeSettings = { enabled:false, amount:50, notice:"" };
+let loginSurchargeSettingsLoaded = false;
+async function loadLoginSurchargeSettings(){
+ if(loginSurchargeSettingsLoaded)return loginSurchargeSettings;
+ const {data,error}=await supabaseClient.rpc("sk_get_login_surcharge_settings");if(error)throw error;
+ loginSurchargeSettings={enabled:data?.enabled===true,amount:Number(data?.amount??50),notice:String(data?.notice||"")};loginSurchargeSettingsLoaded=true;renderLoginSurchargePreview();return loginSurchargeSettings;
+}
+function selectedCheckoutLoginMethod(){return document.querySelector('input[name="checkout-login-method"]:checked')?.value||"PTC";}
+function checkoutLoginSurcharge(){return loginSurchargeSettings.enabled&&selectedCheckoutLoginMethod()!=="PTC"?Math.max(0,Number(loginSurchargeSettings.amount)||0):0;}
+function renderLoginSurchargePreview(){
+ const notice=document.getElementById("login-surcharge-notice"),fee=checkoutLoginSurcharge();notice.hidden=!(loginSurchargeSettings.enabled&&loginSurchargeSettings.notice);notice.textContent=loginSurchargeSettings.notice;
+ const summary=document.getElementById("checkout-summary");let row=document.getElementById("checkout-login-surcharge-row");
+ if(fee>0){if(!row){row=document.createElement("div");row.id="checkout-login-surcharge-row";row.className="checkout-summary-row";summary.appendChild(row);}row.innerHTML="<span>活動處理費（"+selectedCheckoutLoginMethod()+"）</span><strong>NT$"+fee.toLocaleString("en-US")+"</strong>";}else if(row)row.remove();
+ const base=products.reduce((sum,p)=>sum+(cart[p.id]||0)*p.price,0),total=base+fee;document.getElementById("checkout-total").textContent="NT$"+total.toLocaleString("en-US");updateWalletCheckoutPreview(total);
+}
+document.querySelectorAll('input[name="checkout-login-method"]').forEach(input=>input.addEventListener("change",renderLoginSurchargePreview));
 
 /* 讀取商品 */
 async function loadProducts(){
@@ -1555,6 +1572,8 @@ function showPaymentModal(data,payment){
   const credentialForm=document.getElementById("order-credentials-form");
   const credentialStatus=document.getElementById("credential-status");
   credentialForm.hidden=!data.order_id;
+  document.getElementById("credential-login-method").value=data.login_method||selectedCheckoutLoginMethod();
+  document.getElementById("credential-login-method").disabled=true;
   credentialStatus.textContent="";
   credentialButton.hidden=true;
   credentialButton.disabled=!data.order_id;
@@ -1781,7 +1800,10 @@ async function submitOrder(){
     resultBox.textContent = "無法取得 LINE 登入憑證，請重新登入後再試。";
     return;
   }
-  const totalAmount = products.reduce((sum,product)=>sum+(cart[product.id]||0)*product.price,0);
+  const baseAmount=products.reduce((sum,product)=>sum+(cart[product.id]||0)*product.price,0);
+  const loginMethod=selectedCheckoutLoginMethod();
+  const loginSurcharge=loginSurchargeSettings.enabled&&loginMethod!=="PTC"?Number(loginSurchargeSettings.amount)||0:0;
+  const totalAmount=baseAmount+loginSurcharge;
   const estimatedWalletUse = Math.min(currentWalletBalance,totalAmount);
   const estimatedExternalDue = Math.max(0,totalAmount-estimatedWalletUse);
   const selectedPayment = getSelectedPayment();
@@ -1812,6 +1834,8 @@ async function submitOrder(){
         payment_method:estimatedExternalDue>0 ? payment.method : "無卡存款",
         payment_bank:estimatedExternalDue>0 ? payment.bank : "國泰世華（013）",
         use_wallet:true,
+        login_method:loginMethod,
+        login_surcharge_amount:loginSurcharge,
         client_request_id:checkoutRequestId
       })
     });
@@ -1848,7 +1872,7 @@ function updateWalletCheckoutPreview(total){
   paymentField.hidden=due<=0;
 }
 
-function goToCheckout(){
+async function goToCheckout(){
   const selected = products.filter(product=>(cart[product.id] || 0)>0);
   if(!selected.length){
     alert("請先將商品加入購物車。");
@@ -1871,8 +1895,9 @@ function goToCheckout(){
     row.append(name,amount);
     summary.appendChild(row);
   });
-  document.getElementById("checkout-total").textContent = "NT$" + total.toLocaleString("en-US");
-  updateWalletCheckoutPreview(total);
+  try{await loadLoginSurchargeSettings();}catch(error){alert("目前無法讀取活動加價設定，請稍後再試。");return;}
+  document.getElementById("checkout-total").textContent = "NT$" + (total+checkoutLoginSurcharge()).toLocaleString("en-US");
+  renderLoginSurchargePreview();
   document.getElementById("checkout-member-state").textContent = window.liff && liff.isLoggedIn()
     ? "LINE 會員已登入，可以送出訂單。"
     : "尚未登入 LINE 會員，請先完成登入。";
