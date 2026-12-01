@@ -343,6 +343,22 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: data || [] });
     }
 
+    if (action === "get_login_surcharge_settings") {
+      const { data, error } = await db.from("sk_site_settings").select("login_surcharge_enabled,login_surcharge_amount,login_surcharge_notice").eq("id", true).maybeSingle();
+      if (error) throw error;
+      return reply({ success:true, data:{ enabled:data?.login_surcharge_enabled===true, amount:Number(data?.login_surcharge_amount??50), notice:data?.login_surcharge_notice??"" } });
+    }
+    if (action === "update_login_surcharge_settings") {
+      if(typeof body.enabled!=="boolean")return reply({success:false,error:"invalid_surcharge_enabled"},400);
+      const amount=Number(body.amount),notice=typeof body.notice==="string"?body.notice.trim().slice(0,500):"";
+      if(!Number.isSafeInteger(amount)||amount<0||(body.enabled&&!notice))return reply({success:false,error:"invalid_surcharge_settings"},400);
+      const {data,error}=await db.from("sk_site_settings").upsert({id:true,login_surcharge_enabled:body.enabled,login_surcharge_amount:amount,login_surcharge_notice:notice,updated_at:new Date().toISOString(),updated_by:email},{onConflict:"id"}).select("login_surcharge_enabled,login_surcharge_amount,login_surcharge_notice").single();
+      if(error)throw error;
+      const {error:auditError}=await db.from("sk_admin_audit_logs").insert({admin_email:email,action:"update_login_surcharge_settings",target_type:"site_settings",target_id:"login_surcharge",details:{enabled:body.enabled,amount,notice}});
+      if(auditError)console.error("Login surcharge audit log failed:",auditError.message);
+      return reply({success:true,data:{enabled:data.login_surcharge_enabled,amount:Number(data.login_surcharge_amount),notice:data.login_surcharge_notice}});
+    }
+
     if (action === "get_site_settings") {
       const { data, error } = await db.from("sk_site_settings")
         .select("accepting_orders,pause_notice,updated_at").eq("id", true).maybeSingle();
