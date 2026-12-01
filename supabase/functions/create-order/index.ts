@@ -16,34 +16,34 @@ function respond(body: Record<string, unknown>, status = 200) {
 function formatCustomerNotification(message: string) {
   let text = String(message || "").replace(/\\n/g, "\n");
   text = text.replace(
-    /若您於非營業時間收到此通知[\\s\\S]*?感謝您的體諒與理解💦?/g,
-    "若您在非營業時間收到通知\\n可以先留下訊息給我們📩\\n\\n我們會在營業時間依序處理\\n謝謝您的支持與耐心等候💦",
+    /若您於非營業時間收到此通知[\s\S]*?感謝您的體諒與理解💦?/g,
+    "若您在非營業時間收到通知\n可以先留下訊息給我們📩\n\n我們會在營業時間依序處理\n謝謝您的支持與耐心等候💦",
   );
   text = text.replace(/SOBBLEKING｜淚眼蜥王國/g, "SOBBLEKING 淚眼蜥王國");
   text = text.replace(/^SOBBLEKING｜/gm, "✨SOBBLEKING💦｜");
   text = text.replace(
     /您的訂單已確認，目前正在安排商品交付。/g,
-    "您的訂單已經確認完成囉\\n目前正在為您安排商品交付\\n再請您稍等一下下\\n我們會盡快為您處理 ✨",
+    "您的訂單已經確認完成囉\n目前正在為您安排商品交付\n再請您稍等一下下\n我們會盡快為您處理 ✨",
   );
   text = text.replace(
     /完成交付後將另行通知您，感謝您的耐心等候。/g,
-    "商品交付完成後\\n我們會再傳送通知給您 請不用擔心💦",
+    "商品交付完成後\n我們會再傳送通知給您 請不用擔心💦",
   );
   text = text.replace(/[，。！？、；：,.!?;:]/g, " ");
   text = text
     .split("\n")
-    .map((line) => line.trim().replace(/[ \\t]{2,}/g, " "))
+    .map((line) => line.trim().replace(/[ \t]{2,}/g, " "))
     .join("\n");
   text = text.replace(
-    /\\n[ \\t]*\\n(?=(?:訂單編號|訂購商品|訂單狀態|付款狀態|申請編號|會員編號|申請金額|本次入帳|目前餘額|儲值狀態|退款金額|處理原因|拒絕原因|付款方式|存款銀行|申請狀態)｜)/g,
-    "\\n",
+    /\n[ \t]*\n(?=(?:訂單編號|訂購商品|訂單狀態|付款狀態|申請編號|會員編號|申請金額|本次入帳|目前餘額|儲值狀態|退款金額|處理原因|拒絕原因|付款方式|存款銀行|申請狀態)｜)/g,
+    "\n",
   );
   const lines = text.split("\n");
   if (!/^您好/.test(lines[2] || "")) {
     if (lines[1] === "") lines.splice(2, 0, "您好～", "");
     else lines.splice(1, 0, "", "您好～", "");
   }
-  return lines.join("\n").replace(/\\n{3,}/g, "\\n\\n").trim();
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 Deno.serve(async (req) => {
