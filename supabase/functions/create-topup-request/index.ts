@@ -141,14 +141,15 @@ Deno.serve(async (req) => {
     const customerLineToken = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
     if (customerLineToken && customer.line_user_id) {
       const message = [
-        "💧 SOBBLEKING｜儲值申請已收到", "",
+        " SOBBLEKING｜儲值申請已收到", "",
         "您的儲值申請已成功送出，目前等待款項確認。", "",
         "【儲值資訊】",
         "申請編號｜" + displayRequestId,
         "申請金額｜NT$ " + Number(inserted.amount || 0).toLocaleString("zh-TW"),
         "申請狀態｜待確認", "",
         "款項確認完成後，將為您安排錢包入帳。", "",
-        "SOBBLEKING｜淚眼蜥王國",
+        "若您於非營業時間收到此通知或有其他需求，請耐心等候，我們將於營業時間依序處理及回覆。", "",
+            "SOBBLEKING｜淚眼蜥王國",
       ].join("\n");
       try {
         const lineResponse = await fetch("https://api.line.me/v2/bot/message/push", {
@@ -179,7 +180,7 @@ Deno.serve(async (req) => {
       const money = (value: unknown) => "NT$" + Number(value || 0).toLocaleString("zh-TW");
       const memberName = String(customer.name || customer.display_name || customer.line_display_name || customer.customer_name || profile.displayName || "未命名會員");
       const message = [
-        "🔔 SOBBLEKING｜收到會員卡儲值申請",
+        " SOBBLEKING｜收到會員卡儲值申請",
         "",
         "會員編號：" + String(customer.member_code || "尚未編號"),
         "會員名稱：" + memberName,
@@ -253,7 +254,7 @@ Deno.serve(async (req) => {
             from: fromEmail,
             to: [adminEmail],
             subject: "【SOBBLEKING】收到新的會員卡儲值申請",
-            html: "<div style='font-family:Arial,sans-serif;line-height:1.8;color:#253b49'><h2>🔔 收到會員卡儲值申請</h2><table style='border-collapse:collapse'>" +
+            html: "<div style='font-family:Arial,sans-serif;line-height:1.8;color:#253b49'><h2> 收到會員卡儲值申請</h2><table style='border-collapse:collapse'>" +
               details.map(([label, value]) => "<tr><td style='padding:6px 14px 6px 0;color:#667985'>" + safe(label) + "</td><td style='padding:6px 0;font-weight:600'>" + safe(value) + "</td></tr>").join("") +
               "</table><p style='margin-top:20px;color:#b45309'>請至 SOBBLEKING 管理後台確認實際款項。管理員確認前，不會增加會員錢包餘額。</p></div>",
           }),
