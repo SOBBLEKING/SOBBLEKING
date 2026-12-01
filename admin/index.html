@@ -205,7 +205,7 @@ const columns={
  products:[["name","商品名稱"],["subtitle","小標"],["price","售價"],["is_active","上架狀態"],["product_action","排序／管理"]]
 };
 function esc(v){return String(v??"—").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-function formatTopupRequestCode(id){return "SKT"+String(id||"").replace(/-/g,"").slice(0,8).toUpperCase();}
+function formatTopupRequestCode(id){return "SKT-"+String(id||"").replace(/-/g,"").slice(0,8).toUpperCase();}
 function fmt(v){if(v==null||v==="")return "—";if(typeof v==="string"&&v.includes("T"))return new Date(v).toLocaleString("zh-TW");return v}
 async function adminRequest(action,query="",extra={}) {
  const {data:{session}}=await client.auth.getSession();
