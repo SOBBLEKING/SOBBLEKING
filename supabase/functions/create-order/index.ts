@@ -30,7 +30,10 @@ Deno.serve(async (req) => {
     const customerNote = typeof body.note === "string" ? body.note.slice(0, 900) : "";
     const paymentMethod = typeof body.payment_method === "string" ? body.payment_method : "";
     const paymentBank = typeof body.payment_bank === "string" ? body.payment_bank : "";
+    const loginMethod = typeof body.login_method === "string" ? body.login_method : "";
+    const requestedSurcharge = Number(body.login_surcharge_amount ?? 0);
     const allowedMethods = ["無卡存款", "銀行匯款", "LINE Pay"];
+    if (!["PTC","Google","Facebook"].includes(loginMethod) || !Number.isSafeInteger(requestedSurcharge) || requestedSurcharge < 0) return respond({ success:false, error:"invalid_login_method_or_surcharge" },400);
     if (!allowedMethods.includes(paymentMethod)) {
       return respond({ success: false, error: "invalid_payment_method" }, 400);
     }
@@ -72,6 +75,12 @@ Deno.serve(async (req) => {
       return respond({ success: false, error: "member_record_not_found" }, 404);
     }
 
+    const { data: surchargeSettings, error: settingsError } = await admin.from("sk_site_settings").select("login_surcharge_enabled,login_surcharge_amount").eq("id", true).maybeSingle();
+    if (settingsError) throw settingsError;
+    const surchargeEnabled=surchargeSettings?.login_surcharge_enabled===true;
+    const expectedSurcharge=surchargeEnabled&&loginMethod!=="PTC"?Number(surchargeSettings?.login_surcharge_amount??50):0;
+    if(requestedSurcharge!==expectedSurcharge)return respond({success:false,error:"login_surcharge_changed_refresh_checkout"},409);
+
     const normalizedItems = items.map((item: any) => ({
       product_id: String(item?.product_id ?? ""),
       quantity: Number(item?.quantity),
@@ -85,6 +94,8 @@ Deno.serve(async (req) => {
       p_payment_method: paymentMethod,
       p_payment_bank: paymentMethod === "無卡存款" ? paymentBank : "",
       p_use_wallet: body.use_wallet !== false,
+      p_login_method: loginMethod,
+      p_login_surcharge_amount: expectedSurcharge,
     });
 
     if (error) {
