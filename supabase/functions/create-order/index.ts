@@ -138,7 +138,7 @@ Deno.serve(async (req) => {
         if (!lineToken) customerNotification = { sent: false, error: "LINE_CHANNEL_ACCESS_TOKEN_missing" };
         else if (!customer.line_user_id) customerNotification = { sent: false, error: "customer_line_user_id_missing" };
         else {
-          const itemLines = (savedItems || []).map((item: any) => "・" + String(item.product_name || "商品") + " × " + Number(item.quantity || 1));
+          const itemLines = ["訂購商品｜" + (savedItems || []).map((item: any) => String(item.product_name || "商品") + " × " + Number(item.quantity || 1)).join("、")];
           const message = [
             "SOBBLEKING｜訂單等待確認", "",
             "我們已收到您的訂單",
