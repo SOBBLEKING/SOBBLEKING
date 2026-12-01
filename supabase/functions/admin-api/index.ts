@@ -20,6 +20,7 @@ async function attachMemberCodes(db: any, rows: any[]) {
       ...row,
       member_code: member.member_code ?? null,
       member_name: member.name ?? member.display_name ?? member.line_display_name ?? member.customer_name ?? null,
+      line_user_id: member.line_user_id ?? null,
     };
   });
 }
@@ -398,6 +399,78 @@ Deno.serve(async (req) => {
       });
       if (auditError) console.error("Site order settings audit log failed:", auditError.message);
       return reply({ success: true, data });
+    }
+
+    if (action === "get_login_surcharge_settings") {
+      const { data, error } = await db.from("sk_site_settings")
+        .select("login_surcharge_enabled,login_surcharge_amount,login_surcharge_notice")
+        .eq("id", true).maybeSingle();
+      if (error) throw error;
+      return reply({ success: true, data: {
+        enabled: data?.login_surcharge_enabled === true,
+        amount: Number(data?.login_surcharge_amount ?? 50),
+        notice: data?.login_surcharge_notice ?? "",
+      } });
+    }
+
+    if (action === "update_login_surcharge_settings") {
+      const enabled = body.enabled === true;
+      const amount = Number(body.amount);
+      const notice = typeof body.notice === "string" ? body.notice.trim().slice(0, 500) : "";
+      if (!Number.isSafeInteger(amount) || amount < 0 || (enabled && !notice)) {
+        return reply({ success: false, error: "invalid_login_surcharge_settings" }, 400);
+      }
+      const { data, error } = await db.from("sk_site_settings").upsert({
+        id: true,
+        login_surcharge_enabled: enabled,
+        login_surcharge_amount: amount,
+        login_surcharge_notice: notice,
+        updated_at: new Date().toISOString(),
+        updated_by: email,
+      }, { onConflict: "id" }).select("login_surcharge_enabled,login_surcharge_amount,login_surcharge_notice").single();
+      if (error) throw error;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "update_login_surcharge_settings",
+        target_type: "site_settings", target_id: "login_surcharge",
+        details: { enabled, amount, notice },
+      });
+      if (auditError) console.error("Login surcharge audit log failed:", auditError.message);
+      return reply({ success: true, data: {
+        enabled: data.login_surcharge_enabled,
+        amount: Number(data.login_surcharge_amount),
+        notice: data.login_surcharge_notice,
+      } });
+    }
+
+    if (action === "send_member_line_message") {
+      const memberId = typeof body.member_id === "string" ? body.member_id : "";
+      const message = typeof body.message === "string" ? body.message.trim().slice(0, 5000) : "";
+      if (!memberId || !message) return reply({ success: false, error: "member_id_and_message_required" }, 400);
+      const { data: member, error: memberError } = await db.from("customers")
+        .select("id,name,display_name,line_display_name,customer_name,line_user_id")
+        .eq("id", memberId).maybeSingle();
+      if (memberError) throw memberError;
+      if (!member) return reply({ success: false, error: "member_not_found" }, 404);
+      if (!member.line_user_id) return reply({ success: false, error: "member_line_user_id_missing" }, 409);
+      const lineToken = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
+      if (!lineToken) return reply({ success: false, error: "LINE_CHANNEL_ACCESS_TOKEN_missing" }, 503);
+      const lineResponse = await fetch("https://api.line.me/v2/bot/message/push", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + lineToken },
+        body: JSON.stringify({ to: member.line_user_id, messages: [{ type: "text", text: message }] }),
+      });
+      if (!lineResponse.ok) {
+        const raw = (await lineResponse.text()).slice(0, 800);
+        console.error("Member LINE message failed:", lineResponse.status, raw);
+        return reply({ success: false, error: "line_push_failed_http_" + lineResponse.status }, 502);
+      }
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "send_member_line_message",
+        target_type: "member", target_id: memberId,
+        details: { member_name: member.name ?? member.display_name ?? member.line_display_name ?? member.customer_name ?? null, message_length: message.length },
+      });
+      if (auditError) console.error("Member LINE message audit log failed:", auditError.message);
+      return reply({ success: true, data: { sent: true } });
     }
 
     if (action === "overview") {
