@@ -96,7 +96,7 @@ async function sendTopupLineNotification(db: any, queueId: string) {
   }
   const money = (n: unknown) => "NT$ " + Number(n || 0).toLocaleString("zh-TW");
   const message = [
-    " SOBBLEKING｜錢包儲值成功", "",
+    "SOBBLEKING｜錢包儲值成功", "",
     "您的會員錢包已完成入帳！", "",
     "【儲值資訊】",
     "申請編號｜" + formatTopupRequestCode(item.request_id),
@@ -105,7 +105,7 @@ async function sendTopupLineNotification(db: any, queueId: string) {
     "目前餘額｜" + money(item.balance_after),
     "儲值狀態｜已入帳", "",
     "款項已存入會員錢包，可於下次消費時使用。", "",
-    "若您於非營業時間收到此通知或有其他需求，請耐心等候，我們將於營業時間依序處理及回覆。", "",
+    "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
             "SOBBLEKING｜淚眼蜥王國",
   ].join("\n");
   const response = await fetch("https://api.line.me/v2/bot/message/push", {
@@ -300,7 +300,7 @@ Deno.serve(async (req) => {
         if (customerError) throw customerError;
         const itemLines = (items || []).map((item: any) => "・" + String(item.product_name || "商品") + " × " + Number(item.quantity || 1));
         const message = [
-          " SOBBLEKING｜訂單處理異常", "",
+          "SOBBLEKING｜訂單處理異常", "",
           "很抱歉，您的訂單目前無法完成。", "",
           "【訂單資訊】",
           "訂單編號｜" + String(fullOrder?.order_number || order.order_number),
@@ -310,7 +310,7 @@ Deno.serve(async (req) => {
           "",
           "若有疑問，歡迎聯繫 SOBBLEKING 官方客服。",
           "",
-          "若您於非營業時間收到此通知或有其他需求，請耐心等候，我們將於營業時間依序處理及回覆。", "",
+          "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
             "SOBBLEKING｜淚眼蜥王國",
         ].join("\\n");
         customerNotification = await sendCustomerLinePush(customer?.line_user_id, message);
@@ -371,49 +371,49 @@ Deno.serve(async (req) => {
           let message: string;
           if (refundStatusChanged) {
             message = [
-              " SOBBLEKING｜訂單退款完成", "",
+              "SOBBLEKING｜訂單退款完成", "",
               "您的訂單已完成退款處理。", "",
               "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
               "付款狀態｜已退款", "", "如有疑問，歡迎聯繫官方客服。", "",
-              "若您於非營業時間收到此通知或有其他需求，請耐心等候，我們將於營業時間依序處理及回覆。", "",
+              "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
             "SOBBLEKING｜淚眼蜥王國",
             ].join("\n");
           } else if (value === "pending") {
             message = [
-              " SOBBLEKING｜訂單等待確認", "",
+              "SOBBLEKING｜訂單等待確認", "",
               "我們已收到您的訂單，目前正在安排處理。", "",
               "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
               "訂單狀態｜待確認", "",
               "請稍候，完成確認後將另行通知您。", "感謝您耐心等候，如有疑問請留言", "",
-              "若您於非營業時間收到此通知或有其他需求，請耐心等候，我們將於營業時間依序處理及回覆。", "",
+              "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
             "SOBBLEKING｜淚眼蜥王國",
             ].join("\n");
           } else if (value === "processing") {
             message = [
-              " SOBBLEKING｜訂單處理中", "",
+              "SOBBLEKING｜訂單處理中", "",
               "您的訂單已確認，目前正在安排商品交付。", "",
               "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
               "訂單狀態｜處理中", "", "完成交付後將另行通知您，感謝您的耐心等候。", "",
-              "若您於非營業時間收到此通知或有其他需求，請耐心等候，我們將於營業時間依序處理及回覆。", "",
+              "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
             "SOBBLEKING｜淚眼蜥王國",
             ].join("\n");
           } else if (value === "completed") {
             message = [
-              " SOBBLEKING｜訂單已完成", "",
+              "SOBBLEKING｜訂單已完成", "",
               "您的商品已成功交付！", "",
               "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
               "訂單狀態｜已完成", "", "祝您遊戲愉快！", "",
-              "若您於非營業時間收到此通知或有其他需求，請耐心等候，我們將於營業時間依序處理及回覆。", "",
+              "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
             "SOBBLEKING｜淚眼蜥王國",
             ].join("\n");
           } else {
             message = [
-              " SOBBLEKING｜訂單處理異常", "",
+              "SOBBLEKING｜訂單處理異常", "",
               "很抱歉，您的訂單目前無法完成。", "",
               "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
               "訂單狀態｜處理失敗", "處理原因｜" + (reason || "本次訂單未能完成，請聯繫官方客服。"),
               "", "若有疑問，歡迎聯繫 SOBBLEKING 官方客服。", "",
-              "若您於非營業時間收到此通知或有其他需求，請耐心等候，我們將於營業時間依序處理及回覆。", "",
+              "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
             "SOBBLEKING｜淚眼蜥王國",
             ].join("\n");
           }
@@ -448,12 +448,12 @@ Deno.serve(async (req) => {
         if (customerError) throw customerError;
         const itemLines = (items || []).map((item: any) => "・" + String(item.product_name || "商品") + " × " + Number(item.quantity || 1));
         const message = [
-          " SOBBLEKING｜付款確認成功", "",
+          "SOBBLEKING｜付款確認成功", "",
           "我們已確認收到您的款項，現在開始安排商品交付。", "",
           "【訂單資訊】", "訂單編號｜" + String(confirmedOrder.order_number),
           ...itemLines, "訂單狀態｜處理中", "",
           "完成交付後將另行通知您，感謝您的耐心等候。", "",
-          "若您於非營業時間收到此通知或有其他需求，請耐心等候，我們將於營業時間依序處理及回覆。", "",
+          "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
             "SOBBLEKING｜淚眼蜥王國",
         ].join("\n");
         customerNotification = await sendCustomerLinePush(customer?.line_user_id, message);
@@ -850,14 +850,14 @@ Deno.serve(async (req) => {
           : { data: null, error: null };
         if (customerError) throw customerError;
         const message = [
-          " SOBBLEKING｜儲值申請未通過", "",
+          "SOBBLEKING｜儲值申請未通過", "",
           "很抱歉，本次儲值申請未能完成。", "",
           "【儲值資訊】",
           "申請編號｜" + formatTopupRequestCode(request?.id || requestId),
           "申請金額｜NT$ " + Number(request?.amount || 0).toLocaleString("zh-TW"),
           "申請狀態｜未通過", "處理原因｜" + reason, "",
           "若您已完成付款，請聯繫官方客服協助確認款項。", "",
-          "若您於非營業時間收到此通知或有其他需求，請耐心等候，我們將於營業時間依序處理及回覆。", "",
+          "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
             "SOBBLEKING｜淚眼蜥王國",
         ].join("\n");
         customerNotification = await sendCustomerLinePush(customer?.line_user_id, message);
