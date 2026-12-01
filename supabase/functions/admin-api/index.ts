@@ -668,7 +668,7 @@ Deno.serve(async (req) => {
         .select("balance").eq("customer_id", data.customer_id).maybeSingle();
       if (walletError) throw walletError;
       const [topupWithMember] = await attachMemberCodes(db, [data]);
-      const displayRequestId = "SKT" + String(data.id || "").replace(/-/g, "").slice(0, 8).toUpperCase();
+      const displayRequestId = formatTopupRequestCode(data.id);
       return reply({ success: true, data: { topup: { ...topupWithMember, display_request_id: displayRequestId }, wallet_balance: wallet?.balance ?? 0 } });
     }
 
@@ -775,7 +775,7 @@ Deno.serve(async (req) => {
       }
       const rows = await attachMemberCodes(db, data);
       return reply({ success: true, data: rows.map((row: any) => ({
-        ...row, display_request_id: "SKT" + String(row.id || "").replace(/-/g, "").slice(0, 8).toUpperCase(),
+        ...row, display_request_id: formatTopupRequestCode(row.id),
       })) });
     }
 
