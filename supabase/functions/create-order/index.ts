@@ -125,6 +125,46 @@ Deno.serve(async (req) => {
 
     if (!orderId) return respond({ success: false, error: "order_id_missing" }, 500);
 
+    // Send the customer a single LINE notice after a new order is committed.
+    // Replayed idempotency requests must not create duplicate notifications.
+    let customerNotification: Record<string, unknown> = { sent: false, skipped: true };
+    if (order.reused !== true) {
+      try {
+        const [{ data: savedOrder }, { data: savedItems }] = await Promise.all([
+          admin.from("sk_orders").select("order_number").eq("id", orderId).maybeSingle(),
+          admin.from("sk_order_items").select("product_name,quantity").eq("order_id", orderId),
+        ]);
+        const lineToken = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
+        if (!lineToken) customerNotification = { sent: false, error: "LINE_CHANNEL_ACCESS_TOKEN_missing" };
+        else if (!customer.line_user_id) customerNotification = { sent: false, error: "customer_line_user_id_missing" };
+        else {
+          const itemLines = (savedItems || []).map((item: any) => "・" + String(item.product_name || "商品") + " × " + Number(item.quantity || 1));
+          const message = [
+            "💧 SOBBLEKING｜訂單等待確認", "",
+            "我們已收到您的訂單，目前正在安排處理。", "",
+            "【訂單資訊】", "訂單編號｜" + String(savedOrder?.order_number || orderId),
+            ...itemLines, "訂單狀態｜待確認", "",
+            "請稍候，完成確認後將另行通知您。", "",
+            "SOBBLEKING｜淚眼蜥王國",
+          ].join("\n");
+          const lineResponse = await fetch("https://api.line.me/v2/bot/message/push", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + lineToken },
+            body: JSON.stringify({ to: customer.line_user_id, messages: [{ type: "text", text: message }] }),
+          });
+          if (lineResponse.ok) customerNotification = { sent: true };
+          else {
+            const detail = (await lineResponse.text()).slice(0, 500);
+            console.error("Customer order pending LINE notification failed:", lineResponse.status, detail);
+            customerNotification = { sent: false, error: "LINE HTTP " + lineResponse.status };
+          }
+        }
+      } catch (notifyError) {
+        console.error("Customer order pending LINE notification error:", notifyError);
+        customerNotification = { sent: false, error: "notification_failed" };
+      }
+    }
+
     // Send a Resend email to the administrator only for a newly created order.
     // Email failure must never undo a successfully created order.
     const resendApiKey = Deno.env.get("RESEND_API_KEY");
@@ -204,7 +244,7 @@ Deno.serve(async (req) => {
     }
     // Routine new-order alerts use email and the admin dashboard; preserve LINE push quota.
 
-    return respond(order);
+    return respond({ ...order, customer_notification: customerNotification });
   } catch (error) {
     console.error("create-order error:", error);
     return respond({ success: false, error: "internal_server_error" }, 500);
