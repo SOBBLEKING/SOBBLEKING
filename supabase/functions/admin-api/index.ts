@@ -333,14 +333,11 @@ Deno.serve(async (req) => {
     }
 
     if (action === "revenue_history") {
-      const fromDate = new Date();
-      fromDate.setUTCDate(fromDate.getUTCDate() - 365);
       const { data, error } = await db.from("sk_orders")
-        .select("paid_at,total_amount")
-        .eq("payment_status", "paid")
-        .not("paid_at", "is", null)
-        .gte("paid_at", fromDate.toISOString())
-        .order("paid_at", { ascending: true })
+        .select("id,order_number,total_amount,payment_method,payment_status,order_status,paid_at,created_at")
+        .in("payment_status", ["paid", "refunded"])
+        .order("paid_at", { ascending: false, nullsFirst: false })
+        .order("created_at", { ascending: false })
         .limit(5000);
       if (error) throw error;
       return reply({ success: true, data: data || [] });
