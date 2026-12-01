@@ -1751,8 +1751,8 @@ async function refreshSiteOrderStatus(){
    banner.hidden=true;
    if(submit?.dataset.sitePaused==="true"){
     delete submit.dataset.sitePaused;
-    submit.disabled=!(window.liff&&liff.isLoggedIn());
-    submit.textContent=submit.disabled?"請先登入 LINE 會員":"確認送出訂單";
+    submit.disabled=!(window.liff&&liff.isLoggedIn())||orderWasCreated;
+    submit.textContent=orderWasCreated?"訂單已建立":(submit.disabled?"請先登入 LINE 會員":"確認送出訂單");
    }
   }
  }catch(error){
@@ -1877,8 +1877,8 @@ function goToCheckout(){
     ? "LINE 會員已登入，可以送出訂單。"
     : "尚未登入 LINE 會員，請先完成登入。";
   const submitButton = document.getElementById("checkout-submit-button");
-  submitButton.disabled = !(window.liff && liff.isLoggedIn()) || orderWasCreated;
-  submitButton.textContent = orderWasCreated ? "訂單已建立" : (submitButton.disabled ? "請先登入 LINE 會員" : "確認並建立訂單");
+  submitButton.disabled = !(window.liff && liff.isLoggedIn()) || orderWasCreated || window.SOBBLEKING_ACCEPTING_ORDERS===false;
+  submitButton.textContent = window.SOBBLEKING_ACCEPTING_ORDERS===false ? "目前暫停接單" : (orderWasCreated ? "訂單已建立" : (submitButton.disabled ? "請先登入 LINE 會員" : "確認並建立訂單"));
   checkout.hidden = false;
   checkout.scrollIntoView({behavior:"smooth",block:"start"});
 }
