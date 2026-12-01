@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
     });
     const { data: customer, error: customerError } = await admin
       .from("customers")
-      .select("id,member_code,line_user_id,name,display_name,line_display_name,customer_name")
+      .select("id,member_code,line_user_id,display_name")
       .eq("line_user_id", profile.userId).maybeSingle();
     if (customerError) throw customerError;
     if (!customer?.id) return respond({ success: false, error: "member_record_not_found" }, 404);
