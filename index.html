@@ -645,6 +645,49 @@ body.member-page-mode header nav a{padding:9px 18px}
 @media(max-width:600px){
   body.member-page-mode #member{padding:26px 4% 56px}
 }
+
+/* FAQ 獨立頁與分類搜尋 */
+.faq-page-section{display:none}
+body.faq-page-mode main>section:not(#faq-page){display:none!important}
+body.faq-page-mode #faq-page{display:block!important;min-height:calc(100svh - 70px);padding:58px 6% 76px}
+body.faq-page-mode header{justify-content:space-between}
+body.faq-page-mode header nav a{padding:9px 16px}
+.faq-page-wrap{max-width:900px;margin:0 auto}
+.faq-search-wrap{display:flex;align-items:center;gap:12px;max-width:700px;margin:0 auto 22px;padding:0 18px;height:54px;border:1px solid rgba(118,169,208,.3);border-radius:18px;background:rgba(255,255,255,.88);box-shadow:0 8px 25px rgba(49,95,133,.07);color:#78A5C7}
+.faq-search-wrap span{font-size:25px;line-height:1}
+.faq-search-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#315F85;font:inherit;font-size:14px}
+.faq-search-wrap input::placeholder{color:#9AABBA}
+.faq-category-list{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:0 auto 20px}
+.faq-category-button{padding:8px 15px;border:1px solid rgba(118,169,208,.28);border-radius:24px;background:rgba(255,255,255,.72);color:#6385A2;font-size:12px;font-weight:700;transition:.2s}
+.faq-category-button.active,.faq-category-button:hover{background:linear-gradient(135deg,#477FAF,#78B5E2);border-color:transparent;color:white;box-shadow:0 5px 14px rgba(71,127,175,.16)}
+.faq-results-count{margin:0 0 13px;color:#8299AD;font-size:12px;text-align:right}
+.faq-group{margin:0 0 28px}
+.faq-group h3{margin:0 0 12px;padding-left:12px;border-left:3px solid #8BB9D9;color:#315F85;font-size:17px;letter-spacing:1px}
+.faq-item{margin:0 0 10px;padding:0;border:1px solid rgba(118,169,208,.2);border-radius:15px;background:rgba(255,255,255,.86);box-shadow:0 5px 18px rgba(49,95,133,.045);overflow:hidden}
+.faq-item summary{position:relative;padding:16px 48px 16px 18px;list-style:none;color:#405F7C;font-size:14px;font-weight:750;line-height:1.65}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{content:"＋";position:absolute;right:18px;top:50%;transform:translateY(-50%);color:#78A5C7;font-size:18px;font-weight:500}
+.faq-item[open] summary:after{content:"－"}
+.faq-answer{padding:0 18px 17px;color:#687F95;font-size:13px;line-height:1.9}
+.faq-answer p{margin:0}
+.faq-empty{padding:35px 15px;text-align:center;color:#8299AD;font-size:13px;border:1px dashed rgba(118,169,208,.35);border-radius:16px}
+.faq-contact-panel{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:36px 0 0;padding:24px 26px;border:1px solid rgba(255,255,255,.95);border-radius:20px;background:linear-gradient(120deg,rgba(255,255,255,.92),rgba(222,240,251,.92));box-shadow:0 12px 32px rgba(49,95,133,.08)}
+.faq-contact-panel small{color:#9184B9;font-size:10px;font-weight:800;letter-spacing:2px}
+.faq-contact-panel h3{margin:3px 0;color:#315F85;font-size:19px}
+.faq-contact-panel p{color:#71869B;font-size:12px}
+.faq-contact-panel a{flex:0 0 auto;padding:11px 20px;border-radius:24px;background:linear-gradient(135deg,#477FAF,#78B5E2);color:#fff;font-size:13px;font-weight:800}
+@media(max-width:600px){
+ body.faq-page-mode #faq-page{padding:32px 5% 58px}
+ .faq-search-wrap{height:50px;padding:0 14px}
+ .faq-category-list{justify-content:flex-start;gap:7px}
+ .faq-category-button{padding:8px 12px;font-size:11px}
+ .faq-item summary{padding:15px 42px 15px 15px;font-size:13px}
+ .faq-answer{padding:0 15px 15px;font-size:13px}
+ .faq-contact-panel{align-items:flex-start;flex-direction:column;padding:21px}
+ .faq-contact-panel a{width:100%;text-align:center}
+ body.faq-page-mode header nav a{padding:8px 10px;font-size:12px}
+}
+
 </style>
 <style id="sobbleking-policy-style">
 .policy-modal[hidden]{display:none}.policy-modal{position:fixed;inset:0;z-index:30000;display:grid;place-items:center;padding:18px}.policy-modal-backdrop{position:absolute;inset:0;background:rgba(24,49,70,.62);backdrop-filter:blur(5px)}.policy-modal-card{position:relative;z-index:1;width:min(920px,100%);max-height:88vh;overflow:auto;background:#f7fbfe;border:1px solid #d7e7f2;border-radius:22px;box-shadow:0 24px 80px #173b5a55}.policy-modal-card .policy-section{max-width:1000px;margin:auto;padding:30px 5% 38px}.policy-modal-close{position:sticky;top:10px;float:right;margin:10px 12px 0 0;z-index:2;border:1px solid #d7e7f2;background:#fff;border-radius:50%;width:36px;height:36px;font-size:24px;color:#315f85;cursor:pointer}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-list{max-width:900px;margin:auto}.policy-list details{background:rgba(255,255,255,.9);border:1px solid #d7e7f2;border-radius:16px;padding:18px 20px;margin:12px 0}.policy-list summary{font-size:15px;color:#315F85}.policy-copy{padding-top:12px;color:#5c748b;font-size:13px;line-height:1.95}.policy-copy p{margin:8px 0}.policy-copy ul{padding-left:21px;margin:7px 0}.policy-contact{padding:15px 17px;border-radius:14px;background:#f0f8fd;border:1px solid #d7e7f2;margin-top:14px}.policy-footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 18px;margin:12px 0}.policy-footer-links a{color:#477FAF;text-decoration:underline;text-underline-offset:3px;font-size:12px}
@@ -879,7 +922,7 @@ button {
   <a class="logo" href="#">SOBBLEKING</a>
   <nav>
     <a href="#member">會員</a>
-    <a href="#faq">常見問題</a>
+    <a href="/faq">常見問題</a>
     <a href="#member" onclick="document.getElementById('line-login-button').click();return false;">登入</a>
     <a href="#cart" class="nav-cart">購物車 <span id="cart-count">0</span></a>
   </nav>
@@ -1046,14 +1089,27 @@ button {
 </section>
 
 <section id="faq">
-  <div class="section-title"><small>Q & A</small><h2>常見問題</h2><p>關於購買與儲值，你可能想知道的事</p></div>
+  <div class="section-title"><small>Q & A</small><h2>常見問題</h2><p>下單、付款、交付與會員服務相關說明</p></div>
   <div class="faq">
-    <details><summary>如何成為 SOBBSTARS 會員？</summary><p>點選會員專區的「使用 LINE 登入／加入會員」，完成 LINE 授權後即可建立專屬會員資料與會員卡。</p></details>
-    <details><summary>會員編號會改變嗎？</summary><p>會員編號是辨識會員的重要資料，請妥善保存；如需查詢會員資料，可透過官方 LINE 聯絡客服。</p></details>
-    <details><summary>下單後可以查詢訂單進度嗎？</summary><p>可依網站訂單查詢／會員相關頁面查看訂單狀態；若狀態需要協助確認，請提供訂單編號聯絡客服。</p></details>
-    <details><summary>付款完成後就會立即收到商品嗎？</summary><p>付款確認後會依訂單內容安排處理，實際完成時間可能因商品類型與作業狀況不同，請以訂單狀態及客服通知為準。</p></details>
-    <details><summary>儲值資料填錯或訂單有問題怎麼辦？</summary><p>請先不要重複建立相同訂單，盡快透過官方 LINE 提供訂單編號與正確資料，由客服協助確認。</p></details>
-    <details><summary>可以使用會員餘額或優惠券嗎？</summary><p>若帳號已有可用餘額或符合使用條件的優惠券，可在結帳時依頁面顯示選用；每筆訂單可使用的優惠內容以結帳頁面為準。</p></details>
+    <details><summary>下單後多久可以完成交付？</summary><p>交付時間會依照目前訂單數量及處理情況安排；若遇活動期間或訂單量較大，可能需要較長等待時間。</p></details>
+    <details><summary>如何查詢訂單進度？</summary><p>使用原本綁定的 LINE 會員帳號登入會員中心，即可查看訂單紀錄及目前處理狀態。</p></details>
+    <details><summary>如何申請會員錢包儲值？</summary><p>請進入會員中心提交儲值申請，客服核對實際收款後才會更新錢包餘額。</p></details>
+    <details><summary>訂單可以取消或退款嗎？</summary><p>取消訂單請聯絡客服；退款申請將依訂單付款狀態、商品交付進度及實際情況審核。</p></details>
+  </div>
+  <div style="text-align:center;margin-top:24px"><a class="btn" href="/faq" style="margin-top:0">查看全部常見問題</a></div>
+</section>
+
+<section id="faq-page" class="faq-page-section">
+  <div class="section-title"><small>HELP CENTER</small><h2>常見問題</h2><p>關於購買、付款、商品交付與會員服務，先從這裡找到解答。</p></div>
+  <div class="faq-page-wrap">
+    <label class="faq-search-wrap"><span aria-hidden="true">⌕</span><input id="faq-search" type="search" placeholder="搜尋問題，例如：退款、儲值、訂單編號" autocomplete="off"></label>
+    <div class="faq-category-list" aria-label="常見問題分類">
+      <button type="button" class="faq-category-button active" data-faq-category="全部問題">全部問題</button><button type="button" class="faq-category-button" data-faq-category="購買與下單">購買與下單</button><button type="button" class="faq-category-button" data-faq-category="付款與收款">付款與收款</button><button type="button" class="faq-category-button" data-faq-category="遊戲資料與商品交付">遊戲資料與商品交付</button><button type="button" class="faq-category-button" data-faq-category="訂單查詢">訂單查詢</button><button type="button" class="faq-category-button" data-faq-category="會員與會員卡">會員與會員卡</button><button type="button" class="faq-category-button" data-faq-category="會員錢包與儲值">會員錢包與儲值</button><button type="button" class="faq-category-button" data-faq-category="退款與客服">退款與客服</button>
+    </div>
+    <div id="faq-results-count" class="faq-results-count" aria-live="polite">共 34 個常見問題</div>
+    <div id="faq-groups"><div class="faq-group" data-faq-group="購買與下單"><h3>購買與下單</h3><details class="faq-item" data-faq-search="要如何購買商品？ 請至 SOBBLEKING 官方網站選擇需要的商品，加入購物車並依照頁面指示完成下單及付款流程。"><summary>要如何購買商品？</summary><div class="faq-answer"><p>請至 SOBBLEKING 官方網站選擇需要的商品，加入購物車並依照頁面指示完成下單及付款流程。</p></div></details><details class="faq-item" data-faq-search="下單後可以修改或取消訂單嗎？ 如需修改或取消訂單，請務必先聯絡官方客服，由客服確認訂單目前狀態後協助處理。所有訂單皆須經客服確認，恕無法自行保證取消成功。"><summary>下單後可以修改或取消訂單嗎？</summary><div class="faq-answer"><p>如需修改或取消訂單，請務必先聯絡官方客服，由客服確認訂單目前狀態後協助處理。所有訂單皆須經客服確認，恕無法自行保證取消成功。</p></div></details><details class="faq-item" data-faq-search="商品價格會變動嗎？ 商品價格以官方網站當下顯示為準。如遇遊戲活動、官方價格調整或其他特殊情況，商品價格可能有所變動。"><summary>商品價格會變動嗎？</summary><div class="faq-answer"><p>商品價格以官方網站當下顯示為準。如遇遊戲活動、官方價格調整或其他特殊情況，商品價格可能有所變動。</p></div></details><details class="faq-item" data-faq-search="網站暫停接單時還能下單嗎？ 若網站顯示暫停接單，代表目前暫時無法接受新訂單，請留意官方公告及網站營業狀態。"><summary>網站暫停接單時還能下單嗎？</summary><div class="faq-answer"><p>若網站顯示暫停接單，代表目前暫時無法接受新訂單，請留意官方公告及網站營業狀態。</p></div></details></div><div class="faq-group" data-faq-group="付款與收款"><h3>付款與收款</h3><details class="faq-item" data-faq-search="目前提供哪些付款方式？ 實際付款方式以結帳頁面顯示為準，請依照選擇的付款方式完成付款。"><summary>目前提供哪些付款方式？</summary><div class="faq-answer"><p>實際付款方式以結帳頁面顯示為準，請依照選擇的付款方式完成付款。</p></div></details><details class="faq-item" data-faq-search="付款後需要提供什麼資料嗎？ 部分付款方式可能需要提供付款資訊或交易證明，以利客服核對款項。"><summary>付款後需要提供什麼資料嗎？</summary><div class="faq-answer"><p>部分付款方式可能需要提供付款資訊或交易證明，以利客服核對款項。</p></div></details><details class="faq-item" data-faq-search="付款完成後，為什麼訂單還沒有更新？ 付款後仍需等待客服核對實際收款紀錄，確認完成後才會更新訂單付款狀態。"><summary>付款完成後，為什麼訂單還沒有更新？</summary><div class="faq-answer"><p>付款後仍需等待客服核對實際收款紀錄，確認完成後才會更新訂單付款狀態。</p></div></details><details class="faq-item" data-faq-search="ATM 轉帳金額無法剛好支付怎麼辦？ 若使用無卡存款付款，因 ATM 無法存入零錢而產生的差額，將依網站規定處理；經客服確認實際入帳後，再進行會員錢包調整。"><summary>ATM 轉帳金額無法剛好支付怎麼辦？</summary><div class="faq-answer"><p>若使用無卡存款付款，因 ATM 無法存入零錢而產生的差額，將依網站規定處理；經客服確認實際入帳後，再進行會員錢包調整。</p></div></details></div><div class="faq-group" data-faq-group="遊戲資料與商品交付"><h3>遊戲資料與商品交付</h3><details class="faq-item" data-faq-search="為什麼需要提供遊戲帳號資料？ 部分商品需要透過遊戲帳號進行交付，因此需要取得必要的帳號登入資料，以便完成相關作業。"><summary>為什麼需要提供遊戲帳號資料？</summary><div class="faq-answer"><p>部分商品需要透過遊戲帳號進行交付，因此需要取得必要的帳號登入資料，以便完成相關作業。</p></div></details><details class="faq-item" data-faq-search="要在哪裡提供遊戲帳號資料？ 請依照下單後的頁面提示提供所需資料。若忘記填寫，可以聯絡官方客服補交。"><summary>要在哪裡提供遊戲帳號資料？</summary><div class="faq-answer"><p>請依照下單後的頁面提示提供所需資料。若忘記填寫，可以聯絡官方客服補交。</p></div></details><details class="faq-item" data-faq-search="支援哪些遊戲登入方式？ 實際支援的登入方式及相關費用，請以商品頁面或結帳頁面顯示為準。"><summary>支援哪些遊戲登入方式？</summary><div class="faq-answer"><p>實際支援的登入方式及相關費用，請以商品頁面或結帳頁面顯示為準。</p></div></details><details class="faq-item" data-faq-search="下單後多久可以完成交付？ 交付時間會依照目前訂單數量及處理情況安排。若遇到活動期間或訂單量較大，可能需要較長的等待時間，敬請耐心等候。"><summary>下單後多久可以完成交付？</summary><div class="faq-answer"><p>交付時間會依照目前訂單數量及處理情況安排。若遇到活動期間或訂單量較大，可能需要較長的等待時間，敬請耐心等候。</p></div></details><details class="faq-item" data-faq-search="交付期間可以登入遊戲嗎？ 為避免影響交付作業，建議依照客服提供的操作提醒配合處理。如有登入需求，請先聯絡客服確認。"><summary>交付期間可以登入遊戲嗎？</summary><div class="faq-answer"><p>為避免影響交付作業，建議依照客服提供的操作提醒配合處理。如有登入需求，請先聯絡客服確認。</p></div></details><details class="faq-item" data-faq-search="如果提供的遊戲資料錯誤怎麼辦？ 請盡快聯絡官方客服，並提供訂單編號，以便確認資料並協助處理。"><summary>如果提供的遊戲資料錯誤怎麼辦？</summary><div class="faq-answer"><p>請盡快聯絡官方客服，並提供訂單編號，以便確認資料並協助處理。</p></div></details><details class="faq-item" data-faq-search="完成交付後需要注意什麼？ 交付完成後，建議立即修改遊戲帳號密碼，並確認帳號安全設定，以保障自身帳號安全。"><summary>完成交付後需要注意什麼？</summary><div class="faq-answer"><p>交付完成後，建議立即修改遊戲帳號密碼，並確認帳號安全設定，以保障自身帳號安全。</p></div></details></div><div class="faq-group" data-faq-group="訂單查詢"><h3>訂單查詢</h3><details class="faq-item" data-faq-search="如何查詢我的訂單？ 請使用原本綁定的 LINE 會員帳號登入官方網站，進入會員中心即可查看訂單紀錄及目前處理狀態。"><summary>如何查詢我的訂單？</summary><div class="faq-answer"><p>請使用原本綁定的 LINE 會員帳號登入官方網站，進入會員中心即可查看訂單紀錄及目前處理狀態。</p></div></details><details class="faq-item" data-faq-search="訂單狀態代表什麼意思？ 待確認：訂單已收到，等待客服確認。處理中：訂單已確認，正在安排商品交付。已完成：商品交付作業已完成。已拒絕：訂單未能受理，請聯絡客服了解原因。已退款：退款作業已完成。"><summary>訂單狀態代表什麼意思？</summary><div class="faq-answer"><p>待確認：訂單已收到，等待客服確認。處理中：訂單已確認，正在安排商品交付。已完成：商品交付作業已完成。已拒絕：訂單未能受理，請聯絡客服了解原因。已退款：退款作業已完成。</p></div></details><details class="faq-item" data-faq-search="已經付款，訂單卻還顯示待確認？ 付款後需要經過客服核對，請稍候等待更新。若長時間未更新，請提供訂單編號聯絡客服。"><summary>已經付款，訂單卻還顯示待確認？</summary><div class="faq-answer"><p>付款後需要經過客服核對，請稍候等待更新。若長時間未更新，請提供訂單編號聯絡客服。</p></div></details><details class="faq-item" data-faq-search="找不到訂單紀錄怎麼辦？ 請先確認是否使用原本的 LINE 會員帳號登入。若仍無法找到，請聯絡客服並提供訂單編號或相關付款資訊。"><summary>找不到訂單紀錄怎麼辦？</summary><div class="faq-answer"><p>請先確認是否使用原本的 LINE 會員帳號登入。若仍無法找到，請聯絡客服並提供訂單編號或相關付款資訊。</p></div></details></div><div class="faq-group" data-faq-group="會員與會員卡"><h3>會員與會員卡</h3><details class="faq-item" data-faq-search="如何加入 SOBBLEKING 會員？ 進入官方網站會員中心，依照頁面指示使用 LINE 帳號登入，即可使用會員相關功能。"><summary>如何加入 SOBBLEKING 會員？</summary><div class="faq-answer"><p>進入官方網站會員中心，依照頁面指示使用 LINE 帳號登入，即可使用會員相關功能。</p></div></details><details class="faq-item" data-faq-search="會員編號在哪裡查看？ 登入會員中心後，即可查看個人會員資料及專屬會員編號。"><summary>會員編號在哪裡查看？</summary><div class="faq-answer"><p>登入會員中心後，即可查看個人會員資料及專屬會員編號。</p></div></details><details class="faq-item" data-faq-search="會員卡有什麼用途？ 會員卡可用於查看會員資訊及會員錢包餘額，實際提供的會員功能以網站目前開放項目為準。"><summary>會員卡有什麼用途？</summary><div class="faq-answer"><p>會員卡可用於查看會員資訊及會員錢包餘額，實際提供的會員功能以網站目前開放項目為準。</p></div></details><details class="faq-item" data-faq-search="更換 LINE 帳號後，會員資料會保留嗎？ 會員資料與原本綁定的 LINE 帳號有關。如需更換或處理帳號綁定問題，請聯絡官方客服協助確認。"><summary>更換 LINE 帳號後，會員資料會保留嗎？</summary><div class="faq-answer"><p>會員資料與原本綁定的 LINE 帳號有關。如需更換或處理帳號綁定問題，請聯絡官方客服協助確認。</p></div></details></div><div class="faq-group" data-faq-group="會員錢包與儲值"><h3>會員錢包與儲值</h3><details class="faq-item" data-faq-search="會員錢包是什麼？ 會員錢包是 SOBBLEKING 提供的會員餘額功能，可用於查看已入帳的儲值金額及相關交易紀錄。"><summary>會員錢包是什麼？</summary><div class="faq-answer"><p>會員錢包是 SOBBLEKING 提供的會員餘額功能，可用於查看已入帳的儲值金額及相關交易紀錄。</p></div></details><details class="faq-item" data-faq-search="如何申請會員錢包儲值？ 請進入會員中心，使用會員儲值功能提交申請，並依照頁面指示完成付款。"><summary>如何申請會員錢包儲值？</summary><div class="faq-answer"><p>請進入會員中心，使用會員儲值功能提交申請，並依照頁面指示完成付款。</p></div></details><details class="faq-item" data-faq-search="儲值後多久會入帳？ 儲值申請需經客服核對實際收款紀錄，確認款項入帳後才會更新會員錢包餘額。"><summary>儲值後多久會入帳？</summary><div class="faq-answer"><p>儲值申請需經客服核對實際收款紀錄，確認款項入帳後才會更新會員錢包餘額。</p></div></details><details class="faq-item" data-faq-search="為什麼已經顯示儲值完成，餘額卻沒有更新？ 請先重新整理會員中心查看餘額。若仍有異常，請提供儲值申請編號聯絡客服協助確認。"><summary>為什麼已經顯示儲值完成，餘額卻沒有更新？</summary><div class="faq-answer"><p>請先重新整理會員中心查看餘額。若仍有異常，請提供儲值申請編號聯絡客服協助確認。</p></div></details><details class="faq-item" data-faq-search="會員錢包可以用來付款嗎？ 若會員錢包餘額足夠，且結帳頁面有顯示會員錢包付款選項，即可依照頁面指示使用。"><summary>會員錢包可以用來付款嗎？</summary><div class="faq-answer"><p>若會員錢包餘額足夠，且結帳頁面有顯示會員錢包付款選項，即可依照頁面指示使用。</p></div></details></div><div class="faq-group" data-faq-group="退款與客服"><h3>退款與客服</h3><details class="faq-item" data-faq-search="訂單可以申請退款嗎？ 退款申請將依照訂單付款狀態、商品交付進度及實際情況進行審核，是否符合退款條件及退款方式，請以客服確認結果為準。"><summary>訂單可以申請退款嗎？</summary><div class="faq-answer"><p>退款申請將依照訂單付款狀態、商品交付進度及實際情況進行審核，是否符合退款條件及退款方式，請以客服確認結果為準。</p></div></details><details class="faq-item" data-faq-search="已經付款但還沒交付，可以取消嗎？ 請先聯絡官方客服，由客服確認訂單狀態及實際情況後，協助評估後續處理方式。"><summary>已經付款但還沒交付，可以取消嗎？</summary><div class="faq-answer"><p>請先聯絡官方客服，由客服確認訂單狀態及實際情況後，協助評估後續處理方式。</p></div></details><details class="faq-item" data-faq-search="商品交付失敗怎麼辦？ 若遇到交付異常，請保留相關資訊並提供訂單編號聯絡客服，我們將協助確認問題及後續處理方式。"><summary>商品交付失敗怎麼辦？</summary><div class="faq-answer"><p>若遇到交付異常，請保留相關資訊並提供訂單編號聯絡客服，我們將協助確認問題及後續處理方式。</p></div></details><details class="faq-item" data-faq-search="客服服務時間是什麼時候？ 客服服務時間依官方網站及官方公告為準，請留意最新公告資訊。"><summary>客服服務時間是什麼時候？</summary><div class="faq-answer"><p>客服服務時間依官方網站及官方公告為準，請留意最新公告資訊。</p></div></details><details class="faq-item" data-faq-search="非客服時間可以下單嗎？ 若網站正常開放接單，仍可依照頁面流程提交訂單；但訂單確認及交付作業可能需要等候客服服務時間處理。"><summary>非客服時間可以下單嗎？</summary><div class="faq-answer"><p>若網站正常開放接單，仍可依照頁面流程提交訂單；但訂單確認及交付作業可能需要等候客服服務時間處理。</p></div></details><details class="faq-item" data-faq-search="有問題要如何聯絡客服？ 請透過 SOBBLEKING 官方 LINE 聯絡客服，並盡可能提供訂單編號或會員編號，以便我們快速確認問題。"><summary>有問題要如何聯絡客服？</summary><div class="faq-answer"><p>請透過 SOBBLEKING 官方 LINE 聯絡客服，並盡可能提供訂單編號或會員編號，以便我們快速確認問題。</p></div></details></div></div>
+    <div id="faq-empty" class="faq-empty" hidden>找不到符合的問題，請換個關鍵字，或直接聯絡客服。</div>
+    <div class="faq-contact-panel"><div><small>STILL NEED HELP?</small><h3>還有其他問題嗎？</h3><p>提供訂單編號或會員編號，客服能更快協助確認。</p></div><a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener">聯絡官方 LINE</a></div>
   </div>
 </section>
 
@@ -2795,16 +2851,55 @@ document.querySelectorAll(".payment-modal,.checkout-flow-modal,.member-guide-mod
 </script>
 
 <script>
-/* /member：沿用原有 LINE LIFF 會員登入與會員資料，不另建會員資料系統 */
+/* 獨立頁面路由：會員中心沿用既有 LIFF；FAQ 使用既有首頁樣式與內容 */
 (function(){
-  const path = window.location.pathname;
-  if(path !== "/member") return;
-  document.body.classList.add("member-page-mode");
-  document.title = "會員中心｜SOBBLEKING";
+  const path = window.location.pathname.replace(/\/$/, "");
   const logo = document.querySelector("header .logo");
-  if(logo) logo.href = "/";
   const nav = document.querySelector("header nav");
-  if(nav) nav.innerHTML = '<a href="/">返回官網</a>';
+  if(path === "/member"){
+    document.body.classList.add("member-page-mode");
+    document.title = "會員中心｜SOBBLEKING";
+    if(logo) logo.href = "/";
+    if(nav) nav.innerHTML = '<a href="/">返回官網</a>';
+  }else if(path === "/faq"){
+    document.body.classList.add("faq-page-mode");
+    document.title = "常見問題｜SOBBLEKING";
+    if(logo) logo.href = "/";
+    if(nav) nav.innerHTML = '<a href="/">返回官網</a><a href="/member">會員中心</a>';
+  }
+})();
+(function(){
+  const input=document.getElementById("faq-search");
+  const groups=[...document.querySelectorAll(".faq-group")];
+  if(!input||!groups.length)return;
+  let activeCategory="全部問題";
+  const buttons=[...document.querySelectorAll("[data-faq-category]")];
+  function updateFaq(){
+    const term=input.value.trim().toLocaleLowerCase();
+    let visible=0;
+    groups.forEach(group=>{
+      const category=group.dataset.faqGroup;
+      let groupVisible=0;
+      group.querySelectorAll(".faq-item").forEach(item=>{
+        const matchesCategory=activeCategory==="全部問題"||activeCategory===category;
+        const matchesText=!term||item.dataset.faqSearch.toLocaleLowerCase().includes(term);
+        const show=matchesCategory&&matchesText;
+        item.hidden=!show;
+        if(!show)item.open=false;
+        if(show){groupVisible++;visible++;}
+      });
+      group.hidden=groupVisible===0;
+    });
+    document.getElementById("faq-empty").hidden=visible!==0;
+    document.getElementById("faq-results-count").textContent=(term||activeCategory!=="全部問題")?"找到 "+visible+" 個相關問題":"共 "+visible+" 個常見問題";
+  }
+  buttons.forEach(button=>button.addEventListener("click",()=>{
+    activeCategory=button.dataset.faqCategory;
+    buttons.forEach(item=>item.classList.toggle("active",item===button));
+    updateFaq();
+  }));
+  input.addEventListener("input",updateFaq);
+  updateFaq();
 })();
 </script>
 </body>
