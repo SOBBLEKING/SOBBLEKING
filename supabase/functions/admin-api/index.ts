@@ -347,36 +347,69 @@ Deno.serve(async (req) => {
       const { error: auditError } = await db.from("sk_admin_audit_logs").insert({ admin_email: email, action: "update_order_field", target_type: "order", target_id: orderId, details: { order_number: order.order_number, field, previous_value: order[field], new_value: value, ...(field === "order_status" && value === "cancelled" ? { reason: cancellationReason } : {}) } });
       if (auditError) console.error("Order status audit log failed:", auditError.message);
 
-      // Notify once when an order first enters a customer-visible terminal state.
+      // Notify the customer whenever an order status changes, not only when it is completed.
       let customerNotification: Record<string, unknown> | null = null;
-      if (field === "order_status" && order.order_status !== value && (value === "completed" || value === "cancelled")) {
+      const orderStatusChanged = field === "order_status" && order.order_status !== value;
+      const refundStatusChanged = field === "payment_status" && order.payment_status !== value && value === "refunded";
+      if (orderStatusChanged || refundStatusChanged) {
         try {
-          const [{ data: fullOrder }, { data: items }] = await Promise.all([
+          const [{ data: fullOrder, error: fullOrderError }, { data: items, error: itemsError }] = await Promise.all([
             db.from("sk_orders").select("id,order_number,customer_id").eq("id", orderId).maybeSingle(),
             db.from("sk_order_items").select("product_name,quantity").eq("order_id", orderId),
           ]);
-          const { data: customer } = fullOrder?.customer_id
+          if (fullOrderError) throw fullOrderError;
+          if (itemsError) throw itemsError;
+          const { data: customer, error: customerError } = fullOrder?.customer_id
             ? await db.from("customers").select("line_user_id").eq("id", fullOrder.customer_id).maybeSingle()
-            : { data: null };
+            : { data: null, error: null };
+          if (customerError) throw customerError;
           const itemLines = (items || []).map((item: any) => "・" + String(item.product_name || "商品") + " × " + Number(item.quantity || 1));
           const orderNumber = String(fullOrder?.order_number || order.order_number);
           const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
-          const message = value === "completed"
-            ? [
-                "💧 SOBBLEKING｜訂單已完成", "",
-                "您的商品已成功交付！", "",
-                "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
-                "訂單狀態｜已完成", "", "祝您遊戲愉快！✨", "",
-                "SOBBLEKING｜淚眼蜥王國",
-              ].join("\n")
-            : [
-                "💧 SOBBLEKING｜訂單處理異常", "",
-                "很抱歉，您的訂單目前無法完成。", "",
-                "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
-                "訂單狀態｜處理失敗", "處理原因｜" + (reason || "本次訂單未能完成，請聯繫官方客服。"),
-                "", "若有疑問，歡迎聯繫 SOBBLEKING 官方客服。", "",
-                "SOBBLEKING｜淚眼蜥王國",
-              ].join("\n");
+          let message: string;
+          if (refundStatusChanged) {
+            message = [
+              "💧 SOBBLEKING｜訂單退款完成", "",
+              "您的訂單已完成退款處理。", "",
+              "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
+              "付款狀態｜已退款", "", "如有疑問，歡迎聯繫官方客服。", "",
+              "SOBBLEKING｜淚眼蜥王國",
+            ].join("\n");
+          } else if (value === "pending") {
+            message = [
+              "💧 SOBBLEKING｜訂單等待確認", "",
+              "我們已收到您的訂單，目前正在安排處理。", "",
+              "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
+              "訂單狀態｜待確認", "",
+              "請稍候，完成確認後將另行通知您。", "感謝您耐心等候，如有疑問請留言📩", "",
+              "SOBBLEKING｜淚眼蜥王國",
+            ].join("\n");
+          } else if (value === "processing") {
+            message = [
+              "💧 SOBBLEKING｜訂單處理中", "",
+              "您的訂單已確認，目前正在安排商品交付。", "",
+              "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
+              "訂單狀態｜處理中", "", "完成交付後將另行通知您，感謝您的耐心等候。", "",
+              "SOBBLEKING｜淚眼蜥王國",
+            ].join("\n");
+          } else if (value === "completed") {
+            message = [
+              "💧 SOBBLEKING｜訂單已完成", "",
+              "您的商品已成功交付！", "",
+              "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
+              "訂單狀態｜已完成", "", "祝您遊戲愉快！✨", "",
+              "SOBBLEKING｜淚眼蜥王國",
+            ].join("\n");
+          } else {
+            message = [
+              "💧 SOBBLEKING｜訂單處理異常", "",
+              "很抱歉，您的訂單目前無法完成。", "",
+              "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
+              "訂單狀態｜處理失敗", "處理原因｜" + (reason || "本次訂單未能完成，請聯繫官方客服。"),
+              "", "若有疑問，歡迎聯繫 SOBBLEKING 官方客服。", "",
+              "SOBBLEKING｜淚眼蜥王國",
+            ].join("\n");
+          }
           customerNotification = await sendCustomerLinePush(customer?.line_user_id, message);
         } catch (notifyError) {
           console.error("Customer order status LINE notification error:", notifyError);
@@ -394,7 +427,33 @@ Deno.serve(async (req) => {
         p_order_id: orderId, p_received_amount: receivedAmount, p_admin_email: email,
       });
       if (error) return reply({ success: false, error: error.message || "order_payment_confirmation_failed" }, 409);
-      return reply({ success: true, data });
+      let customerNotification: Record<string, unknown> | null = null;
+      try {
+        const { data: confirmedOrder, error: confirmedOrderError } = await db.from("sk_orders")
+          .select("id,order_number,customer_id,order_status").eq("id", orderId).maybeSingle();
+        if (confirmedOrderError) throw confirmedOrderError;
+        if (!confirmedOrder) throw new Error("confirmed_order_not_found");
+        const [{ data: items, error: itemsError }, { data: customer, error: customerError }] = await Promise.all([
+          db.from("sk_order_items").select("product_name,quantity").eq("order_id", orderId),
+          db.from("customers").select("line_user_id").eq("id", confirmedOrder.customer_id).maybeSingle(),
+        ]);
+        if (itemsError) throw itemsError;
+        if (customerError) throw customerError;
+        const itemLines = (items || []).map((item: any) => "・" + String(item.product_name || "商品") + " × " + Number(item.quantity || 1));
+        const message = [
+          "💧 SOBBLEKING｜付款確認成功", "",
+          "我們已確認收到您的款項，現在開始安排商品交付。", "",
+          "【訂單資訊】", "訂單編號｜" + String(confirmedOrder.order_number),
+          ...itemLines, "訂單狀態｜處理中", "",
+          "完成交付後將另行通知您，感謝您的耐心等候。", "",
+          "SOBBLEKING｜淚眼蜥王國",
+        ].join("\n");
+        customerNotification = await sendCustomerLinePush(customer?.line_user_id, message);
+      } catch (notifyError) {
+        console.error("Customer payment-confirmed LINE notification error:", notifyError);
+        customerNotification = { sent: false, error: "notification_failed" };
+      }
+      return reply({ success: true, data, customer_notification: customerNotification });
     }
 
     if (action === "revenue_history") {
