@@ -356,6 +356,7 @@ async function openOrderDetail(orderId){
   const base=[
    ["訂單編號",o.order_number,true],["會員編號",o.customer_code||o.member_code||"尚未建立",true],
    ["訂單金額","NT$"+Number(o.total_amount||0).toLocaleString("zh-TW")],
+   ["遊戲登入方式",o.login_method||"尚未選擇"],["活動處理費","NT$"+Number(o.login_surcharge_amount||0).toLocaleString("zh-TW")],
    ["付款方式",o.payment_method],["付款狀態",o.payment_status],["訂單狀態",o.order_status],
    ["建立時間",fmt(o.created_at)],["付款確認時間",fmt(o.paid_at)]
   ];
