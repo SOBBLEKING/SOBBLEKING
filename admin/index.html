@@ -295,8 +295,14 @@ $("panelMessage").style.display="block";$("panelMessage").textContent="正在讀
  const orderId=select.dataset.orderId,field=select.dataset.orderField,value=select.value;
  if(field==="payment_status"&&value==="paid"&&!confirm("請確認已實際收到此筆訂單的全額款項，再將付款狀態改為「已付款」。確定繼續？")){await loadModule(currentAction,currentSearch);return;}
  if(field==="payment_status"&&value==="refunded"&&!confirm("請確認已完成退款，再將付款狀態改為「已退款」。確定繼續？")){await loadModule(currentAction,currentSearch);return;}
+ let reason="";
+ if(field==="order_status"&&value==="cancelled"){
+  reason=prompt("請輸入訂單失敗／取消原因（必填，將通知會員）：")||"";
+  if(!reason.trim()){alert("請填寫處理原因。");await loadModule(currentAction,currentSearch);return;}
+  if(!confirm("確定將此訂單標記為失敗並通知會員？")){await loadModule(currentAction,currentSearch);return;}
+ }
  select.disabled=true;
- try{await adminRequest("update_order_field","",{order_id:orderId,field,value});await loadModule(currentAction,currentSearch);await loadOverview();}
+ try{await adminRequest("update_order_field","",{order_id:orderId,field,value,...(reason?{reason:reason.trim()}: {})});await loadModule(currentAction,currentSearch);await loadOverview();}
  catch(error){alert("訂單狀態更新失敗："+error.message);await loadModule(currentAction,currentSearch);}
 }));
 if(action==="orders") document.querySelectorAll(".order-link[data-order-id]").forEach(btn=>btn.addEventListener("click",()=>openOrderDetail(btn.dataset.orderId)));
