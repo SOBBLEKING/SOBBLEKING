@@ -281,8 +281,42 @@ Deno.serve(async (req) => {
         admin_email: email, action: "cancel_order", target_type: "order", target_id: orderId,
         details: { order_number: order.order_number, reason, previous_status: "pending", order_status: "cancelled" },
       });
-      if (auditError) throw auditError;
-      return reply({ success: true, data: updated });
+      if (auditError) console.error("Order cancellation audit log failed:", auditError.message);
+
+      // The admin detail-page cancellation uses this action (not update_order_field).
+      // Notify only after the order has been successfully marked cancelled.
+      let customerNotification: Record<string, unknown> | null = null;
+      try {
+        const [{ data: fullOrder, error: fullOrderError }, { data: items, error: itemsError }] = await Promise.all([
+          db.from("sk_orders").select("id,order_number,customer_id").eq("id", orderId).maybeSingle(),
+          db.from("sk_order_items").select("product_name,quantity").eq("order_id", orderId),
+        ]);
+        if (fullOrderError) throw fullOrderError;
+        if (itemsError) throw itemsError;
+        const { data: customer, error: customerError } = fullOrder?.customer_id
+          ? await db.from("customers").select("line_user_id").eq("id", fullOrder.customer_id).maybeSingle()
+          : { data: null, error: null };
+        if (customerError) throw customerError;
+        const itemLines = (items || []).map((item: any) => "・" + String(item.product_name || "商品") + " × " + Number(item.quantity || 1));
+        const message = [
+          "💧 SOBBLEKING｜訂單處理異常", "",
+          "很抱歉，您的訂單目前無法完成。", "",
+          "【訂單資訊】",
+          "訂單編號｜" + String(fullOrder?.order_number || order.order_number),
+          ...itemLines,
+          "訂單狀態｜處理失敗",
+          "處理原因｜" + reason,
+          "",
+          "若有疑問，歡迎聯繫 SOBBLEKING 官方客服。",
+          "",
+          "SOBBLEKING｜淚眼蜥王國",
+        ].join("\\n");
+        customerNotification = await sendCustomerLinePush(customer?.line_user_id, message);
+      } catch (notifyError) {
+        console.error("Customer cancelled-order LINE notification error:", notifyError);
+        customerNotification = { sent: false, error: "notification_failed" };
+      }
+      return reply({ success: true, data: updated, customer_notification: customerNotification });
     }
 
     if (action === "update_order_field") {
@@ -464,7 +498,7 @@ Deno.serve(async (req) => {
       const message = typeof body.message === "string" ? body.message.trim().slice(0, 5000) : "";
       if (!memberId || !message) return reply({ success: false, error: "member_id_and_message_required" }, 400);
       const { data: member, error: memberError } = await db.from("customers")
-        .select("id,name,display_name,line_display_name,customer_name,line_user_id")
+        .select("id,display_name,line_user_id,member_code")
         .eq("id", memberId).maybeSingle();
       if (memberError) throw memberError;
       if (!member) return reply({ success: false, error: "member_not_found" }, 404);
