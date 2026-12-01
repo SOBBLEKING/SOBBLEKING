@@ -26,8 +26,9 @@ Deno.serve(async (req) => {
 
     const body = await req.json();
     const accessToken = typeof body.access_token === "string" ? body.access_token : "";
+    const action = typeof body.action === "string" ? body.action : "lookup_order";
     const orderNumber = typeof body.order_number === "string" ? body.order_number.trim().slice(0, 60) : "";
-    if (!accessToken || !orderNumber) {
+    if (!accessToken || (action !== "list_orders" && !orderNumber)) {
       return respond({ success: false, error: "missing_access_token_or_order_number" }, 400);
     }
 
@@ -55,10 +56,48 @@ Deno.serve(async (req) => {
     if (customerError) throw customerError;
     if (!customer?.id) return respond({ success: false, error: "member_record_not_found" }, 404);
 
+    if (action === "list_orders") {
+      // Only return orders belonging to the LINE member verified above.
+      const { data: orders, error: ordersError } = await admin
+        .from("sk_orders")
+        .select("id,order_number,total_amount,payment_status,order_status,payment_method,created_at,paid_at,wallet_amount_used,external_due")
+        .eq("customer_id", customer.id)
+        .order("created_at", { ascending: false })
+        .limit(1000);
+      if (ordersError) throw ordersError;
+      const orderRows = orders ?? [];
+      const orderIds = orderRows.map((row: any) => row.id);
+      let items: any[] = [];
+      if (orderIds.length) {
+        const { data, error: itemsError } = await admin
+          .from("sk_order_items")
+          .select("order_id,product_name,unit_price,quantity,subtotal")
+          .in("order_id", orderIds);
+        if (itemsError) throw itemsError;
+        items = data ?? [];
+      }
+      const itemsByOrder = new Map<string, any[]>();
+      for (const item of items) {
+        const list = itemsByOrder.get(item.order_id) ?? [];
+        list.push({
+          product_name: item.product_name,
+          unit_price: item.unit_price,
+          quantity: item.quantity,
+          subtotal: item.subtotal,
+        });
+        itemsByOrder.set(item.order_id, list);
+      }
+      const safeOrders = orderRows.map(({ id, ...row }: any) => ({
+        ...row,
+        items: itemsByOrder.get(id) ?? [],
+      }));
+      return respond({ success: true, orders: safeOrders, count: safeOrders.length });
+    }
+
     // Match both the order number and verified LINE member. Do not disclose whether another member's order exists.
     const { data: order, error: orderError } = await admin
       .from("sk_orders")
-      .select("id,order_number,total_amount,payment_status,order_status,payment_method,created_at,paid_at,wallet_amount_used,external_due")
+      .select("id,order_number,total_amount,payment_status,payment_method,order_status,created_at,paid_at,wallet_amount_used,external_due")
       .eq("order_number", orderNumber)
       .eq("customer_id", customer.id)
       .maybeSingle();
