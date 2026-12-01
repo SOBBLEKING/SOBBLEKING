@@ -545,6 +545,9 @@ async function openTopupDetail(requestId){
   }
   if(t.admin_note)html+="<p class=\"order-detail-note\" style=\"margin:10px 0 0\">管理員備註："+esc(t.admin_note)+"</p>";
   html+="</div></div>";
+  html+="<div class=\"order-detail-section\"><h3>會員錢包入帳明細</h3><div class=\"order-detail-grid\">"+
+   [["申請儲值金額",money(t.amount)],["實際收到款項",t.received_amount==null?"尚未確認":money(t.received_amount)],["超額入帳",money(t.excess_amount)],["目前錢包餘額",money(data.wallet_balance)]]
+   .map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1])+"</strong></div>").join("")+"</div></div>";
   html+="<div class=\"order-detail-section\"><h3>付款確認</h3><div class=\"order-detail-field\">";
   if(t.status==="pending"){
    html+="<p style=\"margin:0 0 10px;color:#8a6730\">請輸入實際收到的款項。實收金額不可低於申請金額。</p><label style=\"display:block;font-size:12px;font-weight:700;margin:0 0 8px\">實際收到款項（NT$）<input id=\"topupReceivedAmount\" type=\"number\" min=\"0\" step=\"1\" inputmode=\"numeric\" value=\""+Number(t.amount||0)+"\" style=\"display:block;width:100%;height:46px;margin-top:7px;padding:0 12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;font-size:16px\"></label><button type=\"button\" class=\"primary\" id=\"confirmTopupBtn\" style=\"width:auto;padding:0 20px;margin:0 8px 0 0\">確認收款並入帳</button><button type=\"button\" class=\"logout\" id=\"rejectTopupBtn\">拒絕申請</button>";
@@ -552,9 +555,6 @@ async function openTopupDetail(requestId){
    html+="<strong>"+(t.received_amount==null?"尚未確認實際收款":"實際收到："+money(t.received_amount))+"</strong>";
   }
   html+="</div></div>";
-  html+="<div class=\"order-detail-section\"><h3>會員錢包入帳明細</h3><div class=\"order-detail-grid\">"+
-   [["申請儲值金額",money(t.amount)],["實際收到款項",t.received_amount==null?"尚未確認":money(t.received_amount)],["超額入帳",money(t.excess_amount)],["目前錢包餘額",money(data.wallet_balance)]]
-   .map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1])+"</strong></div>").join("")+"</div></div>";
   content.innerHTML=html;
   content.querySelectorAll(".copy-value-button[data-copy-value]").forEach(btn=>btn.addEventListener("click",()=>copyAdminValue(btn,btn.dataset.copyValue)));
   const confirmBtn=$("confirmTopupBtn");
