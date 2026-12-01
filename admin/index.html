@@ -220,7 +220,8 @@ async function loadSiteOrderSettings(){
   btn.textContent=open?"暫停接單":"恢復接單";
   btn.dataset.next=open?"pause":"resume";
   msg.textContent=open?"目前前台可以正常建立新訂單。":"目前已阻擋所有新訂單，商品仍可正常瀏覽。";
- }catch(e){status.textContent="讀取失敗";btn.textContent="重新讀取";msg.textContent="接單設定讀取失敗："+e.message;}
+  btn.disabled=false;
+ }catch(e){status.textContent="讀取失敗";btn.textContent="重新讀取";btn.disabled=false;msg.textContent="接單設定讀取失敗："+e.message;}
 }
 $("siteOrderToggleBtn").addEventListener("click",async()=>{
  const btn=$("siteOrderToggleBtn"),next=btn.dataset.next;
