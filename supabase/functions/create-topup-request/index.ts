@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
           (existing.payment_bank || "") !== (paymentMethod === "無卡存款" ? paymentBank : "")) {
         return respond({ success: false, error: "request_id_conflict" }, 409);
       }
-      const displayRequestId = "SKT" + String(existing.id || "").replace(/-/g, "").slice(0, 8).toUpperCase();
+      const displayRequestId = "SKT-" + String(existing.id || "").replace(/-/g, "").slice(0, 8).toUpperCase();
       return respond({
         success: true, request_id: existing.id, display_request_id: displayRequestId,
         amount: existing.amount, status: existing.status, reused: true,
@@ -133,7 +133,7 @@ Deno.serve(async (req) => {
     if (insertError) throw insertError;
 
     // Use one customer-facing request code everywhere; retain the UUID in the database.
-    const displayRequestId = "SKT" + String(inserted.id || "").replace(/-/g, "").slice(0, 8).toUpperCase();
+    const displayRequestId = "SKT-" + String(inserted.id || "").replace(/-/g, "").slice(0, 8).toUpperCase();
 
     // Notify the customer once after a new pending top-up request is committed.
     // Idempotent replays return above and never send duplicate notices.
@@ -144,7 +144,7 @@ Deno.serve(async (req) => {
         "💧 SOBBLEKING｜儲值申請已收到", "",
         "您的儲值申請已成功送出，目前等待款項確認。", "",
         "【儲值資訊】",
-        "申請編號｜SKT-" + String(inserted.id || "").replace(/-/g, "").slice(0, 8).toUpperCase(),
+        "申請編號｜" + displayRequestId,
         "申請金額｜NT$ " + Number(inserted.amount || 0).toLocaleString("zh-TW"),
         "申請狀態｜待確認", "",
         "款項確認完成後，將為您安排錢包入帳。", "",
