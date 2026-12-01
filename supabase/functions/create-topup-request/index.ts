@@ -13,6 +13,12 @@ function respond(body: Record<string, unknown>, status = 200) {
   });
 }
 
+function formatCustomerNotification(message: string) {
+  return String(message || "")
+    .replace(/\\n/g, "\n")
+    .replace(/\n(?=(?:訂單編號|訂購商品|訂單狀態|付款狀態|申請編號|會員編號|申請金額|本次入帳|目前餘額|儲值狀態|退款金額|處理原因|拒絕原因|付款方式|存款銀行)｜)/g, "\n\n");
+}
+
 const allowedBanks = ["國泰世華（013）", "台新銀行（812）", "郵局（700）", "中國信託（822）"];
 const allowedMethods = ["無卡存款", "銀行匯款", "LINE Pay"];
 
@@ -155,7 +161,7 @@ Deno.serve(async (req) => {
         const lineResponse = await fetch("https://api.line.me/v2/bot/message/push", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Authorization": "Bearer " + customerLineToken },
-          body: JSON.stringify({ to: customer.line_user_id, messages: [{ type: "text", text: message }] }),
+          body: JSON.stringify({ to: customer.line_user_id, messages: [{ type: "text", text: formatCustomerNotification(message) }] }),
         });
         if (lineResponse.ok) customerNotification = { sent: true };
         else {
