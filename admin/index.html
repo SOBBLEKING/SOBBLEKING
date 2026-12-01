@@ -72,12 +72,12 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
     <div class="dash-head"><div><h1>管理總覽</h1><p id="adminEmail"></p></div><button class="logout" id="logoutBtn">登出</button></div>
 <section class="data-panel" id="quickSearchPanel" style="margin-top:0;margin-bottom:18px;border:2px solid #79acd1;background:#fff">
       <article style="margin:0 0 18px;padding:0;background:transparent;border:0;box-shadow:none">
-        <div class="panel-head"><div><h2 style="font-size:20px">🔎 快速查詢訂單</h2><p>輸入完整或部分訂單編號</p></div></div>
+        <div class="panel-head"><div><h2 style="font-size:20px">🔎 快速查詢訂單</h2><p>可搜尋訂單編號、會員名稱或會員編號</p></div></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="orderSearchInput" type="search" placeholder="例如：SK202611..." style="flex:1;min-width:0;height:48px;font-size:16px;border:1px solid var(--line);border-radius:11px;padding:0 12px;color:var(--ink)"><button class="primary" id="orderSearchBtn" type="button" style="width:auto;min-width:112px;padding:0 20px;margin:0;height:48px">查詢訂單</button></div>
       </article>
       <article style="margin:0 0 18px;padding:0;background:transparent;border:0;box-shadow:none">
-        <div class="panel-head"><div><h2 style="font-size:20px">💳 快速查詢儲值申請</h2><p>輸入完整儲值申請編號（含連字號）</p></div></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="topupSearchInput" type="search" maxlength="36" placeholder="輸入完整儲值申請編號" style="flex:1;min-width:0;height:48px;font-size:14px;border:1px solid var(--line);border-radius:11px;padding:0 12px;color:var(--ink)"><button class="primary" id="topupSearchBtn" type="button" style="width:auto;min-width:112px;padding:0 20px;margin:0;height:48px">查詢儲值</button></div>
+        <div class="panel-head"><div><h2 style="font-size:20px">💳 快速查詢儲值申請</h2><p>可搜尋儲值申請編號、會員名稱或會員編號</p></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="topupSearchInput" type="search" maxlength="100" placeholder="輸入申請編號、會員名稱或會員編號" style="flex:1;min-width:0;height:48px;font-size:14px;border:1px solid var(--line);border-radius:11px;padding:0 12px;color:var(--ink)"><button class="primary" id="topupSearchBtn" type="button" style="width:auto;min-width:112px;padding:0 20px;margin:0;height:48px">查詢儲值</button></div>
       </article>
       <article style="margin:0;padding:0;background:transparent;border:0;box-shadow:none">
         <div class="panel-head"><div><h2 style="font-size:20px">👤 快速查詢會員</h2><p>可搜尋會員名稱、LINE User ID 或會員編號</p></div></div>
@@ -195,9 +195,9 @@ function resetAdminIdleTimer(){
 ["pointerdown","keydown","touchstart","scroll","click"].forEach(type=>window.addEventListener(type,resetAdminIdleTimer,{passive:true}));
 const labels={orders:"訂單管理",revenue:"已收款營業額報表",topups:"儲值管理",topup_campaigns:"儲值活動",members:"會員管理",wallet_transactions:"錢包交易紀錄",audit_logs:"管理員操作紀錄",products:"商品管理"};
 const columns={
- orders:[["order_number","訂單編號"],["total_amount","金額"],["wallet_amount_used","會員卡折抵"],["external_due","尚需付款"],["payment_method","付款方式"],["payment_status","付款狀態"],["order_status","訂單狀態"],["created_at","建立時間"]],
+ orders:[["order_number","訂單編號"],["member_name","會員名稱"],["member_code","會員編號"],["total_amount","金額"],["wallet_amount_used","會員卡折抵"],["external_due","尚需付款"],["payment_method","付款方式"],["payment_status","付款狀態"],["order_status","訂單狀態"],["created_at","建立時間"]],
  revenue:[["order_number","訂單編號"],["total_amount","訂單金額"],["payment_method","付款方式"],["payment_status","付款狀態"],["paid_at","付款時間"]],
- topups:[["id","申請編號"],["member_code","會員編號"],["amount","申請金額"],["payment_method","付款方式"],["payment_bank","銀行"],["status","狀態"],["created_at","申請時間"]],
+ topups:[["id","申請編號"],["member_name","會員名稱"],["member_code","會員編號"],["amount","申請金額"],["payment_method","付款方式"],["payment_bank","銀行"],["status","狀態"],["created_at","申請時間"]],
  topup_campaigns:[["name","活動名稱"],["min_amount","最低儲值"],["bonus_amount","贈送金額"],["starts_at","開始時間"],["ends_at","結束時間"],["is_active","啟用狀態"],["id","操作"]],
  members:[["member_code","會員編號"],["name","會員名稱"],["line_user_id","LINE User ID"],["wallet_balance","目前餘額"],["created_at","加入時間"],["wallet_action","餘額調整"]],
  wallet_transactions:[["transaction_type","類型"],["amount","金額"],["balance_before","異動前"],["balance_after","異動後"],["description","說明"],["created_at","時間"]],
@@ -354,7 +354,7 @@ async function openOrderDetail(orderId){
   const o=data.order||{},g=data.credentials;
   const items=(data.items||[]).map(item=>esc(item.product_name)+" × "+esc(item.quantity)+"（NT$"+Number(item.subtotal||0).toLocaleString("zh-TW")+"）").join("<br>")||"—";
   const base=[
-   ["訂單編號",o.order_number,true],["會員編號",o.customer_code||o.member_code||"尚未建立",true],
+   ["訂單編號",o.order_number,true],["會員名稱",o.member_name||"未命名會員"],["會員編號",o.member_code||o.customer_code||"尚未建立",true],
    ["訂單金額","NT$"+Number(o.total_amount||0).toLocaleString("zh-TW")],
    ["遊戲登入方式",o.login_method||"尚未選擇"],["活動處理費","NT$"+Number(o.login_surcharge_amount||0).toLocaleString("zh-TW")],
    ["付款方式",o.payment_method],["付款狀態",o.payment_status],["訂單狀態",o.order_status],
@@ -494,33 +494,51 @@ async function openTopupDetail(requestId){
   const data=await adminRequest("topup_detail","",{request_id:requestId});
   const t=data.topup||{};
   const statusMap={pending:"待確認",confirmed:"已入帳",rejected:"已拒絕",cancelled:"已取消"};
-  let html="<div class=\"order-detail-grid\">"+
-   [["申請編號",t.display_request_id||formatTopupRequestCode(t.id),true],["會員編號",t.customer_id],["申請金額","NT$"+Number(t.amount||0).toLocaleString("zh-TW")],
-    ["付款方式",t.payment_method],["存款銀行",t.payment_bank],["申請時間",fmt(t.created_at)],
-    ["目前狀態",statusMap[t.status]||t.status],["目前錢包餘額","NT$"+Number(data.wallet_balance||0).toLocaleString("zh-TW")],
-    ["實際收款",t.received_amount==null?"尚未確認":"NT$"+Number(t.received_amount).toLocaleString("zh-TW")],
-    ["超額入帳", "NT$"+Number(t.excess_amount||0).toLocaleString("zh-TW")],
-    ["確認時間",fmt(t.confirmed_at)],["管理員備註",t.admin_note||"—"]]
-    .map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1])+"</strong>"+(x[2]?" <button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(x[1])+"\" aria-label=\"複製申請編號\">複製</button>":"")+"</div>").join("")+"</div>";
+  const money=value=>"NT$ "+Number(value||0).toLocaleString("zh-TW");
+  const base=[
+   ["儲值申請編號",t.display_request_id||formatTopupRequestCode(t.id),true],
+   ["會員名稱",t.member_name||"未命名會員"],
+   ["會員編號",t.member_code||"尚未建立",true],
+   ["申請金額",money(t.amount)],
+   ["付款方式",t.payment_method||"—"],
+   ["存款銀行",t.payment_bank||"—"],
+   ["申請狀態",statusMap[t.status]||t.status||"—"],
+   ["申請時間",fmt(t.created_at)],
+   ["確認時間",fmt(t.confirmed_at)]
+  ];
+  let html="<div class=\"order-detail-grid\">"+base.map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1]||"—")+"</strong>"+(x[2]?" <button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(x[1]||"")+"\" title=\"複製\" aria-label=\"複製\">複製</button>":"")+"</div>").join("")+"</div>";
+  html+="<div class=\"order-detail-section\"><h3>儲值申請管理</h3><div class=\"order-detail-field\">";
   if(t.status==="pending"){
-   html+="<div class=\"order-detail-section\"><h3>確認收款</h3><p>請先核對實際入帳紀錄。無卡存款可將超額款項一併存入錢包；銀行匯款及 LINE Pay 的超額款項不會自動入帳。</p>"+
-    "<label class=\"order-detail-field\"><small>實際收到金額（NT$）</small><input id=\"topupReceivedAmount\" type=\"number\" min=\"0\" step=\"1\" value=\""+Number(t.amount||0)+"\" style=\"width:100%;padding:12px;border:1px solid #dceaf5;border-radius:10px;margin-top:8px\"></label>"+
-    "<button type=\"button\" class=\"primary\" id=\"confirmTopupBtn\" style=\"width:auto;padding:0 20px;margin:12px 0 0\">確認收款並入帳</button> "+
-    "<button type=\"button\" class=\"logout\" id=\"rejectTopupBtn\">拒絕申請</button></div>";
+   html+="<p style=\"margin:0 0 12px;color:#8a6730\">請先核對實際入帳紀錄，再確認收款或拒絕申請。確認後才會更新會員錢包。</p>";
+  }else if(t.status==="confirmed"){
+   html+="<strong style=\"color:#28764d\">✓ 此申請已完成入帳。</strong>";
+  }else{
+   html+="<strong>"+esc(statusMap[t.status]||t.status||"申請已結束")+"</strong>";
   }
+  if(t.admin_note)html+="<p class=\"order-detail-note\" style=\"margin:10px 0 0\">管理員備註："+esc(t.admin_note)+"</p>";
+  html+="</div></div>";
+  html+="<div class=\"order-detail-section\"><h3>付款確認</h3><div class=\"order-detail-field\">";
+  if(t.status==="pending"){
+   html+="<p style=\"margin:0 0 10px;color:#8a6730\">請輸入實際收到的款項。實收金額不可低於申請金額。</p><label style=\"display:block;font-size:12px;font-weight:700;margin:0 0 8px\">實際收到款項（NT$）<input id=\"topupReceivedAmount\" type=\"number\" min=\"0\" step=\"1\" inputmode=\"numeric\" value=\""+Number(t.amount||0)+"\" style=\"display:block;width:100%;height:46px;margin-top:7px;padding:0 12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;font-size:16px\"></label><button type=\"button\" class=\"primary\" id=\"confirmTopupBtn\" style=\"width:auto;padding:0 20px;margin:0 8px 0 0\">確認收款並入帳</button><button type=\"button\" class=\"logout\" id=\"rejectTopupBtn\">拒絕申請</button>";
+  }else{
+   html+="<strong>"+(t.received_amount==null?"尚未確認實際收款":"實際收到："+money(t.received_amount))+"</strong>";
+  }
+  html+="</div></div>";
+  html+="<div class=\"order-detail-section\"><h3>會員錢包入帳明細</h3><div class=\"order-detail-grid\">"+
+   [["申請儲值金額",money(t.amount)],["實際收到款項",t.received_amount==null?"尚未確認":money(t.received_amount)],["超額入帳",money(t.excess_amount)],["目前錢包餘額",money(data.wallet_balance)]]
+   .map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1])+"</strong></div>").join("")+"</div></div>";
   content.innerHTML=html;
   content.querySelectorAll(".copy-value-button[data-copy-value]").forEach(btn=>btn.addEventListener("click",()=>copyAdminValue(btn,btn.dataset.copyValue)));
-
   const confirmBtn=$("confirmTopupBtn");
   if(confirmBtn)confirmBtn.addEventListener("click",async()=>{
    const received=Number($("topupReceivedAmount").value);
    if(!Number.isSafeInteger(received)||received<Number(t.amount))return alert("實收金額不可低於申請金額，請重新確認。");
-   if(!confirm("確認已在實際收款帳戶收到 NT$"+received.toLocaleString("zh-TW")+"？確認後系統會自動入帳，且無法重複確認。"))return;
+   if(!confirm("確認已在實際收款帳戶收到 NT$ "+received.toLocaleString("zh-TW")+"？確認後系統會自動入帳，且無法重複確認。"))return;
    confirmBtn.disabled=true;confirmBtn.textContent="正在入帳…";
    try{
     const result=await adminRequest("confirm_wallet_topup","",{request_id:requestId,received_amount:received});
     alert("儲值已入帳！\n本金及超額：NT$"+Number(result.wallet_credit-(result.bonus_amount||0)).toLocaleString("zh-TW")+"\n活動贈送：NT$"+Number(result.bonus_amount||0).toLocaleString("zh-TW")+"\n目前餘額：NT$"+Number(result.balance_after).toLocaleString("zh-TW"));
-    await loadOverview();await loadModule("topups");await openTopupDetail(requestId);
+    await loadOverview();await loadModule("topups",currentSearch);await openTopupDetail(requestId);
    }catch(error){alert("儲值入帳失敗："+error.message);confirmBtn.disabled=false;confirmBtn.textContent="確認收款並入帳";}
   });
   const rejectBtn=$("rejectTopupBtn");
@@ -529,7 +547,7 @@ async function openTopupDetail(requestId){
    if(!reason||!reason.trim())return;
    if(!confirm("確定拒絕這筆儲值申請？拒絕後不會增加會員餘額。"))return;
    rejectBtn.disabled=true;
-   try{await adminRequest("reject_wallet_topup","",{request_id:requestId,reason:reason.trim()});alert("已拒絕申請，會員錢包餘額不變。");await loadOverview();await loadModule("topups");await openTopupDetail(requestId);}
+   try{await adminRequest("reject_wallet_topup","",{request_id:requestId,reason:reason.trim()});alert("已拒絕申請，會員錢包餘額不變。");await loadOverview();await loadModule("topups",currentSearch);await openTopupDetail(requestId);}
    catch(error){alert("拒絕失敗："+error.message);rejectBtn.disabled=false;}
   });
  }catch(error){content.innerHTML="<div class=\"order-detail-field\">讀取儲值申請失敗："+esc(error.message)+"</div>";}
@@ -573,7 +591,7 @@ $("orderDetailModal").addEventListener("click",event=>{if(event.target===$("orde
 
 document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("click",()=>loadModule(b.dataset.action)));
 async function runSearch(action,inputId){const q=$(inputId).value.trim();if(!q){$(inputId).focus();return}await loadModule(action,q);document.querySelector(".data-panel:last-of-type")?.scrollIntoView({behavior:"smooth",block:"start"});}
-async function runTopupSearch(){const q=$("topupSearchInput").value.trim().toUpperCase();if(!/^SKT[0-9A-F]{8}$/.test(q)&&!/^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/.test(q)){alert("請輸入 SKT 開頭的 11 碼申請編號。");$("topupSearchInput").focus();return;}await loadModule("topups",q);document.querySelector(".data-panel:last-of-type")?.scrollIntoView({behavior:"smooth",block:"start"});}
+async function runTopupSearch(){const q=$("topupSearchInput").value.trim();if(!q){$("topupSearchInput").focus();return;}await loadModule("topups",q);document.querySelector(".data-panel:last-of-type")?.scrollIntoView({behavior:"smooth",block:"start"});}
 $("orderSearchBtn").addEventListener("click",()=>runSearch("orders","orderSearchInput"));
 $("topupSearchBtn").addEventListener("click",runTopupSearch);
 $("memberSearchBtn").addEventListener("click",()=>runSearch("members","memberSearchInput"));
