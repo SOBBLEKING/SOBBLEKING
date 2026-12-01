@@ -2797,7 +2797,7 @@ document.querySelectorAll(".payment-modal,.checkout-flow-modal,.member-guide-mod
 <script>
 /* /member：沿用原有 LINE LIFF 會員登入與會員資料，不另建會員資料系統 */
 (function(){
-  const path = window.location.pathname.replace(/\\/+$/, "") || "/";
+  const path = window.location.pathname;
   if(path !== "/member") return;
   document.body.classList.add("member-page-mode");
   document.title = "會員中心｜SOBBLEKING";
