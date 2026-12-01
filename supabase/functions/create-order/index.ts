@@ -140,13 +140,14 @@ Deno.serve(async (req) => {
         else {
           const itemLines = (savedItems || []).map((item: any) => "・" + String(item.product_name || "商品") + " × " + Number(item.quantity || 1));
           const message = [
-            "💧 SOBBLEKING｜訂單等待確認", "",
+            " SOBBLEKING｜訂單等待確認", "",
             "我們已收到您的訂單",
             "目前正在安排處理。", "",
             "【訂單資訊】", "訂單編號｜" + String(savedOrder?.order_number || orderId),
             ...itemLines, "訂單狀態｜待確認", "",
             "請稍候，完成確認後將另行通知您。",
-            "感謝您耐心等候，如有疑問請留言📩", "",
+            "感謝您耐心等候，如有疑問請留言", "",
+            "若您於非營業時間收到此通知或有其他需求，請耐心等候，我們將於營業時間依序處理及回覆。", "",
             "SOBBLEKING｜淚眼蜥王國",
           ].join("\n");
           const lineResponse = await fetch("https://api.line.me/v2/bot/message/push", {
