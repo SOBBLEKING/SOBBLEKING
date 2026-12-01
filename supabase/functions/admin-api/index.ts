@@ -298,7 +298,7 @@ Deno.serve(async (req) => {
           ? await db.from("customers").select("line_user_id").eq("id", fullOrder.customer_id).maybeSingle()
           : { data: null, error: null };
         if (customerError) throw customerError;
-        const itemLines = (items || []).map((item: any) => "・" + String(item.product_name || "商品") + " × " + Number(item.quantity || 1));
+        const itemLines = ["訂購商品｜" + (items || []).map((item: any) => String(item.product_name || "商品") + " × " + Number(item.quantity || 1)).join("、")];
         const message = [
           "SOBBLEKING｜訂單處理異常", "",
           "很抱歉，您的訂單目前無法完成。", "",
@@ -365,7 +365,7 @@ Deno.serve(async (req) => {
             ? await db.from("customers").select("line_user_id").eq("id", fullOrder.customer_id).maybeSingle()
             : { data: null, error: null };
           if (customerError) throw customerError;
-          const itemLines = (items || []).map((item: any) => "・" + String(item.product_name || "商品") + " × " + Number(item.quantity || 1));
+          const itemLines = ["訂購商品｜" + (items || []).map((item: any) => String(item.product_name || "商品") + " × " + Number(item.quantity || 1)).join("、")];
           const orderNumber = String(fullOrder?.order_number || order.order_number);
           const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
           let message: string;
@@ -446,7 +446,7 @@ Deno.serve(async (req) => {
         ]);
         if (itemsError) throw itemsError;
         if (customerError) throw customerError;
-        const itemLines = (items || []).map((item: any) => "・" + String(item.product_name || "商品") + " × " + Number(item.quantity || 1));
+        const itemLines = ["訂購商品｜" + (items || []).map((item: any) => String(item.product_name || "商品") + " × " + Number(item.quantity || 1)).join("、")];
         const message = [
           "SOBBLEKING｜付款確認成功", "",
           "我們已確認收到您的款項，現在開始安排商品交付。", "",
