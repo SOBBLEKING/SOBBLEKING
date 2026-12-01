@@ -719,15 +719,35 @@ Deno.serve(async (req) => {
         const known = error.message || "topup_confirmation_failed";
         return reply({ success: false, error: known }, 409);
       }
-      const { data: queued, error: queueError } = await db.from("sk_line_notification_queue")
-        .select("id,status").eq("request_id", requestId).maybeSingle();
-      if (queueError) console.error("Top-up LINE queue lookup failed:", queueError.message);
-      let notification = null;
-      if (queued?.id) {
-        try { notification = await sendTopupLineNotification(db, queued.id); }
-        catch (notifyError) { console.error("Top-up LINE notification failed:", notifyError); notification = { sent: false, error: String(notifyError) }; }
-      } else {
-        notification = { sent: false, error: "notification_queue_item_not_found" };
+      let notification: Record<string, unknown> = { sent: false, error: "notification_queue_item_not_found" };
+      try {
+        // Build the notification queue only after the wallet RPC confirms the credit.
+        const { data: request, error: requestError } = await db.from("sk_wallet_topup_requests")
+          .select("id,customer_id,amount").eq("id", requestId).maybeSingle();
+        if (requestError) throw requestError;
+        if (!request) throw new Error("topup_request_not_found_after_confirmation");
+        const { data: customer, error: customerError } = await db.from("customers")
+          .select("line_user_id").eq("id", request.customer_id).maybeSingle();
+        if (customerError) throw customerError;
+        const { error: enqueueError } = await db.from("sk_line_notification_queue").upsert({
+          request_id: requestId,
+          line_user_id: customer?.line_user_id ?? null,
+          requested_amount: Number(data?.requested_amount ?? request.amount ?? 0),
+          wallet_credit: Number(data?.wallet_credit ?? 0),
+          balance_after: Number(data?.balance_after ?? 0),
+          status: "pending",
+          attempts: 0,
+          next_retry_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        }, { onConflict: "request_id", ignoreDuplicates: true });
+        if (enqueueError) throw enqueueError;
+        const { data: queued, error: queueError } = await db.from("sk_line_notification_queue")
+          .select("id,status").eq("request_id", requestId).maybeSingle();
+        if (queueError) throw queueError;
+        if (queued?.id) notification = await sendTopupLineNotification(db, queued.id);
+      } catch (notifyError) {
+        console.error("Top-up LINE notification failed after wallet credit:", notifyError);
+        notification = { sent: false, error: String(notifyError) };
       }
       return reply({ success: true, data, notification });
     }
