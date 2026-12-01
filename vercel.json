@@ -1,12 +1,8 @@
 {
   "rewrites": [
-    {
-      "source": "/member",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/member/",
-      "destination": "/index.html"
-    }
+    {"source":"/member","destination":"/index.html"},
+    {"source":"/member/","destination":"/index.html"},
+    {"source":"/faq","destination":"/index.html"},
+    {"source":"/faq/","destination":"/index.html"}
   ]
 }
