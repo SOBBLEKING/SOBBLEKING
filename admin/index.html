@@ -215,8 +215,12 @@ async function adminRequest(action,query="",extra={}) {
  if(!res.ok||!json.success)throw new Error(json.error||"讀取資料失敗");
  return json.data;
 }
-async function sendMemberLineMessage(memberId,memberName="會員"){
- const messageText=prompt("要傳送給「"+memberName+"」的 LINE 訊息：");
+async function sendMemberLineMessage(memberId,memberName="會員",orderNumber=""){
+ const orderCode=String(orderNumber||"").trim();
+ const initialMessage=orderCode
+  ? "✨SOBBLEKING💦｜訂單聯絡\n\n您好～\n\n【訂單資訊】\n訂單編號｜"+orderCode+"\n\n"
+  : "";
+ const messageText=prompt("要傳送給「"+memberName+"」的 LINE 訊息："+(orderCode?"（已帶入完整訂單編號）":""),initialMessage);
  if(messageText===null)return;
  if(!messageText.trim()){alert("訊息內容不可空白。");return;}
  try{
@@ -402,7 +406,7 @@ async function openOrderDetail(orderId){
   let html="<div style=\"display:flex;justify-content:flex-end;margin:0 0 12px\"><button type=\"button\" class=\"copy-value-button\" id=\"orderMemberLineBtn\" "+(!o.line_user_id?"disabled":"")+">LINE 聯絡會員</button></div><div class=\"order-detail-grid\">"+base.map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1]||"—")+"</strong>"+(x[2]?" <button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(x[1]||"")+"\" title=\"複製\" aria-label=\"複製\">複製</button>":"")+"</div>").join("")+"</div>";
   html+="<div class=\"order-detail-section\"><h3>訂單管理</h3><div class=\"order-detail-field\">";
   const orderLineBtn=$("orderMemberLineBtn");
-  if(orderLineBtn)orderLineBtn.addEventListener("click",()=>sendMemberLineMessage(o.customer_id,o.member_name||"會員"));
+  if(orderLineBtn)orderLineBtn.addEventListener("click",()=>sendMemberLineMessage(o.customer_id,o.member_name||"會員",o.order_number||""));
   if(o.payment_status==="unpaid" && o.order_status==="pending"){
    html+="<p style=\"margin:0 0 12px;color:#8a6730\">此訂單尚未付款，可在確認原因後取消。取消只變更訂單狀態，不會刪除訂單、商品或付款紀錄。</p><button type=\"button\" class=\"logout\" id=\"cancelOrderBtn\" style=\"color:#a34d4d;border-color:#e8caca\">取消訂單</button>";
   }else if(o.order_status==="cancelled"){
