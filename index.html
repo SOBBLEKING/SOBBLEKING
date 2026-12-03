@@ -112,6 +112,40 @@ section{padding:75px 7%;scroll-margin-top:90px}
 .customer-order-history-empty{padding:20px 12px;text-align:center;color:#8299AD;font-size:13px}
 @media(max-width:480px){.customer-order-lookup{padding:16px}.customer-order-form{flex-direction:column}.customer-order-form button{width:100%}}
 
+/* 歷史訂單獨立視窗 */
+.customer-order-history-entry{max-width:620px;margin:14px auto 0}
+.customer-order-history-open{width:100%;display:flex;align-items:center;gap:13px;padding:14px 16px;border:1px solid #d4e7f3;border-radius:16px;background:linear-gradient(135deg,#f8fdff,#edf8fd);color:#315f85;text-align:left;cursor:pointer;box-shadow:0 5px 16px rgba(90,145,175,.07)}
+.customer-order-history-open-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#dff2fb;color:#477fae;font-size:22px}
+.customer-order-history-open strong,.customer-order-history-open small{display:block}
+.customer-order-history-open strong{font-size:14px}
+.customer-order-history-open small{margin-top:3px;color:#8299ad;font-size:11px}
+.customer-order-history-open-arrow{margin-left:auto;font-size:26px;color:#83a9c3}
+.customer-order-modal{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(35,65,88,.42);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+.customer-order-modal[hidden]{display:none}
+.customer-order-modal-panel{width:min(100%,560px);max-height:min(82vh,760px);overflow:auto;padding:20px;border:1px solid rgba(255,255,255,.9);border-radius:22px;background:#f8fcff;box-shadow:0 24px 70px rgba(28,67,96,.25);overscroll-behavior:contain}
+.customer-order-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.customer-order-modal-head h3{margin:0;color:#315f85;font-size:20px}
+.customer-order-modal-head p{margin:5px 0 0;color:#8299ad;font-size:12px}
+.customer-order-modal-close{width:34px;height:34px;flex:0 0 34px;border:1px solid #d8e8f2;border-radius:50%;background:#fff;color:#6487a2;font-size:23px;line-height:1;cursor:pointer}
+.customer-order-modal .customer-order-history-tools{margin-bottom:10px}
+.customer-order-history-list{display:grid;gap:9px}
+.customer-order-history-card{padding:0;overflow:hidden;border:1px solid #dceaf3;border-radius:14px;background:#fff}
+.customer-order-history-card>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;padding:13px 14px;list-style:none;cursor:pointer}
+.customer-order-history-card>summary::-webkit-details-marker{display:none}
+.customer-order-history-card>summary:after{content:"查看明細　⌄";grid-column:1/-1;color:#7b9bb3;font-size:11px}
+.customer-order-history-card .history-order-number{overflow-wrap:anywhere;color:#315f85;font-size:13px;font-weight:800}
+.customer-order-history-card .history-order-total{color:#315f85;font-size:14px;font-weight:900;white-space:nowrap}
+.customer-order-history-card .history-order-meta{color:#8a9eaf;font-size:11px}
+.customer-order-history-card .history-order-status{justify-self:end;padding:3px 8px;border-radius:20px;background:#edf6fb;color:#477fae;font-size:11px;white-space:nowrap}
+.customer-order-history-card[open]>summary:after{content:"收合明細　⌃"}
+.customer-order-history-card .history-order-detail{padding:0 14px 13px;border-top:1px solid #edf3f7}
+.customer-order-history-card .history-order-detail p{margin:9px 0 4px;color:#657f95;font-size:12px}
+.customer-order-history-card .customer-order-items{margin:7px 0 0;padding-left:18px;color:#526f87;font-size:12px}
+.customer-order-history-card .customer-order-history-number{margin:9px 0 0}
+.customer-order-history-empty{padding:28px 12px;text-align:center;color:#8299ad;font-size:13px}
+body.customer-order-modal-open{overflow:hidden}
+@media(max-width:480px){.customer-order-modal{align-items:flex-end;padding:0}.customer-order-modal-panel{width:100%;max-height:88vh;padding:18px 15px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}.customer-order-history-card>summary{padding:12px}.customer-order-history-open{padding:12px 14px}}
+
 /* SOBBSTARS 冰晶珍珠橫式會員卡：全文字銀色浮雕效果 */
 .member-card-info{position:relative;width:100%;max-width:620px;aspect-ratio:1.72/1;margin:30px auto 0;padding:0;overflow:hidden;text-align:left;border-radius:23px;border:1px solid rgba(255,255,255,.98);background:radial-gradient(ellipse at 13% 10%,rgba(255,255,255,.98),transparent 32%),radial-gradient(ellipse at 88% 88%,rgba(255,255,255,.82),transparent 34%),linear-gradient(132deg,#DDF7FF 0%,#A9DFF4 27%,#F3FDFF 52%,#A4D5EA 77%,#F8FEFF 100%);box-shadow:0 24px 52px rgba(70,139,174,.22),0 5px 15px rgba(78,145,180,.13),inset 0 1px 0 #fff;isolation:isolate;transition:transform .35s ease,box-shadow .35s ease;color:#52758D}
 .member-card-info[hidden]{display:none}
@@ -973,14 +1007,25 @@ button {
       <button type="button" class="member-button secondary" id="line-logout-button" hidden>登出會員</button>
     </div>
     <div class="member-status" id="member-status" aria-live="polite">尚未登入會員</div>
-    <section class="customer-order-lookup" id="customer-order-history" hidden>
-      <h3>歷史訂單</h3>
-      <p>這裡會顯示您使用目前 LINE 會員建立的訂單</p>
-      <div class="customer-order-history-tools">
-        <button type="button" id="customer-order-history-refresh">重新整理</button>
+    <div class="customer-order-history-entry" id="customer-order-history" hidden>
+      <button type="button" class="customer-order-history-open" id="customer-order-history-open">
+        <span class="customer-order-history-open-icon" aria-hidden="true">▤</span>
+        <span><strong>歷史訂單</strong><small>查看訂單紀錄與處理進度</small></span>
+        <span class="customer-order-history-open-arrow" aria-hidden="true">›</span>
+      </button>
+    </div>
+    <div class="customer-order-modal" id="customer-order-modal" hidden>
+      <div class="customer-order-modal-panel" role="dialog" aria-modal="true" aria-labelledby="customer-order-modal-title">
+        <div class="customer-order-modal-head">
+          <div><h3 id="customer-order-modal-title">我的訂單</h3><p>查看您的訂單紀錄與最新進度</p></div>
+          <button type="button" class="customer-order-modal-close" id="customer-order-modal-close" aria-label="關閉">×</button>
+        </div>
+        <div class="customer-order-history-tools">
+          <button type="button" id="customer-order-history-refresh">重新整理</button>
+        </div>
+        <div class="customer-order-history-list" id="customer-order-history-list" aria-live="polite">開啟視窗後載入訂單⋯</div>
       </div>
-      <div class="customer-order-history-list" id="customer-order-history-list" aria-live="polite">登入會員後即可查看歷史訂單</div>
-    </section>
+    </div>
     <section class="customer-order-lookup" id="customer-order-lookup">
       <h3>訂單查詢</h3>
       <p>請先使用 LINE 登入會員，再輸入訂單編號查詢自己的訂單進度。</p>
@@ -2157,7 +2202,6 @@ function showMember(member,wallet,topupHistory,transactionHistory){
   logoutButton.hidden = false;
   document.getElementById("customer-order-history").hidden = false;
   document.getElementById("customer-order-lookup").hidden = false;
-  loadCustomerOrderHistory();
   setMemberStatus("LINE 會員登入成功！");
 }
 
@@ -2176,14 +2220,14 @@ function renderCustomerOrderHistory(orders){
     list.innerHTML='<div class="customer-order-history-empty">目前還沒有訂單紀錄 💦</div>';
     return;
   }
-  list.innerHTML='<div class="customer-order-history-list">'+orders.map(order=>{
+  list.innerHTML=orders.map(order=>{
     const date=order.created_at?new Date(order.created_at).toLocaleString("zh-TW"):"—";
     const items=Array.isArray(order.items)?order.items:[];
     const itemHtml=items.length
       ? '<ul class="customer-order-items">'+items.map(item=>'<li>'+escapeOrderLookupHtml(item.product_name)+' × '+escapeOrderLookupHtml(item.quantity)+'（NT$'+Number(item.subtotal||0).toLocaleString("en-US")+'）</li>').join("")+'</ul>'
       : '<p>商品明細：—</p>';
-    return '<article class="customer-order-card customer-order-history-card"><div class="customer-order-history-number"><strong>訂單編號</strong>'+paymentCopyMarkup(order.order_number||"—","訂單編號")+'</div><p>建立時間：'+escapeOrderLookupHtml(date)+'</p><p>訂單狀態：<strong>'+escapeOrderLookupHtml(orderStatusLabel(order.order_status))+'</strong></p><p>付款狀態：<strong>'+escapeOrderLookupHtml(paymentStatusLabel(order.payment_status))+'</strong></p><p>付款方式：'+escapeOrderLookupHtml(order.payment_method||"—")+'</p><p>訂單金額：NT$'+Number(order.total_amount||0).toLocaleString("en-US")+'</p>'+itemHtml+'</article>';
-  }).join("")+'</div>';
+    return '<details class="customer-order-card customer-order-history-card"><summary><span class="history-order-number">'+escapeOrderLookupHtml(order.order_number||"—")+'</span><span class="history-order-total">NT$'+Number(order.total_amount||0).toLocaleString("en-US")+'</span><span class="history-order-meta">'+escapeOrderLookupHtml(date)+'</span><span class="history-order-status">'+escapeOrderLookupHtml(orderStatusLabel(order.order_status))+'</span></summary><div class="history-order-detail"><div class="customer-order-history-number"><strong>訂單編號</strong>'+paymentCopyMarkup(order.order_number||"—","訂單編號")+'</div><p>付款狀態：<strong>'+escapeOrderLookupHtml(paymentStatusLabel(order.payment_status))+'</strong></p><p>付款方式：'+escapeOrderLookupHtml(order.payment_method||"—")+'</p><p>訂購商品</p>'+itemHtml+'</div></details>';
+  }).join("");
 }
 
 async function loadCustomerOrderHistory(){
@@ -2244,6 +2288,26 @@ async function lookupCustomerOrder(){
 }
 document.getElementById("customer-order-search").addEventListener("click",lookupCustomerOrder);
 document.getElementById("customer-order-number").addEventListener("keydown",event=>{if(event.key==="Enter")lookupCustomerOrder();});
+function openCustomerOrderModal(){
+  if(!window.liff||!liff.isLoggedIn())return;
+  const modal=document.getElementById("customer-order-modal");
+  modal.hidden=false;
+  document.body.classList.add("customer-order-modal-open");
+  loadCustomerOrderHistory();
+}
+function closeCustomerOrderModal(){
+  const modal=document.getElementById("customer-order-modal");
+  if(modal)modal.hidden=true;
+  document.body.classList.remove("customer-order-modal-open");
+}
+document.getElementById("customer-order-history-open").addEventListener("click",openCustomerOrderModal);
+document.getElementById("customer-order-modal-close").addEventListener("click",closeCustomerOrderModal);
+document.getElementById("customer-order-modal").addEventListener("click",event=>{
+  if(event.target.id==="customer-order-modal")closeCustomerOrderModal();
+});
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&!document.getElementById("customer-order-modal").hidden)closeCustomerOrderModal();
+});
 document.getElementById("customer-order-history-refresh").addEventListener("click",loadCustomerOrderHistory);
 
 async function lookupCustomerTopupRequest(){
@@ -2354,6 +2418,7 @@ logoutButton.addEventListener("click",()=>{
   document.getElementById("checkout-member-number").textContent = "";
   memberCard.hidden = true;
   document.getElementById("customer-order-history").hidden = true;
+  closeCustomerOrderModal();
   document.getElementById("customer-order-history-list").textContent = "登入會員後即可查看歷史訂單";
   document.getElementById("customer-order-lookup").hidden = true;
   document.getElementById("customer-order-number").value = "";
