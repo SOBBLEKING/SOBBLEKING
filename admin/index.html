@@ -46,6 +46,20 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
 .topup-id-cell{min-width:300px;max-width:480px;gap:10px}
 .topup-id-full{font-size:20px;line-height:1.6;min-height:38px;letter-spacing:.6px}
 .topup-id-cell .copy-order-number{flex:0 0 30px;width:30px;height:30px}
+
+.line-message-card{width:min(100%,760px);max-height:94vh;overflow:auto;background:#fff;border:1px solid #fff;border-radius:22px;padding:26px;box-shadow:0 24px 70px #173b5a44}
+.line-message-card .order-detail-head{align-items:flex-start;margin-bottom:18px}
+.line-message-card h2{font-size:23px}
+.line-message-hint{padding:12px 14px;margin-bottom:16px;border:1px solid #dceaf5;border-radius:12px;background:#f2f8fd;color:#477fae;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.line-message-label{display:block;margin:0 0 9px;color:#315f85;font-size:16px;font-weight:800}
+#lineMessageTextarea{display:block;width:100%;min-height:300px;resize:vertical;border:1.5px solid #cbdfee;border-radius:14px;padding:17px;background:#fbfdff;color:#315f85;font:16px/1.8 -apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif;outline:none}
+#lineMessageTextarea:focus{border-color:#79acd1;box-shadow:0 0 0 4px #79acd122}
+.line-message-foot{display:flex;justify-content:space-between;gap:10px;margin:8px 2px;color:#8aa0b3;font-size:12px}
+.line-message-status{min-height:24px;margin:14px 0;color:#71869b;font-size:14px;line-height:1.6}
+.line-message-actions{display:flex;justify-content:flex-end;gap:10px}
+.line-message-actions .primary{width:auto;min-width:170px;padding:0 22px;margin:0}
+@media(max-width:600px){.line-message-card{padding:18px 15px;border-radius:18px}.line-message-card h2{font-size:20px}#lineMessageTextarea{min-height:260px;padding:14px;font-size:16px}.line-message-actions{display:grid;grid-template-columns:1fr 1.5fr}.line-message-actions button{width:100%;min-width:0}.line-message-foot{font-size:11px}}
+
 </style>
 <!-- Admin deployment trigger 2026-11-27 -->
 </head>
@@ -124,6 +138,17 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
     <div class="order-detail-head"><h2 id="orderDetailTitle">訂單詳細資料</h2><button class="order-detail-close" type="button" onclick="closeOrderDetail()">關閉</button></div>
     <div id="orderDetailContent"><p>正在讀取訂單資料…</p></div>
   </section>
+</div>
+<div id="lineMessageModal" class="order-detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="lineMessageTitle">
+ <section class="line-message-card">
+  <div class="order-detail-head"><div><h2 id="lineMessageTitle">傳送 LINE 訊息</h2><p id="lineMessageRecipient" style="margin:6px 0 0;color:#71869b;font-size:14px">傳送給：會員</p></div><button class="order-detail-close" id="lineMessageCloseBtn" type="button">關閉</button></div>
+  <div class="line-message-hint" id="lineMessageOrderHint">可編輯訊息內容</div>
+  <label class="line-message-label" for="lineMessageTextarea">訊息內容</label>
+  <textarea id="lineMessageTextarea" rows="13" maxlength="5000" placeholder="請輸入要傳送給客人的訊息…"></textarea>
+  <div class="line-message-foot"><span>支援多行編輯 · 可直接換行</span><span>最多 5,000 字</span></div>
+  <p id="lineMessageStatus" role="status" class="line-message-status">可直接編輯訊息內容。</p>
+  <div class="line-message-actions"><button class="logout" id="lineMessageCancelBtn" type="button">取消</button><button class="primary" id="lineMessageSendBtn" type="button">傳送 LINE 訊息</button></div>
+ </section>
 </div>
 <script>
 const SUPABASE_URL="https://ksellpcaecuihxjxsolr.supabase.co";
@@ -215,17 +240,42 @@ async function adminRequest(action,query="",extra={}) {
  if(!res.ok||!json.success)throw new Error(json.error||"讀取資料失敗");
  return json.data;
 }
-async function sendMemberLineMessage(memberId,memberName="會員",orderNumber=""){
+let activeLineMessageTarget=null;
+function closeLineMessageModal(){
+ const modal=$("lineMessageModal");
+ if(modal)modal.hidden=true;
+ activeLineMessageTarget=null;
+}
+function sendMemberLineMessage(memberId,memberName="會員",orderNumber=""){
  const orderCode=String(orderNumber||"").trim();
  const initialMessage=orderCode
   ? "✨SOBBLEKING💦｜訂單聯絡\n\n您好～\n\n【訂單資訊】\n訂單編號｜"+orderCode+"\n\n"
   : "";
- const messageText=prompt("要傳送給「"+memberName+"」的 LINE 訊息："+(orderCode?"（已帶入完整訂單編號）":""),initialMessage);
- if(messageText===null)return;
- if(!messageText.trim()){alert("訊息內容不可空白。");return;}
+ activeLineMessageTarget={memberId,memberName};
+ $("lineMessageRecipient").textContent="傳送給："+memberName;
+ $("lineMessageOrderHint").textContent=orderCode?"已自動帶入訂單編號："+orderCode:"一般會員訊息";
+ $("lineMessageTextarea").value=initialMessage;
+ $("lineMessageStatus").textContent="可直接編輯訊息內容，按 Enter 換行。";
+ $("lineMessageSendBtn").disabled=false;
+ $("lineMessageSendBtn").textContent="傳送 LINE 訊息";
+ $("lineMessageModal").hidden=false;
+ setTimeout(()=>$("lineMessageTextarea").focus(),50);
+}
+$("lineMessageCloseBtn").addEventListener("click",closeLineMessageModal);
+$("lineMessageCancelBtn").addEventListener("click",closeLineMessageModal);
+$("lineMessageModal").addEventListener("click",event=>{if(event.target===$("lineMessageModal"))closeLineMessageModal();});
+$("lineMessageSendBtn").addEventListener("click",async()=>{
+ const target=activeLineMessageTarget;
+ const textarea=$("lineMessageTextarea"),btn=$("lineMessageSendBtn"),status=$("lineMessageStatus");
+ const messageText=textarea.value.trim();
+ if(!target)return;
+ if(!messageText){status.textContent="訊息內容不可空白。";status.style.color="#a34d4d";textarea.focus();return;}
+ btn.disabled=true;btn.textContent="傳送中…";status.textContent="正在透過 SOBBLEKING 官方 LINE 傳送…";status.style.color="#71869b";
  try{
-  await adminRequest("send_member_line_message","",{member_id:memberId,message:messageText.trim()});
-  alert("✓ 已透過 SOBBLEKING 官方 LINE 傳送訊息給 "+memberName+"。");
+  await adminRequest("send_member_line_message","",{member_id:target.memberId,message:messageText});
+  status.textContent="✓ 訊息已成功傳送給 "+target.memberName+"。";status.style.color="#28764d";
+  btn.textContent="已傳送";
+  setTimeout(closeLineMessageModal,900);
  }catch(error){
   const hints={
    member_line_user_id_missing:"此會員尚未取得 LINE User ID，無法直接傳送訊息。",
@@ -233,9 +283,10 @@ async function sendMemberLineMessage(memberId,memberName="會員",orderNumber=""
    line_push_failed_http_429:"LINE 訊息額度或頻率限制，請稍後再試。",
    line_push_failed_http_400:"LINE 拒絕傳送，請確認會員已加入官方帳號並允許接收訊息。"
   };
-  alert("訊息傳送失敗："+(hints[error.message]||error.message));
+  status.textContent="傳送失敗："+(hints[error.message]||error.message);status.style.color="#a34d4d";
+  btn.disabled=false;btn.textContent="重新傳送";
  }
-}
+});
 
 function buildOrderNotificationMessage(template,order,items){
  const orderNumber=String(order.order_number||"—");
