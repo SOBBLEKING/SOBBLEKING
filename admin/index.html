@@ -843,6 +843,7 @@ $("toggleArchivedOrdersBtn").addEventListener("click",async()=>{
 });
 $("topupSearchBtn").addEventListener("click",runTopupSearch);
 $("toggleArchivedTopupsBtn").addEventListener("click",async()=>{showArchivedTopups=!showArchivedTopups;await loadModule("topups", $("topupSearchInput").value.trim());});
+$("toggleArchivedMembersBtn").addEventListener("click",async()=>{showArchivedMembers=!showArchivedMembers;await loadModule("members", $("memberSearchInput").value.trim());});
 $("memberSearchBtn").addEventListener("click",()=>runSearch("members","memberSearchInput"));
 $("quickWalletAdjustBtn").addEventListener("click",async()=>{
  const q=$("memberSearchInput").value.trim();
