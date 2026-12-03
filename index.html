@@ -2252,8 +2252,16 @@ function renderCustomerOrderHistory(orders,topups){
       const code=formatTopupRequestCode(record.id);
       const status=topupStatus[String(record.status||"").toLowerCase()]||record.status||"—";
       const amount=Number(record.amount||0);
-      return '<details class="customer-order-card customer-order-history-card customer-topup-history-card"><summary><span class="history-order-number">'+escapeOrderLookupHtml(code)+'</span><span class="history-order-total">NT
-
+      const currency="NT"+"$"+amount.toLocaleString("en-US");
+      return '<details class="customer-order-card customer-order-history-card customer-topup-history-card"><summary><span class="history-order-number">'+escapeOrderLookupHtml(code)+'</span><span class="history-order-total">'+currency+'</span><span class="history-order-meta">'+escapeOrderLookupHtml(date)+'</span><span class="history-order-status">'+escapeOrderLookupHtml(status)+'</span></summary><div class="history-order-detail"><div class="customer-order-history-number"><strong>儲值申請編號</strong>'+paymentCopyMarkup(code,"儲值申請編號")+'</div><p>申請金額：<strong>'+currency+'</strong></p><p>申請狀態：<strong>'+escapeOrderLookupHtml(status)+'</strong></p><p>付款方式：'+escapeOrderLookupHtml(record.payment_method||"—")+'</p><p>存款銀行：'+escapeOrderLookupHtml(record.payment_bank||"—")+'</p></div></details>';
+    }
+    const items=Array.isArray(record.items)?record.items:[];
+    const itemHtml=items.length
+      ? '<ul class="customer-order-items">'+items.map(item=>'<li>'+escapeOrderLookupHtml(item.product_name)+' × '+escapeOrderLookupHtml(item.quantity)+'（NT'+ "$"+Number(item.subtotal||0).toLocaleString("en-US")+'）</li>').join("")+'</ul>'
+      : '<p>商品明細：—</p>';
+    return '<details class="customer-order-card customer-order-history-card"><summary><span class="history-order-number">'+escapeOrderLookupHtml(record.order_number||"—")+'</span><span class="history-order-total">NT'+ "$"+Number(record.total_amount||0).toLocaleString("en-US")+'</span><span class="history-order-meta">'+escapeOrderLookupHtml(date)+'</span><span class="history-order-status">'+escapeOrderLookupHtml(orderStatusLabel(record.order_status))+'</span></summary><div class="history-order-detail"><div class="customer-order-history-number"><strong>訂單編號</strong>'+paymentCopyMarkup(record.order_number||"—","訂單編號")+'</div><p>付款狀態：<strong>'+escapeOrderLookupHtml(paymentStatusLabel(record.payment_status))+'</strong></p><p>付款方式：'+escapeOrderLookupHtml(record.payment_method||"—")+'</p><p>訂購商品</p>'+itemHtml+'</div></details>';
+  }).join("");
+}
 async function loadCustomerOrderHistory(){
   const list=document.getElementById("customer-order-history-list");
   const button=document.getElementById("customer-order-history-refresh");
