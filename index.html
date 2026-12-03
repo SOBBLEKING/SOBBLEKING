@@ -965,7 +965,7 @@ button {
 <header>
   <a class="logo" href="#">SOBBLEKING</a>
   <nav>
-    <a href="#member">會員中心</a>
+    <a href="/member">會員中心</a>
     <a href="/faq">常見問題</a>
     <a href="#cart" class="nav-cart">購物車 <span id="cart-count">0</span></a>
   </nav>
@@ -2189,6 +2189,8 @@ function renderWalletHistory(topupHistory, transactionHistory){
 function showMember(member,wallet,topupHistory,transactionHistory){
   document.getElementById("member-name").textContent = member.line_display_name || "SOBBSTARS 會員";
   document.getElementById("member-center-name").textContent = member.line_display_name || "SOBBSTARS 會員";
+  document.querySelector("#member .member-intro").textContent = "SOBBSTARS 會員中心";
+  document.querySelector("#member .member-sub").textContent = "管理您的會員卡、訂單與錢包服務。";
   const rawMemberNo = member.member_code || member.customer_code || member.member_no || "";
   currentMemberCode = String(rawMemberNo).replace(/^SB(?=[0-9-])/, "SK");
   document.getElementById("member-number").textContent = currentMemberCode || "會員編號讀取中";
@@ -2463,6 +2465,8 @@ logoutButton.addEventListener("click",()=>{
   logoutButton.hidden = true;
   loginButton.hidden = false;
   loginButton.disabled = false;
+  document.querySelector("#member .member-intro").textContent = "歡迎加入淚眼蜥王國會員行列。";
+  document.querySelector("#member .member-sub").textContent = "使用 LINE 登入，即可建立專屬會員卡。";
   setMemberStatus("已登出會員。");
 });
 
