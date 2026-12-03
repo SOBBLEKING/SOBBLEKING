@@ -144,7 +144,7 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
   <div class="order-detail-head"><div><h2 id="lineMessageTitle">傳送 LINE 訊息</h2><p id="lineMessageRecipient" style="margin:6px 0 0;color:#71869b;font-size:14px">傳送給：會員</p></div><button class="order-detail-close" id="lineMessageCloseBtn" type="button">關閉</button></div>
   <div class="line-message-hint" id="lineMessageOrderHint">可編輯訊息內容</div>
   <label class="line-message-label" for="lineMessageTextarea">訊息內容</label>
-  <textarea id="lineMessageTextarea" rows="13" maxlength="5000" placeholder="請輸入要傳送給客人的訊息…"></textarea>
+  <textarea id="lineMessageTextarea" enterkeyhint="enter" rows="13" maxlength="5000" placeholder="請輸入要傳送給客人的訊息…"></textarea>
   <div class="line-message-foot"><span>支援多行編輯 · 可直接換行</span><span>最多 5,000 字</span></div>
   <p id="lineMessageStatus" role="status" class="line-message-status">可直接編輯訊息內容。</p>
   <div class="line-message-actions"><button class="logout" id="lineMessageCancelBtn" type="button">取消</button><button class="primary" id="lineMessageSendBtn" type="button">傳送 LINE 訊息</button></div>
@@ -261,18 +261,28 @@ function sendMemberLineMessage(memberId,memberName="會員",orderNumber=""){
  $("lineMessageModal").hidden=false;
  setTimeout(()=>$("lineMessageTextarea").focus(),50);
 }
-// Enter 在訊息編輯區一律插入換行，絕不觸發外層快捷鍵或送出動作。
-$("lineMessageTextarea").addEventListener("keydown",event=>{
- if(event.key!=="Enter")return;
- event.preventDefault();
- event.stopPropagation();
- event.stopImmediatePropagation();
- const field=event.currentTarget;
- const start=field.selectionStart??field.value.length;
- const end=field.selectionEnd??start;
- field.setRangeText("\n",start,end,"end");
- field.dispatchEvent(new Event("input",{bubbles:true}));
-});
+// 所有 LINE 訊息 textarea：Enter 只換行，阻止任何外層快捷鍵/送出行為。
+function enableMessageTextareaNewlines(field){
+ if(!field||field.dataset.newlineHandler==="1")return;
+ field.dataset.newlineHandler="1";
+ field.setAttribute("enterkeyhint","enter");
+ field.addEventListener("keydown",event=>{
+  if(event.key!=="Enter")return;
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  const start=field.selectionStart??field.value.length;
+  const end=field.selectionEnd??start;
+  field.setRangeText("\n",start,end,"end");
+  field.dispatchEvent(new Event("input",{bubbles:true}));
+ },true);
+ field.addEventListener("beforeinput",event=>{
+  if(event.inputType==="insertLineBreak"||event.inputType==="insertParagraph"){
+   event.stopPropagation();
+  }
+ },true);
+}
+enableMessageTextareaNewlines($("lineMessageTextarea"));
 $("lineMessageCloseBtn").addEventListener("click",closeLineMessageModal);
 $("lineMessageCancelBtn").addEventListener("click",closeLineMessageModal);
 $("lineMessageModal").addEventListener("click",event=>{if(event.target===$("lineMessageModal"))closeLineMessageModal();});
@@ -307,12 +317,12 @@ function buildOrderNotificationMessage(template,order,items){
  const info=["【訂單資訊】","訂單編號｜"+orderNumber,"訂購商品｜"+products,"訂單狀態｜"+status];
  const reminder=["若您在非營業時間收到通知","可以先留下訊息給我們📩","我們會在營業時間依序處理","謝謝您的支持與耐心等候💦","","SOBBLEKING 淚眼蜥王國"];
  if(template==="processing"){
-  return ["✨SOBBLEKING💦｜訂單處理中","","您好～","目前正在為您安排商品交付","再請您稍等一下下","我們會盡快為您處理 ✨","",...info,"","商品交付完成後","我們會再傳送通知給您 請不用擔心💦","",...reminder].join("\n");
+  return ["✨SOBBLEKING💦｜訂單處理中","","目前正在為您安排商品交付","再請您稍等一下下","我們會盡快為您處理 ✨","",...info,"","商品交付完成後","我們會再傳送通知給您 請不用擔心💦","",...reminder].join("\n");
  }
  if(template==="completed"){
-  return ["✨SOBBLEKING💦｜訂單已完成","","您好～","","您的商品已成功交付","可以登入遊戲檢查有無問題嘍","有問題再留言跟我們說～","祝您遊戲愉快","",...info,"",...reminder].join("\n");
+  return ["✨SOBBLEKING💦｜訂單已完成","","","您的商品已成功交付","可以登入遊戲檢查有無問題嘍","有問題再留言跟我們說～","祝您遊戲愉快","",...info,"",...reminder].join("\n");
  }
- return ["✨SOBBLEKING💦｜訂單等待確認","","您好～","我們已收到您的訂單","目前正在安排處理🔥","",...info,"","請稍候 完成確認後將另行通知您","感謝您耐心等候 如有疑問請留言","",...reminder].join("\n");
+ return ["✨SOBBLEKING💦｜訂單等待確認","","我們已收到您的訂單","目前正在安排處理🔥","",...info,"","請稍候 完成確認後將另行通知您","感謝您耐心等候 如有疑問請留言","",...reminder].join("\n");
 }
 async function loadLoginSurchargeSettings(){
  const status=$("loginSurchargeStatus"),enabled=$("loginSurchargeEnabled"),amount=$("loginSurchargeAmount"),notice=$("loginSurchargeNotice"),msg=$("loginSurchargeMessage");
@@ -518,6 +528,7 @@ async function openOrderDetail(orderId){
   const notificationType=$("orderNotificationType"),notificationMessage=$("orderNotificationMessage");
   const notificationHint=$("orderNotificationHint"),sendNotificationBtn=$("sendOrderNotification");
   if(notificationType&&notificationMessage){
+   enableMessageTextareaNewlines(notificationMessage);
    const initialType=["pending","processing","completed"].includes(o.order_status)?o.order_status:"pending";
    notificationType.value=initialType;
    const refreshOrderNotification=()=>{notificationMessage.value=buildOrderNotificationMessage(notificationType.value,o,data.items||[]);};
