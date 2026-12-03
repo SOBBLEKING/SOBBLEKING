@@ -1380,7 +1380,7 @@ const CUSTOMER_ORDER_LOOKUP_URL = "https://ksellpcaecuihxjxsolr.supabase.co/func
 
 /* 商品資料庫 ID 與顯示順序 */
 const PRODUCT_ORDER = [
-  "1286da0d-f4a9-4e5a-a9e0-786dc0bd7a15",
+  "79040218-b97e-43b7-b0f0-90d739f8d06e",
   "67a43987-eb2e-4c5b-8d3e-048096a1886a",
   "56a8a843-3c62-41ea-b5e5-06095126e174",
   "f2834df7-1133-4682-9e50-6ba35f046bbc",
@@ -2177,31 +2177,59 @@ function renderCustomerOrderHistory(orders){
     return;
   }
   list.innerHTML='<div class="customer-order-history-list">'+orders.map(order=>{
-    const orderNumber=escapeOrderLookupHtml(order.order_number||"—");
     const date=order.created_at?new Date(order.created_at).toLocaleString("zh-TW"):"—";
     const items=Array.isArray(order.items)?order.items:[];
     const itemHtml=items.length
-      ? '<ul class="customer-order-items">'+items.map(item=>'<li>'+escapeOrderLookupHtml(item.product_name)+' × '+escapeOrderLookupHtml(item.quantity)+'（NT  const input=document.getElementById("customer-order-number");
+      ? '<ul class="customer-order-items">'+items.map(item=>'<li>'+escapeOrderLookupHtml(item.product_name)+' × '+escapeOrderLookupHtml(item.quantity)+'（NT$'+Number(item.subtotal||0).toLocaleString("en-US")+'）</li>').join("")+'</ul>'
+      : '<p>商品明細：—</p>';
+    return '<article class="customer-order-card customer-order-history-card"><div class="customer-order-history-number"><strong>訂單編號</strong>'+paymentCopyMarkup(order.order_number||"—","訂單編號")+'</div><p>建立時間：'+escapeOrderLookupHtml(date)+'</p><p>訂單狀態：<strong>'+escapeOrderLookupHtml(orderStatusLabel(order.order_status))+'</strong></p><p>付款狀態：<strong>'+escapeOrderLookupHtml(paymentStatusLabel(order.payment_status))+'</strong></p><p>付款方式：'+escapeOrderLookupHtml(order.payment_method||"—")+'</p><p>訂單金額：NT$'+Number(order.total_amount||0).toLocaleString("en-US")+'</p>'+itemHtml+'</article>';
+  }).join("")+'</div>';
+}
+
+async function loadCustomerOrderHistory(){
+  const list=document.getElementById("customer-order-history-list");
+  const button=document.getElementById("customer-order-history-refresh");
+  if(!window.liff||!liff.isLoggedIn()){list.textContent="請先使用 LINE 登入會員";return;}
+  const accessToken=liff.getAccessToken();
+  if(!accessToken){list.textContent="LINE 登入憑證已失效，請重新登入會員。";return;}
+  if(button){button.disabled=true;button.textContent="讀取中⋯";}
+  list.textContent="正在讀取歷史訂單⋯";
+  try{
+    const response=await fetch(CUSTOMER_ORDER_LOOKUP_URL,{
+      method:"POST",
+      headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+accessToken},
+      body:JSON.stringify({action:"list_orders",access_token:accessToken})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.success){
+      if(data.error==="line_authentication_failed")throw new Error("LINE 登入已失效，請重新登入會員。");
+      throw new Error("歷史訂單讀取失敗，請稍後重新整理。");
+    }
+    renderCustomerOrderHistory(data.orders||[]);
+  }catch(error){list.textContent=error.message||"歷史訂單讀取失敗，請稍後再試。";}
+  finally{if(button){button.disabled=false;button.textContent="重新整理";}}
+}
+
+async function lookupCustomerOrder(){
+  const input=document.getElementById("customer-order-number");
   const button=document.getElementById("customer-order-search");
   const resultBox=document.getElementById("customer-order-result");
   const orderNumber=input.value.trim();
   if(!orderNumber){resultBox.textContent="請先輸入訂單編號。";input.focus();return;}
-  if(!window.liff || !liff.isLoggedIn()){resultBox.textContent="請先使用 LINE 登入會員。";return;}
+  if(!window.liff||!liff.isLoggedIn()){resultBox.textContent="請先使用 LINE 登入會員。";return;}
   const accessToken=liff.getAccessToken();
   if(!accessToken){resultBox.textContent="登入憑證已失效，請重新登入會員。";return;}
-  button.disabled=true;
-  button.textContent="查詢中⋯";
-  resultBox.textContent="正在查詢訂單⋯";
+  button.disabled=true;button.textContent="查詢中⋯";resultBox.textContent="正在查詢訂單⋯";
   try{
     const response=await fetch(CUSTOMER_ORDER_LOOKUP_URL,{
       method:"POST",
       headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+accessToken},
       body:JSON.stringify({access_token:accessToken,order_number:orderNumber})
     });
-    const data=await response.json();
-    if(!response.ok || !data.success){
-      if(data.error==="order_not_found") throw new Error("查無此訂單，請確認訂單編號，並確認已登入建立訂單的 LINE 會員。");
-      if(data.error==="line_authentication_failed") throw new Error("LINE 登入已失效，請重新登入會員。");
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.success){
+      if(data.error==="order_not_found")throw new Error("查無此訂單，請確認訂單編號，並確認已登入建立訂單的 LINE 會員。");
+      if(data.error==="line_authentication_failed")throw new Error("LINE 登入已失效，請重新登入會員。");
       throw new Error("目前無法查詢訂單，請稍後再試。");
     }
     const order=data.order||{};
@@ -2210,16 +2238,13 @@ function renderCustomerOrderHistory(orders){
       ? '<ul class="customer-order-items">'+items.map(item=>'<li>'+escapeOrderLookupHtml(item.product_name)+' × '+escapeOrderLookupHtml(item.quantity)+'（NT$'+Number(item.subtotal||0).toLocaleString("en-US")+'）</li>').join("")+'</ul>'
       : '<p>商品明細：—</p>';
     const date=order.created_at?new Date(order.created_at).toLocaleString("zh-TW"):"—";
-    resultBox.innerHTML='<div class="customer-order-card"><h4>訂單 '+escapeOrderLookupHtml(order.order_number)+'</h4><p>建立時間：'+escapeOrderLookupHtml(date)+'</p><p>訂單狀態：<strong>'+escapeOrderLookupHtml(orderStatusLabel(order.order_status))+'</strong></p><p>付款狀態：<strong>'+escapeOrderLookupHtml(paymentStatusLabel(order.payment_status))+'</strong></p><p>付款方式：'+escapeOrderLookupHtml(order.payment_method||"—")+'</p><p>訂單金額：NT$'+Number(order.total_amount||0).toLocaleString("en-US")+'</p>'+itemHtml+'</div>';
-  }catch(error){
-    resultBox.textContent=error.message||"查詢失敗，請稍後再試。";
-  }finally{
-    button.disabled=false;
-    button.textContent="查詢訂單";
-  }
+    resultBox.innerHTML='<div class="customer-order-card"><div class="customer-order-history-number"><strong>訂單編號</strong>'+paymentCopyMarkup(order.order_number||orderNumber,"訂單編號")+'</div><p>建立時間：'+escapeOrderLookupHtml(date)+'</p><p>訂單狀態：<strong>'+escapeOrderLookupHtml(orderStatusLabel(order.order_status))+'</strong></p><p>付款狀態：<strong>'+escapeOrderLookupHtml(paymentStatusLabel(order.payment_status))+'</strong></p><p>付款方式：'+escapeOrderLookupHtml(order.payment_method||"—")+'</p><p>訂單金額：NT$'+Number(order.total_amount||0).toLocaleString("en-US")+'</p>'+itemHtml+'</div>';
+  }catch(error){resultBox.textContent=error.message||"查詢失敗，請稍後再試。";}
+  finally{button.disabled=false;button.textContent="查詢訂單";}
 }
 document.getElementById("customer-order-search").addEventListener("click",lookupCustomerOrder);
 document.getElementById("customer-order-number").addEventListener("keydown",event=>{if(event.key==="Enter")lookupCustomerOrder();});
+document.getElementById("customer-order-history-refresh").addEventListener("click",loadCustomerOrderHistory);
 
 async function lookupCustomerTopupRequest(){
   const input=document.getElementById("customer-topup-request-number");
