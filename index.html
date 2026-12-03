@@ -680,6 +680,8 @@ body:has(.payment-modal:not([hidden])) footer{
   .payment-method-option input{width:11px;height:11px;flex-basis:11px}
 }
 
+/* 官網首頁只保留導覽列入口，會員操作統一進入獨立會員中心 */
+body:not(.member-page-mode):not(.faq-page-mode) main>#member{display:none!important}
 /* 獨立會員中心頁面 */
 body.member-page-mode main>section:not(#member),
 body.member-page-mode footer{display:none!important}
