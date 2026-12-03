@@ -60,6 +60,16 @@ section{padding:75px 7%;scroll-margin-top:90px}
 .step-number{width:42px;height:42px;border-radius:50%;margin:0 auto 13px;display:flex;align-items:center;justify-content:center;background:#D9ECF9;color:#315F85;font-weight:900}
 .step h3{color:#315F85;font-size:16px;margin-bottom:8px}.step p{color:#687F95;font-size:13px}
 
+
+/* SOBBSTARS MEMBER CENTER */
+.member-center-dashboard{max-width:760px;margin:25px auto 0;text-align:left}.member-center-dashboard[hidden]{display:none}
+.member-center-welcome{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 24px;border:1px solid rgba(255,255,255,.95);border-radius:20px;background:linear-gradient(130deg,rgba(255,255,255,.94),rgba(229,243,252,.88));box-shadow:0 10px 28px rgba(49,95,133,.08)}
+.member-center-eyebrow{color:#8aa7bc;font-size:9px;font-weight:850;letter-spacing:2px}.member-center-welcome h3{margin:4px 0;color:#315F85;font-size:22px;font-weight:850}.member-center-welcome p{color:#8299ad;font-size:12px}
+.member-center-balance{min-width:145px;padding:12px 15px;border-radius:15px;background:linear-gradient(135deg,#e3f3fc,#f8fcff);text-align:right}.member-center-balance small,.member-center-balance span{display:block;color:#8299ad;font-size:9px;letter-spacing:.8px}.member-center-balance strong{display:block;margin:3px 0;color:#315F85;font-size:22px;font-weight:900}
+.member-center-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:16px 0 22px}.member-center-action{width:100%;min-width:0;display:flex;align-items:center;gap:11px;padding:14px;border:1px solid #d8e9f3;border-radius:15px;background:rgba(255,255,255,.88);color:#315F85;text-align:left;cursor:pointer;box-shadow:0 5px 16px rgba(49,95,133,.05);transition:transform .2s,box-shadow .2s}.member-center-action:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(49,95,133,.1)}
+.member-center-action-icon{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:12px;background:#e5f3fc;color:#5488ad;font-size:21px}.member-center-action strong,.member-center-action small{display:block}.member-center-action strong{font-size:13px;font-weight:800}.member-center-action small{margin-top:3px;color:#8a9eaf;font-size:10px}.member-center-action-arrow{margin-left:auto;color:#91b1c8;font-size:23px}
+.member-center-shortcuts .customer-order-history-entry{max-width:none;margin:0}.member-center-shortcuts .customer-order-history-open{height:100%;min-height:67px;padding:14px;border-radius:15px;background:rgba(255,255,255,.88);box-shadow:0 5px 16px rgba(49,95,133,.05)}.member-center-shortcuts .customer-order-history-open-icon{width:39px;height:39px;flex:0 0 39px}.member-center-shortcuts .customer-order-history-open-arrow{font-size:23px}.member-center-dashboard .member-card-info{margin-top:5px}.member-center-dashboard .customer-order-lookup{margin:18px auto 0}.member-center-dashboard .member-tools-row{margin-top:14px}
+@media(max-width:520px){.member-center-welcome{align-items:flex-start;padding:17px;gap:10px}.member-center-welcome h3{font-size:18px}.member-center-welcome p{max-width:190px;font-size:11px}.member-center-balance{min-width:112px;padding:10px 11px}.member-center-balance strong{font-size:18px}.member-center-balance small{font-size:8px}.member-center-shortcuts{gap:8px}.member-center-action{gap:8px;padding:11px 9px}.member-center-action-icon{width:33px;height:33px;flex-basis:33px;font-size:18px}.member-center-action strong{font-size:11px}.member-center-action small{font-size:9px}.member-center-shortcuts .customer-order-history-open{gap:8px;padding:11px 9px}.member-center-shortcuts .customer-order-history-open-icon{width:33px;height:33px;flex-basis:33px;font-size:18px}.member-center-shortcuts .customer-order-history-open strong{font-size:11px}.member-center-shortcuts .customer-order-history-open small{font-size:9px}}
 /* 會員專區 */
 .member{max-width:900px;margin:auto;position:relative;overflow:hidden;text-align:center;padding:65px 25px;border-radius:30px;background:radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.95),transparent 65%),linear-gradient(135deg,#D8ECF9 0%,#F5FAFE 48%,#DDEFFA 100%);border:1px solid rgba(255,255,255,.98);box-shadow:0 18px 45px rgba(49,95,133,.12),inset 0 1px 0 rgba(255,255,255,.95)}
 .member:before{content:"";position:absolute;width:220px;height:220px;top:-125px;right:-65px;border-radius:50%;border:1px solid rgba(118,169,208,.22);box-shadow:0 0 0 18px rgba(255,255,255,.12),0 0 0 38px rgba(118,169,208,.07);pointer-events:none}
@@ -955,9 +965,8 @@ button {
 <header>
   <a class="logo" href="#">SOBBLEKING</a>
   <nav>
-    <a href="#member">會員</a>
+    <a href="#member">會員中心</a>
     <a href="/faq">常見問題</a>
-    <a href="#member" onclick="document.getElementById('line-login-button').click();return false;">登入</a>
     <a href="#cart" class="nav-cart">購物車 <span id="cart-count">0</span></a>
   </nav>
 </header>
@@ -998,6 +1007,7 @@ button {
 </section>
 
 <section id="member">
+  <div class="section-title"><small>SOBBSTARS MEMBER CENTER</small><h2>會員中心</h2><p>會員卡、錢包、訂單與專屬服務，一站管理</p></div>
   <div class="member">
     <h2>SOBBSTARS</h2>
     <p class="member-intro">歡迎加入淚眼蜥王國會員行列。</p>
@@ -1007,6 +1017,9 @@ button {
       <button type="button" class="member-button secondary" id="line-logout-button" hidden>登出會員</button>
     </div>
     <div class="member-status" id="member-status" aria-live="polite">尚未登入會員</div>
+    <div class="member-center-dashboard" id="member-center-dashboard" hidden>
+      <div class="member-center-welcome"><div><span class="member-center-eyebrow">WELCOME BACK, SOBBSTARS</span><h3><span id="member-center-name">會員您好</span></h3><p>很高興再次見到你，這裡可以管理你的會員服務。</p></div><div class="member-center-balance"><small>WALLET BALANCE</small><strong id="member-center-balance">NT$0</strong><span>目前可用餘額</span></div></div>
+      <div class="member-center-shortcuts">
     <div class="customer-order-history-entry" id="customer-order-history" hidden>
       <button type="button" class="customer-order-history-open" id="customer-order-history-open">
         <span class="customer-order-history-open-icon" aria-hidden="true">▤</span>
@@ -1014,6 +1027,10 @@ button {
         <span class="customer-order-history-open-arrow" aria-hidden="true">›</span>
       </button>
     </div>
+      <button type="button" class="member-center-action" onclick="openWalletTopupModal()"><span class="member-center-action-icon">＋</span><span><strong>錢包儲值</strong><small>申請儲值、查看優惠</small></span><span class="member-center-action-arrow">›</span></button>
+      <button type="button" class="member-center-action" onclick="openMemberWalletRecords()"><span class="member-center-action-icon">◈</span><span><strong>交易與儲值紀錄</strong><small>查看錢包收支明細</small></span><span class="member-center-action-arrow">›</span></button>
+      <button type="button" class="member-center-action" onclick="toggleCustomerTopupLookup()"><span class="member-center-action-icon">⌕</span><span><strong>儲值申請查詢</strong><small>查詢 SKT 儲值申請狀態</small></span><span class="member-center-action-arrow">›</span></button>
+      </div>
     <div class="customer-order-modal" id="customer-order-modal" hidden>
       <div class="customer-order-modal-panel" role="dialog" aria-modal="true" aria-labelledby="customer-order-modal-title">
         <div class="customer-order-modal-head">
@@ -1026,7 +1043,7 @@ button {
         <div class="customer-order-history-list" id="customer-order-history-list" aria-live="polite">開啟視窗後載入訂單⋯</div>
       </div>
     </div>
-    <section class="customer-order-lookup" id="customer-order-lookup">
+    <section class="customer-order-lookup" id="customer-order-lookup" hidden>
       <h3>訂單查詢</h3>
       <p>請先使用 LINE 登入會員，再輸入訂單編號查詢自己的訂單進度。</p>
       <div class="customer-order-form">
@@ -1035,7 +1052,7 @@ button {
       </div>
       <div class="customer-order-result" id="customer-order-result" aria-live="polite"></div>
     </section>
-    <section class="customer-order-lookup" id="customer-topup-lookup">
+    <section class="customer-order-lookup" id="customer-topup-lookup" hidden>
       <h3>儲值申請查詢</h3>
       <p>請先使用 LINE 登入會員，再輸入 SKT 開頭的儲值申請編號查詢自己的申請狀態。</p>
       <div class="customer-order-form">
@@ -1117,8 +1134,8 @@ button {
     </div>
     <div class="member-tools-row">
       <button class="member-guide-trigger" id="member-guide-open" type="button">會員卡介紹</button>
-      <button class="member-button wallet-topup-button" id="wallet-topup-button" type="button" onclick="openWalletTopupModal()" hidden>立即儲值</button>
       <button class="member-button wallet-refresh-button" id="wallet-refresh-button" type="button" onclick="refreshMemberWallet()" hidden>更新錢包餘額</button>
+    </div>
     </div>
     <div class="member-guide-modal" id="member-guide-modal" hidden>
       <div class="member-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="member-guide-title">
@@ -2171,6 +2188,7 @@ function renderWalletHistory(topupHistory, transactionHistory){
 
 function showMember(member,wallet,topupHistory,transactionHistory){
   document.getElementById("member-name").textContent = member.line_display_name || "SOBBSTARS 會員";
+  document.getElementById("member-center-name").textContent = member.line_display_name || "SOBBSTARS 會員";
   const rawMemberNo = member.member_code || member.customer_code || member.member_no || "";
   currentMemberCode = String(rawMemberNo).replace(/^SB(?=[0-9-])/, "SK");
   document.getElementById("member-number").textContent = currentMemberCode || "會員編號讀取中";
@@ -2189,6 +2207,7 @@ function showMember(member,wallet,topupHistory,transactionHistory){
   const balance = Number.isFinite(parsedBalance) ? parsedBalance : 0;
   currentWalletBalance = balance;
   walletBalanceElement.textContent = "NT$" + balance.toLocaleString("en-US");
+  document.getElementById("member-center-balance").textContent = "NT$" + balance.toLocaleString("en-US");
   renderWalletHistory(topupHistory,transactionHistory);
   const topupCount = Array.isArray(topupHistory) ? topupHistory.length : 0;
   const transactionCount = Array.isArray(transactionHistory) ? transactionHistory.length : 0;
@@ -2196,12 +2215,14 @@ function showMember(member,wallet,topupHistory,transactionHistory){
   memberCard.classList.remove("is-flipped");
   memberCard.setAttribute("aria-pressed","false");
   memberCard.hidden = false;
+  document.getElementById("member-center-dashboard").hidden = false;
   document.getElementById("wallet-topup-button").hidden = false;
   document.getElementById("wallet-refresh-button").hidden = false;
   loginButton.hidden = true;
   logoutButton.hidden = false;
   document.getElementById("customer-order-history").hidden = false;
-  document.getElementById("customer-order-lookup").hidden = false;
+  document.getElementById("customer-order-lookup").hidden = true;
+  document.getElementById("customer-topup-lookup").hidden = true;
   setMemberStatus("LINE 會員登入成功！");
 }
 
@@ -2334,6 +2355,17 @@ async function lookupCustomerTopupRequest(){
 document.getElementById("customer-topup-search").addEventListener("click",lookupCustomerTopupRequest);
 document.getElementById("customer-topup-request-number").addEventListener("keydown",event=>{if(event.key==="Enter")lookupCustomerTopupRequest();});
 
+function openMemberWalletRecords(){
+  if(memberCard.hidden)return;
+  memberCard.classList.add("is-flipped");
+  memberCard.setAttribute("aria-pressed","true");
+  memberCard.scrollIntoView({behavior:"smooth",block:"center"});
+}
+function toggleCustomerTopupLookup(){
+  const panel=document.getElementById("customer-topup-lookup");
+  panel.hidden=!panel.hidden;
+  if(!panel.hidden)panel.scrollIntoView({behavior:"smooth",block:"center"});
+}
 async function refreshMemberWallet(){
  const button=document.getElementById("wallet-refresh-button");button.disabled=true;button.textContent="更新中⋯";
  try{
@@ -2417,6 +2449,8 @@ logoutButton.addEventListener("click",()=>{
   document.getElementById("checkout-member-number-row").hidden = true;
   document.getElementById("checkout-member-number").textContent = "";
   memberCard.hidden = true;
+  document.getElementById("member-center-dashboard").hidden = true;
+  document.getElementById("customer-topup-lookup").hidden = true;
   document.getElementById("customer-order-history").hidden = true;
   closeCustomerOrderModal();
   document.getElementById("customer-order-history-list").textContent = "登入會員後即可查看歷史訂單";
