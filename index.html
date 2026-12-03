@@ -1025,18 +1025,22 @@ button {
     <div class="customer-order-history-entry" id="customer-order-history" hidden>
       <button type="button" class="customer-order-history-open" id="customer-order-history-open">
         <span class="customer-order-history-open-icon" aria-hidden="true">▤</span>
-        <span><strong>歷史訂單</strong><small>查看訂單紀錄與處理進度</small></span>
+        <span><strong>訂單／儲值查詢</strong><small>查詢商品訂單與儲值申請進度</small></span>
       </button>
     </div>
       <button type="button" class="member-center-action" onclick="openWalletTopupModal()"><span class="member-center-action-icon">＋</span><span><strong>錢包儲值</strong><small>申請儲值、查看優惠</small></span></button>
       <button type="button" class="member-center-action" onclick="openMemberWalletRecords()"><span class="member-center-action-icon">◈</span><span><strong>交易與儲值紀錄</strong><small>查看錢包收支明細</small></span></button>
-      <button type="button" class="member-center-action" onclick="toggleCustomerTopupLookup()"><span class="member-center-action-icon">⌕</span><span><strong>儲值申請查詢</strong><small>查詢 SKT 儲值申請狀態</small></span></button>
       </div>
     <div class="customer-order-modal" id="customer-order-modal" hidden>
       <div class="customer-order-modal-panel" role="dialog" aria-modal="true" aria-labelledby="customer-order-modal-title">
         <div class="customer-order-modal-head">
-          <div><h3 id="customer-order-modal-title">我的訂單</h3><p>查看您的訂單紀錄與最新進度</p></div>
+          <div><h3 id="customer-order-modal-title">訂單／儲值查詢</h3><p>可查詢 SKD 商品訂單或 SKT 儲值申請編號</p></div>
           <button type="button" class="customer-order-modal-close" id="customer-order-modal-close" aria-label="關閉">×</button>
+        </div>
+        <div class="customer-order-unified-lookup" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 14px">
+          <input id="customer-unified-lookup-number" type="text" maxlength="60" placeholder="輸入 SKD 訂單或 SKT 儲值申請編號" autocomplete="off" style="min-width:0;padding:12px 13px;border:1px solid #d6e7f1;border-radius:11px;background:#fff;color:#315f85;font:inherit;font-size:13px">
+          <button type="button" id="customer-unified-lookup-button" style="padding:0 16px;border-radius:11px;background:#6d9fc2;color:#fff;font-weight:700">查詢</button>
+          <div id="customer-unified-lookup-result" style="grid-column:1/-1" aria-live="polite"></div>
         </div>
         <div class="customer-order-history-tools">
           <button type="button" id="customer-order-history-refresh">重新整理</button>
@@ -2319,6 +2323,34 @@ async function lookupCustomerOrder(){
   }catch(error){resultBox.textContent=error.message||"查詢失敗，請稍後再試。";}
   finally{button.disabled=false;button.textContent="查詢訂單";}
 }
+
+async function lookupMemberHistoryRecord(){
+  const input=document.getElementById("customer-unified-lookup-number");
+  const button=document.getElementById("customer-unified-lookup-button");
+  const output=document.getElementById("customer-unified-lookup-result");
+  const code=input.value.trim().toUpperCase();
+  if(!code){output.textContent="請輸入 SKD 訂單編號或 SKT 儲值申請編號。";input.focus();return;}
+  button.disabled=true;button.textContent="查詢中⋯";output.textContent="正在查詢⋯";
+  try{
+    if(code.startsWith("SKT")){
+      document.getElementById("customer-topup-request-number").value=code;
+      await lookupCustomerTopupRequest();
+      const result=document.getElementById("customer-topup-result");
+      output.innerHTML=result.innerHTML;
+      if(!result.innerHTML||result.textContent.includes("查無此申請")||result.textContent.includes("目前無法查詢")) output.textContent=result.textContent;
+    }else{
+      document.getElementById("customer-order-number").value=code;
+      await lookupCustomerOrder();
+      const result=document.getElementById("customer-order-result");
+      output.innerHTML=result.innerHTML;
+      if(!result.innerHTML||result.textContent.includes("查無此訂單")||result.textContent.includes("目前無法查詢")) output.textContent=result.textContent;
+    }
+  }catch(error){output.textContent=error.message||"查詢失敗，請稍後再試。";}
+  finally{button.disabled=false;button.textContent="查詢";}
+}
+document.getElementById("customer-unified-lookup-button").addEventListener("click",lookupMemberHistoryRecord);
+document.getElementById("customer-unified-lookup-number").addEventListener("keydown",event=>{if(event.key==="Enter")lookupMemberHistoryRecord();});
+
 document.getElementById("customer-order-search").addEventListener("click",lookupCustomerOrder);
 document.getElementById("customer-order-number").addEventListener("keydown",event=>{if(event.key==="Enter")lookupCustomerOrder();});
 function openCustomerOrderModal(){
