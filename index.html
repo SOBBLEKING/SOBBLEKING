@@ -2043,7 +2043,7 @@ async function refreshSiteOrderStatus(){
   const waiting=Number(data?.pending_orders||0);
   const estimate=document.getElementById("checkout-wait-estimate");
   if(estimate){
-   let duration=waiting<=5?"可馬上處理":waiting<=10?"約 10–15 分鐘":waiting<=20?"約 15–30 分鐘":waiting<=30?"約 30–60 分鐘":waiting<=40?"約 1–1.5 小時":waiting<=50?"約 1.5–2 小時":waiting<=60?"約 2–2.5 小時":waiting<=70?"約 2.5–3 小時":waiting<=80?"約 3–4 小時":"約 4 小時以上";
+   let duration=waiting<=5?"10 分鐘內":waiting<=10?"約 10–15 分鐘":waiting<=20?"約 15–30 分鐘":waiting<=30?"約 30–60 分鐘":waiting<=40?"約 1–1.5 小時":waiting<=50?"約 1.5–2 小時":waiting<=60?"約 2–2.5 小時":waiting<=70?"約 2.5–3 小時":waiting<=80?"約 3–4 小時":"約 4 小時以上";
    estimate.innerHTML="預計處理時間｜<strong>"+duration+"</strong>";
   }
   window.SOBBLEKING_ACCEPTING_ORDERS=open;
