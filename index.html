@@ -1197,7 +1197,7 @@ button {
       <div class="checkout-flow-list">
         <div class="checkout-flow-step"><span class="checkout-flow-number">1</span><div><strong>確認購物車</strong><p>確認選購商品、數量與訂單總金額。</p></div></div>
         <div class="checkout-flow-step"><span class="checkout-flow-number">2</span><div><strong>登入 LINE 會員</strong><p>使用 LINE 登入，系統確認會員身分與會員卡餘額。</p></div></div>
-        <div class="checkout-flow-step"><span class="checkout-flow-number">3</span><div><strong>確認付款方式</strong><p>系統優先使用會員卡餘額折抵，若仍有差額，再選擇付款方式。</p></div></div>
+        <div class="checkout-flow-step"><span class="checkout-flow-number">3</span><div><strong>確認付款方式</strong><p>可自行決定是否使用會員錢包及折抵金額，剩餘差額再選擇付款方式。</p></div></div>
         <div class="checkout-flow-step"><span class="checkout-flow-number">4</span><div><strong>建立訂單並完成付款</strong><p>確認訂單內容，依付款視窗提供的資訊完成付款。</p></div></div>
         <div class="checkout-flow-step"><span class="checkout-flow-number">5</span><div><strong>填寫遊戲資料</strong><p>依付款視窗提示，填寫代儲所需的遊戲登入資料。</p></div></div>
         <div class="checkout-flow-step"><span class="checkout-flow-number">6</span><div><strong>等待處理完成</strong><p>待付款與遊戲資料確認後，將依訂單安排代儲。</p></div></div>
@@ -1212,14 +1212,25 @@ button {
   <div class="checkout-area">
     <div style="margin-bottom:14px;padding:14px 16px;border:1px solid #d7e7f2;border-radius:14px;background:#f3f9fd;color:#456783;font-size:12px;line-height:1.8">
       <strong style="display:block;color:#315F85;font-size:14px;margin-bottom:5px">下單提醒</strong>
-      ① 請先登入 LINE 會員。② 系統會優先使用會員卡餘額折抵。③ 若仍有應付款項，請選擇付款方式並完成付款。④ 訂單建立後，請依付款視窗提示填寫遊戲登入資料。外部付款及遊戲資料均確認後，才會安排代儲。
+      ① 請先登入 LINE 會員。② 可自行選擇是否使用會員錢包及折抵金額。③ 若仍有差額，再選擇付款方式完成付款。④ 訂單建立後，請依付款視窗提示填寫遊戲登入資料。外部付款及遊戲資料均確認後，才會安排代儲。
     </div>
     <div id="checkout-member-state" class="checkout-hint">會員登入狀態確認中⋯</div>
     <div id="checkout-member-number-row" class="checkout-member-number" hidden><span>會員編號</span><strong id="checkout-member-number"></strong><span id="checkout-member-copy-status" class="checkout-member-copy-status" aria-live="polite"></span><button type="button" class="checkout-member-copy" onclick="copyCheckoutMemberNumber()" aria-label="複製會員編號" title="複製會員編號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div>
     <div id="checkout-summary" class="checkout-summary"></div>
     <div class="checkout-field" id="checkout-login-field"><span>遊戲登入方式</span><div class="payment-methods" role="radiogroup" aria-label="遊戲登入方式"><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC" checked><span>PTC</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Google"><span>Google</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Facebook"><span>Facebook</span></label></div><p id="login-surcharge-notice" hidden style="margin:9px 0 0;padding:10px 12px;border:1px solid #d5e8f5;border-radius:11px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7"></p></div>
     <div class="checkout-grand-total"><span>訂單總額</span><span id="checkout-total">NT$0</span></div>
-    <div id="wallet-checkout-summary" class="checkout-hint" style="margin-top:10px;padding:13px 15px;border:1px solid #cfe1ee;border-radius:13px;background:#f2f9fd;line-height:1.8">會員卡餘額：登入後讀取</div>
+    <div id="wallet-checkout-summary" class="checkout-hint" style="margin-top:10px;padding:13px 15px;border:1px solid #cfe1ee;border-radius:13px;background:#f2f9fd;line-height:1.8">
+      <div id="wallet-checkout-balance">會員錢包餘額：登入後讀取</div>
+      <label id="wallet-use-toggle-row" hidden style="display:flex;align-items:center;gap:9px;margin-top:10px;font-weight:750;color:#315F85;cursor:pointer">
+        <input id="wallet-use-toggle" type="checkbox" style="width:18px;height:18px;accent-color:#477FAF"> 使用會員錢包折抵
+      </label>
+      <div id="wallet-use-amount-row" hidden style="margin-top:10px">
+        <label for="wallet-use-amount" style="display:block;margin-bottom:5px;color:#58738D">自行輸入折抵金額（新台幣）</label>
+        <input id="wallet-use-amount" type="number" min="1" step="1" value="0" inputmode="numeric" disabled style="width:100%;padding:11px 13px;border:1px solid #cfe1ee;border-radius:10px;background:#fff;color:#315F85;font:inherit">
+        <small id="wallet-use-limit" style="display:block;margin-top:5px;color:#8299AD">可折抵金額依錢包餘額及訂單總額計算</small>
+      </div>
+      <div id="wallet-checkout-due" style="margin-top:9px;font-weight:750;color:#315F85">本次錢包折抵：NT$0｜剩餘應付：—</div>
+    </div>
     <div class="checkout-field" id="checkout-payment-field">
       <span>選擇付款方式</span>
       <div class="payment-methods">
@@ -1956,10 +1967,19 @@ async function submitOrder(){
   const loginMethod=selectedCheckoutLoginMethod();
   const loginSurcharge=loginSurchargeSettings.enabled&&loginMethod!=="PTC"?Number(loginSurchargeSettings.amount)||0:0;
   const totalAmount=baseAmount+loginSurcharge;
-  const estimatedWalletUse = Math.min(currentWalletBalance,totalAmount);
-  const estimatedExternalDue = Math.max(0,totalAmount-estimatedWalletUse);
-  const selectedPayment = getSelectedPayment();
-  const payment = estimatedExternalDue>0 ? selectedPayment : {method:"會員卡餘額",bank:""};
+  const walletToggle=document.getElementById("wallet-use-toggle");
+  const walletInput=document.getElementById("wallet-use-amount");
+  const useWallet=walletToggle?.checked===true;
+  const walletAmount=useWallet?Number(walletInput?.value||0):0;
+  const walletMaximum=Math.min(Math.max(0,Number(currentWalletBalance)||0),totalAmount);
+  if(!Number.isSafeInteger(walletAmount)||walletAmount<0||walletAmount>walletMaximum||(useWallet&&walletAmount<=0)){
+    resultBox.textContent="請輸入有效的會員錢包折抵金額，且不可超過錢包餘額或訂單總額。";
+    return;
+  }
+  const estimatedWalletUse=walletAmount;
+  const estimatedExternalDue=Math.max(0,totalAmount-estimatedWalletUse);
+  const selectedPayment=getSelectedPayment();
+  const payment=estimatedExternalDue>0?selectedPayment:{method:"會員卡餘額",bank:""};
   if(estimatedExternalDue>0 && !payment.method){ resultBox.textContent="請先選擇剩餘款項的付款方式。"; return; }
   const items = products
     .filter(product=>(cart[product.id] || 0)>0)
@@ -1985,7 +2005,8 @@ async function submitOrder(){
         note:document.getElementById("checkout-note").value,
         payment_method:estimatedExternalDue>0 ? payment.method : "無卡存款",
         payment_bank:estimatedExternalDue>0 ? payment.bank : "國泰世華（013）",
-        use_wallet:true,
+        use_wallet:useWallet,
+        wallet_amount:walletAmount,
         login_method:loginMethod,
         login_surcharge_amount:loginSurcharge,
         client_request_id:checkoutRequestId
@@ -2000,7 +2021,7 @@ async function submitOrder(){
     }
     button.textContent = "訂單已建立";
     resultBox.classList.add("order-success");
-    resultBox.textContent = Number(data.external_due||0)<=0 ? "訂單已建立，會員卡餘額已全額付款。" : "訂單已建立，會員卡已優先扣款，請支付剩餘款項。";
+    resultBox.textContent = Number(data.external_due||0)<=0 ? "訂單已建立，會員錢包已全額付款。" : Number(data.wallet_amount_used||0)>0 ? "訂單已建立，會員錢包已依選擇金額折抵，請支付剩餘差額。" : "訂單已建立，未使用會員錢包，請依所選方式完成付款。";
     const finalPayment={method:data.payment_method||payment.method,bank:data.payment_method==="無卡存款"?payment.bank:""};
     showPaymentModal(data,finalPayment);
   }catch(error){
@@ -2014,15 +2035,55 @@ async function submitOrder(){
 }
 
 
+function checkoutWalletAmount(total){
+  const enabled=document.getElementById("wallet-use-toggle")?.checked===true;
+  const input=document.getElementById("wallet-use-amount");
+  if(!enabled||!input)return 0;
+  const amount=Number(input.value||0);
+  return Number.isSafeInteger(amount)&&amount>0?amount:0;
+}
 function updateWalletCheckoutPreview(total){
-  const box=document.getElementById("wallet-checkout-summary");
+  const balance=Math.max(0,Number(currentWalletBalance)||0);
+  const maxUse=Math.min(balance,Math.max(0,Number(total)||0));
+  const balanceLabel=document.getElementById("wallet-checkout-balance");
+  const toggleRow=document.getElementById("wallet-use-toggle-row");
+  const toggle=document.getElementById("wallet-use-toggle");
+  const amountRow=document.getElementById("wallet-use-amount-row");
+  const amountInput=document.getElementById("wallet-use-amount");
+  const limit=document.getElementById("wallet-use-limit");
+  const dueLabel=document.getElementById("wallet-checkout-due");
   const paymentField=document.getElementById("checkout-payment-field");
-  const balance=Number.isFinite(currentWalletBalance)?Math.max(0,currentWalletBalance):0;
-  const used=Math.min(balance,total);
-  const due=Math.max(0,total-used);
-  box.textContent="會員卡目前餘額：NT$"+balance.toLocaleString("en-US")+"\n本筆自動使用：NT$"+used.toLocaleString("en-US")+"\n"+(due>0?"剩餘應付：NT$"+due.toLocaleString("en-US")+"（請選擇付款方式）":"剩餘應付：NT$0（會員卡全額付款）");
+  balanceLabel.textContent="會員錢包目前餘額：NT$"+balance.toLocaleString("zh-TW");
+  toggleRow.hidden=balance<=0;
+  toggle.disabled=balance<=0;
+  amountRow.hidden=balance<=0||!toggle.checked;
+  amountInput.disabled=balance<=0||!toggle.checked;
+  amountInput.max=String(maxUse);
+  let requested=Number(amountInput.value||0);
+  if(requested>maxUse){requested=maxUse;amountInput.value=String(maxUse);}
+  if(!Number.isSafeInteger(requested)||requested<0){requested=0;}
+  const used=toggle.checked?requested:0;
+  const due=Math.max(0,Number(total||0)-used);
+  limit.textContent="最多可折抵 NT$"+maxUse.toLocaleString("zh-TW")+"（不超過錢包餘額及訂單總額）";
+  dueLabel.textContent="本次錢包折抵：NT$"+used.toLocaleString("zh-TW")+"｜剩餘應付：NT$"+due.toLocaleString("zh-TW");
   paymentField.hidden=due<=0;
 }
+function bindWalletCheckoutControls(){
+  const toggle=document.getElementById("wallet-use-toggle");
+  const input=document.getElementById("wallet-use-amount");
+  if(!toggle||toggle.dataset.bound==="true")return;
+  toggle.dataset.bound="true";
+  const refresh=()=>{const base=products.reduce((sum,p)=>sum+(cart[p.id]||0)*p.price,0)+checkoutLoginSurcharge();updateWalletCheckoutPreview(base);};
+  toggle.addEventListener("change",()=>{
+    if(toggle.checked&&Number(input.value||0)<=0){
+      const total=products.reduce((sum,p)=>sum+(cart[p.id]||0)*p.price,0)+checkoutLoginSurcharge();
+      input.value=String(Math.min(Math.max(0,Number(currentWalletBalance)||0),total));
+    }
+    refresh();
+  });
+  input.addEventListener("input",refresh);
+}
+bindWalletCheckoutControls();
 
 async function goToCheckout(){
   const selected = products.filter(product=>(cart[product.id] || 0)>0);
