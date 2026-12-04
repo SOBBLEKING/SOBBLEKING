@@ -1588,9 +1588,9 @@ async function loadProducts(){
   const container = document.getElementById("product-list");
   container.innerHTML = '<div class="product-status">正在連線讀取商品⋯</div>';
   try{
-    const {data,error} = await supabaseClient.from("products").select("id,name,subtitle,category,price,is_active,sort_order").eq("is_active",true).order("sort_order",{ascending:true}).order("name",{ascending:true});
+    const {data,error} = await supabaseClient.from("products").select("id,name,subtitle,category,price,is_active,sort_order,image_url").eq("is_active",true).order("sort_order",{ascending:true}).order("name",{ascending:true});
     if(error) throw error;
-    products = (data || []).map(item=>({id:item.id,name:item.name,subtitle:item.subtitle||PRODUCT_DESCRIPTIONS[item.id]||"商品",category:item.category||"其他商品",price:Number(item.price)}));
+    products = (data || []).map(item=>({id:item.id,name:item.name,subtitle:item.subtitle||PRODUCT_DESCRIPTIONS[item.id]||"商品",category:item.category||"其他商品",price:Number(item.price),image_url:item.image_url||""}));
     try{
       const {data:categoryData,error:categoryError}=await supabaseClient.from("sk_product_categories").select("name,sort_order").order("sort_order",{ascending:true});
       if(categoryError)throw categoryError;
@@ -1664,6 +1664,7 @@ function renderProducts(){
   button.textContent="加入購物車";
   button.className="add-to-cart-button";
   button.addEventListener("click",()=>animateAddToCart(button,product.id));
+  if(product.image_url){const image=document.createElement("img");image.className="product-image";image.src=product.image_url;image.alt=product.name;image.loading="lazy";image.style.cssText="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:0 0 12px";card.append(image);}
   card.append(title,desc,price,button);
   container.appendChild(card);
  });
