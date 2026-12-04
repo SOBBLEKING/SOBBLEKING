@@ -1563,9 +1563,9 @@ async function loadProducts(){
   const container = document.getElementById("product-list");
   container.innerHTML = '<div class="product-status">正在連線讀取商品⋯</div>';
   try{
-    const {data,error} = await supabaseClient.from("products").select("id,name,subtitle,price,is_active,sort_order").eq("is_active",true).order("sort_order",{ascending:true}).order("name",{ascending:true});
+    const {data,error} = await supabaseClient.from("products").select("id,name,subtitle,category,price,is_active,sort_order").eq("is_active",true).order("sort_order",{ascending:true}).order("name",{ascending:true});
     if(error) throw error;
-    products = (data || []).map(item=>({id:item.id,name:item.name,subtitle:item.subtitle||PRODUCT_DESCRIPTIONS[item.id]||"商品",price:Number(item.price)}));
+    products = (data || []).map(item=>({id:item.id,name:item.name,subtitle:item.subtitle||PRODUCT_DESCRIPTIONS[item.id]||"商品",category:item.category||"其他商品",price:Number(item.price)}));
     if(products.length===0){
       container.innerHTML = '<div class="product-status">目前沒有可購買的商品。</div>';
       return;
@@ -1580,18 +1580,11 @@ async function loadProducts(){
 }
 
 /* 商品分類：優先依資料庫副標題判斷，避免改動商品資料 */
-function getProductCategory(product){
- const label=(String(product.name||"")+" "+String(product.subtitle||"")).toLowerCase();
- if(/皮幣|pok[eé]coin|\bcoin\b/.test(label))return "皮幣";
- if(/通行證|go\s*pass|\bpass\b/.test(label))return "通行證";
- if(/票券|入場券|ticket|活動|究極之夜/.test(label))return "活動商品";
- return "其他商品";
-}
+function getProductCategory(product){ return String(product.category||"其他商品").trim()||"其他商品"; }
 function renderProductFilters(){
  const filters=document.getElementById("product-filters");
  if(!filters)return;
- const order=["皮幣","通行證","活動商品","其他商品"];
- const available=order.filter(category=>products.some(product=>getProductCategory(product)===category));
+ const available=[...new Set(products.map(getProductCategory).filter(Boolean))].sort((x,y)=>x.localeCompare(y,"zh-Hant"));
  const categories=["全部商品",...available];
  if(!categories.includes(activeProductCategory))activeProductCategory="全部商品";
  filters.innerHTML="";
