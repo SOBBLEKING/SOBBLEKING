@@ -1558,6 +1558,7 @@ const PRODUCT_DESCRIPTIONS = {
 };
 let products = [];
 let activeProductCategory = "全部商品";
+let productCategoryOrder = [];
 let cart = {};
 let currentCustomerId = null;
 let currentMemberCode = "";
@@ -1590,6 +1591,12 @@ async function loadProducts(){
     const {data,error} = await supabaseClient.from("products").select("id,name,subtitle,category,price,is_active,sort_order").eq("is_active",true).order("sort_order",{ascending:true}).order("name",{ascending:true});
     if(error) throw error;
     products = (data || []).map(item=>({id:item.id,name:item.name,subtitle:item.subtitle||PRODUCT_DESCRIPTIONS[item.id]||"商品",category:item.category||"其他商品",price:Number(item.price)}));
+    try{
+      const {data:categoryData,error:categoryError}=await supabaseClient.from("sk_product_categories").select("name,sort_order").order("sort_order",{ascending:true});
+      if(categoryError)throw categoryError;
+      productCategoryOrder=(categoryData||[]).map(item=>String(item.name||"").trim()).filter(Boolean);
+    }catch(categoryError){console.warn("商品分類順序讀取失敗，改用預設排序：",categoryError);productCategoryOrder=[];}
+
     if(products.length===0){
       container.innerHTML = '<div class="product-status">目前沒有可購買的商品。</div>';
       return;
@@ -1608,7 +1615,7 @@ function getProductCategory(product){ return String(product.category||"其他商
 function renderProductFilters(){
  const filters=document.getElementById("product-filters");
  if(!filters)return;
- const available=[...new Set(products.map(getProductCategory).filter(Boolean))].sort((x,y)=>{if(x==="其他商品")return 1;if(y==="其他商品")return -1;return x.localeCompare(y,"zh-Hant");});
+ const unique=[...new Set(products.map(getProductCategory).filter(Boolean))];const available=productCategoryOrder.length?[...productCategoryOrder.filter(name=>unique.includes(name)),...unique.filter(name=>!productCategoryOrder.includes(name)).sort((x,y)=>x.localeCompare(y,"zh-Hant"))]:unique.sort((x,y)=>{if(x==="其他商品")return 1;if(y==="其他商品")return -1;return x.localeCompare(y,"zh-Hant");});
  const categories=["全部商品",...available];
  if(!categories.includes(activeProductCategory))activeProductCategory="全部商品";
  filters.innerHTML="";
