@@ -874,16 +874,48 @@ $("exportRevenueExcelBtn").addEventListener("click",()=>{
  const rows=currentRevenueRows||[];
  if(!rows.length){alert("目前沒有可匯出的營業額資料。");return;}
  const money=n=>Number(n||0);
+ const date=value=>{if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString("zh-TW",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});};
+ const paymentMethod=value=>({"bank_transfer":"銀行轉帳","line_pay":"LINE Pay","cardless":"無卡存款","wallet":"會員錢包","cash":"現金"}[String(value||"").toLowerCase()]||value||"");
+ const paymentStatus=value=>({"paid":"已付款","refunded":"已退款","unpaid":"未付款","pending":"待確認"}[String(value||"").toLowerCase()]||value||"");
+ const orderStatus=value=>({"pending":"待確認","processing":"處理中","completed":"已完成","cancelled":"已取消","refunded":"已退款"}[String(value||"").toLowerCase()]||value||"");
  const paid=rows.filter(r=>r.payment_status==="paid").reduce((s,r)=>s+money(r.total_amount),0);
  const refunded=rows.filter(r=>r.payment_status==="refunded").reduce((s,r)=>s+money(r.total_amount),0);
- const detail=rows.map(r=>({"訂單編號":r.order_number||"","訂單金額":money(r.total_amount),"付款方式":r.payment_method||"","付款狀態":r.payment_status==="refunded"?"已退款":"已付款","訂單狀態":r.order_status||"","付款時間":r.paid_at||""}));
+ const detail=rows.map(r=>{
+  const items=Array.isArray(r.items)?r.items:[];
+  const products=items.map(i=>String(i.product_name||"商品")+" × "+money(i.quantity)).join("\n");
+  return {
+   "訂單編號":r.order_number||"",
+   "會員姓名":r.member_name||"",
+   "會員編號":r.member_code||"",
+   "訂單建立日期":date(r.created_at),
+   "付款日期":date(r.paid_at),
+   "商品明細":products,
+   "商品件數":items.reduce((s,i)=>s+money(i.quantity),0),
+   "商品小計":items.reduce((s,i)=>s+money(i.subtotal??(money(i.unit_price)*money(i.quantity))),0),
+   "訂單總額":money(r.total_amount),
+   "實際收款":r.received_amount==null?"":money(r.received_amount),
+   "付款方式":paymentMethod(r.payment_method),
+   "付款銀行":r.payment_bank||"",
+   "付款狀態":paymentStatus(r.payment_status),
+   "訂單處理狀態":orderStatus(r.order_status),
+   "最後更新日期":date(r.updated_at),
+   "錢包折抵":money(r.wallet_amount_used),
+   "外部應付金額":r.external_due==null?"":money(r.external_due),
+   "優惠折扣":money(r.coupon_discount),
+   "登入方式":r.login_method||"",
+   "登入加價":money(r.login_surcharge_amount),
+   "超額收款":money(r.excess_amount),
+   "訂單備註":r.note||""
+  };
+ });
  const summary=[{"統計項目":"已付款訂單金額","金額":paid},{"統計項目":"已退款金額","金額":refunded},{"統計項目":"扣除退款後營業額","金額":paid-refunded},{"統計項目":"匯出筆數","金額":rows.length}];
- const wb=XLSX.utils.book_new();
- XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(summary),"營業額摘要");
- XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(detail),"訂單明細");
+ const wb=XLSX.utils.book_new(),summarySheet=XLSX.utils.json_to_sheet(summary),detailSheet=XLSX.utils.json_to_sheet(detail);
+ detailSheet["!cols"]=[{wch:20},{wch:16},{wch:18},{wch:20},{wch:20},{wch:38},{wch:10},{wch:14},{wch:14},{wch:14},{wch:16},{wch:16},{wch:14},{wch:16},{wch:20},{wch:14},{wch:14},{wch:14},{wch:14},{wch:12},{wch:12},{wch:30}];
+ XLSX.utils.book_append_sheet(wb,summarySheet,"營業額摘要");
+ XLSX.utils.book_append_sheet(wb,detailSheet,"每筆訂單明細");
  const from=$("revenueDateFrom").value,to=$("revenueDateTo").value;
  const period=from||to?((from||"起始")+"_"+(to||"至今")):"全部期間";
- XLSX.writeFile(wb,"SOBBLEKING_營業額報表_"+period+".xlsx");
+ XLSX.writeFile(wb,"SOBBLEKING_完整訂單明細_"+period+".xlsx");
 });
 async function checkForNewOrders(initial=false){
  try{
