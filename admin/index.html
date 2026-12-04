@@ -329,13 +329,13 @@ function buildOrderNotificationMessage(template,order,items){
  const products=(items||[]).map(item=>String(item.product_name||"商品")+" × "+Number(item.quantity||1)).join("　")||"—";
  const status=template==="processing"?"處理中":template==="completed"?"已完成":"待確認";
  const info=["【訂單資訊】","訂單編號｜"+orderNumber,"訂購商品｜"+products,"訂單狀態｜"+status];
- const reminder=["若您在非營業時間收到通知","可以先留下訊息給我們📩","我們會在營業時間依序處理","謝謝您的支持與耐心等候💦","","SOBBLEKING 淚眼蜥王國"];
  if(template==="processing"){
-  return ["✨SOBBLEKING💦｜訂單處理中","","目前正在為您安排商品交付","再請您稍等一下下","我們會盡快為您處理 ✨","",...info,"","商品交付完成後","我們會再傳送通知給您 請不用擔心💦","",...reminder].join("\n");
+  return ["✨SOBBLEKING💦｜付款確認成功","","我們已確認收到您的款項","現在開始安排商品交付","",...info,"","商品交付完成後","我們會再傳送通知給您💦","","若您在非營業時間收到通知","可以先留下訊息給我們📩","我們會在營業時間依序處理","謝謝您的支持與耐心等候💦","","SOBBLEKING 淚眼蜥王國"].join("\n");
  }
  if(template==="completed"){
-  return ["✨SOBBLEKING💦｜訂單已完成","","","您的商品已成功交付","可以登入遊戲檢查有無問題嘍","有問題再留言跟我們說～","祝您遊戲愉快","",...info,"",...reminder].join("\n");
+  return ["✨SOBBLEKING💦｜訂單已完成","","您好～您的商品已成功交付！","","可以登入遊戲確認是否正確唷～","如果有任何問題","歡迎隨時留言聯繫客服！","祝您遊戲愉快 💙","",...info,"","如果這次購買體驗還不錯，","歡迎到我們的 Threads 誠文底下","留下您的心得或評價，給我們一點支持！","🔗 https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==","","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
  }
+ const reminder=["若您在非營業時間收到通知","可以先留下訊息給我們📩","我們會在營業時間依序處理","謝謝您的支持與耐心等候💦","","SOBBLEKING 淚眼蜥王國"];
  return ["✨SOBBLEKING💦｜訂單等待確認","","我們已收到您的訂單","目前正在安排處理🔥","",...info,"","請稍候 完成確認後將另行通知您","感謝您耐心等候 如有疑問請留言","",...reminder].join("\n");
 }
 async function loadLoginSurchargeSettings(){
@@ -588,7 +588,7 @@ async function openOrderDetail(orderId){
   html+="</div></div>";
   html+="<div class=\"order-detail-section\"><h3>訂購商品</h3><div class=\"order-detail-field\">"+items+"</div></div>";
   html+="<div class=\"order-detail-section\"><h3>訂單通知</h3><div class=\"order-detail-field\">"+
-   "<label style=\"display:block;font-size:12px;font-weight:700;margin:0 0 8px\">通知類型<select id=\"orderNotificationType\" style=\"display:block;width:100%;height:44px;margin-top:7px;padding:0 12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;background:#fff\"><option value=\"pending\">訂單等待確認</option><option value=\"processing\">訂單處理中</option><option value=\"completed\">訂單已完成</option></select></label>"+
+   "<label style=\"display:block;font-size:12px;font-weight:700;margin:0 0 8px\">通知類型<select id=\"orderNotificationType\" style=\"display:block;width:100%;height:44px;margin-top:7px;padding:0 12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;background:#fff\"><option value=\"pending\">訂單等待確認</option><option value=\"processing\">付款確認成功</option><option value=\"completed\">訂單已完成</option></select></label>"+
    "<textarea id=\"orderNotificationMessage\" rows=\"17\" style=\"display:block;width:100%;box-sizing:border-box;padding:12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;font-size:13px;line-height:1.7;resize:vertical;white-space:pre-wrap\"></textarea>"+
    "<div style=\"display:flex;gap:8px;flex-wrap:wrap;margin-top:10px\"><button type=\"button\" class=\"copy-value-button\" id=\"copyOrderNotification\">複製訊息</button><button type=\"button\" class=\"primary\" id=\"sendOrderNotification\" "+(!o.line_user_id?"disabled":"")+" style=\"width:auto;padding:0 18px;margin:0\">傳送 LINE 訂單通知</button></div>"+
    "<p id=\"orderNotificationHint\" style=\"font-size:12px;color:#71869b;margin:9px 0 0\">訊息已自動帶入這筆訂單資料 可直接編輯換行後傳送</p></div></div>";
