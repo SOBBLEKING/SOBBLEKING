@@ -1287,7 +1287,7 @@ Deno.serve(async (req) => {
 
     if (action === "products") {
       const { data, error } = await db.from("products")
-        .select("id,name,subtitle,category,price,is_active,sort_order")
+        .select("id,name,subtitle,category,price,is_active,sort_order,image_url")
         .order("sort_order", { ascending: true })
         .order("name", { ascending: true });
       if (error) throw error;
@@ -1356,6 +1356,7 @@ Deno.serve(async (req) => {
       const isActive = body.is_active === true;
       const subtitle = typeof body.subtitle === "string" ? body.subtitle.trim().slice(0, 80) : "";
       const category = typeof body.category === "string" ? body.category.trim().slice(0, 40) || "其他商品" : "其他商品";
+      const imageUrl = typeof body.image_url === "string" && body.image_url.startsWith("https://") ? body.image_url.slice(0, 2048) : null;
       if (!name || !Number.isSafeInteger(price) || price < 0 || typeof body.is_active !== "boolean") {
         return reply({ success: false, error: "invalid_product_fields" }, 400);
       }
@@ -1366,10 +1367,10 @@ Deno.serve(async (req) => {
         if (sortError) throw sortError;
         nextSortOrder = Number(lastProduct?.sort_order || 0) + 1;
       }
-      const values = { name, subtitle, category, price, is_active: isActive, ...(!productId ? { sort_order: nextSortOrder } : {}) };
+      const values = { name, subtitle, category, price, is_active: isActive, image_url: imageUrl, ...(!productId ? { sort_order: nextSortOrder } : {}) };
       const result = productId
-        ? await db.from("products").update(values).eq("id", productId).select("id,name,subtitle,category,price,is_active,sort_order").maybeSingle()
-        : await db.from("products").insert(values).select("id,name,subtitle,price,is_active,sort_order").single();
+        ? await db.from("products").update(values).eq("id", productId).select("id,name,subtitle,category,price,is_active,sort_order,image_url").maybeSingle()
+        : await db.from("products").insert(values).select("id,name,subtitle,category,price,is_active,sort_order,image_url").single();
       if (result.error) throw result.error;
       if (!result.data) return reply({ success: false, error: "product_not_found" }, 404);
       const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
