@@ -252,11 +252,14 @@ function closeLineMessageModal(){
  if(modal)modal.hidden=true;
  activeLineMessageTarget=null;
 }
-function sendMemberLineMessage(memberId,memberName="會員",orderNumber="",manual=false){
+function buildInitialLineMessage(orderNumber=""){
  const orderCode=String(orderNumber||"").trim();
- const initialMessage=orderCode
+ return orderCode
   ? "✨SOBBLEKING💦｜訂單聯絡\n\n【訂單資訊】\n訂單編號｜"+orderCode+"\n\n"
   : "";
+}
+function sendMemberLineMessage(memberId,memberName="會員",orderNumber="",manual=false){
+ const initialMessage=buildInitialLineMessage(orderNumber);
  activeLineMessageTarget={memberId,memberName,manual};
  $("lineMessageTitle").textContent=manual?"人工聯絡｜複製訊息":"傳送 LINE 訊息";
  $("lineMessageRecipient").textContent="傳送給："+memberName;
@@ -492,7 +495,7 @@ if(action==="orders") document.querySelectorAll(".order-link[data-order-id]").fo
  }
 
  document.querySelectorAll("button[data-member-line]").forEach(btn=>btn.addEventListener("click",()=>sendMemberLineMessage(btn.dataset.memberLine,btn.dataset.memberName||"會員",btn.dataset.orderNumber||"")));
- document.querySelectorAll("button[data-member-manual]").forEach(btn=>btn.addEventListener("click",()=>{const memberId=btn.dataset.memberManual;const memberName=btn.dataset.memberName||"會員";const orderNumber=btn.dataset.orderNumber||"";window.open("https://manager.line.biz/","_blank","noopener");sendMemberLineMessage(memberId,memberName,orderNumber,true);}));
+ document.querySelectorAll("button[data-member-manual]").forEach(btn=>btn.addEventListener("click",async()=>{const memberName=btn.dataset.memberName||"會員";const orderNumber=btn.dataset.orderNumber||"";const messageText=buildInitialLineMessage(orderNumber);window.open("https://manager.line.biz/","_blank","noopener");if(!messageText){alert("已開啟 LINE OA Manager。\\n\\n此筆資料沒有訂單編號，因此沒有可複製的預設訂單訊息。");return;}try{await navigator.clipboard.writeText(messageText);alert("✓ 已開啟 LINE OA Manager，且已複製與「自動」訊息編輯框完全相同的內容。\\n\\n收件人："+memberName+"\\n訂單編號："+orderNumber+"\\n\\n請在 LINE 聊天室直接貼上並傳送。");}catch(error){alert("已開啟 LINE OA Manager，但瀏覽器未允許自動複製。\\n請確認網站剪貼簿權限後再試。");}}));
  if(action==="orders") document.querySelectorAll(".copy-order-number[data-copy-order-number]").forEach(btn=>btn.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();copyAdminValue(btn,btn.dataset.copyOrderNumber);}));
  if(action==="topups") document.querySelectorAll(".copy-order-number[data-copy-topup-id]").forEach(btn=>btn.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();copyAdminValue(btn,btn.dataset.copyTopupId);}));
  if(action==="members") document.querySelectorAll("[data-member-wallet]").forEach(btn=>btn.addEventListener("click",()=>openMemberWallet(rows.find(x=>String(x.id)===btn.dataset.memberWallet))));
