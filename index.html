@@ -756,6 +756,20 @@ body.faq-page-mode header nav a{padding:9px 16px}
  body.faq-page-mode header nav a{padding:8px 10px;font-size:12px}
 }
 
+
+.checkout-step-progress{display:flex;align-items:center;gap:8px;margin:0 0 22px;color:#91a6b8;font-size:12px;font-weight:750}
+.checkout-step-progress span{white-space:nowrap;padding:7px 10px;border-radius:20px;background:#f1f7fb}
+.checkout-step-progress span.active{background:#dceefa;color:#315f85}
+.checkout-step-progress i{height:1px;flex:1;background:#d7e7f2}
+.checkout-step-panel[hidden]{display:none!important}
+.checkout-step-actions{display:flex;gap:10px;margin-top:22px}
+.checkout-step-actions button{flex:1;min-height:44px;border-radius:24px;font-weight:800}
+.checkout-step-primary{background:linear-gradient(135deg,#477FAF,#78B5E2);color:#fff}
+.checkout-step-secondary{background:#f1f7fb;color:#527894;border:1px solid #d7e7f2}
+.checkout-final-review{padding:18px;border:1px solid #d7e7f2;border-radius:15px;background:#f4f9fd;color:#58738d;font-size:13px;line-height:1.8}
+.checkout-final-review strong{display:block;color:#315f85;font-size:16px;margin-bottom:5px}
+#checkout-final-total{margin-top:12px;padding-top:10px;border-top:1px solid #d7e7f2;color:#315f85;font-weight:850;font-size:18px}
+@media(max-width:390px){.checkout-step-progress{gap:4px;font-size:10px}.checkout-step-progress span{padding:6px 7px}.checkout-step-actions{gap:7px}}
 </style>
 <style id="sobbleking-policy-style">
 .policy-modal[hidden]{display:none}.policy-modal{position:fixed;inset:0;z-index:30000;display:grid;place-items:center;padding:18px}.policy-modal-backdrop{position:absolute;inset:0;background:rgba(24,49,70,.62);backdrop-filter:blur(5px)}.policy-modal-card{position:relative;z-index:1;width:min(920px,100%);max-height:88vh;overflow:auto;background:#f7fbfe;border:1px solid #d7e7f2;border-radius:22px;box-shadow:0 24px 80px #173b5a55}.policy-modal-card .policy-section{max-width:1000px;margin:auto;padding:30px 5% 38px}.policy-modal-close{position:sticky;top:10px;float:right;margin:10px 12px 0 0;z-index:2;border:1px solid #d7e7f2;background:#fff;border-radius:50%;width:36px;height:36px;font-size:24px;color:#315f85;cursor:pointer}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-list{max-width:900px;margin:auto}.policy-list details{background:rgba(255,255,255,.9);border:1px solid #d7e7f2;border-radius:16px;padding:18px 20px;margin:12px 0}.policy-list summary{font-size:15px;color:#315F85}.policy-copy{padding-top:12px;color:#5c748b;font-size:13px;line-height:1.95}.policy-copy p{margin:8px 0}.policy-copy ul{padding-left:21px;margin:7px 0}.policy-contact{padding:15px 17px;border-radius:14px;background:#f0f8fd;border:1px solid #d7e7f2;margin-top:14px}.policy-footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 18px;margin:12px 0}.policy-footer-links a{color:#477FAF;text-decoration:underline;text-underline-offset:3px;font-size:12px}
@@ -1267,13 +1281,16 @@ button {
       <strong style="display:block;color:#315F85;font-size:14px;margin-bottom:5px">下單提醒</strong>
       ① 請先登入 LINE 會員。② 可自行選擇是否使用會員錢包及折抵金額。③ 若仍有差額，再選擇付款方式完成付款。④ 訂單建立後，請依付款視窗提示填寫遊戲登入資料。外部付款及遊戲資料均確認後，才會安排代儲。<br><strong style="display:block;margin-top:7px;color:#315F85">💡 若需要使用不同遊戲帳號進行商品交付，請分開建立訂單；如有特殊需求或不確定如何下單，請先聯絡客服協助，避免影響訂單處理唷！💦</strong>
     </div>
-    <div id="checkout-member-state" class="checkout-hint">會員登入狀態確認中⋯</div>
+        <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 確認下單</span></div>
+    <div id="checkout-step-1" class="checkout-step-panel"><div id="checkout-member-state" class="checkout-hint">會員登入狀態確認中⋯</div>
     <button id="checkout-line-login-button" class="checkout-line-login" type="button" onclick="startCheckoutLineLogin()" hidden><span class="checkout-line-login-mark" aria-hidden="true">LINE</span>使用 LINE 登入會員</button>
     <div id="checkout-member-number-row" class="checkout-member-number" hidden><span>會員編號</span><strong id="checkout-member-number"></strong><span id="checkout-member-copy-status" class="checkout-member-copy-status" aria-live="polite"></span><button type="button" class="checkout-member-copy" onclick="copyCheckoutMemberNumber()" aria-label="複製會員編號" title="複製會員編號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div>
     <div id="checkout-summary" class="checkout-summary"></div>
     <div class="checkout-field" id="checkout-login-field"><span>遊戲登入方式</span><div class="payment-methods" role="radiogroup" aria-label="遊戲登入方式"><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC" checked><span>PTC</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Google"><span>Google</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Facebook"><span>Facebook</span></label></div><p id="login-surcharge-notice" hidden style="margin:9px 0 0;padding:10px 12px;border:1px solid #d5e8f5;border-radius:11px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7"></p></div>
     <div class="checkout-grand-total"><span>訂單總額</span><span id="checkout-total">NT$0</span></div>
-    <div id="wallet-checkout-summary" class="checkout-hint" style="margin-top:10px;padding:13px 15px;border:1px solid #cfe1ee;border-radius:13px;background:#f2f9fd;line-height:1.8">
+      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="backToCart()">返回購物車</button><button type="button" class="checkout-step-primary" onclick="advanceCheckoutStep(2)">下一步</button></div>
+    </div>
+    <div id="checkout-step-2" class="checkout-step-panel" hidden>    <div id="wallet-checkout-summary" class="checkout-hint" style="margin-top:10px;padding:13px 15px;border:1px solid #cfe1ee;border-radius:13px;background:#f2f9fd;line-height:1.8">
       <div id="wallet-checkout-balance">會員錢包餘額：登入後讀取</div>
       <label id="wallet-use-toggle-row" hidden style="display:flex;align-items:center;gap:9px;margin-top:10px;font-weight:750;color:#315F85;cursor:pointer">
         <input id="wallet-use-toggle" type="checkbox" style="width:18px;height:18px;accent-color:#477FAF"> 使用會員錢包折抵
@@ -1302,10 +1319,15 @@ button {
     <label class="checkout-field">訂單備註（選填）
       <textarea id="checkout-note" placeholder="如有需要補充的訂單資訊，請填寫於此"></textarea>
     </label>
+
+      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(1)">上一步</button><button type="button" class="checkout-step-primary" onclick="advanceCheckoutStep(3)">下一步</button></div>
+    </div>
+    <div id="checkout-step-3" class="checkout-step-panel" hidden>
+      <div class="checkout-final-review"><strong>即將建立訂單</strong><p>請確認商品、會員登入方式與付款設定皆正確。送出後會顯示付款資訊，並依提示提供遊戲資料。</p><div id="checkout-final-total"></div></div>
     <p id="checkout-result" class="checkout-hint">請確認付款方式，再建立訂單。</p>
     <button id="reopen-payment-button" class="payment-copy" type="button" onclick="reopenPaymentModal()" hidden>重新查看付款資訊</button>
     <div class="checkout-actions">
-      <button class="checkout-back" type="button" onclick="backToCart()">返回購物車</button>
+      <button class="checkout-back" type="button" onclick="setCheckoutStep(2)">上一步</button>
       <button id="checkout-submit-button" class="checkout-submit" type="button" onclick="submitOrder()" disabled>請先登入 LINE 會員</button>
     </div>
   </div>
@@ -2193,6 +2215,32 @@ function bindWalletCheckoutControls(){
 }
 bindWalletCheckoutControls();
 
+
+function setCheckoutStep(step){
+ const target=Math.max(1,Math.min(3,Number(step)||1));
+ [1,2,3].forEach(n=>{
+  const panel=document.getElementById("checkout-step-"+n);
+  if(panel)panel.hidden=n!==target;
+  const marker=document.querySelector('[data-checkout-progress="'+n+'"]');
+  if(marker)marker.classList.toggle("active",n===target);
+ });
+ if(target===3){
+  const total=document.getElementById("checkout-total")?.textContent||"";
+  const final=document.getElementById("checkout-final-total");
+  if(final)final.textContent="訂單總額："+total;
+  const submit=document.getElementById("checkout-submit-button");
+  if(submit)submit.disabled=!(window.liff&&liff.isLoggedIn())||orderWasCreated||window.SOBBLEKING_ACCEPTING_ORDERS===false;
+ }
+ window.SOBBLEKING_CHECKOUT_STEP=target;
+}
+function advanceCheckoutStep(step){
+ if(step>=2&&!(window.liff&&liff.isLoggedIn())){
+  alert("請先使用 LINE 登入會員，再繼續結帳。");
+  document.getElementById("checkout-line-login-button")?.scrollIntoView({behavior:"smooth",block:"center"});
+  return;
+ }
+ setCheckoutStep(step);
+}
 async function goToCheckout(){
   const selected = products.filter(product=>(cart[product.id] || 0)>0);
   if(!selected.length){
@@ -2224,6 +2272,7 @@ async function goToCheckout(){
   submitButton.disabled = !(window.liff && liff.isLoggedIn()) || orderWasCreated || window.SOBBLEKING_ACCEPTING_ORDERS===false;
   submitButton.textContent = window.SOBBLEKING_ACCEPTING_ORDERS===false ? "目前暫停接單" : (orderWasCreated ? "訂單已建立" : (submitButton.disabled ? "請先登入 LINE 會員" : "確認並建立訂單"));
   checkout.hidden = false;
+  setCheckoutStep(1);
   checkout.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function updateCheckoutLineLoginState(){
