@@ -897,6 +897,7 @@ async function checkForNewOrders(initial=false){
      toast.textContent="🛎️ 有新訂單！訂單編號："+(newest.order_number||"新訂單")+"　點此查看訂單";
      toast.style.display="block";
      toast.onclick=()=>{loadModule("orders");$("panelTitle").scrollIntoView({behavior:"smooth",block:"center"});};
+     adminRequest("notify_admin_new_order","",{order_id:newest.id}).then(result=>{const channels=result?.channels||{};if(!channels.line?.sent&&!channels.email?.sent)console.warn("新訂單營運通知未送出：",channels);}).catch(error=>console.warn("新訂單營運通知失敗：",error));
      if("Notification" in window && Notification.permission==="granted"){
        new Notification("SOBBLEKING｜收到新訂單",{body:"訂單編號："+(newest.order_number||"新訂單")});
      }
