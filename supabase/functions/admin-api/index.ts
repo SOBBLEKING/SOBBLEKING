@@ -8,7 +8,8 @@ const cors = {
 const reply = (body: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
-function formatCustomerNotification(message: string) {
+function formatCustomerNotification(message: string, preserveFormatting = false) {
+  if (preserveFormatting) return String(message || "").trim();
   let text = String(message || "").replace(/\\n/g, "\n");
   text = text.replace(
     /若您於非營業時間收到此通知[\s\S]*?感謝您的體諒與理解💦?/g,
@@ -33,12 +34,7 @@ function formatCustomerNotification(message: string) {
     /\n[ \t]*\n(?=(?:訂單編號|訂購商品|訂單狀態|付款狀態|申請編號|會員編號|申請金額|本次入帳|目前餘額|儲值狀態|退款金額|處理原因|拒絕原因|付款方式|存款銀行|申請狀態)｜)/g,
     "\n",
   );
-  const lines = text.split("\n");
-  if (!/^您好/.test(lines[2] || "")) {
-    if (lines[1] === "") lines.splice(2, 0, "您好～", "");
-    else lines.splice(1, 0, "", "您好～", "");
-  }
-  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return text.replace(/\n{3,}/g, "\n\n").trim();
 }
 
 async function attachMemberCodes(db: any, rows: any[]) {
@@ -86,14 +82,14 @@ function formatTopupRequestCode(value: unknown) {
   return "SKT-" + (compact.length >= 8 ? compact.slice(0, 8) : compact);
 }
 
-async function sendCustomerLinePush(lineUserId: string | null | undefined, message: string) {
+async function sendCustomerLinePush(lineUserId: string | null | undefined, message: string, preserveFormatting = false) {
   if (!lineUserId) return { sent: false, error: "customer_line_user_id_missing" };
   const token = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
   if (!token) return { sent: false, error: "LINE_CHANNEL_ACCESS_TOKEN_missing" };
   const response = await fetch("https://api.line.me/v2/bot/message/push", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-    body: JSON.stringify({ to: lineUserId, messages: [{ type: "text", text: formatCustomerNotification(message) }] }),
+    body: JSON.stringify({ to: lineUserId, messages: [{ type: "text", text: formatCustomerNotification(message, preserveFormatting) }] }),
   });
   if (!response.ok) {
     const detail = (await response.text()).slice(0, 500);
@@ -210,6 +206,60 @@ Deno.serve(async (req) => {
     const action = typeof body.action === "string" ? body.action : "";
     const limit = Math.min(100, Math.max(1, Number.isInteger(body.limit) ? body.limit : 50));
 
+
+    if (action === "notify_admin_new_order") {
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
+      if (!orderId) return reply({ success: false, error: "order_id_required" }, 400);
+      const { data: prior, error: priorError } = await db.from("sk_admin_audit_logs")
+        .select("id").eq("action", "notify_admin_new_order").eq("target_id", orderId).limit(1).maybeSingle();
+      if (priorError) throw priorError;
+      if (prior) return reply({ success: true, data: { already_notified: true } });
+      const { data: order, error: orderError } = await db.from("sk_orders")
+        .select("id,order_number,total_amount,payment_status,order_status,created_at,customer_id")
+        .eq("id", orderId).maybeSingle();
+      if (orderError) throw orderError;
+      if (!order) return reply({ success: false, error: "order_not_found" }, 404);
+      const [{ data: items, error: itemsError }, { data: member, error: memberError }] = await Promise.all([
+        db.from("sk_order_items").select("product_name,quantity").eq("order_id", orderId),
+        order.customer_id ? db.from("customers").select("display_name,member_code").eq("id", order.customer_id).maybeSingle() : Promise.resolve({data:null,error:null}),
+      ]);
+      if (itemsError) throw itemsError;
+      if (memberError) throw memberError;
+      const itemText = (items || []).map((x: any) => String(x.product_name || "商品") + " × " + Number(x.quantity || 1)).join("、") || "未提供商品明細";
+      const alertText = ["SOBBLEKING｜收到新訂單", "", "訂單編號｜" + String(order.order_number || order.id), "會員｜" + String(member?.display_name || "未命名會員") + (member?.member_code ? "（" + member.member_code + "）" : ""), "商品｜" + itemText, "訂單金額｜NT$ " + Number(order.total_amount || 0).toLocaleString("zh-TW"), "付款狀態｜" + String(order.payment_status || ""), "訂單狀態｜" + String(order.order_status || ""), "建立時間｜" + new Date(order.created_at).toLocaleString("zh-TW")].join("\n");
+      const results: Record<string, unknown> = {};
+      const lineToken = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
+      const adminLineUserId = Deno.env.get("ADMIN_LINE_USER_ID") || "";
+      if (lineToken && adminLineUserId) {
+        const lineResponse = await fetch("https://api.line.me/v2/bot/message/push", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + lineToken },
+          body: JSON.stringify({ to: adminLineUserId, messages: [{ type: "text", text: alertText }] }),
+        });
+        results.line = { sent: lineResponse.ok, ...(lineResponse.ok ? {} : { error: "LINE HTTP " + lineResponse.status }) };
+      } else results.line = { sent: false, error: "LINE admin notification secrets missing" };
+      const resendKey = Deno.env.get("RESEND_API_KEY") || "";
+      const adminEmail = Deno.env.get("ADMIN_NOTIFICATION_EMAIL") || "";
+      const fromEmail = Deno.env.get("RESEND_FROM_EMAIL") || "";
+      if (resendKey && adminEmail && fromEmail) {
+        const emailResponse = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + resendKey },
+          body: JSON.stringify({ from: fromEmail, to: [adminEmail], subject: "SOBBLEKING 新訂單｜" + String(order.order_number || order.id), text: alertText }),
+        });
+        results.email = { sent: emailResponse.ok, ...(emailResponse.ok ? {} : { error: "Email HTTP " + emailResponse.status }) };
+      } else results.email = { sent: false, error: "Email secrets missing (RESEND_API_KEY / ADMIN_NOTIFICATION_EMAIL / RESEND_FROM_EMAIL)" };
+      const sent = Boolean((results.line as any)?.sent || (results.email as any)?.sent);
+      if (sent) {
+        const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+          admin_email: email, action: "notify_admin_new_order", target_type: "order", target_id: orderId,
+          details: { order_number: order.order_number, channels: results },
+        });
+        if (auditError) throw auditError;
+      }
+      return reply({ success: true, data: { channels: results } });
+    }
+
     if (action === "test_line") {
       const lineToken = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN");
       const adminLineUserId = Deno.env.get("ADMIN_LINE_USER_ID");
@@ -241,6 +291,99 @@ Deno.serve(async (req) => {
     }
 
 
+    if (action === "delete_order") {
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
+      const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+      if (!orderId || !reason) return reply({ success: false, error: "order_id_and_reason_required" }, 400);
+      const { data: order, error: readError } = await db.from("sk_orders")
+        .select("id,order_number,total_amount,payment_status,order_status,wallet_amount_used,is_archived,created_at")
+        .eq("id", orderId).maybeSingle();
+      if (readError) throw readError;
+      if (!order) return reply({ success: false, error: "order_not_found" }, 404);
+      const [
+        { count: walletCount, error: walletError },
+        { count: couponCount, error: couponError },
+      ] = await Promise.all([
+        db.from("sk_wallet_transactions").select("id", { count: "exact", head: true }).eq("reference_id", orderId),
+        db.from("sk_coupon_redemptions").select("id", { count: "exact", head: true }).eq("order_id", orderId),
+      ]);
+      if (walletError) throw walletError;
+      if (couponError) throw couponError;
+      if (order.payment_status !== "unpaid" || Number(order.wallet_amount_used || 0) > 0 ||
+          (walletCount || 0) > 0 || (couponCount || 0) > 0) {
+        return reply({ success: false, error: "order_has_financial_or_related_records_cannot_delete_archive_instead" }, 409);
+      }
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "delete_order", target_type: "order", target_id: orderId,
+        details: { order_number: order.order_number, total_amount: order.total_amount,
+          payment_status: order.payment_status, order_status: order.order_status,
+          was_archived: order.is_archived, created_at: order.created_at, reason },
+      });
+      if (auditError) return reply({ success: false, error: "order_delete_audit_failed" }, 500);
+      const { error: deleteError } = await db.from("sk_orders").delete().eq("id", orderId);
+      if (deleteError) {
+        console.error("Order permanent delete failed:", deleteError.message);
+        return reply({ success: false, error: deleteError.code === "23503"
+          ? "order_has_financial_or_related_records_cannot_delete_archive_instead"
+          : "order_permanent_delete_failed" }, 409);
+      }
+      return reply({ success: true, data: { id: orderId, deleted: true } });
+    }
+
+    if (action === "archive_order" || action === "restore_order") {
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
+      const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+      if (!orderId || !reason) return reply({ success: false, error: "order_id_and_reason_required" }, 400);
+      const restoring = action === "restore_order";
+      const { data: order, error: readError } = await db.from("sk_orders")
+        .select("id,order_number,payment_status,order_status,is_archived,archived_at,archived_by,archive_reason,created_at")
+        .eq("id", orderId).maybeSingle();
+      if (readError) throw readError;
+      if (!order) return reply({ success: false, error: "order_not_found" }, 404);
+      if (restoring && !order.is_archived) return reply({ success: false, error: "order_not_archived" }, 409);
+      if (!restoring && order.is_archived) return reply({ success: false, error: "order_already_archived" }, 409);
+      if (restoring) {
+        const { data: latestOrders, error: latestError } = await db.from("sk_orders")
+          .select("id").order("created_at", { ascending: false }).order("id", { ascending: false }).limit(100);
+        if (latestError) throw latestError;
+        if (!(latestOrders || []).some((row: any) => String(row.id) === orderId)) {
+          return reply({ success: false, error: "order_outside_latest_100_auto_archived" }, 409);
+        }
+      }
+      const now = new Date().toISOString();
+      const patch = restoring
+        ? { is_archived: false, archived_at: null, archived_by: null, archive_reason: null, updated_at: now }
+        : { is_archived: true, archived_at: now, archived_by: email, archive_reason: reason, updated_at: now };
+      const { data: updated, error: updateError } = await db.from("sk_orders").update(patch)
+        .eq("id", orderId).eq("is_archived", restoring)
+        .select("id,order_number,is_archived,archived_at,archived_by,archive_reason").maybeSingle();
+      if (updateError) throw updateError;
+      if (!updated) return reply({ success: false, error: "order_archive_state_changed_retry" }, 409);
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email,
+        action: restoring ? "restore_order" : "archive_order",
+        target_type: "order",
+        target_id: orderId,
+        details: {
+          order_number: order.order_number,
+          reason,
+          payment_status: order.payment_status,
+          order_status: order.order_status,
+          previous_archive_reason: order.archive_reason,
+          archived_at: restoring ? order.archived_at : now,
+        },
+      });
+      if (auditError) {
+        const rollback = restoring
+          ? { is_archived: true, archived_at: order.archived_at, archived_by: order.archived_by, archive_reason: order.archive_reason }
+          : { is_archived: false, archived_at: null, archived_by: null, archive_reason: null };
+        const { error: rollbackError } = await db.from("sk_orders").update(rollback).eq("id", orderId);
+        if (rollbackError) console.error("Order archive rollback failed:", rollbackError.message);
+        return reply({ success: false, error: "order_archive_audit_failed" }, 500);
+      }
+      return reply({ success: true, data: updated });
+    }
+
     if (action === "order_credentials") {
       const orderId = typeof body.order_id === "string" ? body.order_id : "";
       if (!orderId) return reply({ success: false, error: "order_id_required" }, 400);
@@ -249,7 +392,7 @@ Deno.serve(async (req) => {
         return reply({ success: false, error: "credentials_encryption_key_missing" }, 503);
       }
       const { data: order, error: orderError } = await db.from("sk_orders")
-        .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_method,payment_status,order_status,note,created_at,paid_at,received_amount,excess_amount,excess_wallet_credited,login_method,login_surcharge_amount")
+        .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_method,payment_status,order_status,note,created_at,paid_at,received_amount,excess_amount,excess_wallet_credited,login_method,login_surcharge_amount,is_archived,archived_at,archived_by,archive_reason")
         .eq("id", orderId).maybeSingle();
       if (orderError) throw orderError;
       if (!order) return reply({ success: false, error: "order_not_found" }, 404);
@@ -432,12 +575,21 @@ Deno.serve(async (req) => {
             ].join("\n");
           } else if (value === "completed") {
             message = [
-              "SOBBLEKING｜訂單已完成", "",
-              "您的商品已成功交付！", "",
-              "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
-              "訂單狀態｜已完成", "", "祝您遊戲愉快！", "",
-              "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
-            "SOBBLEKING｜淚眼蜥王國",
+              "✨SOBBLEKING💦｜訂單已完成", "",
+              "您好～您的商品已成功交付！", "",
+              "可以登入遊戲確認是否正確唷～",
+              "如果有任何問題",
+              "歡迎隨時留言聯繫客服！",
+              "祝您遊戲愉快 💙", "",
+              "【訂單資訊】",
+              "訂單編號｜" + orderNumber,
+              "訂購商品｜" + (items || []).map((item: any) => String(item.product_name || "商品") + " × " + Number(item.quantity || 1)).join("、"),
+              "訂單狀態｜已完成", "",
+              "如果這次購買體驗還不錯，",
+              "歡迎到我們的 Threads 誠文底下",
+              "留下您的心得或評價，給我們一點支持！",
+              "🔗 https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==", "",
+              "SOBBLEKING 淚眼蜥王國 💦",
             ].join("\n");
           } else {
             message = [
@@ -450,7 +602,7 @@ Deno.serve(async (req) => {
             "SOBBLEKING｜淚眼蜥王國",
             ].join("\n");
           }
-          customerNotification = await sendCustomerLinePush(customer?.line_user_id, message);
+          customerNotification = await sendCustomerLinePush(customer?.line_user_id, message, value === "completed");
         } catch (notifyError) {
           console.error("Customer order status LINE notification error:", notifyError);
           customerNotification = { sent: false, error: "notification_failed" };
@@ -481,15 +633,22 @@ Deno.serve(async (req) => {
         if (customerError) throw customerError;
         const itemLines = ["訂購商品｜" + (items || []).map((item: any) => String(item.product_name || "商品") + " × " + Number(item.quantity || 1)).join("、")];
         const message = [
-          "SOBBLEKING｜付款確認成功", "",
-          "我們已確認收到您的款項，現在開始安排商品交付。", "",
-          "【訂單資訊】", "訂單編號｜" + String(confirmedOrder.order_number),
-          ...itemLines, "訂單狀態｜處理中", "",
-          "完成交付後將另行通知您，感謝您的耐心等候。", "",
-          "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
-            "SOBBLEKING｜淚眼蜥王國",
+          "✨SOBBLEKING💦｜付款確認成功", "",
+          "我們已確認收到您的款項",
+          "現在開始安排商品交付", "",
+          "【訂單資訊】",
+          "訂單編號｜" + String(confirmedOrder.order_number),
+          "訂購商品｜" + (items || []).map((item: any) => String(item.product_name || "商品") + " × " + Number(item.quantity || 1)).join("、"),
+          "訂單狀態｜處理中", "",
+          "商品交付完成後",
+          "我們會再傳送通知給您💦", "",
+          "若您在非營業時間收到通知",
+          "可以先留下訊息給我們📩",
+          "我們會在營業時間依序處理",
+          "謝謝您的支持與耐心等候💦", "",
+          "SOBBLEKING 淚眼蜥王國",
         ].join("\n");
-        customerNotification = await sendCustomerLinePush(customer?.line_user_id, message);
+        customerNotification = await sendCustomerLinePush(customer?.line_user_id, message, true);
       } catch (notifyError) {
         console.error("Customer payment-confirmed LINE notification error:", notifyError);
         customerNotification = { sent: false, error: "notification_failed" };
@@ -498,14 +657,39 @@ Deno.serve(async (req) => {
     }
 
     if (action === "revenue_history") {
-      const { data, error } = await db.from("sk_orders")
-        .select("id,order_number,total_amount,payment_method,payment_status,order_status,paid_at,created_at")
+      const { data: orders, error } = await db.from("sk_orders")
+        .select("id,order_number,customer_id,total_amount,received_amount,wallet_amount_used,external_due,excess_amount,payment_method,payment_bank,payment_status,order_status,login_method,login_surcharge_amount,paid_at,created_at,updated_at,note")
         .in("payment_status", ["paid", "refunded"])
         .order("paid_at", { ascending: false, nullsFirst: false })
         .order("created_at", { ascending: false })
         .limit(5000);
       if (error) throw error;
-      return reply({ success: true, data: data || [] });
+      const rows = orders || [];
+      const orderIds = rows.map((r: any) => r.id).filter(Boolean);
+      const customerIds = [...new Set(rows.map((r: any) => r.customer_id).filter(Boolean))];
+      const [{ data: items, error: itemsError }, { data: customers, error: customersError }] = await Promise.all([
+        orderIds.length ? db.from("sk_order_items").select("order_id,product_name,unit_price,quantity,subtotal").in("order_id", orderIds) : Promise.resolve({ data: [], error: null }),
+        customerIds.length ? db.from("customers").select("id,display_name,member_code").in("id", customerIds) : Promise.resolve({ data: [], error: null }),
+      ]);
+      if (itemsError) throw itemsError;
+      if (customersError) throw customersError;
+      const itemsByOrder = new Map<string, any[]>();
+      (items || []).forEach((item: any) => {
+        const key = String(item.order_id);
+        if (!itemsByOrder.has(key)) itemsByOrder.set(key, []);
+        itemsByOrder.get(key)!.push(item);
+      });
+      const customerById = new Map((customers || []).map((c: any) => [String(c.id), c]));
+      const enriched = rows.map((order: any) => {
+        const member = customerById.get(String(order.customer_id));
+        return {
+          ...order,
+          member_name: member?.name || member?.display_name || member?.line_display_name || member?.customer_name || "未命名會員",
+          member_code: member?.member_code || "",
+          items: itemsByOrder.get(String(order.id)) || [],
+        };
+      });
+      return reply({ success: true, data: enriched });
     }
 
     if (action === "get_login_surcharge_settings") {
@@ -645,16 +829,17 @@ Deno.serve(async (req) => {
     if (action === "search_orders") {
       const query = typeof body.query === "string" ? body.query.trim().slice(0, 100) : "";
       if (!query) return reply({ success: false, error: "query_required" }, 400);
+      const showArchived = body.show_archived === true;
       const customerIds = await findMatchingCustomerIds(db, query);
       const [numberResult, memberResult] = await Promise.all([
         db.from("sk_orders")
-          .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,payment_bank,note,created_at,updated_at,paid_at")
-          .ilike("order_number", `%${query}%`)
+          .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,payment_bank,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
+          .eq("is_archived", showArchived).ilike("order_number", `%${query}%`)
           .order("created_at", { ascending: false }).limit(100),
         customerIds.length
           ? db.from("sk_orders")
-              .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,payment_bank,note,created_at,updated_at,paid_at")
-              .in("customer_id", customerIds)
+              .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,payment_method,payment_bank,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
+              .eq("is_archived", showArchived).in("customer_id", customerIds)
               .order("created_at", { ascending: false }).limit(100)
           : Promise.resolve({ data: [], error: null }),
       ]);
@@ -671,10 +856,12 @@ Deno.serve(async (req) => {
       if (!query) return reply({ success: false, error: "query_required" }, 400);
       // Return only the same safe member fields as the regular members action.
       const { data, error } = await db.from("customers").select("*")
+        .eq("is_archived", body.show_archived === true)
         .order("created_at", { ascending: false }).limit(1000);
       if (error) throw error;
       const matchesRaw = (data || []).map((row: Record<string, unknown>) => ({
         id: row.id ?? null,
+        is_archived: row.is_archived === true,
         member_code: row.member_code ?? null,
         line_user_id: row.line_user_id ?? null,
         name: row.name ?? row.display_name ?? row.line_display_name ?? row.customer_name ?? "未命名會員",
@@ -695,8 +882,9 @@ Deno.serve(async (req) => {
     }
 
     if (action === "orders") {
-      const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,note,created_at,updated_at,paid_at")
-        .order("created_at", { ascending: false }).limit(limit);
+      const showArchived = body.show_archived === true;
+      const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
+        .eq("is_archived", showArchived).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(100);
       if (error) throw error;
       return reply({ success: true, data: await attachMemberCodes(db, data || []) });
     }
@@ -720,8 +908,76 @@ Deno.serve(async (req) => {
       return reply({ success: true, data });
     }
 
+    if (action === "archive_customer" || action === "restore_customer") {
+      const customerId = typeof body.customer_id === "string" ? body.customer_id.trim() : "";
+      const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+      if (!customerId || !reason) return reply({ success: false, error: "customer_id_and_reason_required" }, 400);
+      const { data: customer, error: lookupError } = await db.from("customers")
+        .select("id,member_code,display_name,line_user_id,is_archived").eq("id", customerId).maybeSingle();
+      if (lookupError) throw lookupError;
+      if (!customer) return reply({ success: false, error: "customer_not_found" }, 404);
+      const restoring = action === "restore_customer";
+      if (Boolean(customer.is_archived) === !restoring) {
+        return reply({ success: false, error: restoring ? "customer_not_archived" : "customer_already_archived" }, 409);
+      }
+      const now = new Date().toISOString();
+      const { data: updated, error: updateError } = await db.from("customers").update({
+        is_archived: !restoring,
+        archived_at: restoring ? null : now,
+        archived_by: restoring ? null : email,
+        archive_reason: restoring ? null : reason,
+        updated_at: now,
+      }).eq("id", customerId).select("id,is_archived").maybeSingle();
+      if (updateError) throw updateError;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: restoring ? "restore_customer" : "archive_customer",
+        target_type: "customer", target_id: customerId,
+        details: { member_code: customer.member_code, name: customer.name ?? customer.display_name ?? null, reason },
+      });
+      if (auditError) return reply({ success: false, error: "customer_archive_audit_failed" }, 500);
+      return reply({ success: true, data: updated });
+    }
+
+    if (action === "delete_customer") {
+      const customerId = typeof body.customer_id === "string" ? body.customer_id.trim() : "";
+      const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+      if (!customerId || !reason) return reply({ success: false, error: "customer_id_and_reason_required" }, 400);
+      const { data: customer, error: lookupError } = await db.from("customers")
+        .select("id,member_code,display_name,line_user_id,is_archived,created_at").eq("id", customerId).maybeSingle();
+      if (lookupError) throw lookupError;
+      if (!customer) return reply({ success: false, error: "customer_not_found" }, 404);
+
+      const dependencies = [
+        ["orders", "customer_id"], ["coupon_redemptions", "customer_id"],
+        ["sk_coupon_redemptions", "customer_id"], ["sk_orders", "customer_id"],
+        ["sk_wallet_accounts", "customer_id"], ["sk_wallet_topup_requests", "customer_id"],
+        ["sk_wallet_transactions", "customer_id"], ["wallet_accounts", "customer_id"],
+      ] as const;
+      const linked: Record<string, number> = {};
+      for (const [table, column] of dependencies) {
+        const { count, error } = await db.from(table).select("id", { count: "exact", head: true }).eq(column, customerId);
+        if (error) throw error;
+        if ((count || 0) > 0) linked[table] = count || 0;
+      }
+      if (Object.keys(linked).length) {
+        return reply({ success: false, error: "customer_has_related_records_archive_instead", related_records: linked }, 409);
+      }
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "delete_customer", target_type: "customer", target_id: customerId,
+        details: { member_code: customer.member_code, name: customer.name ?? customer.display_name ?? null, line_user_id: customer.line_user_id, created_at: customer.created_at, was_archived: customer.is_archived, reason },
+      });
+      if (auditError) return reply({ success: false, error: "customer_delete_audit_failed" }, 500);
+      const { error: deleteError } = await db.from("customers").delete().eq("id", customerId);
+      if (deleteError) {
+        console.error("Customer permanent delete failed:", deleteError.message);
+        return reply({ success: false, error: deleteError.code === "23503" ? "customer_has_related_records_archive_instead" : "customer_permanent_delete_failed" }, 409);
+      }
+      return reply({ success: true, data: { id: customerId, deleted: true } });
+    }
+
     if (action === "members") {
-      const { data, error } = await db.from("customers").select("*").order("created_at", { ascending: false }).limit(limit);
+      const showArchived = body.show_archived === true;
+      const { data, error } = await db.from("customers").select("*").eq("is_archived", showArchived).order("created_at", { ascending: false }).limit(limit);
       if (error) throw error;
       const ids = (data || []).map((row: Record<string, unknown>) => row.id).filter(Boolean);
       const { data: wallets, error: walletError } = ids.length
@@ -731,6 +987,7 @@ Deno.serve(async (req) => {
       const balances = new Map((wallets || []).map((w: Record<string, unknown>) => [String(w.customer_id), Number(w.balance || 0)]));
       const safe = (data || []).map((row: Record<string, unknown>) => ({
         id: row.id ?? null,
+        is_archived: row.is_archived === true,
         member_code: row.member_code ?? null,
         line_user_id: row.line_user_id ?? null,
         name: row.name ?? row.display_name ?? row.line_display_name ?? row.customer_name ?? "未命名會員",
@@ -790,11 +1047,76 @@ Deno.serve(async (req) => {
       return reply({ success: true, data });
     }
 
+    if (action === "archive_topup_request" || action === "restore_topup_request") {
+      const requestId = typeof body.request_id === "string" ? body.request_id.trim() : "";
+      const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+      if (!requestId || !reason) return reply({ success: false, error: "request_id_and_reason_required" }, 400);
+      const restoring = action === "restore_topup_request";
+      const { data: request, error: readError } = await db.from("sk_wallet_topup_requests")
+        .select("id,customer_id,amount,status,is_archived,archived_at,archived_by,archive_reason")
+        .eq("id", requestId).maybeSingle();
+      if (readError) throw readError;
+      if (!request) return reply({ success: false, error: "topup_request_not_found" }, 404);
+      if (restoring && !request.is_archived) return reply({ success: false, error: "topup_not_archived" }, 409);
+      if (!restoring && request.is_archived) return reply({ success: false, error: "topup_already_archived" }, 409);
+      const now = new Date().toISOString();
+      const patch = restoring
+        ? { is_archived: false, archived_at: null, archived_by: null, archive_reason: null, updated_at: now }
+        : { is_archived: true, archived_at: now, archived_by: email, archive_reason: reason, updated_at: now };
+      const { data: updated, error: updateError } = await db.from("sk_wallet_topup_requests").update(patch)
+        .eq("id", requestId).eq("is_archived", restoring)
+        .select("id,is_archived,archived_at,archived_by,archive_reason").maybeSingle();
+      if (updateError) throw updateError;
+      if (!updated) return reply({ success: false, error: "topup_archive_state_changed_retry" }, 409);
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: restoring ? "restore_topup_request" : "archive_topup_request",
+        target_type: "topup_request", target_id: requestId,
+        details: { request_code: formatTopupRequestCode(requestId), amount: request.amount, status: request.status, reason, previous_archive_reason: request.archive_reason, archived_at: restoring ? request.archived_at : now },
+      });
+      if (auditError) {
+        const rollback = restoring
+          ? { is_archived: true, archived_at: request.archived_at, archived_by: request.archived_by, archive_reason: request.archive_reason }
+          : { is_archived: false, archived_at: null, archived_by: null, archive_reason: null };
+        const { error: rollbackError } = await db.from("sk_wallet_topup_requests").update(rollback).eq("id", requestId);
+        if (rollbackError) console.error("Top-up archive rollback failed:", rollbackError.message);
+        return reply({ success: false, error: "topup_archive_audit_failed" }, 500);
+      }
+      return reply({ success: true, data: updated });
+    }
+
+    if (action === "delete_topup_request") {
+      const requestId = typeof body.request_id === "string" ? body.request_id.trim() : "";
+      const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+      if (!requestId || !reason) return reply({ success: false, error: "request_id_and_reason_required" }, 400);
+      const { data: request, error: readError } = await db.from("sk_wallet_topup_requests")
+        .select("id,customer_id,amount,status,is_archived,created_at")
+        .eq("id", requestId).maybeSingle();
+      if (readError) throw readError;
+      if (!request) return reply({ success: false, error: "topup_request_not_found" }, 404);
+      const { count: transactionCount, error: transactionError } = await db.from("sk_wallet_transactions")
+        .select("id", { count: "exact", head: true }).eq("reference_id", requestId);
+      if (transactionError) throw transactionError;
+      if (request.status === "confirmed" || (transactionCount || 0) > 0) {
+        return reply({ success: false, error: "topup_has_wallet_transaction_cannot_delete_archive_instead" }, 409);
+      }
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "delete_topup_request", target_type: "topup_request", target_id: requestId,
+        details: { request_code: formatTopupRequestCode(requestId), amount: request.amount, status: request.status, was_archived: request.is_archived, created_at: request.created_at, reason },
+      });
+      if (auditError) return reply({ success: false, error: "topup_delete_audit_failed" }, 500);
+      const { error: deleteError } = await db.from("sk_wallet_topup_requests").delete().eq("id", requestId);
+      if (deleteError) {
+        console.error("Top-up permanent delete failed:", deleteError.message);
+        return reply({ success: false, error: deleteError.code === "23503" ? "topup_has_related_records_cannot_delete_archive_instead" : "topup_permanent_delete_failed" }, 409);
+      }
+      return reply({ success: true, data: { id: requestId, deleted: true } });
+    }
+
     if (action === "topup_detail") {
       const requestId = typeof body.request_id === "string" ? body.request_id : "";
       if (!requestId) return reply({ success: false, error: "request_id_required" }, 400);
       const { data, error } = await db.from("sk_wallet_topup_requests")
-        .select("id,customer_id,amount,payment_method,payment_bank,status,created_at,updated_at,confirmed_at,received_amount,excess_amount,admin_note,reviewed_at,reviewed_by")
+        .select("id,customer_id,amount,payment_method,payment_bank,status,created_at,updated_at,confirmed_at,received_amount,excess_amount,admin_note,reviewed_at,reviewed_by,is_archived,archived_at,archived_by,archive_reason")
         .eq("id", requestId).maybeSingle();
       if (error) throw error;
       if (!data) return reply({ success: false, error: "topup_request_not_found" }, 404);
@@ -908,10 +1230,11 @@ Deno.serve(async (req) => {
       const normalizedCode = query.replace(/-/g, "");
       const isShortCode = /^SKT[0-9A-F]{8}$/.test(normalizedCode);
       const isUuid = /^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/.test(query);
-      const fields = "id,customer_id,amount,payment_method,payment_bank,status,created_at,updated_at,confirmed_at,received_amount,excess_amount,admin_note,reviewed_at,reviewed_by";
+      const showArchived = body.show_archived === true;
+      const fields = "id,customer_id,amount,payment_method,payment_bank,status,created_at,updated_at,confirmed_at,received_amount,excess_amount,admin_note,reviewed_at,reviewed_by,is_archived,archived_at,archived_by,archive_reason";
       let data: any[] = [];
       if (isShortCode || isUuid) {
-        let searchQuery = db.from("sk_wallet_topup_requests").select(fields);
+        let searchQuery = db.from("sk_wallet_topup_requests").select(fields).eq("is_archived", showArchived);
         searchQuery = isShortCode
           ? searchQuery.filter("id::text", "ilike", `${normalizedCode.slice(3)}%`).limit(2)
           : searchQuery.eq("id", query).limit(1);
@@ -923,7 +1246,7 @@ Deno.serve(async (req) => {
         const customerIds = await findMatchingCustomerIds(db, rawQuery);
         if (customerIds.length) {
           const result = await db.from("sk_wallet_topup_requests").select(fields)
-            .in("customer_id", customerIds).order("created_at", { ascending: false }).limit(100);
+            .eq("is_archived", showArchived).in("customer_id", customerIds).order("created_at", { ascending: false }).limit(100);
           if (result.error) throw result.error;
           data = result.data || [];
         }
@@ -935,9 +1258,10 @@ Deno.serve(async (req) => {
     }
 
     if (action === "topups") {
+      const showArchived = body.show_archived === true;
       const { data, error } = await db.from("sk_wallet_topup_requests")
-        .select("id,customer_id,amount,payment_method,payment_bank,status,created_at,updated_at,confirmed_at,received_amount,excess_amount,admin_note,reviewed_at,reviewed_by")
-        .order("created_at", { ascending: false }).limit(limit);
+        .select("id,customer_id,amount,payment_method,payment_bank,status,created_at,updated_at,confirmed_at,received_amount,excess_amount,admin_note,reviewed_at,reviewed_by,is_archived,archived_at,archived_by,archive_reason")
+        .eq("is_archived", showArchived).order("created_at", { ascending: false }).limit(limit);
       if (error) throw error;
       const rows = await attachMemberCodes(db, data || []);
       return reply({ success: true, data: rows.map((row: any) => ({
@@ -963,7 +1287,7 @@ Deno.serve(async (req) => {
 
     if (action === "products") {
       const { data, error } = await db.from("products")
-        .select("id,name,subtitle,price,is_active,sort_order")
+        .select("id,name,subtitle,category,price,is_active,sort_order")
         .order("sort_order", { ascending: true })
         .order("name", { ascending: true });
       if (error) throw error;
@@ -976,6 +1300,7 @@ Deno.serve(async (req) => {
       const price = Number(body.price);
       const isActive = body.is_active === true;
       const subtitle = typeof body.subtitle === "string" ? body.subtitle.trim().slice(0, 80) : "";
+      const category = typeof body.category === "string" ? body.category.trim().slice(0, 40) || "其他商品" : "其他商品";
       if (!name || !Number.isSafeInteger(price) || price < 0 || typeof body.is_active !== "boolean") {
         return reply({ success: false, error: "invalid_product_fields" }, 400);
       }
@@ -986,9 +1311,9 @@ Deno.serve(async (req) => {
         if (sortError) throw sortError;
         nextSortOrder = Number(lastProduct?.sort_order || 0) + 1;
       }
-      const values = { name, subtitle, price, is_active: isActive, ...(!productId ? { sort_order: nextSortOrder } : {}) };
+      const values = { name, subtitle, category, price, is_active: isActive, ...(!productId ? { sort_order: nextSortOrder } : {}) };
       const result = productId
-        ? await db.from("products").update(values).eq("id", productId).select("id,name,subtitle,price,is_active,sort_order").maybeSingle()
+        ? await db.from("products").update(values).eq("id", productId).select("id,name,subtitle,category,price,is_active,sort_order").maybeSingle()
         : await db.from("products").insert(values).select("id,name,subtitle,price,is_active,sort_order").single();
       if (result.error) throw result.error;
       if (!result.data) return reply({ success: false, error: "product_not_found" }, 404);
