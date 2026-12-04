@@ -40,6 +40,27 @@ section{padding:75px 7%;scroll-margin-top:90px}
 .section-title h2{color:#315F85;font-size:27px;font-weight:800;letter-spacing:2px;margin-top:5px}
 .section-title p{color:#71869B;font-size:13px;margin-top:8px}
 #products{padding-top:90px}#products .section-title{margin-bottom:45px}
+.product-filters{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;max-width:1100px;margin:-20px auto 28px}
+.product-filter{padding:9px 17px;border:1px solid rgba(118,169,208,.25);border-radius:24px;background:rgba(255,255,255,.78);color:#68849c;font-size:13px;font-weight:700;transition:background .2s,border-color .2s,color .2s}
+.product-filter.active{border-color:transparent;background:linear-gradient(135deg,#477FAF,#78B5E2);color:#fff;box-shadow:0 5px 14px rgba(71,127,175,.16)}
+.product-filter:focus-visible{outline:3px solid rgba(120,181,226,.35);outline-offset:2px}
+.product{padding:24px 17px}
+.product h3{min-height:2.8em;display:flex;align-items:center;justify-content:center;line-height:1.45}
+.product .desc{min-height:1.6em}
+.product .price{display:flex;align-items:baseline;justify-content:center;gap:4px}
+.product .price-currency{font-size:12px;font-weight:700;color:#7796ae}
+.product .price-amount{font-size:23px;letter-spacing:.2px}
+@media(max-width:600px){
+ .product-filters{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;padding:2px 1px 8px;margin:-12px 0 22px;scrollbar-width:none}
+ .product-filters::-webkit-scrollbar{display:none}
+ .product-filter{flex:0 0 auto;padding:8px 15px;font-size:12px}
+ .product{padding:19px 11px;border-radius:16px}
+ .product h3{font-size:14px;min-height:2.8em}
+ .product .desc{font-size:11px}
+ .product .price-amount{font-size:20px}
+ .product button{margin-top:15px;height:42px;min-height:42px;font-size:12px}
+}
+
 .products{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;max-width:1100px;margin:auto}
 .product{background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:29px 17px;text-align:center;box-shadow:var(--shadow);backdrop-filter:blur(10px);transition:.25s}
 .product:hover{transform:translateY(-5px);box-shadow:0 16px 35px rgba(49,95,133,.15)}
@@ -1016,7 +1037,8 @@ button {
 
 
 <section id="products">
-  <div class="section-title"><small>OUR PRODUCTS</small><h2>商品選購</h2><p>選擇你需要的商品，開始選購吧</p></div>
+  <div class="section-title"><small>OUR PRODUCTS</small><h2>商品選購</h2><p>選擇商品類型，快速找到需要的品項</p></div>
+  <div class="product-filters" id="product-filters" aria-label="商品分類"></div>
   <div class="products" id="product-list"><div class="product-status">商品載入中，請稍候⋯</div></div>
 </section>
 
@@ -1511,6 +1533,7 @@ const PRODUCT_DESCRIPTIONS = {
   "633be96f-0531-4e3d-babc-6e9a646d7c80":"通行證加購"
 };
 let products = [];
+let activeProductCategory = "全部商品";
 let cart = {};
 let currentCustomerId = null;
 let currentMemberCode = "";
@@ -1547,6 +1570,8 @@ async function loadProducts(){
       container.innerHTML = '<div class="product-status">目前沒有可購買的商品。</div>';
       return;
     }
+    activeProductCategory="全部商品";
+    renderProductFilters();
     renderProducts();
   }catch(error){
     console.error("商品讀取失敗：",error);
@@ -1554,28 +1579,70 @@ async function loadProducts(){
   }
 }
 
+/* 商品分類：優先依資料庫副標題判斷，避免改動商品資料 */
+function getProductCategory(product){
+ const label=(String(product.name||"")+" "+String(product.subtitle||"")).toLowerCase();
+ if(/皮幣|pok[eé]coin|\bcoin\b/.test(label))return "皮幣";
+ if(/通行證|go\s*pass|\bpass\b/.test(label))return "通行證";
+ if(/票券|入場券|ticket|活動|究極之夜/.test(label))return "活動商品";
+ return "其他商品";
+}
+function renderProductFilters(){
+ const filters=document.getElementById("product-filters");
+ if(!filters)return;
+ const order=["皮幣","通行證","活動商品","其他商品"];
+ const available=order.filter(category=>products.some(product=>getProductCategory(product)===category));
+ const categories=["全部商品",...available];
+ if(!categories.includes(activeProductCategory))activeProductCategory="全部商品";
+ filters.innerHTML="";
+ categories.forEach(category=>{
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="product-filter"+(activeProductCategory===category?" active":"");
+  button.textContent=category;
+  button.setAttribute("aria-pressed",activeProductCategory===category?"true":"false");
+  button.addEventListener("click",()=>{
+   activeProductCategory=category;
+   renderProductFilters();
+   renderProducts();
+  });
+  filters.appendChild(button);
+ });
+}
+
 /* 顯示商品 */
 function renderProducts(){
-  const container = document.getElementById("product-list");
-  container.innerHTML = "";
-  products.forEach(product=>{
-    const card = document.createElement("div");
-    card.className = "product";
-    const title = document.createElement("h3");
-    title.textContent = product.name;
-    const desc = document.createElement("p");
-    desc.className = "desc";
-    desc.textContent = product.subtitle || "商品";
-    const price = document.createElement("div");
-    price.className = "price";
-    price.textContent = "NT$" + product.price.toLocaleString("en-US");
-    const button = document.createElement("button");
-    button.textContent = "加入購物車";
-    button.className = "add-to-cart-button";
-    button.addEventListener("click",()=>animateAddToCart(button,product.id));
-    card.append(title,desc,price,button);
-    container.appendChild(card);
-  });
+ const container=document.getElementById("product-list");
+ container.innerHTML="";
+ const visibleProducts=activeProductCategory==="全部商品"?products:products.filter(product=>getProductCategory(product)===activeProductCategory);
+ if(!visibleProducts.length){
+  container.innerHTML='<div class="product-status">目前沒有這個分類的商品。</div>';
+  return;
+ }
+ visibleProducts.forEach(product=>{
+  const card=document.createElement("div");
+  card.className="product";
+  const title=document.createElement("h3");
+  title.textContent=product.name;
+  const desc=document.createElement("p");
+  desc.className="desc";
+  desc.textContent=product.subtitle||"商品";
+  const price=document.createElement("div");
+  price.className="price";
+  const currency=document.createElement("span");
+  currency.className="price-currency";
+  currency.textContent="NT$";
+  const amount=document.createElement("strong");
+  amount.className="price-amount";
+  amount.textContent=product.price.toLocaleString("en-US");
+  price.append(currency,amount);
+  const button=document.createElement("button");
+  button.textContent="加入購物車";
+  button.className="add-to-cart-button";
+  button.addEventListener("click",()=>animateAddToCart(button,product.id));
+  card.append(title,desc,price,button);
+  container.appendChild(card);
+ });
 }
 
 /* 加入購物車泡泡動畫 */
