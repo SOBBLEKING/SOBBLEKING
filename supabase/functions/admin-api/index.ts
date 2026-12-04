@@ -1294,6 +1294,61 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: data || [] });
     }
 
+    if (action === "product_categories") {
+      const { data, error } = await db.from("sk_product_categories")
+        .select("id,name,sort_order")
+        .order("sort_order", { ascending: true }).order("name", { ascending: true });
+      if (error) throw error;
+      return reply({ success: true, data: data || [] });
+    }
+
+    if (action === "save_product_category") {
+      const name = typeof body.name === "string" ? body.name.trim() : "";
+      if (!name || name.length > 40) return reply({ success: false, error: "invalid_category_name" }, 400);
+      const { data: existing, error: existingError } = await db.from("sk_product_categories")
+        .select("id").eq("name", name).maybeSingle();
+      if (existingError) throw existingError;
+      if (existing) return reply({ success: false, error: "category_already_exists" }, 409);
+      const { data: lastCategory, error: sortError } = await db.from("sk_product_categories")
+        .select("sort_order").order("sort_order", { ascending: false }).limit(1).maybeSingle();
+      if (sortError) throw sortError;
+      const { data, error } = await db.from("sk_product_categories")
+        .insert({ name, sort_order: Number(lastCategory?.sort_order || 0) + 1 })
+        .select("id,name,sort_order").single();
+      if (error) throw error;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "create_product_category", target_type: "product_category",
+        target_id: data.id, details: { name },
+      });
+      if (auditError) console.error("Product category audit log failed:", auditError.message);
+      return reply({ success: true, data });
+    }
+
+    if (action === "reorder_product_categories") {
+      const categoryIds = Array.isArray(body.category_ids) ? body.category_ids : [];
+      if (!categoryIds.length || categoryIds.length > 100 ||
+          categoryIds.some((id: unknown) => typeof id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) ||
+          new Set(categoryIds).size !== categoryIds.length) return reply({ success: false, error: "invalid_category_order" }, 400);
+      const { data: current, error: listError } = await db.from("sk_product_categories").select("id");
+      if (listError) throw listError;
+      const currentIds = (current || []).map((row: {id:string}) => row.id).sort();
+      const requestedIds = [...categoryIds].sort();
+      if (currentIds.length !== requestedIds.length || currentIds.some((id:string,index:number)=>id!==requestedIds[index])) {
+        return reply({ success: false, error: "category_list_changed_refresh_and_retry" }, 409);
+      }
+      for (let index=0; index<categoryIds.length; index++) {
+        const { error } = await db.from("sk_product_categories")
+          .update({ sort_order: index + 1, updated_at: new Date().toISOString() }).eq("id", categoryIds[index]);
+        if (error) throw error;
+      }
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "reorder_product_categories", target_type: "product_category",
+        details: { category_ids: categoryIds },
+      });
+      if (auditError) console.error("Product category reorder audit log failed:", auditError.message);
+      return reply({ success: true });
+    }
+
     if (action === "save_product") {
       const productId = typeof body.product_id === "string" ? body.product_id.trim() : "";
       const name = typeof body.name === "string" ? body.name.trim().slice(0, 120) : "";
