@@ -23,6 +23,7 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
 .order-copy-row{display:flex;align-items:center;gap:8px;min-width:0}
 .order-copy-row strong{flex:1;min-width:0;overflow-wrap:anywhere}
 .copy-value-button{border:1px solid var(--line);background:#fff;color:#477fae;border-radius:9px;padding:6px 10px;cursor:pointer;white-space:nowrap;font-size:12px}
+.line-manager-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid #b9d8ca;background:#f1faf5;color:#28764d;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}.line-manager-link:hover{background:#e6f5ed}
 .order-detail-modal{position:fixed;inset:0;z-index:1000;background:rgba(25,48,68,.55);display:grid;place-items:center;padding:16px}
 .order-detail-modal[hidden]{display:none}
 .order-detail-card{width:min(100%,620px);max-height:90vh;overflow:auto;background:#fff;border:1px solid #fff;border-radius:20px;padding:22px;box-shadow:0 24px 70px #173b5a44}
@@ -537,7 +538,7 @@ async function openOrderDetail(orderId){
    ["付款方式",o.payment_method],["付款狀態",o.payment_status],["訂單狀態",o.order_status],
    ["建立時間",fmt(o.created_at)],["付款確認時間",fmt(o.paid_at)]
   ];
-  let html="<div style=\"display:flex;justify-content:flex-end;margin:0 0 12px\"><button type=\"button\" class=\"copy-value-button\" id=\"orderMemberLineBtn\" "+(!o.line_user_id||o.is_archived?"disabled":"")+">LINE 聯絡會員</button></div><div class=\"order-detail-grid\">"+base.map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1]||"—")+"</strong>"+(x[2]?" <button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(x[1]||"")+"\" title=\"複製\" aria-label=\"複製\">複製</button>":"")+"</div>").join("")+"</div>";
+  let html="<div style=\"display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin:0 0 12px\"><a class=\"line-manager-link\" href=\"https://manager.line.biz/\" target=\"_blank\" rel=\"noopener noreferrer\">開啟 LINE 人工聊天</a><button type=\"button\" class=\"copy-value-button\" id=\"copyOrderLineContext\">複製會員／訂單資料</button><button type=\"button\" class=\"copy-value-button\" id=\"orderMemberLineBtn\" "+(!o.line_user_id||o.is_archived?"disabled title=\"無法使用 API 傳送\"":"")+" title=\"透過 Messaging API 傳送，可能計入訊息額度\">LINE API 傳送</button></div><div class=\"order-detail-grid\">"+base.map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1]||"—")+"</strong>"+(x[2]?" <button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(x[1]||"")+"\">複製</button>":"")+"</div>").join("")+"</div>";
   html+="<div class=\"order-detail-section\"><h3>訂單管理</h3><div class=\"order-detail-field\">";
   if(o.is_archived){
    html+="<p style=\"margin:0 0 10px;color:#8a6730\">此訂單目前已封存，不會出現在一般訂單列表；所有原始訂單與金流紀錄仍完整保留。</p><p>封存時間："+esc(fmt(o.archived_at))+"</p><p>封存原因："+esc(o.archive_reason||"—")+"</p><div class=\"product-actions\"><button type=\"button\" class=\"primary\" id=\"restoreOrderBtn\" style=\"width:auto;padding:0 20px;margin:0\">恢復訂單</button><button type=\"button\" class=\"danger\" id=\"deleteOrderBtn\">完全刪除</button></div>";
@@ -546,6 +547,8 @@ async function openOrderDetail(orderId){
   }
   const orderLineBtn=$("orderMemberLineBtn");
   if(orderLineBtn)orderLineBtn.addEventListener("click",()=>sendMemberLineMessage(o.customer_id,o.member_name||"會員",o.order_number||""));
+  const copyOrderContext=$("copyOrderLineContext");
+  if(copyOrderContext)copyOrderContext.addEventListener("click",()=>copyAdminValue(copyOrderContext,"會員名稱："+(o.member_name||"未命名會員")+"\n會員編號："+(o.member_code||o.customer_code||"—")+"\n訂單編號："+(o.order_number||"—")));
   if(o.payment_status==="unpaid" && o.order_status==="pending" && !o.is_archived){
    html+="<p style=\"margin:0 0 12px;color:#8a6730\">此訂單尚未付款，可在確認原因後取消。取消只變更訂單狀態，不會刪除訂單、商品或付款紀錄。</p><button type=\"button\" class=\"logout\" id=\"cancelOrderBtn\" style=\"color:#a34d4d;border-color:#e8caca\">取消訂單</button>";
   }else if(o.is_archived){
@@ -701,8 +704,8 @@ async function openMemberWallet(member){
  $("orderDetailTitle").textContent="會員錢包餘額調整";
  const current=Number(member.wallet_balance||0);
  modal.hidden=false;
- content.innerHTML="<div class=\"order-detail-grid\">"+
-  [["會員名稱",member.name||"未命名會員"],["會員編號",member.id],["目前餘額","NT$ "+current.toLocaleString("zh-TW")],["LINE User ID",member.line_user_id||"—"]]
+ content.innerHTML="<div style=\"display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px\"><a class=\"line-manager-link\" href=\"https://manager.line.biz/\" target=\"_blank\" rel=\"noopener noreferrer\">開啟 LINE 人工聊天</a><button type=\"button\" class=\"copy-value-button\" id=\"copyMemberLineContext\">複製會員資料</button></div><div class=\"order-detail-grid\">"+
+  [["會員名稱",member.name||"未命名會員"],["會員編號",member.member_code||member.member_code_display||member.id],["目前餘額","NT$ "+current.toLocaleString("zh-TW")],["LINE User ID",member.line_user_id||"—"]]
   .map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1])+"</strong></div>").join("")+
   "</div><div class=\"order-detail-section\"><h3>手動調整餘額</h3>"+
   "<div class=\"order-detail-grid\"><label class=\"order-detail-field\"><small>調整方向</small><select id=\"walletDirection\" style=\"width:100%;padding:12px;border:1px solid #dceaf5;border-radius:10px\"><option value=\"credit\">增加餘額（加款）</option><option value=\"debit\">扣除餘額（扣款）</option></select></label>"+
@@ -710,6 +713,8 @@ async function openMemberWallet(member){
   "<label class=\"order-detail-field\" style=\"display:block;margin-top:10px\"><small>調整原因（必填）</small><textarea id=\"walletReason\" maxlength=\"500\" rows=\"3\" placeholder=\"請填寫調整原因，將保留於交易及操作紀錄\" style=\"width:100%;padding:12px;border:1px solid #dceaf5;border-radius:10px;resize:vertical\"></textarea></label>"+
   "<p id=\"walletAdjustMessage\" style=\"font-size:12px;color:#71869b\">每次調整都會留下交易紀錄及管理員稽核紀錄。</p>"+
   "<button type=\"button\" class=\"primary\" id=\"submitWalletAdjustment\" style=\"width:auto;padding:0 20px;margin:0\">確認調整</button></div>";
+ const copyMemberContext=$("copyMemberLineContext");
+ if(copyMemberContext)copyMemberContext.addEventListener("click",()=>copyAdminValue(copyMemberContext,"會員名稱："+(member.name||"未命名會員")+"\n會員編號："+(member.member_code||member.member_code_display||member.id||"—")+"\nLINE User ID："+(member.line_user_id||"—")));
  $("submitWalletAdjustment").addEventListener("click",async()=>{
   const btn=$("submitWalletAdjustment"),direction=$("walletDirection").value,amount=Number($("walletAmount").value),reason=$("walletReason").value.trim(),msg=$("walletAdjustMessage");
   if(!Number.isSafeInteger(amount)||amount<=0){msg.textContent="請輸入大於 0 的整數金額。";msg.style.color="#a34d4d";return;}
