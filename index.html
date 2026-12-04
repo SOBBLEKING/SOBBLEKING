@@ -1288,7 +1288,7 @@ button {
     <button id="checkout-line-login-button" class="checkout-line-login" type="button" onclick="startCheckoutLineLogin()" hidden><span class="checkout-line-login-mark" aria-hidden="true">LINE</span>使用 LINE 登入會員</button>
     <div id="checkout-member-number-row" class="checkout-member-number" hidden><span>會員編號</span><strong id="checkout-member-number"></strong><span id="checkout-member-copy-status" class="checkout-member-copy-status" aria-live="polite"></span><button type="button" class="checkout-member-copy" onclick="copyCheckoutMemberNumber()" aria-label="複製會員編號" title="複製會員編號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div>
     <div id="checkout-summary" class="checkout-summary"></div>
-    <div class="checkout-field" id="checkout-login-field"><span>遊戲登入方式</span><div class="payment-methods" role="radiogroup" aria-label="遊戲登入方式"><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC" checked><span>PTC</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Google"><span>Google</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Facebook"><span>Facebook</span></label></div><p id="login-surcharge-notice" hidden style="margin:9px 0 0;padding:10px 12px;border:1px solid #d5e8f5;border-radius:11px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7"></p></div>
+    <div class="checkout-field" id="checkout-login-field"><span>遊戲登入方式</span><div class="payment-methods" role="radiogroup" aria-label="遊戲登入方式"><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC" checked><span>PTC</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Google"><span>Google</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Facebook"><span>Facebook</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC Google"><span>PTC Google</span></label></div><p id="login-surcharge-notice" hidden style="margin:9px 0 0;padding:10px 12px;border:1px solid #d5e8f5;border-radius:11px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7"></p></div>
     <div class="checkout-grand-total"><span>訂單總額</span><span id="checkout-total">NT$0</span></div>
       <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="backToCart()">返回購物車</button><button type="button" class="checkout-step-primary" onclick="advanceCheckoutStep(2)">下一步</button></div>
     </div>
@@ -1573,7 +1573,7 @@ async function loadLoginSurchargeSettings(){
  loginSurchargeSettings={enabled:data?.enabled===true,amount:Number(data?.amount??50),notice:String(data?.notice||"")};loginSurchargeSettingsLoaded=true;renderLoginSurchargePreview();return loginSurchargeSettings;
 }
 function selectedCheckoutLoginMethod(){return document.querySelector('input[name="checkout-login-method"]:checked')?.value||"PTC";}
-function checkoutLoginSurcharge(){return loginSurchargeSettings.enabled?Math.max(0,Number(loginSurchargeSettings.amount)||0):0;}
+function checkoutLoginSurcharge(){return loginSurchargeSettings.enabled&&selectedCheckoutLoginMethod()==="PTC Google"?Math.max(0,Number(loginSurchargeSettings.amount)||0):0;}
 function renderLoginSurchargePreview(){
  const notice=document.getElementById("login-surcharge-notice"),fee=checkoutLoginSurcharge();notice.hidden=!(loginSurchargeSettings.enabled&&loginSurchargeSettings.notice);notice.textContent=loginSurchargeSettings.notice;
  const summary=document.getElementById("checkout-summary");let row=document.getElementById("checkout-login-surcharge-row");
@@ -2103,7 +2103,7 @@ async function submitOrder(){
   }
   const baseAmount=products.reduce((sum,product)=>sum+(cart[product.id]||0)*product.price,0);
   const loginMethod=selectedCheckoutLoginMethod();
-  const loginSurcharge=loginSurchargeSettings.enabled?Number(loginSurchargeSettings.amount)||0:0;
+  const loginSurcharge=loginSurchargeSettings.enabled&&loginMethod==="PTC Google"?Number(loginSurchargeSettings.amount)||0:0;
   const totalAmount=baseAmount+loginSurcharge;
   const walletToggle=document.getElementById("wallet-use-toggle");
   const walletInput=document.getElementById("wallet-use-amount");
