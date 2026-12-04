@@ -65,8 +65,10 @@ Deno.serve(async (req) => {
     const paymentBank = typeof body.payment_bank === "string" ? body.payment_bank : "";
     const loginMethod = typeof body.login_method === "string" ? body.login_method : "";
     const requestedSurcharge = Number(body.login_surcharge_amount ?? 0);
+    const requestedWalletAmount = Number(body.wallet_amount ?? 0);
     const allowedMethods = ["無卡存款", "銀行匯款", "LINE Pay"];
-    if (!["PTC","Google","Facebook"].includes(loginMethod) || !Number.isSafeInteger(requestedSurcharge) || requestedSurcharge < 0) return respond({ success:false, error:"invalid_login_method_or_surcharge" },400);
+    if (!["PTC","Google","Facebook","PTC Google"].includes(loginMethod) || !Number.isSafeInteger(requestedSurcharge) || requestedSurcharge < 0) return respond({ success:false, error:"invalid_login_method_or_surcharge" },400);
+    if (!Number.isSafeInteger(requestedWalletAmount) || requestedWalletAmount < 0) return respond({ success:false, error:"invalid_wallet_amount" },400);
     if (!allowedMethods.includes(paymentMethod)) {
       return respond({ success: false, error: "invalid_payment_method" }, 400);
     }
@@ -129,6 +131,7 @@ Deno.serve(async (req) => {
       p_use_wallet: body.use_wallet !== false,
       p_login_method: loginMethod,
       p_login_surcharge_amount: expectedSurcharge,
+      p_wallet_amount: requestedWalletAmount,
     });
 
     if (error) {
@@ -172,17 +175,33 @@ Deno.serve(async (req) => {
         else if (!customer.line_user_id) customerNotification = { sent: false, error: "customer_line_user_id_missing" };
         else {
           const itemLines = ["訂購商品｜" + (savedItems || []).map((item: any) => String(item.product_name || "商品") + " × " + Number(item.quantity || 1)).join("、")];
-          const message = [
-            "SOBBLEKING｜訂單等待確認", "",
-            "我們已收到您的訂單",
-            "目前正在安排處理。", "",
-            "【訂單資訊】", "訂單編號｜" + String(savedOrder?.order_number || orderId),
-            ...itemLines, "訂單狀態｜待確認", "",
-            "請稍候，完成確認後將另行通知您。",
-            "感謝您耐心等候，如有疑問請留言", "",
-            "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
-            "SOBBLEKING｜淚眼蜥王國",
-          ].join("\n");
+          const message = order.payment_status === "paid"
+            ? [
+                "✨SOBBLEKING💦｜付款確認成功", "",
+                "我們已確認收到您的款項",
+                "現在開始安排商品交付", "",
+                "【訂單資訊】",
+                "訂單編號｜" + String(savedOrder?.order_number || orderId),
+                ...itemLines, "訂單狀態｜處理中", "",
+                "商品交付完成後",
+                "我們會再傳送通知給您💦", "",
+                "若您在非營業時間收到通知",
+                "可以先留下訊息給我們📩", "",
+                "我們會在營業時間依序處理",
+                "謝謝您的支持與耐心等候💦", "",
+                "SOBBLEKING 淚眼蜥王國",
+              ].join("\n")
+            : [
+                "SOBBLEKING｜訂單等待確認", "",
+                "我們已收到您的訂單",
+                "目前正在安排處理。", "",
+                "【訂單資訊】", "訂單編號｜" + String(savedOrder?.order_number || orderId),
+                ...itemLines, "訂單狀態｜待確認", "",
+                "請稍候，完成確認後將另行通知您。",
+                "感謝您耐心等候，如有疑問請留言", "",
+                "若您於非營業時間收到此通知\\n或有其他需求，請耐心等候\\n我們將於營業時間依序處理及回覆。\\n感謝您的體諒與理解💦", "",
+                "SOBBLEKING｜淚眼蜥王國",
+              ].join("\n");
           const lineResponse = await fetch("https://api.line.me/v2/bot/message/push", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Authorization": "Bearer " + lineToken },
