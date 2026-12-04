@@ -477,7 +477,31 @@ if(action==="orders") document.querySelectorAll(".order-link[data-order-id]").fo
   }));
  }
  if(action==="products"){
-  const categoryOptions=$("productCategoryOptions");if(categoryOptions){categoryOptions.innerHTML="";[...new Set(rows.map(row=>String(row.category||"其他商品")))].sort((x,y)=>x.localeCompare(y,"zh-Hant")).forEach(value=>{const option=document.createElement("option");option.value=value;categoryOptions.appendChild(option);});}
+  const categoryOptions=$("productCategoryOptions");
+  let categoryRows=await adminRequest("product_categories");
+  const renderCategoryTags=()=>{
+   if(categoryOptions){categoryOptions.innerHTML="";categoryRows.forEach(item=>{const option=document.createElement("option");option.value=item.name;categoryOptions.appendChild(option);});}
+   const manager=$("productCategoryManager");
+   if(manager)manager.innerHTML=categoryRows.map((item,index)=>'<div style="display:flex;align-items:center;gap:5px;padding:6px 8px;background:#fff;border:1px solid #d4e4f1;border-radius:10px"><strong style="font-size:13px;color:#315f85">'+esc(item.name)+'</strong><button type="button" data-category-move="left" data-category-id="'+esc(item.id)+'" '+(index===0?'disabled':'')+' aria-label="分類往左移" style="border:1px solid #d7e5ef;border-radius:7px;background:#f5faff;color:#477da5;padding:4px 8px">←</button><button type="button" data-category-move="right" data-category-id="'+esc(item.id)+'" '+(index===categoryRows.length-1?'disabled':'')+' aria-label="分類往右移" style="border:1px solid #d7e5ef;border-radius:7px;background:#f5faff;color:#477da5;padding:4px 8px">→</button></div>').join("")||'<span style="font-size:12px;color:var(--muted)">目前還沒有分類標籤。</span>';
+   manager?.querySelectorAll("[data-category-move]").forEach(btn=>btn.addEventListener("click",async()=>{
+    const from=categoryRows.findIndex(item=>item.id===btn.dataset.categoryId),to=from+(btn.dataset.categoryMove==="left"?-1:1);
+    if(from<0||to<0||to>=categoryRows.length)return;
+    [categoryRows[from],categoryRows[to]]=[categoryRows[to],categoryRows[from]];
+    manager.querySelectorAll("button").forEach(control=>control.disabled=true);
+    try{await adminRequest("reorder_product_categories","",{category_ids:categoryRows.map(item=>item.id)});renderCategoryTags();$("productCategoryMessage").textContent="✓ 分類順序已儲存，前台分類會依此順序顯示。";}
+    catch(error){alert("分類排序儲存失敗："+error.message);categoryRows=await adminRequest("product_categories");renderCategoryTags();}
+   }));
+  };
+  renderCategoryTags();
+  $("addProductCategoryBtn").onclick=async()=>{
+   const input=$("newProductCategory"),name=input.value.trim(),msg=$("productCategoryMessage");
+   if(!name){msg.textContent="請先輸入分類標籤。";input.focus();return;}
+   if(categoryRows.some(item=>item.name===name)){msg.textContent="這個標籤已經存在。";return;}
+   const btn=$("addProductCategoryBtn");btn.disabled=true;msg.textContent="正在新增標籤…";
+   try{await adminRequest("save_product_category","",{name});categoryRows=await adminRequest("product_categories");input.value="";renderCategoryTags();msg.textContent="✓ 已新增「"+name+"」，現在可以套用到商品。";}
+   catch(error){msg.textContent=error.message==="category_already_exists"?"這個標籤已經存在。":"新增失敗："+error.message;}
+   finally{btn.disabled=false;}
+  };
   document.querySelectorAll("[data-product-edit]").forEach(btn=>btn.addEventListener("click",()=>{
    const row=rows.find(item=>String(item.id)===btn.dataset.productEdit);if(!row)return;
    $("productId").value=row.id;$("productName").value=row.name||"";$("productPrice").value=row.price;$("productSubtitle").value=row.subtitle||"";$("productCategory").value=row.category||"其他商品";
