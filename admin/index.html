@@ -767,7 +767,7 @@ async function openTopupDetail(requestId){
    ["申請時間",fmt(t.created_at)],
    ["確認時間",fmt(t.confirmed_at)]
   ];
-  let html="<div style=\"display:flex;justify-content:flex-end;margin:0 0 12px\"><button type=\"button\" class=\"copy-value-button\" id=\"topupMemberLineBtn\" ">LINE 聯絡會員</button></div><div class=\"order-detail-grid\">"+base.map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1]||"—")+"</strong>"+(x[2]?" <button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(x[1]||"")+"\" title=\"複製\" aria-label=\"複製\">複製</button>":"")+"</div>").join("")+"</div>";
+  let html="<div style=\"display:flex;justify-content:flex-end;margin:0 0 12px\"><button type=\"button\" class=\"copy-value-button\" id=\"topupMemberLineBtn\">LINE 聯絡會員</button></div><div class=\"order-detail-grid\">"+base.map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1]||"—")+"</strong>"+(x[2]?" <button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(x[1]||"")+"\" title=\"複製\" aria-label=\"複製\">複製</button>":"")+"</div>").join("")+"</div>";
   html+="<div class=\"order-detail-section\"><h3>儲值申請管理</h3><div class=\"order-detail-field\">";
   if(t.status==="pending"){
    html+="<p style=\"margin:0 0 12px;color:#8a6730\">請先核對實際入帳紀錄，再確認收款或拒絕申請。確認後才會更新會員錢包。</p>";
