@@ -228,6 +228,7 @@ details p{color:#687F95;font-size:13px;margin-top:12px}
 .checkout-field input,.checkout-field textarea{width:100%;border:1px solid #d7e7f2;border-radius:12px;padding:12px;background:#fbfdff;color:#315F85;font:inherit}
 .checkout-field textarea{min-height:90px;resize:vertical}
 .checkout-hint{font-size:14px;color:#71869B;line-height:1.8;margin-top:15px}
+.checkout-line-login{display:flex;width:100%;align-items:center;justify-content:center;gap:9px;margin-top:12px;padding:13px 16px;border:0;border-radius:13px;background:#06C755;color:#fff;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 5px 13px rgba(6,199,85,.18);transition:transform .18s,filter .18s}.checkout-line-login:hover{filter:brightness(.97);transform:translateY(-1px)}.checkout-line-login:disabled{opacity:.6;cursor:wait;transform:none}.checkout-line-login[hidden]{display:none!important}.checkout-line-login-mark{display:inline-flex;width:23px;height:23px;align-items:center;justify-content:center;border:2px solid currentColor;border-radius:7px;font-size:11px;font-weight:900;line-height:1}
 .checkout-member-number{display:flex;align-items:center;gap:10px;margin-top:10px;padding:11px 14px;border:1px solid #d7e7f2;border-radius:13px;background:rgba(255,255,255,.82);color:#456783;font-size:13px}
 .checkout-member-number strong{color:#315F85;letter-spacing:.8px;font-weight:800}
 .checkout-member-copy{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:0 0 34px;margin-left:auto;border:1px solid #cfe1ee;border-radius:9px;background:#fff;color:#477FAF;cursor:pointer}
@@ -1215,6 +1216,7 @@ button {
       ① 請先登入 LINE 會員。② 可自行選擇是否使用會員錢包及折抵金額。③ 若仍有差額，再選擇付款方式完成付款。④ 訂單建立後，請依付款視窗提示填寫遊戲登入資料。外部付款及遊戲資料均確認後，才會安排代儲。<br><strong style="display:block;margin-top:7px;color:#315F85">💡 若需要使用不同遊戲帳號進行商品交付，請分開建立訂單；如有特殊需求或不確定如何下單，請先聯絡客服協助，避免影響訂單處理唷！💦</strong>
     </div>
     <div id="checkout-member-state" class="checkout-hint">會員登入狀態確認中⋯</div>
+    <button id="checkout-line-login-button" class="checkout-line-login" type="button" onclick="startCheckoutLineLogin()" hidden><span class="checkout-line-login-mark" aria-hidden="true">LINE</span>使用 LINE 登入會員</button>
     <div id="checkout-member-number-row" class="checkout-member-number" hidden><span>會員編號</span><strong id="checkout-member-number"></strong><span id="checkout-member-copy-status" class="checkout-member-copy-status" aria-live="polite"></span><button type="button" class="checkout-member-copy" onclick="copyCheckoutMemberNumber()" aria-label="複製會員編號" title="複製會員編號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div>
     <div id="checkout-summary" class="checkout-summary"></div>
     <div class="checkout-field" id="checkout-login-field"><span>遊戲登入方式</span><div class="payment-methods" role="radiogroup" aria-label="遊戲登入方式"><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC" checked><span>PTC</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Google"><span>Google</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Facebook"><span>Facebook</span></label></div><p id="login-surcharge-notice" hidden style="margin:9px 0 0;padding:10px 12px;border:1px solid #d5e8f5;border-radius:11px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7"></p></div>
@@ -2111,15 +2113,44 @@ async function goToCheckout(){
   try{await loadLoginSurchargeSettings();}catch(error){alert("目前無法讀取活動加價設定，請稍後再試。");return;}
   document.getElementById("checkout-total").textContent = "NT$" + (total+checkoutLoginSurcharge()).toLocaleString("en-US");
   renderLoginSurchargePreview();
-  document.getElementById("checkout-member-state").textContent = window.liff && liff.isLoggedIn()
-    ? "LINE 會員已登入，可以送出訂單。"
-    : "尚未登入 LINE 會員，請先完成登入。";
+  updateCheckoutLineLoginState();
   const submitButton = document.getElementById("checkout-submit-button");
   submitButton.disabled = !(window.liff && liff.isLoggedIn()) || orderWasCreated || window.SOBBLEKING_ACCEPTING_ORDERS===false;
   submitButton.textContent = window.SOBBLEKING_ACCEPTING_ORDERS===false ? "目前暫停接單" : (orderWasCreated ? "訂單已建立" : (submitButton.disabled ? "請先登入 LINE 會員" : "確認並建立訂單"));
   checkout.hidden = false;
   checkout.scrollIntoView({behavior:"smooth",block:"start"});
 }
+function updateCheckoutLineLoginState(){
+  const loggedIn = !!(window.liff && liff.isLoggedIn());
+  const status = document.getElementById("checkout-member-state");
+  const button = document.getElementById("checkout-line-login-button");
+  if(status) status.textContent = loggedIn ? "LINE 會員已登入，可以送出訂單。" : "尚未登入 LINE 會員，請先完成登入。";
+  if(button){
+    button.hidden = loggedIn;
+    button.disabled = false;
+    button.textContent = "使用 LINE 登入會員";
+  }
+}
+async function startCheckoutLineLogin(){
+  const button = document.getElementById("checkout-line-login-button");
+  if(!window.liff){
+    alert("LINE 登入元件尚未載入，請重新整理頁面後再試。");
+    return;
+  }
+  if(liff.isLoggedIn()){
+    updateCheckoutLineLoginState();
+    return;
+  }
+  if(button){button.disabled = true;button.textContent = "正在開啟 LINE 登入⋯";}
+  try{
+    liff.login({redirectUri:window.location.href});
+  }catch(error){
+    console.error("結帳頁 LINE 登入失敗：",error);
+    if(button){button.disabled = false;button.textContent = "使用 LINE 登入會員";}
+    alert("目前無法開啟 LINE 登入，請稍後再試。");
+  }
+}
+
 function backToCart(){
   document.getElementById("checkout").hidden = true;
   document.getElementById("cart").scrollIntoView({behavior:"smooth",block:"start"});
@@ -2292,6 +2323,7 @@ function showMember(member,wallet,topupHistory,transactionHistory){
   document.getElementById("customer-order-lookup").hidden = true;
   document.getElementById("customer-topup-lookup").hidden = true;
   setMemberStatus("LINE 會員登入成功！");
+  updateCheckoutLineLoginState();
 }
 
 function escapeOrderLookupHtml(value){
