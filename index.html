@@ -960,23 +960,6 @@ button {
 #checkout-submit-button:disabled[data-site-paused="true"]{opacity:.55;cursor:not-allowed}
 </style>
 
-<style>
-.hero-order-status{display:inline-flex;align-items:center;gap:9px;margin-top:20px;padding:8px 15px;border:1px solid rgba(118,169,208,.24);border-radius:999px;background:rgba(255,255,255,.72);color:#64839d;font-size:12px;font-weight:700;box-shadow:0 5px 16px rgba(49,95,133,.05);backdrop-filter:blur(10px)}
-.hero-order-status-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#9eb5c6;box-shadow:0 0 0 4px rgba(158,181,198,.14)}
-.hero-order-status[data-state="open"]{color:#4e8b79;border-color:rgba(112,177,151,.28)}
-.hero-order-status[data-state="open"] .hero-order-status-dot{background:#70b197;box-shadow:0 0 0 4px rgba(112,177,151,.15)}
-.hero-order-status[data-state="paused"]{color:#a36f73;border-color:rgba(205,151,155,.3)}
-.hero-order-status[data-state="paused"] .hero-order-status-dot{background:#cf969a;box-shadow:0 0 0 4px rgba(207,150,154,.15)}
-.hero-order-status[data-state="unknown"]{color:#9a815e;border-color:rgba(197,166,119,.3)}
-.hero-order-status[data-state="unknown"] .hero-order-status-dot{background:#c5a677;box-shadow:0 0 0 4px rgba(197,166,119,.15)}
-.trust-section{padding:0 7% 48px}
-.trust-grid{max-width:1050px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.trust-item{display:flex;align-items:center;gap:14px;min-width:0;padding:19px 18px;border:1px solid rgba(255,255,255,.96);border-radius:18px;background:rgba(255,255,255,.72);box-shadow:0 8px 24px rgba(49,95,133,.07);backdrop-filter:blur(12px)}
-.trust-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#e8f5fc,#d7ebf8);color:#6798bb;font-size:22px}
-.trust-item h3{color:#315f85;font-size:14px;font-weight:800;margin-bottom:3px}
-.trust-item p{color:#71869b;font-size:11px;line-height:1.65}
-@media(max-width:680px){.trust-section{padding:0 5% 34px}.trust-grid{grid-template-columns:1fr;gap:9px}.trust-item{padding:13px 15px;border-radius:15px}.trust-icon{width:38px;height:38px;flex-basis:38px}.trust-item h3{font-size:13px}.trust-item p{font-size:11px}}
-</style>
 
 </head>
 <body>
@@ -1029,16 +1012,8 @@ button {
   <div class="subtitle">SOBBLE PARADISE</div>
 
   <a href="#products" class="btn">前往商品選購</a>
-  <div class="hero-order-status" id="hero-order-status" data-state="checking" role="status" aria-live="polite"><span class="hero-order-status-dot"></span><span>正在確認目前接單狀態</span></div>
 </section>
 
-<section class="trust-section" aria-label="SOBBLEKING 服務特色">
-  <div class="trust-grid">
-    <article class="trust-item"><span class="trust-icon" aria-hidden="true">◇</span><div><h3>官方管道安排</h3><p>依官方購買管道及服務流程協助處理商品</p></div></article>
-    <article class="trust-item"><span class="trust-icon" aria-hidden="true">▤</span><div><h3>訂單進度可查</h3><p>每筆訂單皆有專屬編號，可透過會員中心查詢</p></div></article>
-    <article class="trust-item"><span class="trust-icon" aria-hidden="true">♡</span><div><h3>客服持續協助</h3><p>有訂單或付款問題，可透過 LINE 官方帳號聯繫</p></div></article>
-  </div>
-</section>
 
 <section id="products">
   <div class="section-title"><small>OUR PRODUCTS</small><h2>商品選購</h2><p>選擇你需要的商品，開始選購吧</p></div>
@@ -1976,17 +1951,12 @@ async function submitWalletTopup(){
 /* 購物車前往下單頁 */
 async function refreshSiteOrderStatus(){
  const banner=document.getElementById("site-order-pause-banner");
- const heroStatus=document.getElementById("hero-order-status");
  const submit=document.getElementById("checkout-submit-button");
  try{
   const {data,error}=await supabaseClient.rpc("sk_get_ordering_status");
   if(error)throw error;
   const open=data?.accepting_orders!==false;
   window.SOBBLEKING_ACCEPTING_ORDERS=open;
-  if(heroStatus){
-   heroStatus.dataset.state=open?"open":"paused";
-   heroStatus.innerHTML='<span class="hero-order-status-dot"></span><span>'+(open?"目前正常接單":"目前暫停接受新訂單")+'</span>';
-  }
   if(!open){
    const pauseMessage=data?.pause_notice||"由於目前訂單量較大，為確保每筆訂單都能妥善處理及維持服務品質，將暫時停止接受新訂單。已成立的訂單不受影響，會依照原有順序持續處理。恢復接單時間將另行公告，造成不便敬請見諒，也謝謝大家的體諒與耐心等候。\n\n💦 SOBBLEKING 感謝每一位支持我們的你！";
    banner.textContent="目前暫停接受新訂單｜已成立訂單會依序處理";
@@ -2017,10 +1987,6 @@ async function refreshSiteOrderStatus(){
   }
  }catch(error){
   console.warn("Site order status unavailable:",error);
-  if(heroStatus){
-   heroStatus.dataset.state="unknown";
-   heroStatus.innerHTML='<span class="hero-order-status-dot"></span><span>接單狀態暫時無法確認，請聯絡客服</span>';
-  }
   // The database trigger remains the authoritative protection if this public status read is unavailable.
  }
 }
