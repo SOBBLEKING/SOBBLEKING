@@ -252,18 +252,19 @@ function closeLineMessageModal(){
  if(modal)modal.hidden=true;
  activeLineMessageTarget=null;
 }
-function sendMemberLineMessage(memberId,memberName="會員",orderNumber=""){
+function sendMemberLineMessage(memberId,memberName="會員",orderNumber="",manual=false){
  const orderCode=String(orderNumber||"").trim();
  const initialMessage=orderCode
   ? "✨SOBBLEKING💦｜訂單聯絡\n\n【訂單資訊】\n訂單編號｜"+orderCode+"\n\n"
   : "";
- activeLineMessageTarget={memberId,memberName};
+ activeLineMessageTarget={memberId,memberName,manual};
+ $("lineMessageTitle").textContent=manual?"人工聯絡｜複製訊息":"傳送 LINE 訊息";
  $("lineMessageRecipient").textContent="傳送給："+memberName;
  $("lineMessageOrderHint").textContent=orderCode?"已自動帶入訂單編號："+orderCode:"一般會員訊息";
  $("lineMessageTextarea").value=initialMessage;
  $("lineMessageStatus").textContent="可直接編輯訊息內容，按 Enter 換行。";
  $("lineMessageSendBtn").disabled=false;
- $("lineMessageSendBtn").textContent="傳送 LINE 訊息";
+ $("lineMessageSendBtn").textContent=manual?"複製訊息":"傳送 LINE 訊息";
  $("lineMessageModal").hidden=false;
  setTimeout(()=>$("lineMessageTextarea").focus(),50);
 }
@@ -298,6 +299,7 @@ $("lineMessageSendBtn").addEventListener("click",async()=>{
  const messageText=textarea.value.trim();
  if(!target)return;
  if(!messageText){status.textContent="訊息內容不可空白。";status.style.color="#a34d4d";textarea.focus();return;}
+ if(target.manual){try{await navigator.clipboard.writeText(messageText);status.textContent="✓ 訊息已複製，請切換到 LINE OA Manager 貼上並傳送。";status.style.color="#28764d";btn.textContent="已複製";return;}catch(error){status.textContent="複製失敗，請手動選取訊息內容複製。";status.style.color="#a34d4d";return;}}
  btn.disabled=true;btn.textContent="傳送中…";status.textContent="正在透過 SOBBLEKING 官方 LINE 傳送…";status.style.color="#71869b";
  try{
   await adminRequest("send_member_line_message","",{member_id:target.memberId,message:messageText});
@@ -487,7 +489,7 @@ if(action==="orders") document.querySelectorAll(".order-link[data-order-id]").fo
  }
 
  document.querySelectorAll("button[data-member-line]").forEach(btn=>btn.addEventListener("click",()=>sendMemberLineMessage(btn.dataset.memberLine,btn.dataset.memberName||"會員",btn.dataset.orderNumber||"")));
- document.querySelectorAll("button[data-member-manual]").forEach(btn=>btn.addEventListener("click",()=>{const memberName=btn.dataset.memberName||"會員";const orderNumber=btn.dataset.orderNumber||"";const context=["會員名稱："+memberName,"會員編號："+(btn.dataset.memberCode||"—"),"LINE User ID："+(btn.dataset.lineUserId||"—"),...(orderNumber?["訂單編號："+orderNumber]:[])].join("\n");window.open("https://manager.line.biz/","_blank","noopener");copyAdminValue(btn,context);}));
+ document.querySelectorAll("button[data-member-manual]").forEach(btn=>btn.addEventListener("click",()=>{const memberId=btn.dataset.memberManual;const memberName=btn.dataset.memberName||"會員";const orderNumber=btn.dataset.orderNumber||"";window.open("https://manager.line.biz/","_blank","noopener");sendMemberLineMessage(memberId,memberName,orderNumber,true);}));
  if(action==="orders") document.querySelectorAll(".copy-order-number[data-copy-order-number]").forEach(btn=>btn.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();copyAdminValue(btn,btn.dataset.copyOrderNumber);}));
  if(action==="topups") document.querySelectorAll(".copy-order-number[data-copy-topup-id]").forEach(btn=>btn.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();copyAdminValue(btn,btn.dataset.copyTopupId);}));
  if(action==="members") document.querySelectorAll("[data-member-wallet]").forEach(btn=>btn.addEventListener("click",()=>openMemberWallet(rows.find(x=>String(x.id)===btn.dataset.memberWallet))));
