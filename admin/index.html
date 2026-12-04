@@ -252,6 +252,7 @@ function closeLineMessageModal(){
  if(modal)modal.hidden=true;
  activeLineMessageTarget=null;
 }
+async function copyLineMessageText(value){const text=String(value||"");try{await navigator.clipboard.writeText(text);return true;}catch(e){}const field=document.createElement("textarea");field.value=text;field.setAttribute("readonly","");field.style.position="fixed";field.style.left="-9999px";document.body.appendChild(field);field.focus();field.select();field.setSelectionRange(0,field.value.length);let ok=false;try{ok=document.execCommand("copy");}catch(e){}field.remove();return ok;}
 function buildInitialLineMessage(orderNumber="",topupNumber=""){
  const orderCode=String(orderNumber||"").trim();
  const topupCode=String(topupNumber||"").trim();
@@ -304,7 +305,7 @@ $("lineMessageSendBtn").addEventListener("click",async()=>{
  const messageText=textarea.value.trim();
  if(!target)return;
  if(!messageText){status.textContent="訊息內容不可空白。";status.style.color="#a34d4d";textarea.focus();return;}
- if(target.manual){try{await navigator.clipboard.writeText(messageText);status.textContent="✓ 訊息已複製，請切換到 LINE OA Manager 貼上並傳送。";status.style.color="#28764d";btn.textContent="已複製";return;}catch(error){status.textContent="複製失敗，請手動選取訊息內容複製。";status.style.color="#a34d4d";return;}}
+ if(target.manual){try{const copied=await copyLineMessageText(messageText);if(!copied)throw new Error("copy_failed");status.textContent="✓ 訊息已複製，請切換到 LINE OA Manager 貼上並傳送。";status.style.color="#28764d";btn.textContent="已複製";return;}catch(error){status.textContent="複製失敗，請長按下方訊息文字選取並複製。";status.style.color="#a34d4d";textarea.focus();textarea.select();return;}}
  btn.disabled=true;btn.textContent="傳送中…";status.textContent="正在透過 SOBBLEKING 官方 LINE 傳送…";status.style.color="#71869b";
  try{
   await adminRequest("send_member_line_message","",{member_id:target.memberId,message:messageText});
@@ -497,7 +498,7 @@ if(action==="orders") document.querySelectorAll(".order-link[data-order-id]").fo
  }
 
  document.querySelectorAll("button[data-member-line]").forEach(btn=>btn.addEventListener("click",()=>sendMemberLineMessage(btn.dataset.memberLine,btn.dataset.memberName||"會員",btn.dataset.orderNumber||"",false,btn.dataset.topupNumber||"")));
- document.querySelectorAll("button[data-member-manual]").forEach(btn=>btn.addEventListener("click",async()=>{const memberName=btn.dataset.memberName||"會員";const orderNumber=btn.dataset.orderNumber||"";const topupNumber=btn.dataset.topupNumber||"";const messageText=buildInitialLineMessage(orderNumber,topupNumber);window.open("https://manager.line.biz/","_blank","noopener");if(!messageText){alert("已開啟 LINE OA Manager。\\n\\n此筆資料沒有可帶入的訂單或儲值申請編號。");return;}try{await navigator.clipboard.writeText(messageText);alert("✓ 已開啟 LINE OA Manager，且已複製與「自動」訊息編輯框完全相同的內容。\\n\\n收件人："+memberName+"\\n"+(topupNumber?"儲值申請編號："+topupNumber:"訂單編號："+orderNumber)+"\\n\\n請在 LINE 聊天室直接貼上並傳送。");}catch(error){alert("已開啟 LINE OA Manager，但瀏覽器未允許自動複製。\\n請確認網站剪貼簿權限後再試。");}}));
+ document.querySelectorAll("button[data-member-manual]").forEach(btn=>btn.addEventListener("click",async()=>{const memberName=btn.dataset.memberName||"會員";const orderNumber=btn.dataset.orderNumber||"";const topupNumber=btn.dataset.topupNumber||"";const messageText=buildInitialLineMessage(orderNumber,topupNumber);window.open("https://manager.line.biz/","_blank","noopener");if(!messageText){alert("已開啟 LINE OA Manager。\\n\\n此筆資料沒有可帶入的訂單或儲值申請編號。");return;}try{const copied=await copyLineMessageText(messageText);if(!copied)throw new Error("copy_failed");alert("✓ 已開啟 LINE OA Manager，且已複製與「自動」訊息編輯框完全相同的內容。\\n\\n收件人："+memberName+"\\n"+(topupNumber?"儲值申請編號："+topupNumber:"訂單編號："+orderNumber)+"\\n\\n請在 LINE 聊天室直接貼上並傳送。");}catch(error){alert("已開啟 LINE OA Manager，但瀏覽器未允許自動複製。\\n請確認網站剪貼簿權限後再試。");}}));
  if(action==="orders") document.querySelectorAll(".copy-order-number[data-copy-order-number]").forEach(btn=>btn.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();copyAdminValue(btn,btn.dataset.copyOrderNumber);}));
  if(action==="topups") document.querySelectorAll(".copy-order-number[data-copy-topup-id]").forEach(btn=>btn.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();copyAdminValue(btn,btn.dataset.copyTopupId);}));
  if(action==="members") document.querySelectorAll("[data-member-wallet]").forEach(btn=>btn.addEventListener("click",()=>openMemberWallet(rows.find(x=>String(x.id)===btn.dataset.memberWallet))));
@@ -609,6 +610,8 @@ async function openOrderDetail(orderId){
   }
   html+="</div>";
   content.innerHTML=html;
+  const topupLineBtn=$("topupMemberLineBtn");
+  if(topupLineBtn)topupLineBtn.addEventListener("click",()=>sendMemberLineMessage(t.customer_id,t.member_name||"會員","",false,formatTopupRequestCode(t.display_request_id||t.id)));
   const notificationType=$("orderNotificationType"),notificationMessage=$("orderNotificationMessage");
   const notificationHint=$("orderNotificationHint"),sendNotificationBtn=$("sendOrderNotification");
   if(notificationType&&notificationMessage){
@@ -766,8 +769,6 @@ async function openTopupDetail(requestId){
   ];
   let html="<div style=\"display:flex;justify-content:flex-end;margin:0 0 12px\"><button type=\"button\" class=\"copy-value-button\" id=\"topupMemberLineBtn\" "+(!t.line_user_id?"disabled":"")+">LINE 聯絡會員</button></div><div class=\"order-detail-grid\">"+base.map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1]||"—")+"</strong>"+(x[2]?" <button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(x[1]||"")+"\" title=\"複製\" aria-label=\"複製\">複製</button>":"")+"</div>").join("")+"</div>";
   html+="<div class=\"order-detail-section\"><h3>儲值申請管理</h3><div class=\"order-detail-field\">";
-  const topupLineBtn=$("topupMemberLineBtn");
-  if(topupLineBtn)topupLineBtn.addEventListener("click",()=>sendMemberLineMessage(t.customer_id,t.member_name||"會員","",false,formatTopupRequestCode(t.display_request_id||t.id)));
   if(t.status==="pending"){
    html+="<p style=\"margin:0 0 12px;color:#8a6730\">請先核對實際入帳紀錄，再確認收款或拒絕申請。確認後才會更新會員錢包。</p>";
   }else if(t.status==="confirmed"){
