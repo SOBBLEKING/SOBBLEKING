@@ -305,7 +305,8 @@ $("lineMessageSendBtn").addEventListener("click",async()=>{
   await adminRequest("send_member_line_message","",{member_id:target.memberId,message:messageText});
   status.textContent="✓ 訊息已成功傳送給 "+target.memberName+"。";status.style.color="#28764d";
   btn.textContent="已傳送";
-  setTimeout(closeLineMessageModal,900);
+  alert("✓ LINE 訊息傳送成功！\n\n收件人："+target.memberName+"\n訊息已成功送出。");
+  closeLineMessageModal();
  }catch(error){
   const hints={
    member_line_user_id_missing:"此會員尚未取得 LINE User ID，無法直接傳送訊息。",
@@ -313,8 +314,10 @@ $("lineMessageSendBtn").addEventListener("click",async()=>{
    line_push_failed_http_429:"LINE 訊息額度或頻率限制，請稍後再試。",
    line_push_failed_http_400:"LINE 拒絕傳送，請確認會員已加入官方帳號並允許接收訊息。"
   };
-  status.textContent="傳送失敗："+(hints[error.message]||error.message);status.style.color="#a34d4d";
+  const errorMessage=hints[error.message]||error.message;
+  status.textContent="傳送失敗："+errorMessage;status.style.color="#a34d4d";
   btn.disabled=false;btn.textContent="重新傳送";
+  alert("✕ LINE 訊息傳送失敗！\n\n收件人："+target.memberName+"\n原因："+errorMessage+"\n\n請排除問題後重新傳送。");
  }
 });
 
