@@ -952,8 +952,8 @@ button {
 .site-pause-close{position:absolute;top:13px;right:13px;width:32px;height:32px;border:1px solid #dcebf4;border-radius:50%;background:rgba(255,255,255,.8);color:#6f91aa;font-size:20px;line-height:1}
 .site-pause-icon{width:55px;height:55px;margin:0 auto 13px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.98);border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0 10%,#e9f7ff 35%,#b9dbef 100%);box-shadow:inset 2px 2px 8px #fff,0 6px 18px rgba(105,161,197,.18);font-size:25px}
 .site-pause-dialog h2{margin:0 0 12px;color:#416f91;font-size:21px;font-weight:850;letter-spacing:1.5px}
-.site-pause-dialog p{position:relative;margin:0;color:#647f96;font-size:14px;line-height:1.95;white-space:pre-line;text-align:left}
-.site-pause-confirm{position:relative;width:100%;margin-top:23px;padding:12px 20px;border-radius:28px;background:linear-gradient(135deg,#477faF,#78b5e2);color:white;font-size:14px;font-weight:800;box-shadow:0 7px 18px rgba(71,127,175,.2)}
+.site-pause-dialog p{position:relative;margin:0;color:#647f96;font-size:14px;line-height:1.95;white-space:pre-line;text-align:left}.site-pause-dialog .site-pause-social-note{margin-top:14px;padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.58);color:#557b98;font-size:12px;line-height:1.75;text-align:center}
+.site-pause-threads{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:18px;padding:11px 16px;border:1px solid rgba(91,151,190,.28);border-radius:24px;background:rgba(255,255,255,.72);color:#477faF;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 5px 15px rgba(71,127,175,.08)}.site-pause-threads:hover{background:#fff}.site-pause-confirm{position:relative;width:100%;margin-top:23px;padding:12px 20px;border-radius:28px;background:linear-gradient(135deg,#477faF,#78b5e2);color:white;font-size:14px;font-weight:800;box-shadow:0 7px 18px rgba(71,127,175,.2)}
 .site-pause-foot{margin-top:12px;color:#91a6b8;font-size:10px;letter-spacing:.5px}
 @keyframes sitePauseFade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#site-order-pause-modal{animation:none}}
@@ -995,6 +995,8 @@ button {
     <div class="site-pause-icon" aria-hidden="true">💦</div>
     <h2 id="site-pause-title">暫停接單公告</h2>
     <p id="site-pause-message"></p>
+    <p class="site-pause-social-note">恢復接單時間將會在 Threads（脆）公告，歡迎追蹤我們掌握最新消息。</p>
+    <a class="site-pause-threads" href="https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==" target="_blank" rel="noopener noreferrer">♡ 前往 Threads 查看最新公告</a>
     <button type="button" class="site-pause-confirm" id="site-pause-confirm">我知道了</button>
     <div class="site-pause-foot">SOBBLEKING · SOBBLE PARADISE</div>
   </div>
