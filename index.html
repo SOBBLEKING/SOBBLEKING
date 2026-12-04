@@ -770,6 +770,7 @@ body.faq-page-mode header nav a{padding:9px 16px}
 .checkout-final-review strong{display:block;color:#315f85;font-size:16px;margin-bottom:5px}
 #checkout-final-total{margin-top:12px;padding-top:10px;border-top:1px solid #d7e7f2;color:#315f85;font-weight:850;font-size:18px}
 @media(max-width:390px){.checkout-step-progress{gap:4px;font-size:10px}.checkout-step-progress span{padding:6px 7px}.checkout-step-actions{gap:7px}}
+.checkout-wait-estimate{margin:0 0 18px;padding:12px 15px;border:1px solid #d7e7f2;border-radius:13px;background:rgba(242,249,253,.95);color:#527894;font-size:13px;font-weight:750;text-align:center}.checkout-wait-estimate strong{color:#315f85}
 </style>
 <style id="sobbleking-policy-style">
 .policy-modal[hidden]{display:none}.policy-modal{position:fixed;inset:0;z-index:30000;display:grid;place-items:center;padding:18px}.policy-modal-backdrop{position:absolute;inset:0;background:rgba(24,49,70,.62);backdrop-filter:blur(5px)}.policy-modal-card{position:relative;z-index:1;width:min(920px,100%);max-height:88vh;overflow:auto;background:#f7fbfe;border:1px solid #d7e7f2;border-radius:22px;box-shadow:0 24px 80px #173b5a55}.policy-modal-card .policy-section{max-width:1000px;margin:auto;padding:30px 5% 38px}.policy-modal-close{position:sticky;top:10px;float:right;margin:10px 12px 0 0;z-index:2;border:1px solid #d7e7f2;background:#fff;border-radius:50%;width:36px;height:36px;font-size:24px;color:#315f85;cursor:pointer}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-list{max-width:900px;margin:auto}.policy-list details{background:rgba(255,255,255,.9);border:1px solid #d7e7f2;border-radius:16px;padding:18px 20px;margin:12px 0}.policy-list summary{font-size:15px;color:#315F85}.policy-copy{padding-top:12px;color:#5c748b;font-size:13px;line-height:1.95}.policy-copy p{margin:8px 0}.policy-copy ul{padding-left:21px;margin:7px 0}.policy-contact{padding:15px 17px;border-radius:14px;background:#f0f8fd;border:1px solid #d7e7f2;margin-top:14px}.policy-footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 18px;margin:12px 0}.policy-footer-links a{color:#477FAF;text-decoration:underline;text-underline-offset:3px;font-size:12px}
@@ -1281,7 +1282,8 @@ button {
       <strong style="display:block;color:#315F85;font-size:14px;margin-bottom:5px">下單提醒</strong>
       ① 請先登入 LINE 會員。② 可自行選擇是否使用會員錢包及折抵金額。③ 若仍有差額，再選擇付款方式完成付款。④ 訂單建立後，請依付款視窗提示填寫遊戲登入資料。外部付款及遊戲資料均確認後，才會安排代儲。<br><strong style="display:block;margin-top:7px;color:#315F85">💡 若需要使用不同遊戲帳號進行商品交付，請分開建立訂單；如有特殊需求或不確定如何下單，請先聯絡客服協助，避免影響訂單處理唷！💦</strong>
     </div>
-        <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 確認下單</span></div>
+        <div id="checkout-wait-estimate" class="checkout-wait-estimate" role="status">正在更新預計處理時間⋯</div>
+    <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 確認下單</span></div>
     <div id="checkout-step-1" class="checkout-step-panel"><div id="checkout-member-state" class="checkout-hint">會員登入狀態確認中⋯</div>
     <button id="checkout-line-login-button" class="checkout-line-login" type="button" onclick="startCheckoutLineLogin()" hidden><span class="checkout-line-login-mark" aria-hidden="true">LINE</span>使用 LINE 登入會員</button>
     <div id="checkout-member-number-row" class="checkout-member-number" hidden><span>會員編號</span><strong id="checkout-member-number"></strong><span id="checkout-member-copy-status" class="checkout-member-copy-status" aria-live="polite"></span><button type="button" class="checkout-member-copy" onclick="copyCheckoutMemberNumber()" aria-label="複製會員編號" title="複製會員編號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div>
@@ -2038,6 +2040,12 @@ async function refreshSiteOrderStatus(){
   const {data,error}=await supabaseClient.rpc("sk_get_ordering_status");
   if(error)throw error;
   const open=data?.accepting_orders!==false;
+  const waiting=Number(data?.pending_orders||0);
+  const estimate=document.getElementById("checkout-wait-estimate");
+  if(estimate){
+   let duration=waiting<=5?"可馬上處理":waiting<=10?"約 10–15 分鐘":waiting<=20?"約 15–30 分鐘":waiting<=30?"約 30–60 分鐘":waiting<=40?"約 1–1.5 小時":waiting<=50?"約 1.5–2 小時":waiting<=60?"約 2–2.5 小時":waiting<=70?"約 2.5–3 小時":waiting<=80?"約 3–4 小時":"約 4 小時以上";
+   estimate.innerHTML="目前有 <strong>"+waiting+" 筆已付款訂單</strong> 排隊｜預計 "+duration;
+  }
   window.SOBBLEKING_ACCEPTING_ORDERS=open;
   if(!open){
    const pauseMessage=data?.pause_notice||"由於目前訂單量較大，為確保每筆訂單都能妥善處理及維持服務品質，將暫時停止接受新訂單。已成立的訂單不受影響，會依照原有順序持續處理。恢復接單時間將另行公告，造成不便敬請見諒，也謝謝大家的體諒與耐心等候。\n\n💦 SOBBLEKING 感謝每一位支持我們的你！";
