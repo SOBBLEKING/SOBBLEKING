@@ -941,7 +941,22 @@ button {
 
 <style>
 #site-order-pause-banner[hidden]{display:none}
-#site-order-pause-banner:not([hidden]){display:block}
+#site-order-pause-banner:not([hidden]){display:flex;align-items:center;justify-content:center;gap:9px;width:max-content;max-width:92%;margin:14px auto 0;padding:9px 16px;border:1px solid rgba(139,177,204,.38);border-radius:999px;background:rgba(248,253,255,.82);color:#527b99;text-align:center;font-size:12px;font-weight:750;line-height:1.5;box-shadow:0 5px 18px rgba(49,95,133,.07);backdrop-filter:blur(12px)}
+#site-order-pause-banner:before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#d69b9b;box-shadow:0 0 0 4px rgba(214,155,155,.13)}
+#site-order-pause-modal[hidden]{display:none}
+#site-order-pause-modal{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(35,62,82,.34);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);animation:sitePauseFade .25s ease}
+.site-pause-dialog{position:relative;width:min(440px,100%);padding:34px 25px 25px;border:1px solid rgba(255,255,255,.96);border-radius:27px;background:radial-gradient(circle at 15% 0%,rgba(255,255,255,.98),transparent 48%),linear-gradient(145deg,rgba(248,253,255,.98),rgba(224,241,251,.97));box-shadow:0 24px 75px rgba(36,76,105,.25),inset 0 1px 0 #fff;text-align:center;color:#58738d;overflow:hidden}
+.site-pause-dialog:before,.site-pause-dialog:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.9);border-radius:50%;pointer-events:none;box-shadow:inset 2px 2px 7px rgba(255,255,255,.9),0 0 16px rgba(135,190,225,.2)}
+.site-pause-dialog:before{width:75px;height:75px;top:-27px;right:-16px;background:rgba(255,255,255,.16)}
+.site-pause-dialog:after{width:34px;height:34px;bottom:68px;left:-12px;background:rgba(255,255,255,.22)}
+.site-pause-close{position:absolute;top:13px;right:13px;width:32px;height:32px;border:1px solid #dcebf4;border-radius:50%;background:rgba(255,255,255,.8);color:#6f91aa;font-size:20px;line-height:1}
+.site-pause-icon{width:55px;height:55px;margin:0 auto 13px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.98);border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 0 10%,#e9f7ff 35%,#b9dbef 100%);box-shadow:inset 2px 2px 8px #fff,0 6px 18px rgba(105,161,197,.18);font-size:25px}
+.site-pause-dialog h2{margin:0 0 12px;color:#416f91;font-size:21px;font-weight:850;letter-spacing:1.5px}
+.site-pause-dialog p{position:relative;margin:0;color:#647f96;font-size:14px;line-height:1.95;white-space:pre-line;text-align:left}
+.site-pause-confirm{position:relative;width:100%;margin-top:23px;padding:12px 20px;border-radius:28px;background:linear-gradient(135deg,#477faF,#78b5e2);color:white;font-size:14px;font-weight:800;box-shadow:0 7px 18px rgba(71,127,175,.2)}
+.site-pause-foot{margin-top:12px;color:#91a6b8;font-size:10px;letter-spacing:.5px}
+@keyframes sitePauseFade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#site-order-pause-modal{animation:none}}
 #checkout-submit-button:disabled[data-site-paused="true"]{opacity:.55;cursor:not-allowed}
 </style>
 </head>
@@ -973,7 +988,17 @@ button {
     <a href="#cart" class="nav-cart">購物車 <span id="cart-count">0</span></a>
   </nav>
 </header>
-<div id="site-order-pause-banner" role="status" hidden style="margin:14px auto 0;width:min(92%,1000px);padding:14px 18px;border:1px solid #f0d3d3;border-radius:14px;background:#fff1f1;color:#a34d4d;text-align:center;font-size:14px;font-weight:700;line-height:1.7"></div>
+<div id="site-order-pause-banner" role="status" hidden>目前暫停接受新訂單</div>
+<div id="site-order-pause-modal" hidden role="dialog" aria-modal="true" aria-labelledby="site-pause-title" aria-describedby="site-pause-message">
+  <div class="site-pause-dialog">
+    <button type="button" class="site-pause-close" id="site-pause-close" aria-label="關閉公告">×</button>
+    <div class="site-pause-icon" aria-hidden="true">💦</div>
+    <h2 id="site-pause-title">暫停接單公告</h2>
+    <p id="site-pause-message"></p>
+    <button type="button" class="site-pause-confirm" id="site-pause-confirm">我知道了</button>
+    <div class="site-pause-foot">SOBBLEKING · SOBBLE PARADISE</div>
+  </div>
+</div>
 
 <main>
 <section class="hero">
@@ -1928,8 +1953,24 @@ async function refreshSiteOrderStatus(){
   const open=data?.accepting_orders!==false;
   window.SOBBLEKING_ACCEPTING_ORDERS=open;
   if(!open){
-   banner.textContent=data?.pause_notice||"目前暫停接單中，商品仍可瀏覽，恢復時間請留意官方公告。";
+   const pauseMessage=data?.pause_notice||"由於目前訂單量較大，為確保每筆訂單都能妥善處理及維持服務品質，將暫時停止接受新訂單。已成立的訂單不受影響，會依照原有順序持續處理。恢復接單時間將另行公告，造成不便敬請見諒，也謝謝大家的體諒與耐心等候。\n\n💦 SOBBLEKING 感謝每一位支持我們的你！";
+   banner.textContent="目前暫停接受新訂單｜已成立訂單會依序處理";
    banner.hidden=false;
+   const modal=document.getElementById("site-order-pause-modal");
+   const message=document.getElementById("site-pause-message");
+   if(message)message.textContent=pauseMessage;
+   let seen=false;
+   try{seen=sessionStorage.getItem("sobbleking_pause_notice_seen")===pauseMessage;}catch(e){}
+   if(modal&&!seen){
+    modal.hidden=false;
+    document.body.style.overflow="hidden";
+    const markSeen=()=>{try{sessionStorage.setItem("sobbleking_pause_notice_seen",pauseMessage);}catch(e){}};
+    const close=()=>{modal.hidden=true;document.body.style.overflow="";markSeen();};
+    document.getElementById("site-pause-close")?.addEventListener("click",close,{once:true});
+    document.getElementById("site-pause-confirm")?.addEventListener("click",close,{once:true});
+    modal.addEventListener("click",event=>{if(event.target===modal)close();},{once:true});
+    document.addEventListener("keydown",function esc(event){if(event.key==="Escape"&&!modal.hidden){close();document.removeEventListener("keydown",esc);}});
+   }
    if(submit){submit.disabled=true;submit.dataset.sitePaused="true";submit.textContent="目前暫停接單";}
   }else{
    banner.hidden=true;
