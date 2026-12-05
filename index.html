@@ -2045,7 +2045,7 @@ function nextWalletTopupStep(step){
   }
   if(step===3&&!method){alert("請先選擇付款方式。");return;}
   if(step===3){
-    const promo=walletTopupCampaigns.find(c=>c.is_active&&amount>=Number(c.min_amount)&&(!c.starts_at||Date.now()>=new Date(c.starts_at).getTime())&&(!c.ends_at||Date.now()<=new Date(c.ends_at).getTime()));
+    const promo=walletTopupCampaigns.find(c=>amount>=Number(c.min_amount)&&(!c.starts_at||Date.now()>=new Date(c.starts_at).getTime())&&(!c.ends_at||Date.now()<=new Date(c.ends_at).getTime()));
     document.getElementById("wallet-topup-confirm-amount").textContent="NT$"+amount.toLocaleString("zh-TW");
     document.getElementById("wallet-topup-confirm-method").textContent=method;
     const bankRow=document.getElementById("wallet-topup-confirm-bank-row");
@@ -2104,7 +2104,7 @@ async function submitWalletTopup(){
     }else{
       info="<strong>LINE 好友轉帳</strong><br>LINE 名稱：<strong>Wei.</strong><br>請在 LINE 搜尋手機號碼<br><strong class=\"payment-account-number\">0905302886</strong><br>找到帳號後加入好友，再依畫面指示完成轉帳。";
     }
-    const requestCode=formatTopupRequestCode(data.request_id);
+    const requestCode=data.display_request_id||formatTopupRequestCode(data.request_id);
     document.getElementById("wallet-topup-payment-info").innerHTML=
       "<div class=\"topup-request-id-row\"><strong>儲值申請編號：</strong><span class=\"topup-request-id-value\">"+escapeOrderLookupHtml(requestCode)+"</span><button id=\"copyWalletTopupRequestId\" class=\"wallet-history-copy topup-copy-large\" type=\"button\" title=\"複製儲值申請編號\" aria-label=\"複製儲值申請編號\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3\"/></svg></button></div>"+
       "<strong>儲值金額：</strong>NT$"+Number(data.amount).toLocaleString("en-US")+
