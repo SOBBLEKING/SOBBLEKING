@@ -824,8 +824,8 @@ async function openOrderDetail(orderId){
    "<textarea id=\"orderNotificationMessage\" rows=\"17\" style=\"display:block;width:100%;box-sizing:border-box;padding:12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;font-size:13px;line-height:1.7;resize:vertical;white-space:pre-wrap\"></textarea>"+
    "<div style=\"display:flex;gap:8px;flex-wrap:wrap;margin-top:10px\"><button type=\"button\" class=\"copy-value-button\" id=\"copyOrderNotification\">複製訊息</button><button type=\"button\" class=\"primary\" id=\"sendOrderNotification\" "+(!o.line_user_id?"disabled":"")+" style=\"width:auto;padding:0 18px;margin:0\">傳送 LINE 訂單通知</button></div>"+
    "<p id=\"orderNotificationHint\" style=\"font-size:12px;color:#71869b;margin:9px 0 0\">訊息已自動帶入這筆訂單資料 可直接編輯換行後傳送</p></div></div>";
-  const googleLoginMethod=String(o.login_method||g?.login_method||"").trim().toLowerCase();
-  const needsGoogleVerification=googleLoginMethod==="google"||googleLoginMethod==="ptc google";
+  const googleLoginMethod=[o.login_method,g?.login_method].filter(Boolean).join(" ").trim().toLowerCase();
+  const needsGoogleVerification=googleLoginMethod.includes("google");
   if(needsGoogleVerification){
    html+="<div class=\"order-detail-section\" id=\"googleVerificationSection\"><h3>🔐 Google 登入驗證配合</h3><div class=\"order-detail-field\">"+
     "<p style=\"font-size:12px;color:#71869b;line-height:1.7;margin:0 0 12px\">只有在實際登入時需要 Google 安全驗證，才詢問客人是否方便查看手機並點擊 Google 官方通知，選擇與我們畫面相符的數字。客人不需要把密碼或驗證碼傳給客服。</p>"+
