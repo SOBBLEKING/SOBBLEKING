@@ -141,6 +141,35 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
  .secure{max-width:125px;text-align:center}
 }
 
+
+/* Sidebar navigation: desktop rail + mobile drawer */
+:root{--sidebar-width:218px}
+#adminSidebar{position:fixed;z-index:80;left:max(18px,calc((100vw - 1240px)/2 + 10px));top:118px;bottom:22px;width:202px;padding:17px 13px;background:rgba(255,255,255,.94);border:1px solid #dceaf5;border-radius:21px;box-shadow:0 14px 38px rgba(49,95,133,.09);backdrop-filter:blur(16px);overflow:auto}
+#adminSidebar .side-title{font-size:11px;font-weight:900;letter-spacing:2px;color:#91a8bc;padding:3px 10px 13px}
+#adminSidebar .module-nav{display:grid;grid-template-columns:1fr;gap:7px;margin:0}
+#adminSidebar .module-nav button{display:flex;align-items:center;gap:11px;text-align:left;min-height:46px;padding:11px 12px;border:1px solid transparent;border-radius:12px;background:transparent;color:#557b99;font-size:13px;font-weight:750}
+#adminSidebar .module-nav button:before{content:"";width:7px;height:7px;border-radius:50%;background:#b6d3e7;flex:0 0 7px}
+#adminSidebar .module-nav button.active{background:linear-gradient(110deg,#477fae,#75acd2);color:#fff;box-shadow:0 6px 16px #477fae2b}
+#adminSidebar .module-nav button.active:before{background:#fff}
+#adminMenuBtn{display:none;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;width:42px;height:42px;font-size:20px;align-items:center;justify-content:center}
+#adminSidebarBackdrop{display:none}
+@media(min-width:761px){
+ #dashboard>.dash-head,#dashboard>#quickSearchPanel,#dashboard>#welcomePanel,#dashboard>#statsGrid,#dashboard>#newOrderToast,#dashboard>#statsGrid+div,#dashboard>#siteOrderControl,#dashboard>#processingTimeControl,#dashboard>#loginSurchargeControl,#dashboard>.data-panel:not(#quickSearchPanel){margin-left:236px}
+ #adminSidebar{top:116px}
+}
+@media(max-width:760px){
+ #adminMenuBtn{display:inline-flex;flex:0 0 42px}
+ #dashboard>.dash-head{justify-content:flex-start;gap:10px}
+ #dashboard>.dash-head>div{flex:1;min-width:0}
+ #dashboard>.dash-head .logout{flex:0 0 auto}
+ #adminSidebar{left:0;top:0;bottom:0;width:min(82vw,300px);border-radius:0 22px 22px 0;padding:25px 16px calc(25px + env(safe-area-inset-bottom));transform:translateX(-105%);transition:transform .22s ease;z-index:1001}
+ body.admin-menu-open #adminSidebar{transform:translateX(0)}
+ #adminSidebarBackdrop{display:block;position:fixed;inset:0;background:rgba(26,54,76,.38);opacity:0;pointer-events:none;transition:opacity .22s;z-index:1000}
+ body.admin-menu-open #adminSidebarBackdrop{opacity:1;pointer-events:auto}
+ #adminSidebar .side-title{font-size:12px;padding:6px 10px 18px}
+ #adminSidebar .module-nav button{min-height:50px;font-size:14px}
+}
+
 </style>
 <!-- Admin deployment trigger 2026-11-27 -->
 </head>
@@ -164,7 +193,11 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
     </section>
   </main>
   <main id="dashboard" class="dashboard">
-    <div class="dash-head"><div><h1>管理總覽</h1><p id="adminEmail"></p></div><button class="logout" id="logoutBtn">登出</button></div>
+    <aside id="adminSidebar" aria-label="後台功能選單"><div class="side-title">SOBBLEKING MENU</div>    <nav class="module-nav" id="moduleNav">
+      <button data-action="orders">訂單管理</button><button data-action="topups">儲值管理</button><button data-action="members">會員管理</button><button data-action="topup_campaigns">儲值活動</button><button data-action="wallet_transactions">錢包交易</button><button data-action="audit_logs">操作紀錄</button><button data-action="products">商品管理</button>
+    </</aside><div id="adminSidebarBackdrop"></div>
+
+    <div class="dash-head"><button id="adminMenuBtn" type="button" aria-label="開啟功能選單" aria-expanded="false">☰</button><div><h1>管理總覽</h1><p id="adminEmail"></p></div><button class="logout" id="logoutBtn">登出</button></div>
 <section class="data-panel" id="quickSearchPanel" style="margin-top:0;margin-bottom:18px;border:2px solid #79acd1;background:#fff">
       <article style="margin:0 0 18px;padding:0;background:transparent;border:0;box-shadow:none">
         <div class="panel-head"><div><h2 style="font-size:20px">🔎 快速查詢訂單</h2><p>可搜尋訂單編號、會員名稱或會員編號</p></div></div>
@@ -227,9 +260,7 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
       <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 6px">前台活動提示文字</label><textarea id="loginSurchargeNotice" rows="3" maxlength="500" style="width:100%;resize:vertical;border:1px solid var(--line);border-radius:11px;padding:11px;color:var(--ink);font:inherit" placeholder="輸入活動期間顯示給客人的提示"></textarea>
       <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="primary" id="saveLoginSurchargeBtn" type="button" style="width:auto;min-width:150px;padding:0 18px;margin:0">儲存加價設定</button></div><p id="loginSurchargeMessage" role="status" style="font-size:12px;color:var(--muted);margin:10px 0 0">關閉時不顯示提示，也不收取活動加價。</p>
     </section>
-    <nav class="module-nav" id="moduleNav">
-      <button data-action="orders">訂單管理</button><button data-action="topups">儲值管理</button><button data-action="members">會員管理</button><button data-action="topup_campaigns">儲值活動</button><button data-action="wallet_transactions">錢包交易</button><button data-action="audit_logs">操作紀錄</button><button data-action="products">商品管理</button>
-    </nav>
+nav>
     <section class="data-panel">
       <div class="panel-head"><div><h2 id="panelTitle">近期訂單</h2><p id="panelHint">最新 50 筆資料</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="logout" id="toggleArchivedTopupsBtn" type="button" hidden>查看封存申請</button><button class="logout" id="toggleArchivedMembersBtn" type="button" hidden>查看封存會員</button><button class="logout" id="refreshBtn">重新整理</button></div></div>
       <div id="campaignEditor" hidden style="margin:0 0 18px;padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff"><h3 style="margin:0 0 12px">儲值活動設定</h3><input id="campaignId" type="hidden"><div class="order-detail-grid"><label class="order-detail-field"><small>活動名稱</small><input id="campaignName" maxlength="100" placeholder="例如：冬季儲值回饋" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>最低儲值金額（500 的倍數）</small><input id="campaignMin" type="number" min="500" step="500" value="500" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>額外贈送金額</small><input id="campaignBonus" type="number" min="0" step="1" value="0" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>開始時間（選填）</small><input id="campaignStarts" type="datetime-local" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>結束時間（選填）</small><input id="campaignEnds" type="datetime-local" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field" style="display:flex;align-items:center;gap:8px"><input id="campaignActive" type="checkbox" checked>立即啟用</label></div><div style="display:flex;gap:10px;margin-top:12px"><button class="primary" id="saveCampaignBtn" type="button" style="width:auto;padding:0 20px">儲存活動</button><button class="logout" id="resetCampaignBtn" type="button">新增／清空</button></div><p id="campaignFormMessage" style="margin:10px 0 0;color:var(--muted);font-size:12px"></p></div><div id="productEditor" hidden style="margin:0 0 18px;padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff"><h3 style="margin:0 0 12px">商品資料設定</h3><section style="margin:0 0 16px;padding:14px;border:1px solid #d7e6f2;border-radius:14px;background:#f7fbff"><div><strong>商品分類標籤管理</strong><p style="margin:4px 0 0;color:var(--muted);font-size:12px">查看已有分類，使用左右箭頭調整官網顯示順序，或新增分類標籤。</p></div><div id="productCategoryManager" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="newProductCategory" maxlength="40" placeholder="輸入新分類標籤" style="flex:1;min-width:140px;padding:10px;border:1px solid var(--line);border-radius:9px"><button class="primary" id="addProductCategoryBtn" type="button" style="width:auto;padding:0 16px;margin:0">新增標籤</button></div><p id="productCategoryMessage" style="margin:8px 0 0;color:var(--muted);font-size:12px"></p></section><p style="margin:0 0 12px;color:var(--muted);font-size:12px">在下方商品列表使用 ↑ ↓ 調整順序，變更會自動儲存；客人只會看到你設定的順序。</p><input id="productId" type="hidden"><div class="order-detail-grid"><label class="order-detail-field"><small>商品名稱</small><input id="productName" maxlength="120" placeholder="輸入商品名稱" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>售價（NT$，整數）</small><input id="productPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="輸入售價" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>商品小標／說明</small><input id="productSubtitle" maxlength="80" placeholder="例如：皮幣儲值、限時優惠" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>商品分類（可選擇或輸入新分類）</small><input id="productCategory" list="productCategoryOptions" maxlength="40" value="其他商品" placeholder="例如：皮幣、通行證、活動商品" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"><datalist id="productCategoryOptions"></datalist></label><div class="order-detail-field" style="grid-column:1/-1"><small style="display:block;margin-bottom:7px">商品圖片（JPG／PNG／WebP，最大 5MB）</small><input id="productImageFile" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff"><input id="productImageUrl" type="hidden"><div style="display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap"><img id="productImagePreview" alt="商品圖片預覽" hidden style="width:112px;height:112px;object-fit:cover;border-radius:12px;border:1px solid #d7e6f2;background:#f5faff"><button id="removeProductImageBtn" type="button" class="logout" style="display:none">移除圖片</button></div></div><label class="order-detail-field" style="display:flex;align-items:center;gap:8px"><input id="productActive" type="checkbox" checked>立即上架</label></div><div style="display:flex;gap:10px;margin-top:12px"><button class="primary" id="saveProductBtn" type="button" style="width:auto;padding:0 20px">儲存商品</button><button class="logout" id="resetProductBtn" type="button">新增／清空</button></div><p id="productFormMessage" style="margin:10px 0 0;color:var(--muted);font-size:12px"></p></div><div id="revenueSummary" hidden style="margin:0 0 16px"><div style="display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:0 0 14px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:14px"><label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:700">開始日期<input id="revenueDateFrom" type="date" style="padding:9px 10px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:#fff"></label><label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:700">結束日期<input id="revenueDateTo" type="date" style="padding:9px 10px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:#fff"></label><button class="primary" id="applyRevenueDateBtn" type="button" style="width:auto;padding:0 18px;min-height:38px">套用日期</button><button class="logout" id="resetRevenueDateBtn" type="button" style="min-height:38px">全部期間</button><span id="revenueDateHint" style="font-size:12px;color:var(--muted)">未選日期時顯示全部期間</span></div><div style="display:flex;justify-content:flex-end;margin:0 0 12px"><button class="primary" id="exportRevenueExcelBtn" type="button" style="width:auto;padding:0 18px;min-height:40px">下載 Excel 報表</button></div><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><article class="order-detail-field"><small>已付款訂單金額</small><strong id="revenuePaidTotal">NT$ 0</strong></article><article class="order-detail-field"><small>已退款金額</small><strong id="revenueRefundTotal">NT$ 0</strong></article><article class="order-detail-field"><small>扣除退款後營業額</small><strong id="revenueNetTotal">NT$ 0</strong></article></div><p style="font-size:12px;color:#71869b;margin:9px 2px 0">依付款時間統計；已付款訂單以訂單總額計算（包含會員卡折抵），退款訂單另列扣除，未付款訂單不計入。</p></div><div id="panelMessage" class="pending">正在讀取資料…</div>
@@ -1100,6 +1131,13 @@ function closeOrderDetail(){$("orderDetailModal").hidden=true;$("orderDetailCont
 $("orderDetailModal").addEventListener("click",event=>{if(event.target===$("orderDetailModal"))closeOrderDetail();});
 
 document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("click",()=>loadModule(b.dataset.action)));
+const adminMenuBtn=document.getElementById("adminMenuBtn");
+const adminSidebarBackdrop=document.getElementById("adminSidebarBackdrop");
+function closeAdminMenu(){document.body.classList.remove("admin-menu-open");adminMenuBtn?.setAttribute("aria-expanded","false")}
+adminMenuBtn?.addEventListener("click",()=>{const open=!document.body.classList.contains("admin-menu-open");document.body.classList.toggle("admin-menu-open",open);adminMenuBtn.setAttribute("aria-expanded",String(open))});
+adminSidebarBackdrop?.addEventListener("click",closeAdminMenu);
+document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("click",closeAdminMenu));
+
 async function runSearch(action,inputId){const q=$(inputId).value.trim();if(!q){$(inputId).focus();return}await loadModule(action,q);document.querySelector(".data-panel:last-of-type")?.scrollIntoView({behavior:"smooth",block:"start"});}
 async function runTopupSearch(){const q=$("topupSearchInput").value.trim();if(!q){$("topupSearchInput").focus();return;}await loadModule("topups",q);document.querySelector(".data-panel:last-of-type")?.scrollIntoView({behavior:"smooth",block:"start"});}
 $("orderSearchBtn").addEventListener("click",()=>runSearch("orders","orderSearchInput"));
