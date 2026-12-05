@@ -384,6 +384,48 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: updated });
     }
 
+    if (action === "update_google_verification_status") {
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
+      const status = typeof body.status === "string" ? body.status : "";
+      const allowedStatuses = ["awaiting_customer", "available", "unavailable", "completed", "not_asked"];
+      if (!orderId || !allowedStatuses.includes(status)) {
+        return reply({ success: false, error: "order_id_and_valid_status_required" }, 400);
+      }
+      const { data: order, error: orderError } = await db.from("sk_orders")
+        .select("id,login_method,is_archived").eq("id", orderId).maybeSingle();
+      if (orderError) throw orderError;
+      if (!order) return reply({ success: false, error: "order_not_found" }, 404);
+      if (order.is_archived) return reply({ success: false, error: "archived_order_read_only" }, 409);
+      const loginMethod = String(order.login_method || "").trim().toLowerCase();
+      if (loginMethod !== "google" && loginMethod !== "ptc google") {
+        return reply({ success: false, error: "google_verification_not_required" }, 409);
+      }
+      const { data: prior, error: priorError } = await db.from("sk_order_google_verification")
+        .select("ask_count").eq("order_id", orderId).maybeSingle();
+      if (priorError) throw priorError;
+      const now = new Date().toISOString();
+      const update: Record<string, unknown> = {
+        order_id: orderId, status, updated_by: email, updated_at: now,
+        ask_count: Number(prior?.ask_count || 0) + (body.increment_ask === true ? 1 : 0),
+      };
+      if (body.increment_ask === true) update.asked_at = now;
+      if (status === "available" || status === "unavailable") update.response_at = now;
+      if (status === "completed") update.completed_at = now;
+      if (status === "not_asked") {
+        update.asked_at = null; update.response_at = null; update.completed_at = null; update.ask_count = 0;
+      }
+      const { data: updated, error: updateError } = await db.from("sk_order_google_verification")
+        .upsert(update, { onConflict: "order_id" }).select("*").single();
+      if (updateError) throw updateError;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "google_verification_status_updated",
+        target_type: "order", target_id: orderId,
+        details: { status, increment_ask: body.increment_ask === true },
+      });
+      if (auditError) console.error("Google verification audit log failed:", auditError.message);
+      return reply({ success: true, data: updated });
+    }
+
     if (action === "order_credentials") {
       const orderId = typeof body.order_id === "string" ? body.order_id : "";
       if (!orderId) return reply({ success: false, error: "order_id_required" }, 400);
@@ -401,11 +443,15 @@ Deno.serve(async (req) => {
         db.from("sk_order_items").select("product_name,unit_price,quantity,subtotal").eq("order_id", orderId),
         db.from("sk_wallet_transactions").select("balance_before,balance_after,amount").eq("reference_id", orderId).eq("transaction_type", "purchase").maybeSingle(),
         db.from("sk_wallet_accounts").select("balance").eq("customer_id", order.customer_id).maybeSingle(),
+        db.from("sk_order_google_verification").select("status,asked_at,response_at,completed_at,ask_count,updated_at").eq("order_id", orderId).maybeSingle(),
       ]);
       if (credentialError) throw credentialError;
       if (itemsError) throw itemsError;
       if (walletUseError) throw walletUseError;
       if (walletAccountError) throw walletAccountError;
+      const { data: googleVerification, error: googleVerificationError } = await db.from("sk_order_google_verification")
+        .select("status,asked_at,response_at,completed_at,ask_count,updated_at").eq("order_id", orderId).maybeSingle();
+      if (googleVerificationError) throw googleVerificationError;
       let credentials = null;
       if (credential) {
         credentials = await decryptOrderCredentials(
@@ -427,7 +473,7 @@ Deno.serve(async (req) => {
         .select("line_user_id").eq("id", order.customer_id).maybeSingle();
       if (orderCustomerError) throw orderCustomerError;
       orderWithMemberCode.line_user_id = orderCustomer?.line_user_id ?? null;
-      return reply({ success: true, data: { order: orderWithMemberCode, items: items || [], credentials, wallet_payment: {
+      return reply({ success: true, data: { order: orderWithMemberCode, items: items || [], credentials, google_verification: googleVerification || { status: "not_asked", ask_count: 0, asked_at: null, response_at: null, completed_at: null }, wallet_payment: {
         balance_before: walletUse?.balance_before ?? null,
         balance_after: walletUse?.balance_after ?? null,
         current_balance: walletAccount?.balance ?? null,
