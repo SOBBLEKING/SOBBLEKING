@@ -839,6 +839,22 @@ body.faq-page-mode header nav a{padding:9px 16px}
 .wallet-topup-confirm-card{padding:14px 15px;border:1px solid #d6e8f3;border-radius:14px;background:#f7fbfe;color:#58738D}
 .wallet-topup-confirm-card p{display:flex;justify-content:space-between;gap:12px;margin:5px 0;font-size:13px;line-height:1.7}
 .wallet-topup-confirm-card strong{color:#315F85;text-align:right}
+
+/* 手機版儲值完成頁：固定狀態標籤欄寬，避免「已拒絕」等文字被拆行 */
+.wallet-topup-step-5 .wallet-topup-confirm-card p{display:grid;grid-template-columns:4.5em minmax(0,1fr);justify-content:initial;align-items:start;gap:8px}
+.wallet-topup-step-5 .wallet-topup-confirm-card strong{display:block;min-width:0;white-space:nowrap;text-align:left;word-break:keep-all}
+.wallet-topup-step-5 .wallet-topup-confirm-card p{overflow-wrap:anywhere}
+.wallet-topup-step-5 .wallet-topup-confirm-card p:not(:has(strong)){display:block}
+.wallet-topup-step-5 .wallet-topup-notice{overflow-wrap:anywhere;word-break:normal}
+@media(max-width:480px){
+  #wallet-topup-modal .payment-modal-card{width:100%;max-height:88dvh;padding:22px 17px;border-radius:22px}
+  #wallet-topup-modal .payment-modal-card h3{font-size:21px;line-height:1.35}
+  #wallet-topup-modal .wallet-topup-confirm-card{padding:12px}
+  #wallet-topup-modal .wallet-topup-confirm-card p{font-size:12px;line-height:1.7}
+  #wallet-topup-modal .wallet-topup-notice{font-size:11px;line-height:1.75}
+  #wallet-topup-modal .wallet-topup-final-actions{gap:8px}
+  #wallet-topup-modal .wallet-topup-final-actions a,#wallet-topup-modal .wallet-topup-final-actions button{min-width:0;padding:12px 7px;font-size:13px;white-space:normal}
+}
 .wallet-topup-notice{margin-top:13px;padding:11px 12px;border:1px solid #d9e9f3;border-radius:12px;background:#f3f9fd;color:#68839a;font-size:11px;line-height:1.75}
 .wallet-topup-step-actions{display:flex;gap:10px;margin-top:20px}
 .wallet-topup-step-actions button{flex:1;min-width:0;padding:11px 12px;border:1px solid #d3e5f1;border-radius:12px;font-size:13px;font-weight:750}
@@ -1520,7 +1536,7 @@ button {
       </div>
     </div>
 
-    <div id="wallet-topup-step-5" class="wallet-topup-step-panel" hidden>
+    <div id="wallet-topup-step-5" class="wallet-topup-step-panel wallet-topup-step-5" hidden>
       <h4>⑤ 提供付款證明，等待入帳</h4>
       <p class="wallet-topup-step-desc">完成付款後，請將付款成功截圖與剛才的儲值申請編號傳送給官方 LINE 客服，方便核對。</p>
       <div class="wallet-topup-confirm-card">
