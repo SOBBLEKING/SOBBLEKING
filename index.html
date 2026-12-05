@@ -822,6 +822,32 @@ body.faq-page-mode header nav a{padding:9px 16px}
   #checkout-login-field .payment-method-option:nth-child(4){grid-column:2;grid-row:1}
   #checkout-login-field .payment-method-option:nth-child(2){grid-column:1;grid-row:2}
   #checkout-login-field .payment-method-option:nth-child(3){grid-column:2;grid-row:2}
+
+/* 會員儲值五步驟 */
+.wallet-topup-card{width:min(100%,460px)}
+.wallet-topup-stepper{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;list-style:none;margin:0 0 20px;padding:0}
+.wallet-topup-stepper li{display:flex;flex-direction:column;align-items:center;gap:5px;color:#9aafbf;font-size:10px;text-align:center}
+.wallet-topup-stepper li span{width:27px;height:27px;display:grid;place-items:center;border:1px solid #d5e6f1;border-radius:50%;background:#f7fbfe;color:#8ba6b9;font-size:11px;font-weight:800}
+.wallet-topup-stepper li.active{color:#315F85;font-weight:800}
+.wallet-topup-stepper li.active span{border-color:#6d9fc2;background:linear-gradient(135deg,#477FAF,#78B5E2);color:#fff;box-shadow:0 3px 9px rgba(71,127,175,.2)}
+.wallet-topup-stepper li.done span{border-color:#b9d8eb;background:#e5f3fc;color:#477FAF}
+.wallet-topup-step-panel[hidden]{display:none}
+.wallet-topup-step-panel h4{margin:0 0 6px;color:#315F85;font-size:17px}
+.wallet-topup-step-desc{margin:0 0 15px;color:#71869B;font-size:12px;line-height:1.7}
+.wallet-topup-promo{margin-top:12px;padding:14px;border:1px solid #cfe4f2;border-radius:14px;background:#eef8ff;text-align:left;color:#315F85}
+.wallet-topup-promo p{margin:7px 0 0;font-size:13px;line-height:1.7}
+.wallet-topup-confirm-card{padding:14px 15px;border:1px solid #d6e8f3;border-radius:14px;background:#f7fbfe;color:#58738D}
+.wallet-topup-confirm-card p{display:flex;justify-content:space-between;gap:12px;margin:5px 0;font-size:13px;line-height:1.7}
+.wallet-topup-confirm-card strong{color:#315F85;text-align:right}
+.wallet-topup-notice{margin-top:13px;padding:11px 12px;border:1px solid #d9e9f3;border-radius:12px;background:#f3f9fd;color:#68839a;font-size:11px;line-height:1.75}
+.wallet-topup-step-actions{display:flex;gap:10px;margin-top:20px}
+.wallet-topup-step-actions button{flex:1;min-width:0;padding:11px 12px;border:1px solid #d3e5f1;border-radius:12px;font-size:13px;font-weight:750}
+.wallet-topup-secondary{background:#fff;color:#477FAF}
+.wallet-topup-primary{background:linear-gradient(135deg,#477FAF,#78B5E2);color:#fff;box-shadow:0 5px 13px rgba(71,127,175,.16)}
+.wallet-topup-final-actions{margin-top:18px}
+.wallet-topup-final-actions a{background:linear-gradient(135deg,#477FAF,#78B5E2)!important;color:#fff!important}
+@media(max-width:390px){.wallet-topup-stepper li{font-size:9px}.wallet-topup-stepper li span{width:24px;height:24px}.wallet-topup-step-actions{gap:7px}.wallet-topup-step-actions button{padding:10px 8px;font-size:12px}}
+
 </style>
 <style id="sobbleking-policy-style">
 .policy-modal[hidden]{display:none}.policy-modal{position:fixed;inset:0;z-index:30000;display:grid;place-items:center;padding:18px}.policy-modal-backdrop{position:absolute;inset:0;background:rgba(24,49,70,.62);backdrop-filter:blur(5px)}.policy-modal-card{position:relative;z-index:1;width:min(920px,100%);max-height:88vh;overflow:auto;background:#f7fbfe;border:1px solid #d7e7f2;border-radius:22px;box-shadow:0 24px 80px #173b5a55}.policy-modal-card .policy-section{max-width:1000px;margin:auto;padding:30px 5% 38px}.policy-modal-close{position:sticky;top:10px;float:right;margin:10px 12px 0 0;z-index:2;border:1px solid #d7e7f2;background:#fff;border-radius:50%;width:36px;height:36px;font-size:24px;color:#315f85;cursor:pointer}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-list{max-width:900px;margin:auto}.policy-list details{background:rgba(255,255,255,.9);border:1px solid #d7e7f2;border-radius:16px;padding:18px 20px;margin:12px 0}.policy-list summary{font-size:15px;color:#315F85}.policy-copy{padding-top:12px;color:#5c748b;font-size:13px;line-height:1.95}.policy-copy p{margin:8px 0}.policy-copy ul{padding-left:21px;margin:7px 0}.policy-contact{padding:15px 17px;border-radius:14px;background:#f0f8fd;border:1px solid #d7e7f2;margin-top:14px}.policy-footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 18px;margin:12px 0}.policy-footer-links a{color:#477FAF;text-decoration:underline;text-underline-offset:3px;font-size:12px}
@@ -1422,37 +1448,34 @@ button {
 
 
 <div id="wallet-topup-modal" class="payment-modal" hidden role="dialog" aria-modal="true" aria-labelledby="wallet-topup-title">
-  <div class="payment-modal-card">
+  <div class="payment-modal-card wallet-topup-card">
     <h3 id="wallet-topup-title">會員錢包儲值</h3>
-    <p class="payment-modal-sub">依照以下步驟完成申請，款項經客服核對後才會正式入帳</p>
-    <section aria-label="會員錢包儲值流程" style="margin:0 0 18px;padding:15px;border:1px solid #cfe4f2;border-radius:15px;background:linear-gradient(145deg,#f5fbff,#eaf5fc);color:#315F85;text-align:left">
-      <strong style="display:block;font-size:15px;margin-bottom:10px">儲值流程說明</strong>
-      <ol style="margin:0;padding-left:21px;font-size:12px;line-height:1.85">
-        <li style="padding-bottom:5px"><strong>選擇儲值金額</strong>：輸入欲儲值金額，最低 NT$500，且須為 NT$500 的整數倍；可先查看目前活動優惠。</li>
-        <li style="padding-bottom:5px"><strong>建立儲值申請</strong>：選擇付款方式並送出，系統會產生專屬申請編號，請妥善保存。</li>
-        <li style="padding-bottom:5px"><strong>依付款資訊完成付款</strong>：請依申請完成後顯示的帳號或轉帳指示付款，金額請務必核對正確。</li>
-        <li style="padding-bottom:5px"><strong>提供付款證明</strong>：完成付款後，請截取付款成功畫面，連同申請編號傳送至官方 LINE 客服，方便核對。</li>
-        <li><strong>等待客服確認入帳</strong>：客服確認實際收款後，才會將儲值金額及符合資格的活動贈額存入錢包；入帳後即可使用。</li>
-      </ol>
-      <div style="margin-top:11px;padding-top:10px;border-top:1px solid #d5e8f5;font-size:11px;line-height:1.75;color:#617f96">
-        <strong>申請狀態怎麼看？</strong><br>
-        ・<strong>待確認</strong>：申請已建立，等待管理員核對款項。<br>
-        ・<strong>已確認</strong>：管理員已確認收款並完成錢包入帳。<br>
-        ・<strong>已拒絕</strong>：申請未通過；如已付款，請聯絡官方 LINE 客服協助查詢。<br>
-      </div>
-      <div style="margin-top:11px;padding-top:10px;border-top:1px solid #d5e8f5;font-size:11px;line-height:1.75;color:#617f96">
-        <strong>付款與入帳提醒</strong><br>
-        ・申請建立成功不代表已付款，付款完成也不代表已入帳，請以會員錢包餘額更新為準。<br>
-        ・無卡存款如實際存入金額高於申請金額，客服核對後，超額部分會一併存入錢包；此規則不適用於銀行匯款及 LINE 好友轉帳。<br>
-        ・非營業時間或遇到申請量較多時，請耐心等候客服處理，請勿重複付款或重複建立申請。
-      </div>
-    </section>
-    <div id="wallet-topup-form">
+    <p id="wallet-topup-subtitle" class="payment-modal-sub">依照步驟完成儲值申請</p>
+    <ol class="wallet-topup-stepper" aria-label="儲值申請步驟">
+      <li data-topup-step-indicator="1"><span>1</span><small>金額</small></li>
+      <li data-topup-step-indicator="2"><span>2</span><small>付款</small></li>
+      <li data-topup-step-indicator="3"><span>3</span><small>確認</small></li>
+      <li data-topup-step-indicator="4"><span>4</span><small>付款資訊</small></li>
+      <li data-topup-step-indicator="5"><span>5</span><small>完成</small></li>
+    </ol>
+
+    <div id="wallet-topup-step-1" class="wallet-topup-step-panel">
+      <h4>① 選擇儲值金額</h4>
+      <p class="wallet-topup-step-desc">請輸入想加入會員錢包的金額。</p>
       <label class="checkout-field" for="wallet-topup-amount">儲值金額（新台幣）
         <input id="wallet-topup-amount" type="number" min="500" step="500" inputmode="numeric" placeholder="請輸入 500 的倍數" style="width:100%;border:1px solid #d7e7f2;border-radius:12px;padding:12px;background:#fbfdff;color:#315F85;font:inherit">
       </label>
-      <p class="checkout-hint" style="margin-top:8px">小提醒：儲值金額須為 NT$500 的整數倍。完成付款後，請依照畫面指示提供付款證明，待客服確認收款後才會入帳；非營業時間請耐心等候。</p><div id="wallet-topup-promo" style="margin-top:12px;padding:14px;border:1px solid #cfe4f2;border-radius:14px;background:#eef8ff;text-align:left;color:#315F85"><strong>儲值優惠</strong><p id="wallet-topup-promo-detail" style="margin:7px 0 0;font-size:13px;line-height:1.7">正在讀取目前活動⋯</p><p id="wallet-topup-promo-total" style="margin:5px 0 0;font-weight:850"></p></div>
-      <div class="checkout-field">付款方式</div>
+      <p class="checkout-hint" style="margin-top:8px">最低 NT$500，且須為 NT$500 的整數倍。</p>
+      <div id="wallet-topup-promo" class="wallet-topup-promo"><strong>儲值優惠</strong><p id="wallet-topup-promo-detail">正在讀取目前活動⋯</p><p id="wallet-topup-promo-total"></p></div>
+      <div class="wallet-topup-step-actions">
+        <button type="button" class="wallet-topup-secondary" onclick="closeWalletTopupModal()">取消</button>
+        <button type="button" class="wallet-topup-primary" onclick="nextWalletTopupStep(2)">下一步</button>
+      </div>
+    </div>
+
+    <div id="wallet-topup-step-2" class="wallet-topup-step-panel" hidden>
+      <h4>② 選擇付款方式</h4>
+      <p class="wallet-topup-step-desc">請選擇實際要使用的付款方式。</p>
       <div class="payment-methods" role="radiogroup" aria-label="儲值付款方式">
         <label class="payment-method-option"><input type="radio" name="topup-payment-method" value="無卡存款">無卡存款</label>
         <label class="payment-method-option"><input type="radio" name="topup-payment-method" value="銀行匯款">銀行匯款</label>
@@ -1464,18 +1487,50 @@ button {
         <option value="郵局（700）">郵局（700）</option>
         <option value="中國信託（822）">中國信託（822）</option>
       </select>
-      <p id="wallet-topup-error" class="checkout-hint" role="status"></p>
-      <p style="margin:12px 0 0;padding:11px 13px;border-radius:12px;background:#fff7e8;border:1px solid #f1dfbb;color:#8a672e;font-size:11px;line-height:1.7">送出申請前請再次確認金額與付款方式。建立申請後，請依畫面指示付款並將付款截圖及申請編號傳給官方 LINE；客服核對收款後才會入帳。</p>
-      <div class="payment-modal-actions" style="margin-top:18px">
-        <button type="button" onclick="closeWalletTopupModal()">取消</button>
-        <button id="wallet-topup-submit" type="button" onclick="submitWalletTopup()">建立儲值申請</button>
+      <div class="wallet-topup-step-actions">
+        <button type="button" class="wallet-topup-secondary" onclick="renderWalletTopupStep(1)">上一步</button>
+        <button type="button" class="wallet-topup-primary" onclick="nextWalletTopupStep(3)">下一步</button>
       </div>
     </div>
-    <div id="wallet-topup-result" hidden>
+
+    <div id="wallet-topup-step-3" class="wallet-topup-step-panel" hidden>
+      <h4>③ 確認儲值資料</h4>
+      <div class="wallet-topup-confirm-card">
+        <p>儲值金額 <strong id="wallet-topup-confirm-amount">NT$ —</strong></p>
+        <p>付款方式 <strong id="wallet-topup-confirm-method">尚未選擇</strong></p>
+        <p id="wallet-topup-confirm-bank-row" hidden>存款銀行 <strong id="wallet-topup-confirm-bank"></strong></p>
+        <p id="wallet-topup-confirm-promo-row" hidden>活動贈額 <strong id="wallet-topup-confirm-promo"></strong></p>
+      </div>
+      <p class="wallet-topup-notice">送出後系統會建立專屬申請編號。申請成立不代表已付款或已入帳，請依下一步的付款資訊完成付款。</p>
+      <p id="wallet-topup-error" class="checkout-hint" role="status"></p>
+      <div class="wallet-topup-step-actions">
+        <button type="button" class="wallet-topup-secondary" onclick="renderWalletTopupStep(2)">上一步</button>
+        <button id="wallet-topup-submit" type="button" class="wallet-topup-primary" onclick="submitWalletTopup()">確認並建立申請</button>
+      </div>
+    </div>
+
+    <div id="wallet-topup-step-4" class="wallet-topup-step-panel" hidden>
+      <h4>④ 依付款資訊完成付款</h4>
+      <p class="wallet-topup-step-desc">請核對申請編號與金額，再依照所選方式付款。</p>
       <div id="wallet-topup-payment-info" class="payment-info"></div>
-      <p class="checkout-hint" style="margin-top:12px">申請已建立，目前狀態為「待客服確認」。請完成付款後，將付款截圖與申請編號傳給官方 LINE 客服。客服確認收款後才會入帳。</p>
-      <div class="payment-modal-actions" style="margin-top:18px">
-        <a href="https://lin.ee/oFWdvvo" target="_blank" rel="noopener">聯絡官方 LINE 客服</a>
+      <p class="wallet-topup-notice">請勿重複建立申請或重複付款。客服核對實際收款後，才會將款項及符合資格的活動贈額存入錢包。</p>
+      <div class="wallet-topup-step-actions">
+        <button type="button" class="wallet-topup-secondary" onclick="closeWalletTopupModal()">稍後處理</button>
+        <button type="button" class="wallet-topup-primary" onclick="nextWalletTopupStep(5)">下一步</button>
+      </div>
+    </div>
+
+    <div id="wallet-topup-step-5" class="wallet-topup-step-panel" hidden>
+      <h4>⑤ 提供付款證明，等待入帳</h4>
+      <p class="wallet-topup-step-desc">完成付款後，請將付款成功截圖與剛才的儲值申請編號傳送給官方 LINE 客服，方便核對。</p>
+      <div class="wallet-topup-confirm-card">
+        <p><strong>待確認</strong>：申請已建立，等待客服核對款項。</p>
+        <p><strong>已確認</strong>：客服已確認收款並完成錢包入帳。</p>
+        <p><strong>已拒絕</strong>：申請未通過；如已付款，請聯絡客服協助查詢。</p>
+      </div>
+      <p class="wallet-topup-notice">申請紀錄可在會員中心的歷史訂單查詢，輸入 SKT 開頭的申請編號即可查看。無卡存款若實際存入金額高於申請金額，客服核對後會將超額部分一併存入錢包。</p>
+      <div class="payment-modal-actions wallet-topup-final-actions">
+        <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener noreferrer">聯絡官方 LINE 客服</a>
         <button type="button" onclick="closeWalletTopupModal()">完成</button>
       </div>
     </div>
@@ -1963,31 +2018,64 @@ function renderWalletTopupPromo(){
  if(Number.isSafeInteger(amount)&&amount>=500&&eligible.length){const c=eligible[0],bonus=Number(c.bonus_amount)||0;detail.textContent=c.name+"｜贈送 NT$"+bonus.toLocaleString("zh-TW");total.textContent="預計入帳總額：NT$"+(amount+bonus).toLocaleString("zh-TW")}
  else{detail.textContent=walletTopupCampaigns.slice().sort((a,b)=>Number(a.min_amount)-Number(b.min_amount)).map(c=>"滿 NT$"+Number(c.min_amount).toLocaleString("zh-TW")+" 贈 NT$"+Number(c.bonus_amount).toLocaleString("zh-TW")).join("；");total.textContent=Number.isSafeInteger(amount)&&amount>=500?"此金額尚未達活動門檻。":"輸入金額即可查看優惠。"}
 }
-function openWalletTopupModal(){
-  if(!window.liff || !liff.isLoggedIn()){
-    alert("請先使用 LINE 登入會員，再進行儲值。");
-    return;
+let walletTopupStep=1;
+function renderWalletTopupStep(step){
+  walletTopupStep=Math.max(1,Math.min(5,Number(step)||1));
+  for(let n=1;n<=5;n++){
+    const panel=document.getElementById("wallet-topup-step-"+n);
+    if(panel)panel.hidden=n!==walletTopupStep;
+    const indicator=document.querySelector('[data-topup-step-indicator="'+n+'"]');
+    if(indicator){indicator.classList.toggle("active",n===walletTopupStep);indicator.classList.toggle("done",n<walletTopupStep);}
   }
-  walletTopupRequestId = crypto.randomUUID();
-  document.getElementById("wallet-topup-title").textContent = "會員錢包儲值";
-  document.getElementById("wallet-topup-amount").value = "";
+  const subtitles={
+    1:"第一步｜選擇想儲值的金額",
+    2:"第二步｜選擇付款方式",
+    3:"第三步｜確認申請資料",
+    4:"第四步｜依照付款資訊完成付款",
+    5:"第五步｜傳送付款證明，等待客服確認"
+  };
+  document.getElementById("wallet-topup-subtitle").textContent=subtitles[walletTopupStep];
+}
+function nextWalletTopupStep(step){
+  const amount=Number(document.getElementById("wallet-topup-amount").value);
+  const method=document.querySelector('input[name="topup-payment-method"]:checked')?.value||"";
+  const errorBox=document.getElementById("wallet-topup-error");
+  if(step===2){
+    if(!Number.isSafeInteger(amount)||amount<500||amount%500!==0){alert("請輸入至少 NT$500，且為 NT$500 的整數倍。");return;}
+  }
+  if(step===3&&!method){alert("請先選擇付款方式。");return;}
+  if(step===3){
+    const promo=walletTopupCampaigns.find(c=>c.is_active&&amount>=Number(c.min_amount)&&(!c.starts_at||Date.now()>=new Date(c.starts_at).getTime())&&(!c.ends_at||Date.now()<=new Date(c.ends_at).getTime()));
+    document.getElementById("wallet-topup-confirm-amount").textContent="NT$"+amount.toLocaleString("zh-TW");
+    document.getElementById("wallet-topup-confirm-method").textContent=method;
+    const bankRow=document.getElementById("wallet-topup-confirm-bank-row");
+    bankRow.hidden=method!=="無卡存款";
+    document.getElementById("wallet-topup-confirm-bank").textContent=method==="無卡存款"?document.getElementById("wallet-topup-bank").value:"";
+    document.getElementById("wallet-topup-confirm-promo-row").hidden=!promo;
+    document.getElementById("wallet-topup-confirm-promo").textContent=promo?"贈送 NT$"+Number(promo.bonus_amount).toLocaleString("zh-TW"):"";
+    errorBox.textContent="";
+  }
+  renderWalletTopupStep(step);
+}
+function openWalletTopupModal(){
+  if(!window.liff||!liff.isLoggedIn()){alert("請先使用 LINE 登入會員，再進行儲值。");return;}
+  walletTopupRequestId=crypto.randomUUID();
+  document.getElementById("wallet-topup-title").textContent="會員錢包儲值";
+  document.getElementById("wallet-topup-amount").value="";
   document.querySelectorAll('input[name="topup-payment-method"]').forEach(input=>input.checked=false);
   document.getElementById("wallet-topup-bank").classList.remove("visible");
-  document.getElementById("wallet-topup-error").textContent = "";
-  document.getElementById("wallet-topup-form").hidden = false;
-  document.getElementById("wallet-topup-result").hidden = true;
-  document.getElementById("wallet-topup-submit").disabled = false;
-  document.getElementById("wallet-topup-submit").textContent = "建立儲值申請";
-  document.getElementById("wallet-topup-modal").hidden = false;
-  renderWalletTopupPromo(); loadWalletTopupCampaigns();
+  document.getElementById("wallet-topup-error").textContent="";
+  document.getElementById("wallet-topup-submit").disabled=false;
+  document.getElementById("wallet-topup-submit").textContent="確認並建立申請";
+  document.getElementById("wallet-topup-modal").hidden=false;
+  renderWalletTopupStep(1);
+  renderWalletTopupPromo();loadWalletTopupCampaigns();
 }
-function closeWalletTopupModal(){
-  document.getElementById("wallet-topup-modal").hidden = true;
-}
+function closeWalletTopupModal(){document.getElementById("wallet-topup-modal").hidden=true;}
 document.getElementById("wallet-topup-amount").addEventListener("input",renderWalletTopupPromo);
 document.querySelectorAll('input[name="topup-payment-method"]').forEach(input=>{
   input.addEventListener("change",()=>{
-    const method=document.querySelector('input[name="topup-payment-method"]:checked')?.value || "";
+    const method=document.querySelector('input[name="topup-payment-method"]:checked')?.value||"";
     document.getElementById("wallet-topup-bank").classList.toggle("visible",method==="無卡存款");
   });
 });
@@ -1995,38 +2083,19 @@ async function submitWalletTopup(){
   const errorBox=document.getElementById("wallet-topup-error");
   const button=document.getElementById("wallet-topup-submit");
   const amount=Number(document.getElementById("wallet-topup-amount").value);
-  const method=document.querySelector('input[name="topup-payment-method"]:checked')?.value || "";
-  const bank=method==="無卡存款" ? document.getElementById("wallet-topup-bank").value : "";
-  if(!Number.isSafeInteger(amount) || amount<500 || amount%500!==0){
-    errorBox.textContent="請輸入至少 NT$500，且為 NT$500 的整數倍。";
-    return;
-  }
+  const method=document.querySelector('input[name="topup-payment-method"]:checked')?.value||"";
+  const bank=method==="無卡存款"?document.getElementById("wallet-topup-bank").value:"";
+  if(!Number.isSafeInteger(amount)||amount<500||amount%500!==0){errorBox.textContent="請輸入至少 NT$500，且為 NT$500 的整數倍。";return;}
   if(!method){errorBox.textContent="請先選擇付款方式。";return;}
-  if(!window.liff || !liff.isLoggedIn()){
-    errorBox.textContent="LINE 登入已失效，請重新登入後再試。";
-    return;
-  }
+  if(!window.liff||!liff.isLoggedIn()){errorBox.textContent="LINE 登入已失效，請重新登入後再試。";return;}
   const accessToken=liff.getAccessToken();
   if(!accessToken){errorBox.textContent="無法取得 LINE 登入憑證，請重新登入。";return;}
-  if(!walletTopupRequestId) walletTopupRequestId=crypto.randomUUID();
-  button.disabled=true;
-  button.textContent="正在建立申請⋯";
-  errorBox.textContent="正在驗證會員資料，請稍候，不要重複點擊。";
+  if(!walletTopupRequestId)walletTopupRequestId=crypto.randomUUID();
+  button.disabled=true;button.textContent="正在建立申請⋯";errorBox.textContent="正在驗證會員資料，請稍候，不要重複點擊。";
   try{
-    const response=await fetch(CREATE_TOPUP_REQUEST_URL,{
-      method:"POST",
-      headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
-      body:JSON.stringify({
-        access_token:accessToken,
-        amount,
-        payment_method:method,
-        payment_bank:bank,
-        client_request_id:walletTopupRequestId
-      })
-    });
+    const response=await fetch(CREATE_TOPUP_REQUEST_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({access_token:accessToken,amount,payment_method:method,payment_bank:bank,client_request_id:walletTopupRequestId})});
     const data=await response.json();
-    if(!response.ok || !data.success) throw new Error(data.error || "儲值申請建立失敗，請稍後再試。");
-    const payment= {method,bank};
+    if(!response.ok||!data.success)throw new Error(data.error||"儲值申請建立失敗，請稍後再試。");
     let info="";
     if(method==="無卡存款"){
       info="<strong>無卡存款｜"+bank+"</strong><br>請使用 ATM 選擇無卡存款<br>輸入以下帳號<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts[bank]).replace(/[,，\s]/g,"")+"</strong>";
@@ -2035,24 +2104,22 @@ async function submitWalletTopup(){
     }else{
       info="<strong>LINE 好友轉帳</strong><br>LINE 名稱：<strong>Wei.</strong><br>請在 LINE 搜尋手機號碼<br><strong class=\"payment-account-number\">0905302886</strong><br>找到帳號後加入好友，再依畫面指示完成轉帳。";
     }
-    const topupRequestId=formatTopupRequestCode(data.request_id);
+    const requestCode=formatTopupRequestCode(data.request_id);
     document.getElementById("wallet-topup-payment-info").innerHTML=
-      "<div class=\"topup-request-id-row\"><strong>儲值申請編號：</strong><span class=\"topup-request-id-value\">"+escapeOrderLookupHtml(topupRequestId)+"</span><button id=\"copyWalletTopupRequestId\" class=\"wallet-history-copy topup-copy-large\" type=\"button\" title=\"複製儲值申請編號\" aria-label=\"複製儲值申請編號\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3\"/></svg></button></div>"+
+      "<div class=\"topup-request-id-row\"><strong>儲值申請編號：</strong><span class=\"topup-request-id-value\">"+escapeOrderLookupHtml(requestCode)+"</span><button id=\"copyWalletTopupRequestId\" class=\"wallet-history-copy topup-copy-large\" type=\"button\" title=\"複製儲值申請編號\" aria-label=\"複製儲值申請編號\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3\"/></svg></button></div>"+
       "<strong>儲值金額：</strong>NT$"+Number(data.amount).toLocaleString("en-US")+
       "<br><strong>申請狀態：</strong>待管理員確認收款<br><small>款項核對完成後才會入帳；無卡存款若有超額，確認後會一併存入錢包。</small><br><br>"+info;
     decoratePaymentInfo(document.getElementById("wallet-topup-payment-info"));
-    const copyTopupIdButton=document.getElementById("copyWalletTopupRequestId");
-    copyTopupIdButton.addEventListener("click",()=>copyWalletTopupId(topupRequestId,copyTopupIdButton));
-    document.getElementById("wallet-topup-form").hidden=true;
-    document.getElementById("wallet-topup-result").hidden=false;
+    const copyButton=document.getElementById("copyWalletTopupRequestId");
+    copyButton.addEventListener("click",()=>copyWalletTopupId(requestCode,copyButton));
     document.getElementById("wallet-topup-title").textContent="儲值申請已建立";
+    button.disabled=false;button.textContent="確認並建立申請";
+    renderWalletTopupStep(4);
   }catch(error){
-    errorBox.textContent=error.message || "目前無法建立申請，請稍後再試。";
-    button.disabled=false;
-    button.textContent="重新送出申請";
+    errorBox.textContent=error.message||"目前無法建立申請，請稍後再試。";
+    button.disabled=false;button.textContent="重新送出申請";
   }
 }
-
 
 /* 購物車前往下單頁 */
 async function refreshSiteOrderStatus(){
