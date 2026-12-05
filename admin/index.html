@@ -635,20 +635,13 @@ async function openOrderDetail(orderId){
    "<p id=\"orderNotificationHint\" style=\"font-size:12px;color:#71869b;margin:9px 0 0\">訊息已自動帶入這筆訂單資料 可直接編輯換行後傳送</p></div></div>";
   const googleLoginMethod=String(o.login_method||g?.login_method||"").trim().toLowerCase();
   const needsGoogleVerification=googleLoginMethod==="google"||googleLoginMethod==="ptc google";
-  const googleVerification=data.google_verification||{status:"not_asked",ask_count:0};
-  const googleVerificationLabels={not_asked:"尚未詢問客人",awaiting_customer:"等待客人回覆",available:"客人已表示可以配合",unavailable:"客人目前不方便",completed:"Google 驗證已完成"};
-  const googleVerificationStatus=googleVerificationLabels[googleVerification.status]||"尚未詢問客人";
   if(needsGoogleVerification){
    html+="<div class=\"order-detail-section\" id=\"googleVerificationSection\"><h3>🔐 Google 登入驗證配合</h3><div class=\"order-detail-field\">"+
-    "<div style=\"padding:12px 14px;border:1px solid #dceaf5;border-radius:12px;background:#f4f9fd;margin-bottom:12px\"><strong id=\"googleVerificationStatus\">"+esc(googleVerificationStatus)+"</strong>"+
-    "<p style=\"font-size:12px;color:#71869b;margin:7px 0 0\">詢問次數："+Number(googleVerification.ask_count||0)+" 次｜最近詢問："+esc(fmt(googleVerification.asked_at))+"｜客人回覆："+esc(fmt(googleVerification.response_at))+"</p></div>"+
-    "<p style=\"font-size:12px;color:#71869b;line-height:1.7\">只有在你實際登入時需要 Google 安全驗證，才詢問客人是否方便拿起手機點擊 Google 通知，並選擇你畫面顯示的相符數字。客人不需要把驗證碼或密碼傳給客服。</p>"+
+    "<p style=\"font-size:12px;color:#71869b;line-height:1.7;margin:0 0 12px\">只有在實際登入時需要 Google 安全驗證，才詢問客人是否方便查看手機並點擊 Google 官方通知，選擇與我們畫面相符的數字。客人不需要把密碼或驗證碼傳給客服。</p>"+
     "<div style=\"display:flex;gap:8px;flex-wrap:wrap;margin-top:10px\">"+
-    "<button type=\"button\" class=\"primary\" id=\"askGoogleVerificationBtn\" "+(!o.line_user_id||o.is_archived||googleVerification.status==="completed"?"disabled":"")+" style=\"width:auto;padding:0 16px;margin:0\">詢問客人是否方便驗證</button>"+
-    "<button type=\"button\" class=\"copy-value-button\" data-google-status=\"available\" "+(o.is_archived?"disabled":"")+">客人可以配合</button>"+
-    "<button type=\"button\" class=\"copy-value-button\" data-google-status=\"unavailable\" "+(o.is_archived?"disabled":"")+">客人目前不方便</button>"+
-    "<button type=\"button\" class=\"copy-value-button\" data-google-status=\"completed\" "+(o.is_archived?"disabled":"")+">標記驗證完成</button></div>"+
-    "<p id=\"googleVerificationHint\" style=\"font-size:12px;color:#71869b;margin:9px 0 0\">"+(o.line_user_id?"可透過官方 LINE 詢問客人當下是否方便。":"此會員尚未綁定 LINE，請使用上方人工聯絡方式。")+"</p></div></div>";
+    "<button type=\"button\" class=\"primary\" id=\"askGoogleVerificationAutoBtn\" "+(!o.line_user_id||o.is_archived?"disabled":"")+" style=\"width:auto;padding:0 16px;margin:0\">自動詢問</button>"+
+    "<button type=\"button\" class=\"copy-value-button\" id=\"askGoogleVerificationManualBtn\" "+(o.is_archived?"disabled":"")+">人工詢問</button></div>"+
+    "<p id=\"googleVerificationHint\" style=\"font-size:12px;color:#71869b;margin:9px 0 0\">"+(o.line_user_id?"自動：由系統透過官方 LINE 傳送；人工：開啟 LINE OA Manager 並複製詢問訊息。":"此會員尚未綁定 LINE User ID，自動詢問無法使用，請使用人工方式。")+"</p></div></div>";
   }
   html+="<div class=\"order-detail-section\"><h3>遊戲登入資料</h3>";
   if(!g){html+="<div class=\"order-detail-field\">客人尚未填寫遊戲資料。</div>";}
@@ -665,36 +658,32 @@ async function openOrderDetail(orderId){
   }
   html+="</div>";
   content.innerHTML=html;
-  if(needsGoogleVerification){
-   const askButton=$("askGoogleVerificationBtn");
-   if(askButton)askButton.addEventListener("click",async()=>{
-    if(!o.customer_id||!o.line_user_id){alert("此會員尚未綁定官方 LINE，無法直接傳送詢問。");return;}
-    const askText=["✨SOBBLEKING💦｜Google 登入驗證配合詢問","","您好！我們目前正在處理您的訂單 💙","","接下來登入時可能會出現 Google 安全驗證，需要您使用自己的手機點擊 Google 跳出的登入確認通知，並選擇與我們畫面顯示相符的數字。","","想先確認您現在是否方便查看手機並配合點擊？","方便的話請回覆「可以」；目前不方便也請告訴我們您方便的時間。","","🔐 小提醒：您只需要在自己的手機上完成 Google 官方驗證，請勿將密碼或驗證碼傳給客服。","","訂單編號｜"+(o.order_number||"—"),"登入方式｜"+(o.login_method||g?.login_method||"Google"),"","感謝您的配合！","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
-    if(!confirm("確定透過 SOBBLEKING 官方 LINE 詢問客人目前是否方便配合 Google 驗證？"))return;
-    askButton.disabled=true;askButton.textContent="傳送中…";
+    if(needsGoogleVerification){
+   const askText=["✨SOBBLEKING💦｜Google 登入驗證配合詢問","","您好！我們目前正在處理您的訂單 💙","","接下來登入時可能會出現 Google 安全驗證，需要您使用自己的手機點擊 Google 跳出的登入確認通知，並選擇與我們畫面顯示相符的數字。","","想先確認您現在是否方便查看手機並配合點擊？","方便的話請回覆「可以」；目前不方便也請告訴我們您方便的時間。","","🔐 小提醒：您只需要在自己的手機上完成 Google 官方驗證，請勿將密碼或驗證碼傳給客服。","","訂單編號｜"+(o.order_number||"—"),"登入方式｜"+(o.login_method||g?.login_method||"Google"),"","感謝您的配合！","SOBBLEKING 淚眼蜥王國 💦"].join("\\n");
+   const autoButton=$("askGoogleVerificationAutoBtn");
+   if(autoButton)autoButton.addEventListener("click",async()=>{
+    if(!o.customer_id||!o.line_user_id){alert("此會員尚未綁定官方 LINE，無法自動傳送，請使用人工詢問。");return;}
+    if(!confirm("確定透過 SOBBLEKING 官方 LINE 自動詢問客人是否方便配合 Google 驗證？"))return;
+    autoButton.disabled=true;autoButton.textContent="傳送中…";
     try{
      await adminRequest("send_member_line_message","",{member_id:o.customer_id,message:askText});
-     await adminRequest("update_google_verification_status","",{order_id:orderId,status:"awaiting_customer",increment_ask:true});
-     alert("✓ 已成功詢問客人是否方便配合 Google 驗證。");
-     await openOrderDetail(orderId);
+     alert("✓ 已成功透過官方 LINE 詢問客人。");
+     autoButton.disabled=false;autoButton.textContent="自動詢問";
     }catch(error){
      const hints={member_line_user_id_missing:"此會員尚未取得 LINE User ID",LINE_CHANNEL_ACCESS_TOKEN_missing:"官方 LINE 尚未設定 Messaging API Channel Access Token",line_push_failed_http_429:"LINE 訊息額度或頻率限制，請稍後再試",line_push_failed_http_400:"LINE 拒絕傳送，請確認會員已加入官方帳號並允許接收訊息"};
-     alert("詢問傳送或狀態更新失敗："+(hints[error.message]||error.message));
-     askButton.disabled=false;askButton.textContent="重新詢問客人";
+     alert("自動詢問失敗："+(hints[error.message]||error.message));
+     autoButton.disabled=false;autoButton.textContent="自動詢問";
     }
    });
-   document.querySelectorAll("[data-google-status]").forEach(button=>button.addEventListener("click",async()=>{
-    const status=button.dataset.googleStatus;
-    const prompts={available:"確認客人已回覆可以配合？",unavailable:"確認客人目前不方便配合？",completed:"確認這筆訂單的 Google 登入驗證已完成？"};
-    if(!confirm(prompts[status]||"確認更新驗證狀態？"))return;
-    button.disabled=true;
-    try{
-     await adminRequest("update_google_verification_status","",{order_id:orderId,status});
-     await openOrderDetail(orderId);
-    }catch(error){alert("更新驗證狀態失敗："+error.message);button.disabled=false;}
-   }));
+   const manualButton=$("askGoogleVerificationManualBtn");
+   if(manualButton)manualButton.addEventListener("click",async()=>{
+    const copied=await copyLineMessageText(askText);
+    window.open("https://manager.line.biz/","_blank","noopener");
+    if(copied)alert("✓ 已複製 Google 驗證詢問訊息並開啟 LINE OA Manager。請選擇客人聊天室，貼上後傳送。");
+    else alert("已開啟 LINE OA Manager，但複製失敗，請自行複製詢問訊息後傳送。");
+   });
   }
-  const topupLineBtn=$("topupMemberLineBtn");
+const topupLineBtn=$("topupMemberLineBtn");
   if(topupLineBtn)topupLineBtn.addEventListener("click",()=>sendMemberLineMessage(t.customer_id,t.member_name||"會員","",false,formatTopupRequestCode(t.display_request_id||t.id)));
   const notificationType=$("orderNotificationType"),notificationMessage=$("orderNotificationMessage");
   const notificationHint=$("orderNotificationHint"),sendNotificationBtn=$("sendOrderNotification");
