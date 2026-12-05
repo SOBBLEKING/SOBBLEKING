@@ -125,6 +125,7 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
         <option value="normal">正常處理｜依訂單量估算</option>
         <option value="busy">忙碌／外出｜延後處理</option>
       </select>
+      <button class="primary" id="toggleProcessingModeBtn" type="button" style="width:auto;min-width:190px;padding:0 16px;margin:10px 0 0">我現在不方便處理</button>
       <label style="display:block;font-size:12px;font-weight:700;margin:12px 0 6px">額外等待時間（分鐘）</label>
       <input id="processingDelayMinutes" type="number" min="0" max="1440" step="5" value="0" style="width:100%;max-width:220px;padding:10px;border:1px solid var(--line);border-radius:9px">
       <p style="font-size:12px;color:var(--muted);margin:6px 0 12px">例如騎車、上課或外出時，可切換忙碌模式並設定 30、60 或 120 分鐘。此設定不會暫停接單。</p>
@@ -427,9 +428,17 @@ async function loadProcessingTimeSettings(){
   status.textContent=mode.value==="busy"?"忙碌／延後處理中":"正常處理模式";
   status.style.background=mode.value==="busy"?"#fff2dc":"#e8f5ec";
   status.style.color=mode.value==="busy"?"#94651c":"#32734b";
+  $("toggleProcessingModeBtn").textContent=mode.value==="busy"?"恢復正常處理模式":"我現在不方便處理";
   msg.textContent=mode.value==="busy"?"忙碌模式已設定，前台預估時間會加上額外等待時間。":"目前依照訂單量級距自動估算處理時間。";
  }catch(e){status.textContent="讀取失敗";msg.textContent="處理時間設定讀取失敗："+e.message;}
 }
+$("toggleProcessingModeBtn").addEventListener("click",()=>{
+ $("processingMode").value=$("processingMode").value==="busy"?"normal":"busy";
+ $("saveProcessingTimeBtn").click();
+});
+$("processingMode").addEventListener("change",()=>{
+ $("toggleProcessingModeBtn").textContent=$("processingMode").value==="busy"?"恢復正常處理模式":"我現在不方便處理";
+});
 $("saveProcessingTimeBtn").addEventListener("click",async()=>{
  const btn=$("saveProcessingTimeBtn"),msg=$("processingTimeMessage");
  const mode=$("processingMode").value,delay=Number($("processingDelayMinutes").value);
