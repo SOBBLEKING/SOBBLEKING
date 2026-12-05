@@ -1312,12 +1312,11 @@ button {
       <h3 id="checkout-flow-title">SOBBLEKING 下單流程</h3>
       <p class="checkout-flow-subtitle">跟著以下步驟，就能完成訂單</p>
       <div class="checkout-flow-list">
-        <div class="checkout-flow-step"><span class="checkout-flow-number">1</span><div><strong>確認購物車</strong><p>確認選購商品、數量與訂單總金額。</p></div></div>
-        <div class="checkout-flow-step"><span class="checkout-flow-number">2</span><div><strong>登入 LINE 會員</strong><p>使用 LINE 登入，系統確認會員身分與會員卡餘額。</p></div></div>
-        <div class="checkout-flow-step"><span class="checkout-flow-number">3</span><div><strong>確認付款方式</strong><p>可自行決定是否使用會員錢包及折抵金額，剩餘差額再選擇付款方式。</p></div></div>
-        <div class="checkout-flow-step"><span class="checkout-flow-number">4</span><div><strong>建立訂單並完成付款</strong><p>確認訂單內容，依付款視窗提供的資訊完成付款。</p></div></div>
-        <div class="checkout-flow-step"><span class="checkout-flow-number">5</span><div><strong>填寫遊戲資料</strong><p>依付款視窗提示，填寫代儲所需的遊戲登入資料。</p></div></div>
-        <div class="checkout-flow-step"><span class="checkout-flow-number">6</span><div><strong>等待處理完成</strong><p>待付款與遊戲資料確認後，將依訂單安排代儲。</p></div></div>
+        <div class="checkout-flow-step"><span class="checkout-flow-number">1</span><div><strong>會員與商品</strong><p>使用 LINE 登入會員，確認商品、數量及登入方式。</p></div></div>
+        <div class="checkout-flow-step"><span class="checkout-flow-number">2</span><div><strong>付款設定</strong><p>選擇是否使用會員錢包，以及剩餘款項的付款方式。</p></div></div>
+        <div class="checkout-flow-step"><span class="checkout-flow-number">3</span><div><strong>確認下單</strong><p>再次核對訂單內容與總金額，確認後建立訂單。</p></div></div>
+        <div class="checkout-flow-step"><span class="checkout-flow-number">4</span><div><strong>完成付款</strong><p>查看訂單明細、購買商品及專屬付款資訊。</p></div></div>
+        <div class="checkout-flow-step"><span class="checkout-flow-number">5</span><div><strong>填寫遊戲資料</strong><p>提交遊戲暱稱、登入方式及帳號資料，等待客服安排處理。</p></div></div>
       </div>
       <button class="checkout-flow-close-bottom" id="checkout-flow-close-bottom" type="button">我知道了</button>
     </div>
@@ -1329,7 +1328,7 @@ button {
   <div class="checkout-area">
     <div style="margin-bottom:14px;padding:14px 16px;border:1px solid #d7e7f2;border-radius:14px;background:#f3f9fd;color:#456783;font-size:12px;line-height:1.8">
       <strong style="display:block;color:#315F85;font-size:14px;margin-bottom:5px">下單提醒</strong>
-      ① 請先登入 LINE 會員。② 可自行選擇是否使用會員錢包及折抵金額。③ 若仍有差額，再選擇付款方式完成付款。④ 訂單建立後，請依付款視窗提示填寫遊戲登入資料。外部付款及遊戲資料均確認後，才會安排代儲。<br><strong style="display:block;margin-top:7px;color:#315F85">💡 若需要使用不同遊戲帳號進行商品交付，請分開建立訂單；如有特殊需求或不確定如何下單，請先聯絡客服協助，避免影響訂單處理唷！💦</strong>
+      ① 會員與商品：登入 LINE 會員並確認商品。② 付款設定：選擇是否使用會員錢包及付款方式。③ 確認下單：核對內容後建立訂單。④ 完成付款：查看訂單明細及付款資訊。⑤ 填寫遊戲資料：提交本筆訂單所需資料。付款及遊戲資料確認後，才會安排代儲。<br><strong style="display:block;margin-top:7px;color:#315F85">💡 若需要使用不同遊戲帳號進行商品交付，請分開建立訂單；如有特殊需求或不確定如何下單，請先聯絡客服協助，避免影響訂單處理唷！💦</strong>
     </div>
         <div id="checkout-wait-estimate" class="checkout-wait-estimate" role="status">正在更新預計處理時間⋯</div>
     <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 確認下單</span><i></i><span data-checkout-progress="4">4. 完成付款</span><i></i><span data-checkout-progress="5">5. 遊戲資料</span></div>
@@ -1382,6 +1381,7 @@ button {
       <button id="checkout-submit-button" class="checkout-submit" type="button" onclick="submitOrder()" disabled>請先登入 LINE 會員</button>
     </div>
 
+    </div>
     <div id="checkout-step-4" class="checkout-step-panel" hidden>
       <div class="checkout-order-detail-card"><h3>訂單明細</h3><div id="payment-order-info" class="checkout-order-detail-info"></div></div>
       <div class="checkout-order-detail-card" style="margin-top:13px"><h3>購買商品</h3><div id="checkout-ordered-products" class="checkout-ordered-products"></div></div>
@@ -1391,7 +1391,7 @@ button {
     </div>
     <div id="checkout-step-5" class="checkout-step-panel" hidden>
       <div class="checkout-order-detail-card"><h3>填寫遊戲資料</h3><p class="checkout-hint" style="margin-top:4px">請確認資料正確，以便我們為您安排商品交付。遊戲資料僅供本筆訂單交付使用。</p></div>
-      <div id="order-credentials-form" class="credentials-entry" hidden>
+      <div id="order-credentials-form" class="credentials-entry">
       <h4>填寫遊戲登入資料</h4>
       <p>訂單成立後即可先提交遊戲登入資料，不必等待付款確認。客服確認收款後才會開始處理訂單。</p>
       <label class="checkout-field">遊戲帳號名稱／遊戲暱稱
