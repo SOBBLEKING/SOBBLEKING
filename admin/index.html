@@ -419,7 +419,7 @@ async function loadProcessingTimeSettings(){
   const tiers=Array.isArray(d.processing_time_tiers)?d.processing_time_tiers:[];
   for(let i=0;i<5;i++){
    const tier=tiers[i]||[{max_orders:5,min_minutes:0,max_minutes:10},{max_orders:10,min_minutes:10,max_minutes:15},{max_orders:20,min_minutes:15,max_minutes:30},{max_orders:30,min_minutes:30,max_minutes:60},{max_orders:999999,min_minutes:60,max_minutes:240}][i];
-   const max=$('[data-tier-max="'+i+'"]'),min=$('[data-tier-min="'+i+'"]'),upper=$('[data-tier-upper="'+i+'"]');
+   const max=document.querySelector('[data-tier-max="'+i+'"]'),min=document.querySelector('[data-tier-min="'+i+'"]'),upper=document.querySelector('[data-tier-upper="'+i+'"]');
    if(max)max.value=tier.max_orders;
    if(min)min.value=tier.min_minutes;
    if(upper)upper.value=tier.max_minutes;
@@ -436,8 +436,8 @@ $("saveProcessingTimeBtn").addEventListener("click",async()=>{
  if(!Number.isInteger(delay)||delay<0||delay>1440){msg.textContent="額外等待時間請輸入 0～1440 的整數分鐘。";return;}
  const tiers=[];
  for(let i=0;i<5;i++){
-  const max=i===4?999999:Number($('[data-tier-max="'+i+'"]').value);
-  const min=Number($('[data-tier-min="'+i+'"]').value),upper=Number($('[data-tier-upper="'+i+'"]').value);
+  const max=i===4?999999:Number(document.querySelector('[data-tier-max="'+i+'"]').value);
+  const min=Number(document.querySelector('[data-tier-min="'+i+'"]').value),upper=Number(document.querySelector('[data-tier-upper="'+i+'"]').value);
   if(!Number.isInteger(max)||!Number.isInteger(min)||!Number.isInteger(upper)||min<0||upper<min||upper>10080||(i<4&&max<1)){
    msg.textContent="請確認每個級距的門檻與分鐘數皆為有效整數，且最長分鐘不可小於最短分鐘。";return;
   }
