@@ -783,7 +783,8 @@ body.faq-page-mode header nav a{padding:9px 16px}
 .checkout-step-progress{overflow-x:auto;scrollbar-width:none}
 .checkout-step-progress::-webkit-scrollbar{display:none}
 .checkout-step-progress span{flex:0 0 auto}
-@media(max-width:600px){.checkout-step-progress{justify-content:flex-start}.checkout-step-progress i{min-width:8px}.checkout-order-detail-card{padding:14px}.checkout-ordered-product{font-size:12px}}
+@media(max-width:600px){.checkout-step-progress{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;overflow:visible;align-items:stretch}.checkout-step-progress span{grid-column:span 2;display:flex;align-items:center;justify-content:center;min-width:0;min-height:38px;padding:7px 5px;white-space:normal;text-align:center;line-height:1.35;font-size:11px}.checkout-step-progress i{display:none}.checkout-order-detail-card{padding:14px}.checkout-ordered-product{font-size:12px}}
+@media(max-width:390px){.checkout-step-progress{gap:5px}.checkout-step-progress span{font-size:10px;padding:6px 3px;min-height:36px}}
 .checkout-final-review strong{display:block;color:#315f85;font-size:16px;margin-bottom:5px}
 #checkout-final-total{margin-top:12px;padding-top:10px;border-top:1px solid #d7e7f2;color:#315f85;font-weight:850;font-size:18px}
 @media(max-width:390px){.checkout-step-progress{gap:4px;font-size:10px}.checkout-step-progress span{padding:6px 7px}.checkout-step-actions{gap:7px}}
