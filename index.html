@@ -2065,7 +2065,27 @@ async function refreshSiteOrderStatus(){
   const waiting=Number(data?.pending_orders||0);
   const estimate=document.getElementById("checkout-wait-estimate");
   if(estimate){
-   let duration=waiting<=5?"10 分鐘內":waiting<=10?"約 10–15 分鐘":waiting<=20?"約 15–30 分鐘":waiting<=30?"約 30–60 分鐘":waiting<=40?"約 1–1.5 小時":waiting<=50?"約 1.5–2 小時":waiting<=60?"約 2–2.5 小時":waiting<=70?"約 2.5–3 小時":waiting<=80?"約 3–4 小時":"約 4 小時以上";
+   const defaults=[
+    {max_orders:5,min_minutes:0,max_minutes:10},
+    {max_orders:10,min_minutes:10,max_minutes:15},
+    {max_orders:20,min_minutes:15,max_minutes:30},
+    {max_orders:30,min_minutes:30,max_minutes:60},
+    {max_orders:999999,min_minutes:60,max_minutes:240}
+   ];
+   const tiers=Array.isArray(data?.processing_time_tiers)&&data.processing_time_tiers.length===5?data.processing_time_tiers:defaults;
+   const tier=tiers.find(item=>waiting<=Number(item.max_orders))||tiers[4];
+   const delay=data?.processing_mode==="busy"?Math.max(0,Number(data?.processing_delay_minutes)||0):0;
+   const low=Math.max(0,Number(tier.min_minutes)||0)+delay;
+   const high=Math.max(low,Number(tier.max_minutes)||0)+delay;
+   const formatMinutes=value=>{
+    if(value<60)return value+" 分鐘";
+    const hours=Math.floor(value/60),minutes=value%60;
+    return hours+" 小時"+(minutes?minutes+" 分鐘":"");
+   };
+   let duration;
+   if(low===0&&high<=10)duration="10 分鐘內";
+   else if(low===high)duration="約 "+formatMinutes(high);
+   else duration="約 "+formatMinutes(low)+"～"+formatMinutes(high);
    estimate.innerHTML="預計處理時間｜<strong>"+duration+"</strong>";
   }
   window.SOBBLEKING_ACCEPTING_ORDERS=open;
