@@ -118,6 +118,28 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
       <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="primary" id="siteOrderToggleBtn" type="button" style="width:auto;min-width:150px;padding:0 18px;margin:0">讀取接單狀態中…</button></div>
       <p id="siteOrderMessage" role="status" style="font-size:12px;color:var(--muted);margin:10px 0 0">接單狀態會即時套用到前台，並由資料庫阻擋新訂單。</p>
     </section>
+    <section class="data-panel" id="processingTimeControl" style="margin-top:16px;border:1px solid #cfe2f1;background:linear-gradient(135deg,#f7fbff,#edf6fc)">
+      <div class="panel-head"><div><h2>訂單預計處理時間</h2><p>依未完成訂單量自動估算，也可切換忙碌模式增加等待時間。</p></div><strong id="processingTimeStatus" style="padding:8px 12px;border-radius:20px;background:#e8f5ec;color:#32734b">讀取中…</strong></div>
+      <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 6px">目前處理模式</label>
+      <select id="processingMode" style="width:100%;max-width:260px;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)">
+        <option value="normal">正常處理｜依訂單量估算</option>
+        <option value="busy">忙碌／外出｜延後處理</option>
+      </select>
+      <label style="display:block;font-size:12px;font-weight:700;margin:12px 0 6px">額外等待時間（分鐘）</label>
+      <input id="processingDelayMinutes" type="number" min="0" max="1440" step="5" value="0" style="width:100%;max-width:220px;padding:10px;border:1px solid var(--line);border-radius:9px">
+      <p style="font-size:12px;color:var(--muted);margin:6px 0 12px">例如騎車、上課或外出時，可切換忙碌模式並設定 30、60 或 120 分鐘。此設定不會暫停接單。</p>
+      <div style="font-weight:700;margin:14px 0 8px">訂單量級距與基礎時間（分鐘）</div>
+      <div style="display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:7px;align-items:center;font-size:11px;color:var(--muted);margin-bottom:6px"><span>未完成訂單數 ≤</span><span>最短分鐘</span><span>最長分鐘</span></div>
+      <div id="processingTierRows" style="display:grid;gap:7px">
+        <div class="processing-tier-row" style="display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:7px"><input data-tier-max="0" type="number" min="1" value="5" aria-label="第一級訂單數門檻" style="min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px"><input data-tier-min="0" type="number" min="0" value="0" aria-label="第一級最短分鐘" style="min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px"><input data-tier-upper="0" type="number" min="0" value="10" aria-label="第一級最長分鐘" style="min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px"></div>
+        <div class="processing-tier-row" style="display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:7px"><input data-tier-max="1" type="number" min="1" value="10" aria-label="第二級訂單數門檻" style="min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px"><input data-tier-min="1" type="number" min="0" value="10" aria-label="第二級最短分鐘" style="min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px"><input data-tier-upper="1" type="number" min="0" value="15" aria-label="第二級最長分鐘" style="min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px"></div>
+        <div class="processing-tier-row" style="display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:7px"><input data-tier-max="2" type="number" min="1" value="20" aria-label="第三級訂單數門檻" style="min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px"><input data-tier-min="2" type="number" min="0" value="15" aria-label="第三級最短分鐘" style="min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px"><input data-tier-upper="2" type="number" min="0" value="30" aria-label="第三級最長分鐘" style="min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px"></div>
+        <div class="processing-tier-row" style="display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:7px"><input data-tier-max="3" type="number" min="1" value="30" aria-label="第四級訂單數門檻" style="min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px"><input data-tier-min="3" type="number" min="0" value="30" aria-label="第四級最短分鐘" style="min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px"><input data-tier-upper="3" type="number" min="0" value="60" aria-label="第四級最長分鐘" style="min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px"></div>
+        <div class="processing-tier-row" style="display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:7px"><input type="text" value="30 單以上" disabled aria-label="第五級訂單數門檻" style="min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:#f1f6fa"><input data-tier-min="4" type="number" min="0" value="60" aria-label="第五級最短分鐘" style="min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px"><input data-tier-upper="4" type="number" min="0" value="240" aria-label="第五級最長分鐘" style="min-width:0;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="primary" id="saveProcessingTimeBtn" type="button" style="width:auto;min-width:150px;padding:0 18px;margin:0">儲存處理時間設定</button></div>
+      <p id="processingTimeMessage" role="status" style="font-size:12px;color:var(--muted);margin:10px 0 0">前台只會顯示預估時間，不會顯示目前排隊單量。</p>
+    </section>
     <section class="data-panel" id="loginSurchargeControl" style="margin-top:16px;border:1px solid #cfe2f1;background:linear-gradient(135deg,#f7fbff,#edf6fc)">
       <div class="panel-head"><div><h2>遊戲登入活動加價</h2><p>僅在活動期間開啟；PTC 不加價，Google／Facebook 依設定收取處理費。</p></div><strong id="loginSurchargeStatus" style="padding:8px 12px;border-radius:20px;background:#eef3f8;color:#58738d">讀取中…</strong></div>
       <label style="display:flex;align-items:center;gap:9px;margin:12px 0;font-weight:700"><input id="loginSurchargeEnabled" type="checkbox"> 啟用活動加價</label>
@@ -189,7 +211,7 @@ $("forgotPasswordBtn").addEventListener("click", async()=>{
   }catch(err){message("目前無法提出密碼重設申請，請稍後再試。",true);}
   finally{btn.disabled=false;}
 });
-async function authorize(session){if(!session){message("登入未建立有效工作階段，請重新登入；若持續發生，請告訴我。",true);return false}adminSession=session;message("登入成功，正在確認管理員授權…");if(!session.user?.email){message("登入工作階段缺少 Email，無法驗證管理員身份。",true);return false}let result;try{result=await client.from("sk_admin_emails").select("email").eq("email",session.user.email.toLowerCase()).eq("is_active",true).maybeSingle()}catch(e){message("已登入，但讀取管理員授權時發生錯誤："+(e.message||String(e)),true);return false}const {data,error}=result;if(error){message("已登入，但無法讀取管理員授權資料："+error.message,true);return false}if(!data){await client.auth.signOut();adminSession=null;$("authView").style.display="grid";$("dashboard").style.display="none";message("此 Email 尚未獲授權，無法進入管理後台。",true);return false}$("authView").style.display="none";$("dashboard").style.display="block";$("adminEmail").textContent=session.user.email;resetAdminIdleTimer();loadOverview();loadSiteOrderSettings();loadLoginSurchargeSettings();loadModule("orders");startOrderPolling();return true}
+async function authorize(session){if(!session){message("登入未建立有效工作階段，請重新登入；若持續發生，請告訴我。",true);return false}adminSession=session;message("登入成功，正在確認管理員授權…");if(!session.user?.email){message("登入工作階段缺少 Email，無法驗證管理員身份。",true);return false}let result;try{result=await client.from("sk_admin_emails").select("email").eq("email",session.user.email.toLowerCase()).eq("is_active",true).maybeSingle()}catch(e){message("已登入，但讀取管理員授權時發生錯誤："+(e.message||String(e)),true);return false}const {data,error}=result;if(error){message("已登入，但無法讀取管理員授權資料："+error.message,true);return false}if(!data){await client.auth.signOut();adminSession=null;$("authView").style.display="grid";$("dashboard").style.display="none";message("此 Email 尚未獲授權，無法進入管理後台。",true);return false}$("authView").style.display="none";$("dashboard").style.display="block";$("adminEmail").textContent=session.user.email;resetAdminIdleTimer();loadOverview();loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();loadModule("orders");startOrderPolling();return true}
 $("authForm").addEventListener("submit",async e=>{e.preventDefault();const email=$("email").value.trim().toLowerCase(),password=$("password").value;$("submitBtn").disabled=true;message("正在連線驗證，請稍候…");try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;let session=data.session;if(!session){const current=await client.auth.getSession();session=current.data?.session}if(!session){message("登入請求完成，但 Supabase 沒有回傳有效登入狀態。請稍後再試。",true);return}await authorize(session)}catch(err){message("登入失敗，請確認帳號密碼是否正確，或使用忘記密碼功能。",true)}finally{$("submitBtn").disabled=false}});
 
 document.querySelectorAll("#statsGrid [data-stat-action]").forEach(tile=>{
@@ -387,6 +409,48 @@ $("siteOrderToggleBtn").addEventListener("click",async()=>{
   await loadSiteOrderSettings();
   $("siteOrderMessage").textContent=pause?"已暫停接單，前台及資料庫防護已生效。":"已恢復接單，前台可重新建立訂單。";
  }catch(e){$("siteOrderMessage").textContent="更新失敗："+e.message;btn.disabled=false;await loadSiteOrderSettings();}
+});
+async function loadProcessingTimeSettings(){
+ const status=$("processingTimeStatus"),mode=$("processingMode"),delay=$("processingDelayMinutes"),msg=$("processingTimeMessage");
+ try{
+  const d=await adminRequest("get_site_settings");
+  mode.value=d.processing_mode==="busy"?"busy":"normal";
+  delay.value=Number(d.processing_delay_minutes||0);
+  const tiers=Array.isArray(d.processing_time_tiers)?d.processing_time_tiers:[];
+  for(let i=0;i<5;i++){
+   const tier=tiers[i]||[{max_orders:5,min_minutes:0,max_minutes:10},{max_orders:10,min_minutes:10,max_minutes:15},{max_orders:20,min_minutes:15,max_minutes:30},{max_orders:30,min_minutes:30,max_minutes:60},{max_orders:999999,min_minutes:60,max_minutes:240}][i];
+   const max=$('[data-tier-max="'+i+'"]'),min=$('[data-tier-min="'+i+'"]'),upper=$('[data-tier-upper="'+i+'"]');
+   if(max)max.value=tier.max_orders;
+   if(min)min.value=tier.min_minutes;
+   if(upper)upper.value=tier.max_minutes;
+  }
+  status.textContent=mode.value==="busy"?"忙碌／延後處理中":"正常處理模式";
+  status.style.background=mode.value==="busy"?"#fff2dc":"#e8f5ec";
+  status.style.color=mode.value==="busy"?"#94651c":"#32734b";
+  msg.textContent=mode.value==="busy"?"忙碌模式已設定，前台預估時間會加上額外等待時間。":"目前依照訂單量級距自動估算處理時間。";
+ }catch(e){status.textContent="讀取失敗";msg.textContent="處理時間設定讀取失敗："+e.message;}
+}
+$("saveProcessingTimeBtn").addEventListener("click",async()=>{
+ const btn=$("saveProcessingTimeBtn"),msg=$("processingTimeMessage");
+ const mode=$("processingMode").value,delay=Number($("processingDelayMinutes").value);
+ if(!Number.isInteger(delay)||delay<0||delay>1440){msg.textContent="額外等待時間請輸入 0～1440 的整數分鐘。";return;}
+ const tiers=[];
+ for(let i=0;i<5;i++){
+  const max=i===4?999999:Number($('[data-tier-max="'+i+'"]').value);
+  const min=Number($('[data-tier-min="'+i+'"]').value),upper=Number($('[data-tier-upper="'+i+'"]').value);
+  if(!Number.isInteger(max)||!Number.isInteger(min)||!Number.isInteger(upper)||min<0||upper<min||upper>10080||(i<4&&max<1)){
+   msg.textContent="請確認每個級距的門檻與分鐘數皆為有效整數，且最長分鐘不可小於最短分鐘。";return;
+  }
+  if(i>0&&max<=tiers[i-1].max_orders){msg.textContent="訂單數門檻必須由小到大排列。";return;}
+  tiers.push({max_orders:max,min_minutes:min,max_minutes:upper});
+ }
+ btn.disabled=true;btn.textContent="儲存中…";
+ try{
+  await adminRequest("update_processing_time_settings","",{processing_mode:mode,processing_delay_minutes:delay,processing_time_tiers:tiers});
+  msg.textContent="✓ 處理時間設定已儲存，前台將依最新設定更新。";
+  await loadProcessingTimeSettings();
+ }catch(e){msg.textContent="儲存失敗："+e.message;}
+ finally{btn.disabled=false;btn.textContent="儲存處理時間設定";}
 });
 async function loadOverview(){
  try{const d=await adminRequest("overview");$("statOrders").textContent=d.order_count+" 筆";$("statRevenue").textContent="NT$ "+Number(d.paid_revenue||0).toLocaleString("en-US");$("statMembers").textContent=d.member_count+" 位";$("statTopups").textContent=d.pending_topups+" 筆待確認";}catch(e){["statOrders","statRevenue","statMembers","statTopups"].forEach(id=>$(id).textContent="暫時無法讀取");$("panelMessage").textContent="總覽資料載入失敗："+e.message}
