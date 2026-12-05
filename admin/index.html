@@ -756,8 +756,10 @@ async function openOrderDetail(orderId){
     else alert("已開啟 LINE OA Manager，但複製失敗，請自行複製詢問訊息後傳送。");
    });
   }
-const topupLineBtn=$("topupMemberLineBtn");
-  if(topupLineBtn)topupLineBtn.addEventListener("click",()=>sendMemberLineMessage(t.customer_id,t.member_name||"會員","",false,formatTopupRequestCode(t.display_request_id||t.id)));
+const topupLineManualBtn=$("topupMemberLineManualBtn");
+  if(topupLineManualBtn)topupLineManualBtn.addEventListener("click",()=>{const code=formatTopupRequestCode(t.display_request_id||t.id);const copied=copyLineMessageText(buildInitialLineMessage("",code));window.open("https://manager.line.biz/","_blank","noopener");alert(copied?"✓ 已複製儲值申請聯絡訊息並開啟 LINE OA Manager，請選擇客人聊天室貼上傳送。":"已開啟 LINE OA Manager，但複製失敗，請回到後台重新操作。");});
+  const topupLineAutoBtn=$("topupMemberLineAutoBtn");
+  if(topupLineAutoBtn)topupLineAutoBtn.addEventListener("click",()=>sendMemberLineMessage(t.customer_id,t.member_name||"會員","",false,formatTopupRequestCode(t.display_request_id||t.id)));
   const notificationType=$("orderNotificationType"),notificationMessage=$("orderNotificationMessage");
   const notificationHint=$("orderNotificationHint"),sendNotificationBtn=$("sendOrderNotification");
   if(notificationType&&notificationMessage){
@@ -913,7 +915,7 @@ async function openTopupDetail(requestId){
    ["申請時間",fmt(t.created_at)],
    ["確認時間",fmt(t.confirmed_at)]
   ];
-  let html="<div style=\"display:flex;justify-content:flex-end;margin:0 0 12px\"><button type=\"button\" class=\"copy-value-button\" id=\"topupMemberLineBtn\">LINE 聯絡會員</button></div><div class=\"order-detail-grid\">"+base.map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1]||"—")+"</strong>"+(x[2]?" <button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(x[1]||"")+"\" title=\"複製\" aria-label=\"複製\">複製</button>":"")+"</div>").join("")+"</div>";
+  let html="<div class=\"line-contact-tools\"><button type=\"button\" class=\"copy-value-button\" id=\"topupMemberLineManualBtn\">人工聯絡（複製訊息）</button><button type=\"button\" class=\"copy-value-button\" id=\"topupMemberLineAutoBtn\" "+(!t.customer_id||!t.line_user_id?"disabled title=\\\"此會員尚未綁定 LINE，無法自動傳送\\\"":"")+">自動傳送 LINE</button><div class=\"line-contact-hint\">人工聯絡會複製申請編號並開啟 LINE OA Manager；自動傳送會透過官方 LINE 傳送，可能計入訊息額度。</div></div><div class=\"order-detail-grid\">"+base.map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1]||"—")+"</strong>"+(x[2]?" <button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(x[1]||"")+"\" title=\"複製\" aria-label=\"複製\">複製</button>":"")+"</div>").join("")+"</div>";
   html+="<div class=\"order-detail-section\"><h3>儲值申請管理</h3><div class=\"order-detail-field\">";
   if(t.status==="pending"){
    html+="<p style=\"margin:0 0 12px;color:#8a6730\">請先核對實際入帳紀錄，再確認收款或拒絕申請。確認後才會更新會員錢包。</p>";
