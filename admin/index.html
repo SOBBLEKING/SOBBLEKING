@@ -659,7 +659,7 @@ async function openOrderDetail(orderId){
   html+="</div>";
   content.innerHTML=html;
     if(needsGoogleVerification){
-   const askText=["✨SOBBLEKING💦｜Google 登入驗證配合詢問","","您好！我們目前正在處理您的訂單 💙","","接下來登入時可能會出現 Google 安全驗證，需要您使用自己的手機點擊 Google 跳出的登入確認通知，並選擇與我們畫面顯示相符的數字。","","想先確認您現在是否方便查看手機並配合點擊？","方便的話請回覆「可以」；目前不方便也請告訴我們您方便的時間。","","🔐 小提醒：您只需要在自己的手機上完成 Google 官方驗證，請勿將密碼或驗證碼傳給客服。","","訂單編號｜"+(o.order_number||"—"),"登入方式｜"+(o.login_method||g?.login_method||"Google"),"","感謝您的配合！","SOBBLEKING 淚眼蜥王國 💦"].join("\\n");
+   const askText=["✨SOBBLEKING💦｜Google 登入驗證配合詢問","","您好！我們目前正在處理您的訂單 💙","","接下來登入時可能會出現 Google 安全驗證，需要您使用自己的手機點擊 Google 跳出的登入確認通知，並選擇與我們畫面顯示相符的數字。","","想先確認您現在是否方便查看手機並配合點擊？","方便的話請回覆「可以」；目前不方便也請告訴我們您方便的時間。","","🔐 小提醒：您只需要在自己的手機上完成 Google 官方驗證，請勿將密碼或驗證碼傳給客服。","","訂單編號｜"+(o.order_number||"—"),"登入方式｜"+(o.login_method||g?.login_method||"Google"),"","感謝您的配合！","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
    const autoButton=$("askGoogleVerificationAutoBtn");
    if(autoButton)autoButton.addEventListener("click",async()=>{
     if(!o.customer_id||!o.line_user_id){alert("此會員尚未綁定官方 LINE，無法自動傳送，請使用人工詢問。");return;}
