@@ -401,16 +401,16 @@ Deno.serve(async (req) => {
         return reply({ success: false, error: "google_verification_not_required" }, 409);
       }
       const { data: prior, error: priorError } = await db.from("sk_order_google_verification")
-        .select("ask_count").eq("order_id", orderId).maybeSingle();
+        .select("ask_count,asked_at,response_at,completed_at").eq("order_id", orderId).maybeSingle();
       if (priorError) throw priorError;
       const now = new Date().toISOString();
       const update: Record<string, unknown> = {
         order_id: orderId, status, updated_by: email, updated_at: now,
         ask_count: Number(prior?.ask_count || 0) + (body.increment_ask === true ? 1 : 0),
+        asked_at: body.increment_ask === true ? now : (prior?.asked_at ?? null),
+        response_at: status === "available" || status === "unavailable" ? now : (prior?.response_at ?? null),
+        completed_at: status === "completed" ? now : (prior?.completed_at ?? null),
       };
-      if (body.increment_ask === true) update.asked_at = now;
-      if (status === "available" || status === "unavailable") update.response_at = now;
-      if (status === "completed") update.completed_at = now;
       if (status === "not_asked") {
         update.asked_at = null; update.response_at = null; update.completed_at = null; update.ask_count = 0;
       }
