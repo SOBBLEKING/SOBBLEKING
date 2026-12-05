@@ -443,7 +443,6 @@ Deno.serve(async (req) => {
         db.from("sk_order_items").select("product_name,unit_price,quantity,subtotal").eq("order_id", orderId),
         db.from("sk_wallet_transactions").select("balance_before,balance_after,amount").eq("reference_id", orderId).eq("transaction_type", "purchase").maybeSingle(),
         db.from("sk_wallet_accounts").select("balance").eq("customer_id", order.customer_id).maybeSingle(),
-        db.from("sk_order_google_verification").select("status,asked_at,response_at,completed_at,ask_count,updated_at").eq("order_id", orderId).maybeSingle(),
       ]);
       if (credentialError) throw credentialError;
       if (itemsError) throw itemsError;
