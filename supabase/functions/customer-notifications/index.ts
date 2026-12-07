@@ -158,7 +158,7 @@ Deno.serve(async (req) => {
 
     // Create the in-site notification for every automatic lifecycle event.
     // Manual LINE sends must not create duplicate member-center entries.
-    if (isAutomatic && record.customer_id) {
+    if ((isAutomatic || channel === "website") && record.customer_id) {
       const titleMap: Record<string, string> = {
         order_created: "訂單已成立 💦",
         payment_confirmed: "付款確認成功 ✨",
@@ -203,7 +203,7 @@ Deno.serve(async (req) => {
     let providerMessageId: string | null = null;
 
     if (channel === "website") {
-      recipient = String(record.customer_id || "");
+      recipient = "會員中心";
       if (!recipient) errorMessage = "customer_id_missing_for_member_notification";
       else sent = true;
     } else {
