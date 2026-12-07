@@ -456,7 +456,7 @@ async function loadNotificationHistory(recordType,recordId,containerId){
   const rows=await adminRequest("notification_history","",{record_type:recordType,record_id:recordId});
   if(!rows?.length){box.innerHTML="<p style='color:#8299ad;font-size:12px'>目前尚無通知紀錄。</p>";return;}
   box.innerHTML=rows.map((row,index)=>{
-   const status=row.delivery_status==="sent"?"已送出":row.delivery_status==="failed"?"失敗":"略過";
+   const status=row.delivery_status==="sent"?"已提交":row.delivery_status==="failed"?"失敗":"略過";
    const color=row.delivery_status==="sent"?"#28764d":"#a34d4d";
    return "<div style='padding:10px 0;border-bottom:1px solid #edf2f7;font-size:12px;line-height:1.6'>"+
     "<strong>"+esc(row.channel==="email"?"Email":"LINE")+"｜"+esc(status)+"</strong>"+
