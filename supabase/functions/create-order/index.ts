@@ -76,9 +76,8 @@ Deno.serve(async (req) => {
     const accessToken = typeof body.access_token === "string" ? body.access_token : "";
     const items = body.items;
     const customerNote = typeof body.note === "string" ? body.note.slice(0, 900) : "";
-    const notificationChannel = body.notification_channel === "email" ? "email" : "line";
     const customerEmail = typeof body.customer_email === "string" ? body.customer_email.trim().toLowerCase().slice(0, 254) : "";
-    if (notificationChannel === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
       return respond({ success: false, error: "valid_customer_email_required" }, 400);
     }
     const paymentMethod = typeof body.payment_method === "string" ? body.payment_method : "";
@@ -182,13 +181,12 @@ Deno.serve(async (req) => {
     if (!orderId) return respond({ success: false, error: "order_id_missing" }, 500);
 
     const { error: notificationPreferenceError } = await admin.from("sk_orders").update({
-      customer_email: notificationChannel === "email" ? customerEmail : null,
-      notification_channel: notificationChannel,
+      customer_email: customerEmail,
+      notification_channel: "line",
     }).eq("id", orderId);
     if (notificationPreferenceError) throw notificationPreferenceError;
 
-    // Preserve the existing LINE quota rule: order-created LINE notices remain manual.
-    // Email order-created notices are automatic; later status changes use the selected channel.
+    // Order creation is always emailed; every later status update is sent through Official LINE.
     let customerNotification: Record<string, unknown> = {
       sent: false, skipped: true,
       reason: order.reused === true ? "idempotent_replay" : "manual_send_only",
@@ -271,8 +269,8 @@ Deno.serve(async (req) => {
     } else if (!resendApiKey) {
       console.warn("RESEND_API_KEY is not configured; admin order email was skipped.");
     }
-    // Notify the selected customer channel after the order is committed.
-    if (order.reused !== true && notificationChannel === "email") {
+    // Send the order-created email after the order is committed.
+    if (order.reused !== true) {
       customerNotification = await sendCustomerNotification(supabaseUrl, serviceRoleKey, {
         record_type: "order", record_id: orderId, event_type: "order_created",
         channel: "email", is_automatic: true,
