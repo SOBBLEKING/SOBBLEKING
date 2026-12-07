@@ -644,7 +644,7 @@ async function loadOverview(){
  try{const d=await adminRequest("overview");$("statOrders").textContent=d.order_count+" 筆";$("statRevenue").textContent="NT$ "+Number(d.paid_revenue||0).toLocaleString("en-US");$("statMembers").textContent=d.member_count+" 位";$("statTopups").textContent=d.pending_topups+" 筆待確認";}catch(e){["statOrders","statRevenue","statMembers","statTopups"].forEach(id=>$(id).textContent="暫時無法讀取");$("panelMessage").textContent="總覽資料載入失敗："+e.message}
 }
 function statusRowClass(action,row){if(action==="topups"){const s=String(row.status||"").toLowerCase();return s==="pending"?"status-pending":s==="rejected"||s==="cancelled"?"status-rejected":"status-complete";}if(action==="orders"){if(row.payment_status==="refunded"||row.order_status==="cancelled")return "status-rejected";if(row.order_status==="completed")return "status-complete";return "status-pending";}if(action==="revenue")return row.payment_status==="refunded"?"status-rejected":"status-complete";return "";}
-function topupStatusCell(value,requestId,amount){const labels={pending:"待確認",confirmed:"已入帳",rejected:"已拒絕",cancelled:"已取消"};const current=String(value||"pending").toLowerCase();const allowed=current==="pending"?["pending","confirmed","rejected"]:[current];const html=allowed.map(v=>'<option value="'+v+'"'+(v===current?" selected":"")+">"+(labels[v]||v)+"</option>").join("");return '<td><select class="topup-status-select" data-topup-id="'+esc(requestId)+'" data-topup-amount="'+Number(amount||0)+'" style="max-width:125px;padding:7px 8px;border:1px solid #cfe1ef;border-radius:8px;background:#fff;color:#315f85;font-weight:700">'+html+"</select></td>";}
+function topupStatusCell(value,requestId,amount){const labels={pending:"待確認",confirmed:"已入帳",rejected:"已拒絕",cancelled:"已取消"};const current=String(value||"pending").toLowerCase();const allowed=current==="pending"?["pending","rejected"]:[current];const html=allowed.map(v=>'<option value="'+v+'"'+(v===current?" selected":"")+">"+(labels[v]||v)+"</option>").join("");return '<td><select class="topup-status-select" data-topup-id="'+esc(requestId)+'" data-topup-amount="'+Number(amount||0)+'" style="max-width:125px;padding:7px 8px;border:1px solid #cfe1ef;border-radius:8px;background:#fff;color:#315f85;font-weight:700">'+html+"</select></td>";}
 function orderStatusCell(field,value,orderId){
  const options=field==="payment_status"
   ? (value==="unpaid"?[["unpaid","待付款"]]:value==="paid"?[["paid","已付款"],["refunded","已退款"]]:[["refunded","已退款"]])
@@ -656,7 +656,7 @@ async function loadModule(action,query=""){
  currentAction=action;currentSearch=query;$("panelTitle").textContent=action==="orders"&&showArchivedOrders?"已封存訂單":action==="topups"&&showArchivedTopups?"已封存儲值申請":action==="members"&&showArchivedMembers?"已封存會員":(labels[action]||"資料列表");$("panelHint").textContent=(action==="orders"&&showArchivedOrders)||(action==="topups"&&showArchivedTopups)||(action==="members"&&showArchivedMembers)?"封存紀錄（保留訂單與帳務資料）":query?"搜尋結果":action==="orders"?"最新 100 筆訂單":"最新 50 筆資料";$("campaignEditor").hidden=action!=="topup_campaigns";$("productEditor").hidden=action!=="products";$("toggleArchivedTopupsBtn").hidden=action!=="topups";$("toggleArchivedTopupsBtn").textContent=showArchivedTopups?"返回一般申請":"查看封存申請";$("toggleArchivedMembersBtn").hidden=action!=="members";$("toggleArchivedMembersBtn").textContent=showArchivedMembers?"返回一般會員":"查看封存會員";
 $("panelMessage").style.display="block";$("panelMessage").textContent="正在讀取資料…";$("dataTable").querySelector("thead").innerHTML="";$("dataTable").querySelector("tbody").innerHTML="";
  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
- try{const apiAction=action==="revenue"?"revenue_history":query&&action==="orders"?"search_orders":query&&action==="topups"?"search_topups":query&&action==="members"?"search_members":action;const fetchedRows=await adminRequest(apiAction,query,action==="orders"?{show_archived:showArchivedOrders}:action==="topups"?{show_archived:showArchivedTopups}:action==="members"?{show_archived:showArchivedMembers}:{});const fromDate=action==="revenue"?$("revenueDateFrom")?.value||"":"";const toDate=action==="revenue"?$("revenueDateTo")?.value||"":"";const dateKey=value=>{if(!value)return "";const d=new Date(value);if(Number.isNaN(d.getTime()))return "";return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};const rows=action==="revenue"&&(fromDate||toDate)?fetchedRows.filter(r=>{const key=dateKey(r.paid_at);return !!key&&(!fromDate||key>=fromDate)&&(!toDate||key<=toDate);}):fetchedRows;if(action==="revenue")currentRevenueRows=rows;const cols=columns[action]||[];const revenueSummary=$("revenueSummary");if(revenueSummary){revenueSummary.hidden=action!=="revenue";if(action==="revenue"){const paidTotal=rows.filter(r=>r.payment_status==="paid").reduce((sum,r)=>sum+Number(r.total_amount||0),0);const refundTotal=rows.filter(r=>r.payment_status==="refunded").reduce((sum,r)=>sum+Number(r.total_amount||0),0);$("revenuePaidTotal").textContent="NT$ "+paidTotal.toLocaleString("zh-TW");$("revenueRefundTotal").textContent="NT$ "+refundTotal.toLocaleString("zh-TW");$("revenueNetTotal").textContent="NT$ "+(paidTotal-refundTotal).toLocaleString("zh-TW");}}$("panelMessage").style.display=rows.length?"none":"block";$("panelMessage").textContent=rows.length?"":"目前沒有資料";$("dataTable").querySelector("thead").innerHTML="<tr>"+cols.map(x=>"<th>"+esc(x[1])+"</th>").join("")+"</tr>";$("dataTable").querySelector("tbody").innerHTML=rows.map((row,rowIndex)=>"<tr class=\""+statusRowClass(action,row)+"\">"+cols.map(x=>x[0]==="order_number"&&action==="orders"?"<td><div class=\"order-number-cell\"><button class=\"order-link\" type=\"button\" data-order-id=\""+esc(row.id)+"\">"+esc(fmt(row.order_number))+"</button><button class=\"copy-order-number\" type=\"button\" data-copy-order-number=\""+esc(fmt(row.order_number))+"\" aria-label=\"複製訂單編號\" title=\"複製訂單編號\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2\"/></svg></button></div></td>":x[0]==="id"&&action==="topups"?"<td><div class=\"topup-id-cell\"><button class=\"topup-id-full\" type=\"button\" data-topup-id=\""+esc(row.id)+"\">"+esc(formatTopupRequestCode(row.display_request_id || row.id))+"</button><button class=\"copy-order-number\" type=\"button\" data-copy-topup-id=\""+esc(formatTopupRequestCode(row.display_request_id || row.id))+"\" title=\"複製儲值申請編號\" aria-label=\"複製儲值申請編號\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2\"/></svg></button></div></td>":x[0]==="id"&&action==="topup_campaigns"?"<td><button type=\"button\" class=\"order-link\" data-campaign-edit=\""+esc(row.id)+"\">編輯</button></td>":x[0]==="is_active"&&action==="topup_campaigns"?"<td>"+(row.is_active?"啟用中":"已停用")+"</td>":x[0]==="wallet_amount_used"&&action==="orders"?"<td>NT$ "+Number(row.wallet_amount_used||0).toLocaleString("zh-TW")+"</td>":x[0]==="external_due"&&action==="orders"?"<td>NT$ "+Number(row.external_due??row.total_amount??0).toLocaleString("zh-TW")+"</td>":x[0]==="member_name"&&(action==="orders"||action==="topups")?"<td><div class=\"line-row-actions\"><strong>"+esc(row.member_name||"未命名會員")+"</strong><button type=\"button\" class=\"line-manual-small\" data-member-manual=\""+esc(row.customer_id)+"\" data-member-name=\""+esc(row.member_name||"會員")+"\" data-member-code=\""+esc(row.member_code||"")+"\" data-line-user-id=\""+esc(row.line_user_id||"")+"\" data-order-number=\""+esc(action==="orders"?(row.order_number||""):"")+"\" data-topup-number=\""+esc(action==="topups"?formatTopupRequestCode(row.display_request_id||row.id):"")+"\" title=\"開啟 LINE OA Manager，並複製客戶資料\">人工</button><button type=\"button\" class=\"line-auto-small\" data-member-line=\""+esc(row.customer_id)+"\" data-member-name=\""+esc(row.member_name||"會員")+"\" data-order-number=\""+esc(action==="orders"?(row.order_number||""):"")+"\" data-topup-number=\""+esc(action==="topups"?formatTopupRequestCode(row.display_request_id||row.id):"")+"\" "+"title=\"透過 LINE Messaging API 傳送訊息，若會員沒有 LINE User ID，送出時會顯示原因\""+">自動</button></div></td>":x[0]==="name"&&action==="members"?"<td><div class=\"line-row-actions\"><strong>"+esc(row.name||"未命名會員")+"</strong><button type=\"button\" class=\"line-manual-small\" data-member-manual=\""+esc(row.id)+"\" data-member-name=\""+esc(row.name||"會員")+"\" data-member-code=\""+esc(row.member_code||"")+"\" data-line-user-id=\""+esc(row.line_user_id||"")+"\" title=\"開啟 LINE OA Manager，並複製客戶資料\">人工</button><button type=\"button\" class=\"line-auto-small\" data-member-line=\""+esc(row.id)+"\" data-member-name=\""+esc(row.name||"會員")+"\" "+(!row.line_user_id?"disabled title=\"此會員尚無 LINE User ID\"":"title=\"透過 LINE Messaging API 傳送訊息，可能計入額度\"")+">自動</button></div></td>":x[0]==="wallet_balance"&&action==="members"?"<td>NT$ "+Number(row.wallet_balance||0).toLocaleString("zh-TW")+"</td>":x[0]==="wallet_action"&&action==="members"?"<td><button type=\"button\" class=\"order-link\" data-member-wallet=\""+esc(row.id)+"\">調整餘額</button></td>":x[0]==="member_action"&&action==="members"?"<td><div class=\"topup-actions\"><button type=\"button\" data-member-archive-action=\""+(row.is_archived?"restore":"archive")+"\" data-member-action-id=\""+esc(row.id)+"\">"+(row.is_archived?"恢復會員":"封存會員")+"</button><button type=\"button\" class=\"danger\" data-member-delete=\""+esc(row.id)+"\">完全刪除</button></div></td>":x[0]==="payment_status"&&action==="orders"?(row.is_archived?"<td>"+esc(row.payment_status)+"</td>":orderStatusCell("payment_status",row.payment_status,row.id)):x[0]==="payment_status"&&action==="revenue"?"<td>"+(row.payment_status==="refunded"?"已退款":"已付款")+"</td>":x[0]==="order_status"&&action==="orders"?(row.is_archived?"<td>"+esc(row.order_status)+"</td>":orderStatusCell("order_status",row.order_status,row.id)):x[0]==="archive_action"&&action==="orders"?"<td><div class=\"topup-actions order-payment-actions\">"+(!row.is_archived&&row.payment_status==="unpaid"?"<label class=\"order-received-inline\">實收 NT$ <input type=\"number\" min=\"0\" step=\"1\" inputmode=\"numeric\" data-order-received=\""+esc(row.id)+"\" value=\""+Math.ceil(Number(row.external_due??(Number(row.total_amount||0)-Number(row.wallet_amount_used||0))))+"\"></label><button type=\"button\" class=\"payment-confirm-row-btn\" data-order-payment-confirm=\""+esc(row.id)+"\">✓ 確認收款</button>":"") + (!row.is_archived&&row.payment_status==="unpaid"&&row.order_status==="pending"?"<button type=\"button\" class=\"danger\" data-order-cancel=\""+esc(row.id)+"\">取消訂單</button>":"") + (!row.is_archived&&String(row.login_method||"").toLowerCase().includes("google")?"<button type=\"button\" data-google-verification=\""+esc(row.id)+"\" data-google-mode=\"auto\" "+(!row.line_user_id?"disabled title=\"未綁定 LINE，請使用人工詢問\"":"title=\"透過官方 LINE 自動詢問\"")+">Google 驗證｜自動</button><button type=\"button\" data-google-verification=\""+esc(row.id)+"\" data-google-mode=\"manual\">Google 驗證｜人工</button>":"") + "<button type=\"button\" data-order-archive-action=\""+(row.is_archived?"restore":"archive")+"\" data-order-archive-id=\""+esc(row.id)+"\">"+(row.is_archived?"恢復訂單":"封存訂單")+"</button><button type=\"button\" class=\"danger\" data-order-delete=\""+esc(row.id)+"\">完全刪除</button></div></td>":x[0]==="status"&&action==="topups"?(row.is_archived?"<td>"+esc(row.status)+"</td>":topupStatusCell(row.status,row.id,row.amount)):x[0]==="topup_actions"&&action==="topups"?"<td><div class='topup-actions'><button type='button' data-topup-archive-action='"+(row.is_archived?"restore":"archive")+"' data-topup-action-id='"+esc(row.id)+"'>"+(row.is_archived?"恢復封存":"封存")+"</button><button type='button' class='danger' data-topup-delete='"+esc(row.id)+"'>完全刪除</button></div></td>":x[0]==="is_active"&&action==="products"?"<td>"+(row.is_active?"上架中":"已下架")+"</td>":x[0]==="product_action"&&action==="products"?"<td><div class=\"product-actions\"><button type=\"button\" data-product-move=\"up\" data-product-id=\""+esc(row.id)+"\" "+(rowIndex===0?"disabled":"")+" aria-label=\"商品上移\">↑</button><button type=\"button\" data-product-move=\"down\" data-product-id=\""+esc(row.id)+"\" "+(rowIndex===rows.length-1?"disabled":"")+" aria-label=\"商品下移\">↓</button><button type=\"button\" data-product-edit=\""+esc(row.id)+"\">編輯</button><button type=\"button\" data-product-toggle=\""+esc(row.id)+"\">"+(row.is_active?"下架":"上架")+"</button><button type=\"button\" class=\"danger\" data-product-delete=\""+esc(row.id)+"\">刪除</button></div></td>":"<td>"+esc(fmt(row[x[0]]))+"</td>").join("")+"</tr>").join("");
+ try{const apiAction=action==="revenue"?"revenue_history":query&&action==="orders"?"search_orders":query&&action==="topups"?"search_topups":query&&action==="members"?"search_members":action;const fetchedRows=await adminRequest(apiAction,query,action==="orders"?{show_archived:showArchivedOrders}:action==="topups"?{show_archived:showArchivedTopups}:action==="members"?{show_archived:showArchivedMembers}:{});const fromDate=action==="revenue"?$("revenueDateFrom")?.value||"":"";const toDate=action==="revenue"?$("revenueDateTo")?.value||"":"";const dateKey=value=>{if(!value)return "";const d=new Date(value);if(Number.isNaN(d.getTime()))return "";return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};const rows=action==="revenue"&&(fromDate||toDate)?fetchedRows.filter(r=>{const key=dateKey(r.paid_at);return !!key&&(!fromDate||key>=fromDate)&&(!toDate||key<=toDate);}):fetchedRows;if(action==="revenue")currentRevenueRows=rows;const cols=columns[action]||[];const revenueSummary=$("revenueSummary");if(revenueSummary){revenueSummary.hidden=action!=="revenue";if(action==="revenue"){const paidTotal=rows.filter(r=>r.payment_status==="paid").reduce((sum,r)=>sum+Number(r.total_amount||0),0);const refundTotal=rows.filter(r=>r.payment_status==="refunded").reduce((sum,r)=>sum+Number(r.total_amount||0),0);$("revenuePaidTotal").textContent="NT$ "+paidTotal.toLocaleString("zh-TW");$("revenueRefundTotal").textContent="NT$ "+refundTotal.toLocaleString("zh-TW");$("revenueNetTotal").textContent="NT$ "+(paidTotal-refundTotal).toLocaleString("zh-TW");}}$("panelMessage").style.display=rows.length?"none":"block";$("panelMessage").textContent=rows.length?"":"目前沒有資料";$("dataTable").querySelector("thead").innerHTML="<tr>"+cols.map(x=>"<th>"+esc(x[1])+"</th>").join("")+"</tr>";$("dataTable").querySelector("tbody").innerHTML=rows.map((row,rowIndex)=>"<tr class=\""+statusRowClass(action,row)+"\">"+cols.map(x=>x[0]==="order_number"&&action==="orders"?"<td><div class=\"order-number-cell\"><button class=\"order-link\" type=\"button\" data-order-id=\""+esc(row.id)+"\">"+esc(fmt(row.order_number))+"</button><button class=\"copy-order-number\" type=\"button\" data-copy-order-number=\""+esc(fmt(row.order_number))+"\" aria-label=\"複製訂單編號\" title=\"複製訂單編號\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2\"/></svg></button></div></td>":x[0]==="id"&&action==="topups"?"<td><div class=\"topup-id-cell\"><button class=\"topup-id-full\" type=\"button\" data-topup-id=\""+esc(row.id)+"\">"+esc(formatTopupRequestCode(row.display_request_id || row.id))+"</button><button class=\"copy-order-number\" type=\"button\" data-copy-topup-id=\""+esc(formatTopupRequestCode(row.display_request_id || row.id))+"\" title=\"複製儲值申請編號\" aria-label=\"複製儲值申請編號\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2\"/></svg></button></div></td>":x[0]==="id"&&action==="topup_campaigns"?"<td><button type=\"button\" class=\"order-link\" data-campaign-edit=\""+esc(row.id)+"\">編輯</button></td>":x[0]==="is_active"&&action==="topup_campaigns"?"<td>"+(row.is_active?"啟用中":"已停用")+"</td>":x[0]==="wallet_amount_used"&&action==="orders"?"<td>NT$ "+Number(row.wallet_amount_used||0).toLocaleString("zh-TW")+"</td>":x[0]==="external_due"&&action==="orders"?"<td>NT$ "+Number(row.external_due??row.total_amount??0).toLocaleString("zh-TW")+"</td>":x[0]==="member_name"&&(action==="orders"||action==="topups")?"<td><div class=\"line-row-actions\"><strong>"+esc(row.member_name||"未命名會員")+"</strong><button type=\"button\" class=\"line-manual-small\" data-member-manual=\""+esc(row.customer_id)+"\" data-member-name=\""+esc(row.member_name||"會員")+"\" data-member-code=\""+esc(row.member_code||"")+"\" data-line-user-id=\""+esc(row.line_user_id||"")+"\" data-order-number=\""+esc(action==="orders"?(row.order_number||""):"")+"\" data-topup-number=\""+esc(action==="topups"?formatTopupRequestCode(row.display_request_id||row.id):"")+"\" title=\"開啟 LINE OA Manager，並複製客戶資料\">人工</button><button type=\"button\" class=\"line-auto-small\" data-member-line=\""+esc(row.customer_id)+"\" data-member-name=\""+esc(row.member_name||"會員")+"\" data-order-number=\""+esc(action==="orders"?(row.order_number||""):"")+"\" data-topup-number=\""+esc(action==="topups"?formatTopupRequestCode(row.display_request_id||row.id):"")+"\" "+"title=\"透過 LINE Messaging API 傳送訊息，若會員沒有 LINE User ID，送出時會顯示原因\""+">自動</button></div></td>":x[0]==="name"&&action==="members"?"<td><div class=\"line-row-actions\"><strong>"+esc(row.name||"未命名會員")+"</strong><button type=\"button\" class=\"line-manual-small\" data-member-manual=\""+esc(row.id)+"\" data-member-name=\""+esc(row.name||"會員")+"\" data-member-code=\""+esc(row.member_code||"")+"\" data-line-user-id=\""+esc(row.line_user_id||"")+"\" title=\"開啟 LINE OA Manager，並複製客戶資料\">人工</button><button type=\"button\" class=\"line-auto-small\" data-member-line=\""+esc(row.id)+"\" data-member-name=\""+esc(row.name||"會員")+"\" "+(!row.line_user_id?"disabled title=\"此會員尚無 LINE User ID\"":"title=\"透過 LINE Messaging API 傳送訊息，可能計入額度\"")+">自動</button></div></td>":x[0]==="wallet_balance"&&action==="members"?"<td>NT$ "+Number(row.wallet_balance||0).toLocaleString("zh-TW")+"</td>":x[0]==="wallet_action"&&action==="members"?"<td><button type=\"button\" class=\"order-link\" data-member-wallet=\""+esc(row.id)+"\">調整餘額</button></td>":x[0]==="member_action"&&action==="members"?"<td><div class=\"topup-actions\"><button type=\"button\" data-member-archive-action=\""+(row.is_archived?"restore":"archive")+"\" data-member-action-id=\""+esc(row.id)+"\">"+(row.is_archived?"恢復會員":"封存會員")+"</button><button type=\"button\" class=\"danger\" data-member-delete=\""+esc(row.id)+"\">完全刪除</button></div></td>":x[0]==="payment_status"&&action==="orders"?(row.is_archived?"<td>"+esc(row.payment_status)+"</td>":orderStatusCell("payment_status",row.payment_status,row.id)):x[0]==="payment_status"&&action==="revenue"?"<td>"+(row.payment_status==="refunded"?"已退款":"已付款")+"</td>":x[0]==="order_status"&&action==="orders"?(row.is_archived?"<td>"+esc(row.order_status)+"</td>":orderStatusCell("order_status",row.order_status,row.id)):x[0]==="archive_action"&&action==="orders"?"<td><div class=\"topup-actions order-payment-actions\">"+(!row.is_archived&&row.payment_status==="unpaid"?"<label class=\"order-received-inline\">實收 NT$ <input type=\"number\" min=\"0\" step=\"1\" inputmode=\"numeric\" data-order-received=\""+esc(row.id)+"\" value=\""+Math.ceil(Number(row.external_due??(Number(row.total_amount||0)-Number(row.wallet_amount_used||0))))+"\"></label><button type=\"button\" class=\"payment-confirm-row-btn\" data-order-payment-confirm=\""+esc(row.id)+"\">✓ 確認收款</button>":"") + (!row.is_archived&&row.payment_status==="unpaid"&&row.order_status==="pending"?"<button type=\"button\" class=\"danger\" data-order-cancel=\""+esc(row.id)+"\">取消訂單</button>":"") + (!row.is_archived&&String(row.login_method||"").toLowerCase().includes("google")?"<button type=\"button\" data-google-verification=\""+esc(row.id)+"\" data-google-mode=\"auto\" "+(!row.line_user_id?"disabled title=\"未綁定 LINE，請使用人工詢問\"":"title=\"透過官方 LINE 自動詢問\"")+">Google 驗證｜自動</button><button type=\"button\" data-google-verification=\""+esc(row.id)+"\" data-google-mode=\"manual\">Google 驗證｜人工</button>":"") + "<button type=\"button\" data-order-archive-action=\""+(row.is_archived?"restore":"archive")+"\" data-order-archive-id=\""+esc(row.id)+"\">"+(row.is_archived?"恢復訂單":"封存訂單")+"</button><button type=\"button\" class=\"danger\" data-order-delete=\""+esc(row.id)+"\">完全刪除</button></div></td>":x[0]==="status"&&action==="topups"?(row.is_archived?"<td>"+esc(row.status)+"</td>":topupStatusCell(row.status,row.id,row.amount)):x[0]==="topup_actions"&&action==="topups"?"<td><div class='topup-actions'>"+(!row.is_archived&&row.status==="pending"?"<label class='order-received-inline'>實收 NT$ <input type='number' min='0' step='1' inputmode='numeric' data-topup-received='"+esc(row.id)+"' value='"+Math.ceil(Number(row.amount||0))+"'></label><button type='button' class='payment-confirm-row-btn' data-topup-payment-confirm='"+esc(row.id)+"'>✓ 確認收款並入帳</button>":"") + "<button type='button' data-topup-archive-action='"+(row.is_archived?"restore":"archive")+"' data-topup-action-id='"+esc(row.id)+"'>"+(row.is_archived?"恢復封存":"封存")+"</button><button type='button' class='danger' data-topup-delete='"+esc(row.id)+"'>完全刪除</button></div></td>":x[0]==="is_active"&&action==="products"?"<td>"+(row.is_active?"上架中":"已下架")+"</td>":x[0]==="product_action"&&action==="products"?"<td><div class=\"product-actions\"><button type=\"button\" data-product-move=\"up\" data-product-id=\""+esc(row.id)+"\" "+(rowIndex===0?"disabled":"")+" aria-label=\"商品上移\">↑</button><button type=\"button\" data-product-move=\"down\" data-product-id=\""+esc(row.id)+"\" "+(rowIndex===rows.length-1?"disabled":"")+" aria-label=\"商品下移\">↓</button><button type=\"button\" data-product-edit=\""+esc(row.id)+"\">編輯</button><button type=\"button\" data-product-toggle=\""+esc(row.id)+"\">"+(row.is_active?"下架":"上架")+"</button><button type=\"button\" class=\"danger\" data-product-delete=\""+esc(row.id)+"\">刪除</button></div></td>":"<td>"+esc(fmt(row[x[0]]))+"</td>").join("")+"</tr>").join("");
  if(action==="orders"){
  document.querySelectorAll("[data-order-cancel]").forEach(btn=>btn.addEventListener("click",async()=>{
   const order=rows.find(item=>String(item.id)===btn.dataset.orderCancel);if(!order)return;
@@ -687,7 +687,20 @@ if(action==="orders") document.querySelectorAll("[data-order-payment-confirm]").
   }catch(error){alert("確認收款失敗："+error.message);btn.disabled=false;btn.textContent="✓ 確認收款";}
 }));
 if(action==="orders"||action==="topups"){const body=$("dataTable").querySelector("tbody");body.querySelectorAll("tr").forEach(tr=>{tr.querySelectorAll("td").forEach((td,i)=>{td.dataset.label=(columns[action]||[])[i]?.[1]||"";});tr.classList.add("mobile-record-card");});}
- if(action==="topups") document.querySelectorAll(".topup-status-select").forEach(select=>select.addEventListener("change",async()=>{
+ if(action==="topups") document.querySelectorAll("[data-topup-payment-confirm]").forEach(btn=>btn.addEventListener("click",async()=>{
+ const requestId=btn.dataset.topupPaymentConfirm,topup=rows.find(item=>String(item.id)===String(requestId));if(!topup)return;
+ if(topup.status!=="pending"){alert("這筆儲值申請已不是待確認狀態，請重新整理列表。");await loadModule(currentAction,currentSearch);return;}
+ const input=Array.from(document.querySelectorAll("[data-topup-received]")).find(el=>el.dataset.topupReceived===String(requestId));
+ const received=Number(input?.value),amount=Number(topup.amount||0);
+ if(!Number.isSafeInteger(received)||received<amount){alert("實收金額不可低於申請金額，請重新確認。");input?.focus();return;}
+ if(!confirm("確認已實際收到 NT$ "+received.toLocaleString("zh-TW")+"？\\n儲值申請編號："+formatTopupRequestCode(topup.display_request_id||topup.id)+"\\n確認後系統會自動入帳，且無法重複確認。"))return;
+ btn.disabled=true;btn.textContent="入帳中…";
+ try{const result=await adminRequest("confirm_wallet_topup","",{request_id:requestId,received_amount:received});
+ alert("儲值已入帳！\\n入帳金額：NT$"+Number(result.wallet_credit-(result.bonus_amount||0)).toLocaleString("zh-TW")+"\\n活動贈送：NT$"+Number(result.bonus_amount||0).toLocaleString("zh-TW")+"\\n目前餘額：NT$"+Number(result.balance_after).toLocaleString("zh-TW"));
+ await loadOverview();await loadModule(currentAction,currentSearch);
+ }catch(error){alert("儲值入帳失敗："+error.message);btn.disabled=false;btn.textContent="✓ 確認收款並入帳";}
+}));
+if(action==="topups") document.querySelectorAll(".topup-status-select").forEach(select=>select.addEventListener("change",async()=>{
  const requestId=select.dataset.topupId,amount=Number(select.dataset.topupAmount),value=select.value;select.disabled=true;
  try{
   if(value==="confirmed"){const raw=prompt("請輸入實際收到金額（NT$）：",String(amount));if(raw===null){await loadModule(currentAction,currentSearch);return;}const received=Number(raw);if(!Number.isSafeInteger(received)||received<amount){alert("實收金額不可低於申請金額。");await loadModule(currentAction,currentSearch);return;}if(!confirm("確認已實際收到 NT$"+received.toLocaleString("zh-TW")+"？確認後會入帳且不可重複操作。")){await loadModule(currentAction,currentSearch);return;}await adminRequest("confirm_wallet_topup","",{request_id:requestId,received_amount:received});alert("儲值已入帳。");}
@@ -933,182 +946,7 @@ async function openOrderDetail(orderId){
   html+="<div class=\"order-detail-section\"><h3>會員錢包折抵明細</h3><div class=\"order-detail-grid\">"+
    [["訂單總額",money(o.total_amount)],["會員卡折抵",money(walletUsed)],["折抵前錢包餘額",walletInfo.balance_before==null?(walletUsed>0?"資料未提供":"本單未使用餘額"):money(walletInfo.balance_before)],["折抵後錢包餘額",walletInfo.balance_after==null?(walletUsed>0?"資料未提供":"—"):money(walletInfo.balance_after)],["尚需外部付款",money(externalDue)],["目前錢包餘額",walletInfo.current_balance==null?"—":money(walletInfo.current_balance)]]
    .map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1])+"</strong></div>").join("")+"</div></div>";
-  html+="<div class=\"order-detail-section\"><h3>付款確認</h3><div class=\"order-detail-field\">";
-  if(o.payment_status==="unpaid" && !o.is_archived){
-   html+="<strong style=\"color:#8a6730\">尚未確認收款，請回到訂單列表輸入實收金額並確認。</strong>";
-  }else if(o.is_archived){
-   html+="<strong style=\"color:#8a6730\">訂單已封存，目前為唯讀狀態。</strong>";
-  }else if(o.payment_status==="paid"){
-   html+="<strong style=\"color:#28764d\">✓ 已確認收款，客人可以填寫遊戲登入資料。</strong>";
-   if(o.received_amount!=null)html+="<p>實際收到："+money(o.received_amount)+"</p>";
-   if(Number(o.excess_amount||0)>0)html+="<p>多收金額："+money(o.excess_amount)+(o.excess_wallet_credited?"（已存入會員錢包）":"（未自動存入錢包，請人工處理）")+"</p>";
-  }else{
-   html+="<strong>目前付款狀態："+esc(o.payment_status||"未知")+"，不可確認為已付款。</strong>";
-  }
-  html+="</div></div>";
-  html+="<div class=\"order-detail-section\"><h3>訂購商品</h3><div class=\"order-detail-field\">"+items+"</div></div>";
-  html+="<div class=\"order-detail-section\"><h3>訂單通知</h3><div class=\"order-detail-field\">"+
-   "<label style=\"display:block;font-size:12px;font-weight:700;margin:0 0 8px\">通知類型<select id=\"orderNotificationType\" style=\"display:block;width:100%;height:44px;margin-top:7px;padding:0 12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;background:#fff\"><option value=\"pending\">訂單成立通知（手動）</option><option value=\"processing\">付款確認成功</option><option value=\"completed\">訂單已完成</option></select></label>"+
-   "<textarea id=\"orderNotificationMessage\" rows=\"17\" style=\"display:block;width:100%;box-sizing:border-box;padding:12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;font-size:13px;line-height:1.7;resize:vertical;white-space:pre-wrap\"></textarea>"+
-   "<div style=\"display:flex;gap:8px;flex-wrap:wrap;margin-top:10px\"><button type=\"button\" class=\"copy-value-button\" id=\"copyOrderNotification\">複製訊息</button><button type=\"button\" class=\"primary\" id=\"sendOrderNotification\" "+(!o.line_user_id?"disabled":"")+" style=\"width:auto;padding:0 18px;margin:0\">手動發送訂單成立通知</button></div>"+
-   "<p id=\"orderNotificationHint\" style=\"font-size:12px;color:#71869b;margin:9px 0 0\">訊息會自動帶入這筆訂單資料；確認內容後，按下手動發送即可。</p></div></div>";
-  html+="<div class=\"order-detail-section\"><h3>Google 登入驗證</h3><p style=\"margin:0;color:#71869b\">Google 驗證詢問已移至訂單列表操作區。</p></div>";
-  html+="<div class=\"order-detail-section\"><h3>遊戲登入資料</h3>";
-  if(!g){html+="<div class=\"order-detail-field\">客人尚未填寫遊戲資料。</div>";}
-  else{
-   const credentialFields=[
-    ["遊戲帳號名稱／遊戲暱稱",g.game_nickname],
-    ["登入方式",g.login_method],
-    ["資料送出時間",fmt(g.submitted_at)]
-   ];
-   html+="<div class=\"order-detail-grid\">"+credentialFields.map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1]||"—")+"</strong></div>").join("")+
-    "<div class=\"order-detail-field\"><small>登入帳號</small><div class=\"order-copy-row\"><strong>"+esc(g.account||"—")+"</strong><button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(g.account||"") + "\">複製</button></div></div></div>";
-   html+="<div class=\"order-detail-field\" style=\"margin-top:10px\"><small>登入密碼</small><div class=\"order-password-row\"><strong id=\"orderPasswordValue\">••••••••</strong><button type=\"button\" id=\"toggleOrderPassword\">顯示密碼</button><button type=\"button\" class=\"copy-value-button\" id=\"copyOrderPassword\">複製密碼</button></div></div>";
-   if(g.note)html+="<div class=\"order-detail-field\" style=\"margin-top:10px\"><small>客人備註</small><strong class=\"order-detail-note\">"+esc(g.note)+"</strong></div>";
-  }
-  html+="</div>";
-  content.innerHTML=html;
-const topupLineManualBtn=$("topupMemberLineManualBtn");
-  if(topupLineManualBtn)topupLineManualBtn.addEventListener("click",()=>{const code=formatTopupRequestCode(t.display_request_id||t.id);const copied=copyLineMessageText(buildInitialLineMessage("",code));window.open("https://manager.line.biz/","_blank","noopener");alert(copied?"✓ 已複製儲值申請聯絡訊息並開啟 LINE OA Manager，請選擇客人聊天室貼上傳送。":"已開啟 LINE OA Manager，但複製失敗，請回到後台重新操作。");});
-  const topupLineAutoBtn=$("topupMemberLineAutoBtn");
-  if(topupLineAutoBtn)topupLineAutoBtn.addEventListener("click",()=>sendMemberLineMessage(t.customer_id,t.member_name||"會員","",false,formatTopupRequestCode(t.display_request_id||t.id)));
-  const notificationType=$("orderNotificationType"),notificationMessage=$("orderNotificationMessage");
-  const notificationHint=$("orderNotificationHint"),sendNotificationBtn=$("sendOrderNotification");
-  if(notificationType&&notificationMessage){
-   enableMessageTextareaNewlines(notificationMessage);
-   const initialType=["pending","processing","completed"].includes(o.order_status)?o.order_status:"pending";
-   notificationType.value=initialType;
-   const refreshOrderNotification=()=>{notificationMessage.value=buildOrderNotificationMessage(notificationType.value,o,data.items||[]);};
-   notificationType.addEventListener("change",refreshOrderNotification);
-   refreshOrderNotification();
-   $("copyOrderNotification").addEventListener("click",()=>copyAdminValue($("copyOrderNotification"),notificationMessage.value));
-   if(sendNotificationBtn)sendNotificationBtn.addEventListener("click",async()=>{
-    const messageText=notificationMessage.value.trim();
-    if(!messageText){alert("訊息內容不可空白。");return;}
-    if(o.is_archived){alert("封存中的訂單為唯讀狀態，請先恢復訂單再傳送通知。");return;}
-    if(!o.customer_id||!o.line_user_id){alert("此會員尚未取得 LINE User ID，無法直接傳送訊息。");return;}
-    if(!confirm("確定要透過 SOBBLEKING 官方 LINE 傳送這則訂單通知給 "+(o.member_name||"會員")+"？\n\n訂單編號："+(o.order_number||"—")+"\n\n請確認訊息內容及訂單狀態正確。"))return;
-    sendNotificationBtn.disabled=true;sendNotificationBtn.textContent="傳送中…";
-    try{
-     await adminRequest("send_member_line_message","",{member_id:o.customer_id,message:messageText});
-     notificationHint.textContent="✓ 已成功傳送訂單通知｜"+(o.order_number||"");
-     notificationHint.style.color="#28764d";
-     alert("✓ 已透過 SOBBLEKING 官方 LINE 傳送訂單通知給 "+(o.member_name||"會員")+"。");
-    }catch(error){
-     const hints={member_line_user_id_missing:"此會員尚未取得 LINE User ID",LINE_CHANNEL_ACCESS_TOKEN_missing:"官方 LINE 尚未設定 Messaging API Channel Access Token",line_push_failed_http_429:"LINE 訊息額度或頻率限制，請稍後再試",line_push_failed_http_400:"LINE 拒絕傳送，請確認會員已加入官方帳號並允許接收訊息"};
-     notificationHint.textContent="傳送失敗："+(hints[error.message]||error.message);
-     notificationHint.style.color="#a34d4d";
-     alert("訂單通知傳送失敗："+(hints[error.message]||error.message));
-    }finally{
-     sendNotificationBtn.disabled=!o.line_user_id||o.is_archived;
-     sendNotificationBtn.textContent="手動發送訂單成立通知";
-    }
-   });
-  }
-  const archiveBtn=$("archiveOrderBtn"),restoreBtn=$("restoreOrderBtn");
-   const deleteBtn=$("deleteOrderBtn");if(deleteBtn)deleteBtn.addEventListener("click",()=>deleteOrderPermanently(orderId,o.order_number||""));
-  const handleArchive=async(restore)=>{
-   const reason=prompt(restore?"請輸入恢復原因（必填，保留操作紀錄）：":"請輸入封存原因（必填，保留操作紀錄）：");
-   if(!reason||!reason.trim())return;
-   const warning=restore?"恢復後會重新顯示在一般訂單列表。":"封存只會隱藏訂單，不會刪除訂單、付款、退款、商品或錢包紀錄。";
-   if(!confirm((restore?"確定恢復":"確定封存")+"這筆訂單？\n\n"+warning+"\n原因："+reason.trim()))return;
-   const btn=restore?restoreBtn:archiveBtn;if(btn){btn.disabled=true;btn.textContent=restore?"恢復中…":"封存中…";}
-   try{
-    await adminRequest(restore?"restore_order":"archive_order","",{order_id:orderId,reason:reason.trim()});
-    alert(restore?"訂單已恢復。":"訂單已安全封存。");
-    await loadOverview();await loadModule("orders",currentSearch);await openOrderDetail(orderId);
-   }catch(error){alert((restore?"恢復":"封存")+"訂單失敗："+error.message);if(btn){btn.disabled=false;btn.textContent=restore?"恢復訂單":"封存訂單";}}
-  };
-  if(archiveBtn)archiveBtn.addEventListener("click",()=>handleArchive(false));
-  if(restoreBtn)restoreBtn.addEventListener("click",()=>handleArchive(true));
-  content.querySelectorAll(".copy-value-button[data-copy-value]").forEach(btn=>btn.addEventListener("click",()=>copyAdminValue(btn,btn.dataset.copyValue)));
-  if(g){
-   let visible=false;
-   $("toggleOrderPassword").addEventListener("click",()=>{
-    visible=!visible;
-    $("orderPasswordValue").textContent=visible?g.password:"••••••••";
-    $("toggleOrderPassword").textContent=visible?"隱藏密碼":"顯示密碼";
-   });
-   $("copyOrderPassword").addEventListener("click",()=>copyAdminValue($("copyOrderPassword"),g.password));
-  }
- }catch(error){content.innerHTML="<div class=\"order-detail-field\">讀取訂單詳細資料失敗："+esc(error.message)+"</div>";}
-}
-async function openMemberWallet(member){
- if(!member)return;
- const modal=$("orderDetailModal"),content=$("orderDetailContent");
- $("orderDetailTitle").textContent="會員錢包餘額調整";
- const current=Number(member.wallet_balance||0);
- modal.hidden=false;
- content.innerHTML="<div class=\"line-contact-tools\"><a class=\"line-manager-link\" href=\"https://manager.line.biz/\" target=\"_blank\" rel=\"noopener noreferrer\">💬 聯絡客人（LINE 人工聊天）</a><button type=\"button\" class=\"copy-value-button\" id=\"copyMemberLineContext\">複製會員資料</button><div class=\"line-contact-hint\">免費推播額度用完時，可使用 LINE 人工聊天聯絡客人。</div></div><div class=\"order-detail-grid\">"+
-  [["會員名稱",member.name||"未命名會員"],["會員編號",member.member_code||member.member_code_display||member.id],["目前餘額","NT$ "+current.toLocaleString("zh-TW")],["LINE User ID",member.line_user_id||"—"]]
-  .map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1])+"</strong></div>").join("")+
-  "</div><div class=\"order-detail-section\"><h3>手動調整餘額</h3>"+
-  "<div class=\"order-detail-grid\"><label class=\"order-detail-field\"><small>調整方向</small><select id=\"walletDirection\" style=\"width:100%;padding:12px;border:1px solid #dceaf5;border-radius:10px\"><option value=\"credit\">增加餘額（加款）</option><option value=\"debit\">扣除餘額（扣款）</option></select></label>"+
-  "<label class=\"order-detail-field\"><small>調整金額（NT$，整數）</small><input id=\"walletAmount\" type=\"number\" min=\"1\" step=\"1\" inputmode=\"numeric\" placeholder=\"輸入金額\" style=\"width:100%;padding:12px;border:1px solid #dceaf5;border-radius:10px\"></label></div>"+
-  "<label class=\"order-detail-field\" style=\"display:block;margin-top:10px\"><small>調整原因（必填）</small><textarea id=\"walletReason\" maxlength=\"500\" rows=\"3\" placeholder=\"請填寫調整原因，將保留於交易及操作紀錄\" style=\"width:100%;padding:12px;border:1px solid #dceaf5;border-radius:10px;resize:vertical\"></textarea></label>"+
-  "<p id=\"walletAdjustMessage\" style=\"font-size:12px;color:#71869b\">每次調整都會留下交易紀錄及管理員稽核紀錄。</p>"+
-  "<button type=\"button\" class=\"primary\" id=\"submitWalletAdjustment\" style=\"width:auto;padding:0 20px;margin:0\">確認調整</button></div>";
- const copyMemberContext=$("copyMemberLineContext");
- if(copyMemberContext)copyMemberContext.addEventListener("click",()=>copyAdminValue(copyMemberContext,"會員名稱："+(member.name||"未命名會員")+"\n會員編號："+(member.member_code||member.member_code_display||member.id||"—")+"\nLINE User ID："+(member.line_user_id||"—")));
- $("submitWalletAdjustment").addEventListener("click",async()=>{
-  const btn=$("submitWalletAdjustment"),direction=$("walletDirection").value,amount=Number($("walletAmount").value),reason=$("walletReason").value.trim(),msg=$("walletAdjustMessage");
-  if(!Number.isSafeInteger(amount)||amount<=0){msg.textContent="請輸入大於 0 的整數金額。";msg.style.color="#a34d4d";return;}
-  if(!reason){msg.textContent="請填寫調整原因。";msg.style.color="#a34d4d";$("walletReason").focus();return;}
-  const verb=direction==="credit"?"增加":"扣除";
-  if(!confirm("確認要為此會員"+verb+" NT$ "+amount.toLocaleString("zh-TW")+"？\\n\\n原因："+reason+"\\n\\n系統將留下完整交易及稽核紀錄。"))return;
-  btn.disabled=true;btn.textContent="處理中…";msg.textContent="正在安全更新錢包餘額…";msg.style.color="#71869b";
-  try{
-   const result=await adminRequest("manual_wallet_adjustment","",{customer_id:member.id,direction,amount,reason});
-   const d=result?.balance_after!=null?result:result?.[0]||result?.data||{};
-   const newBalance=Number(d.balance_after??d.new_balance??(direction==="credit"?current+amount:current-amount));
-   member.wallet_balance=newBalance;
-   msg.textContent="✓ 調整成功！目前餘額：NT$ "+newBalance.toLocaleString("zh-TW");msg.style.color="#28764d";
-   await loadOverview();await loadModule("members",currentSearch);
-   setTimeout(()=>{if(!modal.hidden)closeOrderDetail();},1200);
-  }catch(error){msg.textContent="調整失敗："+error.message;msg.style.color="#a34d4d";btn.disabled=false;btn.textContent="確認調整";}
- });
-}
-async function openTopupDetail(requestId){
- const modal=$("orderDetailModal"),content=$("orderDetailContent");
- $("orderDetailTitle").textContent="儲值申請詳細資料";
- modal.hidden=false;content.innerHTML="<p>正在讀取儲值申請…</p>";
- try{
-  const data=await adminRequest("topup_detail","",{request_id:requestId});
-  const t=data.topup||{};
-  const statusMap={pending:"待確認",confirmed:"已入帳",rejected:"已拒絕",cancelled:"已取消"};
-  const money=value=>"NT$ "+Number(value||0).toLocaleString("zh-TW");
-  const base=[
-   ["儲值申請編號",formatTopupRequestCode(t.display_request_id || t.id),true],
-   ["會員名稱",t.member_name||"未命名會員"],
-   ["會員編號",t.member_code||"尚未建立",true],
-   ["申請金額",money(t.amount)],
-   ["付款方式",t.payment_method||"—"],
-   ["存款銀行",t.payment_bank||"—"],
-   ["申請狀態",statusMap[t.status]||t.status||"—"],
-   ["申請時間",fmt(t.created_at)],
-   ["確認時間",fmt(t.confirmed_at)]
-  ];
-  let html="<div class=\"line-contact-tools\"><button type=\"button\" class=\"copy-value-button\" id=\"topupMemberLineManualBtn\">人工聯絡（複製訊息）</button><button type=\"button\" class=\"copy-value-button\" id=\"topupMemberLineAutoBtn\" "+(!t.customer_id||!t.line_user_id?"disabled title=\\\"此會員尚未綁定 LINE，無法自動傳送\\\"":"")+">自動傳送 LINE</button><div class=\"line-contact-hint\">人工聯絡會複製申請編號並開啟 LINE OA Manager；自動傳送會透過官方 LINE 傳送，可能計入訊息額度。</div></div><div class=\"order-detail-grid\">"+base.map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1]||"—")+"</strong>"+(x[2]?" <button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(x[1]||"")+"\" title=\"複製\" aria-label=\"複製\">複製</button>":"")+"</div>").join("")+"</div>";
-  html+="<div class=\"order-detail-section\"><h3>儲值申請管理</h3><div class=\"order-detail-field\">";
-  if(t.status==="pending"){
-   html+="<p style=\"margin:0 0 12px;color:#8a6730\">請先核對實際入帳紀錄，再確認收款或拒絕申請。確認後才會更新會員錢包。</p>";
-  }else if(t.status==="confirmed"){
-   html+="<strong style=\"color:#28764d\">✓ 此申請已完成入帳。</strong>";
-  }else{
-   html+="<strong>"+esc(statusMap[t.status]||t.status||"申請已結束")+"</strong>";
-  }
-  if(t.admin_note)html+="<p class=\"order-detail-note\" style=\"margin:10px 0 0\">管理員備註："+esc(t.admin_note)+"</p>";
-  html+="</div></div>";
-  html+="<div class=\"order-detail-section\"><h3>會員錢包入帳明細</h3><div class=\"order-detail-grid\">"+
-   [["申請儲值金額",money(t.amount)],["實際收到款項",t.received_amount==null?"尚未確認":money(t.received_amount)],["超額入帳",money(t.excess_amount)],["目前錢包餘額",money(data.wallet_balance)]]
-   .map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1])+"</strong></div>").join("")+"</div></div>";
-  html+="<div class=\"order-detail-section\"><h3>付款確認</h3><div class=\"order-detail-field\">";
-  if(t.status==="pending"){
-   html+="<p style=\"margin:0 0 10px;color:#8a6730\">請輸入實際收到的款項。實收金額不可低於申請金額。</p><label style=\"display:block;font-size:12px;font-weight:700;margin:0 0 8px\">實際收到款項（NT$）<input id=\"topupReceivedAmount\" type=\"number\" min=\"0\" step=\"1\" inputmode=\"numeric\" value=\""+Number(t.amount||0)+"\" style=\"display:block;width:100%;height:46px;margin-top:7px;padding:0 12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;font-size:16px\"></label><button type=\"button\" class=\"primary\" id=\"confirmTopupBtn\" style=\"width:auto;padding:0 20px;margin:0 8px 0 0\">確認收款並入帳</button><button type=\"button\" class=\"logout\" id=\"rejectTopupBtn\">拒絕申請</button>";
-  }else{
-   html+="<strong>"+(t.received_amount==null?"尚未確認實際收款":"實際收到："+money(t.received_amount))+"</strong>";
-  }
-  html+="</div></div>";
+  html+="<div class=\"order-detail-section\"><h3>付款確認</h3><div class=\"order-detail-field\">"+(t.status==="pending"?"請回到儲值申請列表，直接輸入實收金額並點擊「確認收款並入帳」。":"此申請已完成收款處理。")+"</div></div>";
   content.innerHTML=html;
   content.querySelectorAll(".copy-value-button[data-copy-value]").forEach(btn=>btn.addEventListener("click",()=>copyAdminValue(btn,btn.dataset.copyValue)));
   const confirmBtn=$("confirmTopupBtn");
