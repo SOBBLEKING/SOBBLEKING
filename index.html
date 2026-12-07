@@ -891,6 +891,24 @@ body.faq-page-mode header nav a{padding:9px 16px}
 .member-notification-meta{display:flex;justify-content:space-between;gap:8px;margin-top:8px;color:#9aafbf;font-size:10px}
 .member-notification-empty{padding:35px 14px;border:1px dashed #cbdfea;border-radius:15px;background:rgba(255,255,255,.65);color:#8299ad;text-align:center;font-size:13px}
 @media(max-width:520px){.member-notification-page{padding:8px}.member-notification-panel{padding:14px;border-radius:18px}.member-notification-head h3{font-size:19px}.member-notification-head-actions button{padding:7px 9px;font-size:10px}.member-notification-item{padding:11px;gap:9px}.member-notification-icon{width:34px;height:34px;flex-basis:34px}.member-center-welcome{align-items:center}.member-notification-bell{width:42px;height:42px;flex-basis:42px}}
+
+/* Compact icon-only navigation */
+.site-icon-nav{display:flex;align-items:center;justify-content:flex-end;gap:10px;white-space:nowrap}
+.site-icon-nav .nav-icon{position:relative;width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;padding:0;border:1px solid rgba(118,169,208,.24);border-radius:50%;background:rgba(255,255,255,.9);color:#477fae;box-shadow:0 4px 13px rgba(49,95,133,.07);transition:transform .18s,box-shadow .18s,background .18s}
+.site-icon-nav .nav-icon:hover{transform:translateY(-2px);background:#fff;box-shadow:0 7px 17px rgba(49,95,133,.13);color:#315f85}
+.site-icon-nav .nav-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.site-icon-nav .nav-member{overflow:hidden;background:linear-gradient(145deg,#fff,#e7f4fc)}
+.site-icon-nav .nav-member img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.site-icon-nav .nav-member img[hidden]{display:none}
+.site-icon-nav .nav-member-fallback{display:grid;place-items:center}
+.site-icon-nav .nav-member-fallback svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.site-icon-nav .nav-cart{background:linear-gradient(135deg,#477faf,#78b5e2);border-color:transparent;color:#fff}
+.site-icon-nav .nav-cart:hover{background:linear-gradient(135deg,#315f85,#659cc8);color:#fff}
+.site-icon-nav .nav-cart #cart-count{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;border:2px solid #f8fbfe;border-radius:20px;background:#e87991;color:#fff;font-size:10px;font-weight:850;line-height:1}
+.site-icon-nav .nav-cart #cart-count:empty{display:none}
+.site-icon-nav .nav-icon:focus-visible{outline:3px solid rgba(120,181,226,.4);outline-offset:3px}
+@media(max-width:520px){header{padding:12px 4%}.logo{font-size:17px;letter-spacing:1.5px}.site-icon-nav{gap:7px}.site-icon-nav .nav-icon{width:38px;height:38px;flex-basis:38px}.site-icon-nav .nav-icon svg{width:19px;height:19px}}
+
 </style>
 <style id="sobbleking-policy-style">
 .policy-modal[hidden]{display:none}.policy-modal{position:fixed;inset:0;z-index:30000;display:grid;place-items:center;padding:18px}.policy-modal-backdrop{position:absolute;inset:0;background:rgba(24,49,70,.62);backdrop-filter:blur(5px)}.policy-modal-card{position:relative;z-index:1;width:min(920px,100%);max-height:88vh;overflow:auto;background:#f7fbfe;border:1px solid #d7e7f2;border-radius:22px;box-shadow:0 24px 80px #173b5a55}.policy-modal-card .policy-section{max-width:1000px;margin:auto;padding:30px 5% 38px}.policy-modal-close{position:sticky;top:10px;float:right;margin:10px 12px 0 0;z-index:2;border:1px solid #d7e7f2;background:#fff;border-radius:50%;width:36px;height:36px;font-size:24px;color:#315f85;cursor:pointer}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-list{max-width:900px;margin:auto}.policy-list details{background:rgba(255,255,255,.9);border:1px solid #d7e7f2;border-radius:16px;padding:18px 20px;margin:12px 0}.policy-list summary{font-size:15px;color:#315F85}.policy-copy{padding-top:12px;color:#5c748b;font-size:13px;line-height:1.95}.policy-copy p{margin:8px 0}.policy-copy ul{padding-left:21px;margin:7px 0}.policy-contact{padding:15px 17px;border-radius:14px;background:#f0f8fd;border:1px solid #d7e7f2;margin-top:14px}.policy-footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 18px;margin:12px 0}.policy-footer-links a{color:#477FAF;text-decoration:underline;text-underline-offset:3px;font-size:12px}
@@ -1149,11 +1167,14 @@ button {
 </div>
 
 <header>
-  <a class="logo" href="#">SOBBLEKING</a>
-  <nav>
-    <a href="/member">會員中心</a>
-    <a href="/faq">常見問題</a>
-    <a href="#cart" class="nav-cart">購物車 <span id="cart-count">0</span></a>
+  <a class="logo" href="/">SOBBLEKING</a>
+  <nav class="site-icon-nav" aria-label="主要導覽">
+    <a href="/member" class="nav-icon nav-member" aria-label="會員中心" title="會員中心">
+      <span class="nav-member-fallback" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.7-3.7 3.2-5.6 7.2-5.6s6.5 1.9 7.2 5.6"/></svg></span>
+      <img id="nav-member-avatar" alt="" hidden>
+    </a>
+    <a href="/faq" class="nav-icon nav-faq" aria-label="常見問題" title="常見問題"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1.1-1.8 1.3-1.8 3"/><path d="M12 17.2h.01"/></svg></a>
+    <a href="#cart" class="nav-icon nav-cart" aria-label="購物車" title="購物車"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg><span id="cart-count">0</span></a>
   </nav>
 </header>
 <div id="site-order-pause-banner" role="status" hidden>目前暫停接受新訂單</div>
@@ -2853,6 +2874,17 @@ async function registerOrLoginMember(){
     if(!response.ok || !result.success) throw new Error(result.error || "會員登入失敗，請稍後再試。");
     // 保留舊版登入行為：會員資料成功回傳即可顯示，不因 customer_id 欄位缺漏而阻擋登入。
     const memberData = result.member || result.customer || {};
+    try{
+      const lineProfile = await liff.getProfile();
+      const avatar = document.getElementById("nav-member-avatar");
+      const fallback = document.querySelector(".nav-member-fallback");
+      if(avatar && lineProfile?.pictureUrl){
+        avatar.src = lineProfile.pictureUrl;
+        avatar.hidden = false;
+        if(fallback) fallback.hidden = true;
+        avatar.onerror = ()=>{avatar.hidden=true;if(fallback)fallback.hidden=false;};
+      }
+    }catch(profileError){console.warn("LINE 頭像讀取失敗，使用預設會員圖示：",profileError);}
     currentCustomerId =
       result.customer_id ||
       result.customer?.id ||
@@ -3026,7 +3058,7 @@ document.querySelectorAll(".payment-modal,.checkout-flow-modal,.member-guide-mod
     document.body.classList.add("faq-page-mode");
     document.title = "常見問題｜SOBBLEKING";
     if(logo) logo.href = "/";
-    if(nav) nav.innerHTML = '<a href="/">返回官網</a><a href="/member">會員中心</a>';
+    if(nav) nav.innerHTML = '<a href="/" class="nav-home-link">返回官網</a><a href="/member" class="nav-icon nav-member" aria-label="會員中心" title="會員中心"><span class="nav-member-fallback" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.7-3.7 3.2-5.6 7.2-5.6s6.5 1.9 7.2 5.6"/></svg></span><img id="nav-member-avatar" alt="" hidden></a>';
   }
 })();
 (function(){
