@@ -176,7 +176,7 @@ Deno.serve(async (req) => {
         const resendKey = Deno.env.get("RESEND_API_KEY") || "";
         const fromEmail = Deno.env.get("RESEND_FROM_EMAIL") || "";
         if (!resendKey) errorMessage = "RESEND_API_KEY_missing";
-        else if (!fromEmail || !fromEmail.includes("<") || !fromEmail.includes("@")) errorMessage = "RESEND_FROM_EMAIL_missing_or_unverified";
+        else if (!fromEmail || !fromEmail.includes("@")) errorMessage = "RESEND_FROM_EMAIL_missing_or_unverified";
         else {
           const html = '<div style="max-width:640px;margin:0 auto;padding:24px;font-family:Arial,\'Noto Sans TC\',sans-serif;color:#315f85;background:#f5faff;border-radius:18px"><h2 style="color:#477fae">SOBBLEKING 💦</h2><h3>' + esc(subject) + '</h3><div style="white-space:pre-wrap;line-height:1.85;background:#fff;border:1px solid #dceaf5;border-radius:12px;padding:18px">' + esc(message) + '</div><p style="margin-top:20px;color:#7890a5;font-size:12px">此信件由 SOBBLEKING 淚眼蜥王國系統自動寄送，請勿直接回覆。</p></div>';
           const response = await fetch("https://api.resend.com/emails", {
