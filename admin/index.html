@@ -653,16 +653,15 @@ $("panelMessage").style.display="block";$("panelMessage").textContent="正在讀
  const input=Array.from(document.querySelectorAll("[data-order-received]")).find(el=>el.dataset.orderReceived===String(order.id));
  const received=Number(input?.value);
  if(!Number.isSafeInteger(received)||received<Math.ceil(amount)){alert("實收金額不可低於應收金額，請重新確認。");input?.focus();return;}
- const excess=Math.max(0,received-amount),walletCredit=order.payment_method==="無卡存款"?excess:0;
- const confirmText="確認已實際收到 NT$ "+received.toLocaleString("zh-TW")+"？\\n訂單編號："+(order.order_number||"—")+"\\n應收款："+amount.toLocaleString("zh-TW")+(walletCredit>0?"\\n無卡存款超額將存入會員錢包："+walletCredit.toLocaleString("zh-TW"):"")+(excess>0&&walletCredit===0?"\\n多收款項不會自動存入錢包，需另行處理。":"");
- if(!confirm(confirmText))return;btn.disabled=true;btn.textContent="確認中…";
- try{
-  const result=await adminRequest("confirm_order_payment","",{order_id:order.id,received_amount:received});const d=result?.data||{};
-  if(Number(d.wallet_credit||0)>0)alert("收款確認成功！\\n無卡存款超額 NT$ "+Number(d.wallet_credit).toLocaleString("zh-TW")+" 已存入會員錢包。\\n目前錢包餘額：NT$ "+Number(d.wallet_balance_after).toLocaleString("zh-TW"));
-  else if(Number(d.uncredited_excess||0)>0)alert("收款已確認。另有 NT$ "+Number(d.uncredited_excess).toLocaleString("zh-TW")+" 多收款項未自動存入錢包，請另行處理。");
-  else alert("收款確認成功！訂單已更新為已付款。");
-  await loadOverview();await loadModule(currentAction,currentSearch);
- }catch(error){alert("確認收款失敗："+error.message);btn.disabled=false;btn.textContent="✓ 確認收款";}
+ const excess=Math.max(0,received-amount);
+  const confirmText="確認已實際收到 NT$ "+received.toLocaleString("zh-TW")+"？\\n訂單編號："+(order.order_number||"—")+"\\n應收款：NT$ "+Math.ceil(amount).toLocaleString("zh-TW")+(excess>0?"\\n超額 NT$ "+excess.toLocaleString("zh-TW")+" 將自動存入會員錢包。":"");
+  if(!confirm(confirmText))return;btn.disabled=true;btn.textContent="確認中…";
+  try{
+   const result=await adminRequest("confirm_order_payment","",{order_id:order.id,received_amount:received});const d=result?.data||{};
+   if(Number(d.wallet_credit||0)>0)showExcessWalletMessage(order.order_number,d.wallet_credit);
+   else alert("收款確認成功！訂單已更新為已付款。");
+   await loadOverview();await loadModule(currentAction,currentSearch);
+  }catch(error){alert("確認收款失敗："+error.message);btn.disabled=false;btn.textContent="✓ 確認收款";}
 }));
 if(action==="orders"||action==="topups"){const body=$("dataTable").querySelector("tbody");body.querySelectorAll("tr").forEach(tr=>{tr.querySelectorAll("td").forEach((td,i)=>{td.dataset.label=(columns[action]||[])[i]?.[1]||"";});tr.classList.add("mobile-record-card");});}
  if(action==="topups") document.querySelectorAll(".topup-status-select").forEach(select=>select.addEventListener("change",async()=>{
@@ -814,6 +813,25 @@ if(action==="orders") document.querySelectorAll(".order-link[data-order-id]").fo
 }
 
 
+function showExcessWalletMessage(orderNumber,amount){
+ const message="✨SOBBLEKING💦｜超額款項已存入錢包\\n\\n您好！本筆訂單已完成收款確認 💙\\n\\n本次實際收款金額高於訂單應收金額，超出的 NT$ "+Number(amount).toLocaleString("zh-TW")+" 已自動存入您的 SOBBLEKING 會員錢包。\\n\\n訂單編號｜"+(orderNumber||"—")+"\\n存入金額｜NT$ "+Number(amount).toLocaleString("zh-TW")+"\\n\\n您可以前往官網會員中心查看目前錢包餘額，後續下單時也可以選擇使用錢包餘額折抵。\\n\\n感謝您的支持！\\nSOBBLEKING 淚眼蜥王國 💦";
+ const overlay=document.createElement("div");
+ overlay.style.cssText="position:fixed;inset:0;z-index:10050;background:rgba(20,43,65,.48);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box";
+ overlay.innerHTML="<div role=\"dialog\" aria-modal=\"true\" style=\"width:min(520px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 18px 60px rgba(0,0,0,.2);box-sizing:border-box\"><h3 style=\"margin:0 0 8px;color:#315f85\">💙 超額款項已存入會員錢包</h3><p style=\"margin:0 0 12px;color:#71869b;font-size:13px;line-height:1.6\">收款已確認，超額款項已入帳。以下訊息可複製後傳送給客人。</p><textarea readonly rows=\"10\" style=\"width:100%;box-sizing:border-box;padding:12px;border:1px solid #dceaf5;border-radius:12px;color:#315f85;font-size:14px;line-height:1.7;resize:vertical\"></textarea><div style=\"display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px\"><button type=\"button\" data-close style=\"padding:11px 16px;border:1px solid #dceaf5;border-radius:10px;background:#fff;color:#52718c;font-weight:700\">關閉</button><button type=\"button\" data-copy style=\"padding:11px 18px;border:0;border-radius:10px;background:#5c9fc9;color:#fff;font-weight:700\">複製訊息</button></div></div>";
+ document.body.appendChild(overlay);
+ const textarea=overlay.querySelector("textarea");textarea.value=message;
+ const close=()=>overlay.remove();
+ overlay.querySelector("[data-close]").addEventListener("click",close);
+ overlay.addEventListener("click",event=>{if(event.target===overlay)close();});
+ overlay.querySelector("[data-copy]").addEventListener("click",async event=>{
+  const button=event.currentTarget;
+  try{
+   if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(message);
+   else{textarea.focus();textarea.select();if(!document.execCommand("copy"))throw new Error("copy_failed");}
+   button.textContent="✓ 已複製";button.disabled=true;
+  }catch(error){textarea.focus();textarea.select();button.textContent="請長按文字複製";alert("自動複製未成功，已選取訊息，請長按並複製。");}
+ });
+}
 async function copyAdminValue(button,value){
  try{
   if(navigator.clipboard&&window.isSecureContext) await navigator.clipboard.writeText(String(value??""));
