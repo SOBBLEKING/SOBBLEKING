@@ -13,6 +13,21 @@ function respond(body: Record<string, unknown>, status = 200) {
   });
 }
 
+async function sendCustomerNotification(supabaseUrl: string, serviceRoleKey: string, payload: Record<string, unknown>) {
+  try {
+    const response = await fetch(supabaseUrl + "/functions/v1/customer-notifications", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + serviceRoleKey, "apikey": serviceRoleKey, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json().catch(() => ({}));
+    return result?.data ?? { sent: false, error: result?.error || "customer_notification_failed" };
+  } catch (error) {
+    console.error("Customer notification invocation failed:", error);
+    return { sent: false, error: "customer_notification_invocation_failed" };
+  }
+}
+
 function formatCustomerNotification(message: string) {
   let text = String(message || "").replace(/\\n/g, "\n");
   text = text.replace(
@@ -101,6 +116,11 @@ Deno.serve(async (req) => {
     const paymentMethod = typeof body.payment_method === "string" ? body.payment_method : "";
     const paymentBank = typeof body.payment_bank === "string" ? body.payment_bank : "";
     const clientRequestId = typeof body.client_request_id === "string" ? body.client_request_id : "";
+    const notificationChannel = body.notification_channel === "email" ? "email" : "line";
+    const customerEmail = typeof body.customer_email === "string" ? body.customer_email.trim().toLowerCase().slice(0, 254) : "";
+    if (notificationChannel === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+      return respond({ success: false, error: "valid_customer_email_required" }, 400);
+    }
 
     if (!accessToken || !Number.isSafeInteger(amount) || amount < 500 || amount % 500 !== 0) {
       return respond({ success: false, error: "invalid_topup_amount" }, 400);
@@ -140,6 +160,8 @@ Deno.serve(async (req) => {
         amount,
         payment_method: paymentMethod,
         payment_bank: paymentMethod === "無卡存款" ? paymentBank : "",
+        customer_email: notificationChannel === "email" ? customerEmail : null,
+        notification_channel: notificationChannel,
         client_request_id: clientRequestId,
       })
       .select("id,amount,status,created_at")
@@ -148,13 +170,14 @@ Deno.serve(async (req) => {
     if (insertError?.code === "23505") {
       const { data: existing, error: existingError } = await admin
         .from("sk_wallet_topup_requests")
-        .select("id,amount,status,created_at,payment_method,payment_bank")
+        .select("id,amount,status,created_at,payment_method,payment_bank,customer_email,notification_channel")
         .eq("customer_id", customer.id)
         .eq("client_request_id", clientRequestId)
         .maybeSingle();
       if (existingError) throw existingError;
       if (!existing || Number(existing.amount) !== amount || existing.payment_method !== paymentMethod ||
-          (existing.payment_bank || "") !== (paymentMethod === "無卡存款" ? paymentBank : "")) {
+          (existing.payment_bank || "") !== (paymentMethod === "無卡存款" ? paymentBank : "") ||
+          (existing.notification_channel || "line") !== notificationChannel || (existing.customer_email || "") !== (notificationChannel === "email" ? customerEmail : "")) {
         return respond({ success: false, error: "request_id_conflict" }, 409);
       }
       const displayRequestId = "SKT-" + String(existing.id || "").replace(/-/g, "").slice(0, 8).toUpperCase();
@@ -168,41 +191,14 @@ Deno.serve(async (req) => {
     // Use one customer-facing request code everywhere; retain the UUID in the database.
     const displayRequestId = "SKT-" + String(inserted.id || "").replace(/-/g, "").slice(0, 8).toUpperCase();
 
-    // Notify the customer once after a new pending top-up request is committed.
-    // Idempotent replays return above and never send duplicate notices.
-    let customerNotification: Record<string, unknown> = { sent: false, skipped: true };
-    const customerLineToken = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
-    if (customerLineToken && customer.line_user_id) {
-      const message = [
-        "SOBBLEKING｜儲值申請已收到", "",
-        "您的儲值申請已成功送出，目前等待款項確認。", "",
-        "【儲值資訊】",
-        "申請編號｜" + displayRequestId,
-        "申請金額｜NT$ " + Number(inserted.amount || 0).toLocaleString("zh-TW"),
-        "申請狀態｜待確認", "",
-        "款項確認完成後，將為您安排錢包入帳。", "",
-        "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
-            "SOBBLEKING｜淚眼蜥王國",
-      ].join("\n");
-      try {
-        const lineResponse = await fetch("https://api.line.me/v2/bot/message/push", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + customerLineToken },
-          body: JSON.stringify({ to: customer.line_user_id, messages: [{ type: "text", text: formatCustomerNotification(message) }] }),
-        });
-        if (lineResponse.ok) customerNotification = { sent: true };
-        else {
-          const detail = (await lineResponse.text()).slice(0, 500);
-          console.error("Customer top-up pending LINE notification failed:", lineResponse.status, detail);
-          customerNotification = { sent: false, error: "LINE HTTP " + lineResponse.status };
-        }
-      } catch (notifyError) {
-        console.error("Customer top-up pending LINE notification error:", notifyError);
-        customerNotification = { sent: false, error: "notification_failed" };
-      }
-    } else {
-      customerNotification = { sent: false, error: customerLineToken ? "customer_line_user_id_missing" : "LINE_CHANNEL_ACCESS_TOKEN_missing" };
-    }
+    // Automatically notify the channel selected by the customer.
+    const customerNotification = await sendCustomerNotification(supabaseUrl, serviceRoleKey, {
+      record_type: "topup",
+      record_id: inserted.id,
+      event_type: "topup_created",
+      channel: notificationChannel,
+      is_automatic: true,
+    });
 
     // Notify the administrator only after a new pending request is committed.
     // Notification failure must never cancel the customer's valid top-up request.
