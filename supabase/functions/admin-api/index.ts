@@ -744,7 +744,7 @@ Deno.serve(async (req) => {
       const message = typeof body.message === "string" ? body.message.trim().slice(0, 5000) : "";
       const eventType = typeof body.event_type === "string" ? body.event_type.trim().slice(0, 80) : "manual";
       const channel = ((recordType === "order" && eventType === "order_created") ||
-        (recordType === "topup" && eventType === "topup_created")) ? "email" : "line";
+        (recordType === "topup" && eventType === "topup_created")) ? "website" : "line";
       if (!recordType || !recordId || !message) return reply({ success: false, error: "record_type_record_id_and_message_required" }, 400);
       const result = await sendCustomerNotification(url, serviceKey, {
         record_type: recordType, record_id: recordId, channel, event_type: eventType,
