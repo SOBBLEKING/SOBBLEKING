@@ -2998,10 +2998,6 @@ logoutButton.addEventListener("click",()=>{
    const avatarFallback=document.querySelector(".nav-member-fallback");
    if(avatar){avatar.removeAttribute("src");avatar.hidden=true;}
    if(avatarFallback)avatarFallback.hidden=false;
-   const avatar=document.getElementById("nav-member-avatar");
-   const avatarFallback=document.querySelector(".nav-member-fallback");
-   if(avatar){avatar.removeAttribute("src");avatar.hidden=true;}
-   if(avatarFallback)avatarFallback.hidden=false;
   setMemberStatus("已登出會員。");
 });
 
