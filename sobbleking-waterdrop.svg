@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SOBBLEKING water mark">
+<defs>
+  <linearGradient id="water" x1="92" y1="74" x2="398" y2="445" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#9EDCFA"/>
+    <stop offset=".34" stop-color="#4E9DDB"/>
+    <stop offset=".68" stop-color="#8CCFF0"/>
+    <stop offset="1" stop-color="#D9F2FF"/>
+  </linearGradient>
+  <linearGradient id="fold" x1="148" y1="150" x2="350" y2="370" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#2F78BD"/>
+    <stop offset=".55" stop-color="#73B9E8"/>
+    <stop offset="1" stop-color="#C7EBFA"/>
+  </linearGradient>
+  <linearGradient id="shine" x1="174" y1="56" x2="276" y2="300" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#FFFFFF" stop-opacity=".78"/>
+    <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+  </linearGradient>
+</defs>
+<path fill="url(#water)" d="M255 28C314 68 376 124 382 190c5 54-34 86-91 104 57 13 111 44 113 99 2 57-54 94-126 94-79 0-150-46-184-109-32-60-18-116 31-153 26-20 55-33 84-45-44-8-75-31-76-65-1-39 44-71 122-87Z"/>
+<path fill="url(#fold)" d="M255 28c-7 54-29 86-69 111-38 24-76 45-83 81-8 38 21 64 58 73-17-24-12-47 9-66 23-21 58-32 93-43 50-16 85-37 87-75 2-29-34-61-95-81Z"/>
+<path fill="#F8FBFE" d="M350 206c-15 24-45 37-82 48-41 12-86 22-112 48-27 27-19 60 12 83-10-27 5-47 30-62 26-15 62-23 96-34 48-15 84-33 95-65 7-21-5-45-39-72Z"/>
+<path fill="url(#water)" d="M168 385c31 39 80 63 130 63 55 0 91-24 100-57 8-30-14-53-48-67 19 24 18 48-3 67-24 22-63 27-101 18-31-7-58-20-78-39Z"/>
+<path fill="url(#shine)" d="M255 28c49 35 97 79 117 123-13-18-35-34-59-45-30-14-60-20-86-20-24 0-43 5-59 14 17-31 48-55 87-72Z"/>
+</svg>
