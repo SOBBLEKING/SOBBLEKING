@@ -99,6 +99,24 @@ async function sendCustomerLinePush(lineUserId: string | null | undefined, messa
   return { sent: true };
 }
 
+async function sendCustomerNotification(url: string, serviceKey: string, payload: Record<string, unknown>) {
+  try {
+    const response = await fetch(url + "/functions/v1/customer-notifications", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + serviceKey, "apikey": serviceKey, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok || !result.success) {
+      return result?.data ?? { sent: false, error: result?.error || "customer_notification_failed" };
+    }
+    return result.data ?? { sent: true };
+  } catch (error) {
+    console.error("Customer notification invocation failed:", error);
+    return { sent: false, error: "customer_notification_invocation_failed" };
+  }
+}
+
 async function sendTopupLineNotification(db: any, queueId: string) {
   const { data: item, error: readError } = await db.from("sk_line_notification_queue")
     .select("*").eq("id", queueId).maybeSingle();
@@ -570,88 +588,16 @@ Deno.serve(async (req) => {
       const { error: auditError } = await db.from("sk_admin_audit_logs").insert({ admin_email: email, action: "update_order_field", target_type: "order", target_id: orderId, details: { order_number: order.order_number, field, previous_value: order[field], new_value: value, ...(field === "order_status" && value === "cancelled" ? { reason: cancellationReason } : {}) } });
       if (auditError) console.error("Order status audit log failed:", auditError.message);
 
-      // Notify the customer whenever an order status changes, not only when it is completed.
+      // Send the status notification through the channel chosen for this order.
       let customerNotification: Record<string, unknown> | null = null;
       const orderStatusChanged = field === "order_status" && order.order_status !== value;
       const refundStatusChanged = field === "payment_status" && order.payment_status !== value && value === "refunded";
       if (orderStatusChanged || refundStatusChanged) {
-        try {
-          const [{ data: fullOrder, error: fullOrderError }, { data: items, error: itemsError }] = await Promise.all([
-            db.from("sk_orders").select("id,order_number,customer_id").eq("id", orderId).maybeSingle(),
-            db.from("sk_order_items").select("product_name,quantity").eq("order_id", orderId),
-          ]);
-          if (fullOrderError) throw fullOrderError;
-          if (itemsError) throw itemsError;
-          const { data: customer, error: customerError } = fullOrder?.customer_id
-            ? await db.from("customers").select("line_user_id").eq("id", fullOrder.customer_id).maybeSingle()
-            : { data: null, error: null };
-          if (customerError) throw customerError;
-          const itemLines = ["訂購商品｜" + (items || []).map((item: any) => String(item.product_name || "商品") + " × " + Number(item.quantity || 1)).join("、")];
-          const orderNumber = String(fullOrder?.order_number || order.order_number);
-          const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
-          let message: string;
-          if (refundStatusChanged) {
-            message = [
-              "SOBBLEKING｜訂單退款完成", "",
-              "您的訂單已完成退款處理。", "",
-              "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
-              "付款狀態｜已退款", "", "如有疑問，歡迎聯繫官方客服。", "",
-              "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
-            "SOBBLEKING｜淚眼蜥王國",
-            ].join("\n");
-          } else if (value === "pending") {
-            message = [
-              "SOBBLEKING｜訂單等待確認", "",
-              "我們已收到您的訂單，目前正在安排處理。", "",
-              "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
-              "訂單狀態｜待確認", "",
-              "請稍候，完成確認後將另行通知您。", "感謝您耐心等候，如有疑問請留言", "",
-              "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
-            "SOBBLEKING｜淚眼蜥王國",
-            ].join("\n");
-          } else if (value === "processing") {
-            message = [
-              "SOBBLEKING｜訂單處理中", "",
-              "您的訂單已確認，目前正在安排商品交付。", "",
-              "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
-              "訂單狀態｜處理中", "", "完成交付後將另行通知您，感謝您的耐心等候。", "",
-              "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
-            "SOBBLEKING｜淚眼蜥王國",
-            ].join("\n");
-          } else if (value === "completed") {
-            message = [
-              "✨SOBBLEKING💦｜訂單已完成", "",
-              "您好～您的商品已成功交付！", "",
-              "可以登入遊戲確認是否正確唷～",
-              "如果有任何問題",
-              "歡迎隨時留言聯繫客服！",
-              "祝您遊戲愉快 💙", "",
-              "【訂單資訊】",
-              "訂單編號｜" + orderNumber,
-              "訂購商品｜" + (items || []).map((item: any) => String(item.product_name || "商品") + " × " + Number(item.quantity || 1)).join("、"),
-              "訂單狀態｜已完成", "",
-              "如果這次購買體驗還不錯，",
-              "歡迎到我們的 Threads 誠文底下",
-              "留下您的心得或評價，給我們一點支持！",
-              "🔗 https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==", "",
-              "SOBBLEKING 淚眼蜥王國 💦",
-            ].join("\n");
-          } else {
-            message = [
-              "SOBBLEKING｜訂單處理異常", "",
-              "很抱歉，您的訂單目前無法完成。", "",
-              "【訂單資訊】", "訂單編號｜" + orderNumber, ...itemLines,
-              "訂單狀態｜處理失敗", "處理原因｜" + (reason || "本次訂單未能完成，請聯繫官方客服。"),
-              "", "若有疑問，歡迎聯繫 SOBBLEKING 官方客服。", "",
-              "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
-            "SOBBLEKING｜淚眼蜥王國",
-            ].join("\n");
-          }
-          customerNotification = await sendCustomerLinePush(customer?.line_user_id, message, value === "completed");
-        } catch (notifyError) {
-          console.error("Customer order status LINE notification error:", notifyError);
-          customerNotification = { sent: false, error: "notification_failed" };
-        }
+        const eventType = refundStatusChanged ? "refunded" : value;
+        customerNotification = await sendCustomerNotification(url, serviceKey, {
+          record_type: "order", record_id: orderId, event_type: eventType,
+          reason: cancellationReason, is_automatic: true, sent_by: email,
+        });
       }
       return reply({ success: true, data: updated, customer_notification: customerNotification });
     }
@@ -664,40 +610,10 @@ Deno.serve(async (req) => {
         p_order_id: orderId, p_received_amount: receivedAmount, p_admin_email: email,
       });
       if (error) return reply({ success: false, error: error.message || "order_payment_confirmation_failed" }, 409);
-      let customerNotification: Record<string, unknown> | null = null;
-      try {
-        const { data: confirmedOrder, error: confirmedOrderError } = await db.from("sk_orders")
-          .select("id,order_number,customer_id,order_status").eq("id", orderId).maybeSingle();
-        if (confirmedOrderError) throw confirmedOrderError;
-        if (!confirmedOrder) throw new Error("confirmed_order_not_found");
-        const [{ data: items, error: itemsError }, { data: customer, error: customerError }] = await Promise.all([
-          db.from("sk_order_items").select("product_name,quantity").eq("order_id", orderId),
-          db.from("customers").select("line_user_id").eq("id", confirmedOrder.customer_id).maybeSingle(),
-        ]);
-        if (itemsError) throw itemsError;
-        if (customerError) throw customerError;
-        const itemLines = ["訂購商品｜" + (items || []).map((item: any) => String(item.product_name || "商品") + " × " + Number(item.quantity || 1)).join("、")];
-        const message = [
-          "✨SOBBLEKING💦｜付款確認成功", "",
-          "我們已確認收到您的款項",
-          "現在開始安排商品交付", "",
-          "【訂單資訊】",
-          "訂單編號｜" + String(confirmedOrder.order_number),
-          "訂購商品｜" + (items || []).map((item: any) => String(item.product_name || "商品") + " × " + Number(item.quantity || 1)).join("、"),
-          "訂單狀態｜處理中", "",
-          "商品交付完成後",
-          "我們會再傳送通知給您💦", "",
-          "若您在非營業時間收到通知",
-          "可以先留下訊息給我們📩",
-          "我們會在營業時間依序處理",
-          "謝謝您的支持與耐心等候💦", "",
-          "SOBBLEKING 淚眼蜥王國",
-        ].join("\n");
-        customerNotification = await sendCustomerLinePush(customer?.line_user_id, message, true);
-      } catch (notifyError) {
-        console.error("Customer payment-confirmed LINE notification error:", notifyError);
-        customerNotification = { sent: false, error: "notification_failed" };
-      }
+      const customerNotification = await sendCustomerNotification(url, serviceKey, {
+        record_type: "order", record_id: orderId, event_type: "payment_confirmed",
+        is_automatic: true, sent_by: email,
+      });
       return reply({ success: true, data, customer_notification: customerNotification });
     }
 
@@ -820,6 +736,33 @@ Deno.serve(async (req) => {
         amount: Number(data.login_surcharge_amount),
         notice: data.login_surcharge_notice,
       } });
+    }
+
+    if (action === "send_customer_notification") {
+      const recordType = body.record_type === "order" || body.record_type === "topup" ? body.record_type : "";
+      const recordId = typeof body.record_id === "string" ? body.record_id.trim() : "";
+      const channel = body.channel === "email" || body.channel === "line" ? body.channel : "";
+      const message = typeof body.message === "string" ? body.message.trim().slice(0, 5000) : "";
+      const eventType = typeof body.event_type === "string" ? body.event_type.trim().slice(0, 80) : "manual";
+      if (!recordType || !recordId || !channel || !message) return reply({ success: false, error: "record_type_record_id_channel_and_message_required" }, 400);
+      const result = await sendCustomerNotification(url, serviceKey, {
+        record_type: recordType, record_id: recordId, channel, event_type: eventType,
+        message, subject: typeof body.subject === "string" ? body.subject.slice(0, 180) : undefined,
+        is_automatic: false, sent_by: email,
+      });
+      return reply({ success: result?.sent === true, data: result, error: result?.sent ? undefined : result?.error || "notification_send_failed" }, result?.sent ? 200 : 502);
+    }
+
+    if (action === "notification_history") {
+      const recordType = body.record_type === "order" || body.record_type === "topup" ? body.record_type : "";
+      const recordId = typeof body.record_id === "string" ? body.record_id.trim() : "";
+      if (!recordType || !recordId) return reply({ success: false, error: "record_type_and_record_id_required" }, 400);
+      const { data, error } = await db.from("sk_customer_notification_logs")
+        .select("id,record_type,record_id,event_type,channel,recipient,subject,body,delivery_status,provider_message_id,error_message,is_automatic,sent_by,created_at")
+        .eq("record_type", recordType).eq("record_id", recordId)
+        .order("created_at", { ascending: false }).limit(50);
+      if (error) throw error;
+      return reply({ success: true, data: data || [] });
     }
 
     if (action === "send_member_line_message") {
@@ -1186,36 +1129,10 @@ Deno.serve(async (req) => {
         const known = error.message || "topup_confirmation_failed";
         return reply({ success: false, error: known }, 409);
       }
-      let notification: Record<string, unknown> = { sent: false, error: "notification_queue_item_not_found" };
-      try {
-        // Build the notification queue only after the wallet RPC confirms the credit.
-        const { data: request, error: requestError } = await db.from("sk_wallet_topup_requests")
-          .select("id,customer_id,amount").eq("id", requestId).maybeSingle();
-        if (requestError) throw requestError;
-        if (!request) throw new Error("topup_request_not_found_after_confirmation");
-        const { data: customer, error: customerError } = await db.from("customers")
-          .select("line_user_id").eq("id", request.customer_id).maybeSingle();
-        if (customerError) throw customerError;
-        const { error: enqueueError } = await db.from("sk_line_notification_queue").upsert({
-          request_id: requestId,
-          line_user_id: customer?.line_user_id ?? null,
-          requested_amount: Number(data?.requested_amount ?? request.amount ?? 0),
-          wallet_credit: Number(data?.wallet_credit ?? 0),
-          balance_after: Number(data?.balance_after ?? 0),
-          status: "pending",
-          attempts: 0,
-          next_retry_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        }, { onConflict: "request_id", ignoreDuplicates: true });
-        if (enqueueError) throw enqueueError;
-        const { data: queued, error: queueError } = await db.from("sk_line_notification_queue")
-          .select("id,status").eq("request_id", requestId).maybeSingle();
-        if (queueError) throw queueError;
-        if (queued?.id) notification = await sendTopupLineNotification(db, queued.id);
-      } catch (notifyError) {
-        console.error("Top-up LINE notification failed after wallet credit:", notifyError);
-        notification = { sent: false, error: String(notifyError) };
-      }
+      const notification = await sendCustomerNotification(url, serviceKey, {
+        record_type: "topup", record_id: requestId, event_type: "topup_confirmed",
+        is_automatic: true, sent_by: email,
+      });
       return reply({ success: true, data, notification });
     }
 
@@ -1240,31 +1157,10 @@ Deno.serve(async (req) => {
         p_request_id: requestId, p_admin_email: email, p_reason: reason,
       });
       if (error) return reply({ success: false, error: error.message || "topup_rejection_failed" }, 409);
-      let customerNotification: Record<string, unknown> | null = null;
-      try {
-        const { data: request, error: requestError } = await db.from("sk_wallet_topup_requests")
-          .select("id,customer_id,amount,status").eq("id", requestId).maybeSingle();
-        if (requestError) throw requestError;
-        const { data: customer, error: customerError } = request?.customer_id
-          ? await db.from("customers").select("line_user_id").eq("id", request.customer_id).maybeSingle()
-          : { data: null, error: null };
-        if (customerError) throw customerError;
-        const message = [
-          "SOBBLEKING｜儲值申請未通過", "",
-          "很抱歉，本次儲值申請未能完成。", "",
-          "【儲值資訊】",
-          "申請編號｜" + formatTopupRequestCode(request?.id || requestId),
-          "申請金額｜NT$ " + Number(request?.amount || 0).toLocaleString("zh-TW"),
-          "申請狀態｜未通過", "處理原因｜" + reason, "",
-          "若您已完成付款，請聯繫官方客服協助確認款項。", "",
-          "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
-            "SOBBLEKING｜淚眼蜥王國",
-        ].join("\n");
-        customerNotification = await sendCustomerLinePush(customer?.line_user_id, message);
-      } catch (notifyError) {
-        console.error("Customer top-up rejection LINE notification error:", notifyError);
-        customerNotification = { sent: false, error: "notification_failed" };
-      }
+      const customerNotification = await sendCustomerNotification(url, serviceKey, {
+        record_type: "topup", record_id: requestId, event_type: "topup_rejected",
+        reason, is_automatic: true, sent_by: email,
+      });
       return reply({ success: true, data, customer_notification: customerNotification });
     }
 
