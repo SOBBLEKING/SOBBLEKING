@@ -62,7 +62,7 @@ function buildNotification(recordType: string, record: any, items: any[], eventT
       eventType === "completed"
         ? "如果這次購買體驗還不錯，歡迎到 Threads 留下心得 💙\nhttps://www.threads.com/@sobble.king"
         : "若有任何問題，歡迎透過官方客服聯繫我們。",
-      ...(eventType === "order_created" ? ["後續付款確認及訂單狀態更新將透過 SOBBLEKING 官方 LINE 通知。請先加入官方帳號，避免漏接通知：", "https://lin.ee/6OE6Tqo"] : []),
+      ...(eventType === "order_created" ? ["後續付款確認及訂單進度會顯示於會員中心通知，並同步透過 SOBBLEKING 官方 LINE 提醒。請先加入官方帳號：", "https://lin.ee/6OE6Tqo"] : []),
       "",
       "SOBBLEKING 淚眼蜥王國 💦",
     ];
@@ -99,7 +99,7 @@ function buildNotification(recordType: string, record: any, items: any[], eventT
     eventType === "topup_confirmed"
       ? "您可以登入官網會員中心查看錢包餘額。"
       : "如有任何問題，歡迎透過官方客服聯繫我們。",
-    ...(eventType === "topup_created" ? ["後續儲值入帳及申請狀態將透過 SOBBLEKING 官方 LINE 通知。請先加入官方帳號，避免漏接通知：", "https://lin.ee/6OE6Tqo"] : []),
+    ...(eventType === "topup_created" ? ["後續儲值入帳及申請狀態會顯示於會員中心通知，並同步透過 SOBBLEKING 官方 LINE 提醒。請先加入官方帳號：", "https://lin.ee/6OE6Tqo"] : []),
     "",
     "SOBBLEKING 淚眼蜥王國 💦",
   ];
@@ -203,9 +203,11 @@ Deno.serve(async (req) => {
     let providerMessageId: string | null = null;
 
     if (channel === "website") {
-      recipient = "會員中心";
-      if (!recipient) errorMessage = "customer_id_missing_for_member_notification";
-      else sent = true;
+      if (!record.customer_id) errorMessage = "customer_id_missing_for_member_notification";
+      else {
+        recipient = "會員中心";
+        sent = true;
+      }
     } else {
       recipient = String(customer?.line_user_id || "");
       const lineToken = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
