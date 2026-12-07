@@ -864,6 +864,33 @@ body.faq-page-mode header nav a{padding:9px 16px}
 .wallet-topup-final-actions a{background:linear-gradient(135deg,#477FAF,#78B5E2)!important;color:#fff!important}
 @media(max-width:390px){.wallet-topup-stepper li{font-size:9px}.wallet-topup-stepper li span{width:24px;height:24px}.wallet-topup-step-actions{gap:7px}.wallet-topup-step-actions button{padding:10px 8px;font-size:12px}}
 
+/* SOBBSTARS notification center */
+.member-center-welcome{position:relative}
+.member-notification-bell{position:relative;flex:0 0 46px;width:46px;height:46px;display:grid;place-items:center;border:1px solid #d5e8f5;border-radius:50%;background:#fff;color:#477fae;font-size:22px;box-shadow:0 5px 14px rgba(49,95,133,.1)}
+.member-notification-count{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center;border:2px solid #fff;border-radius:20px;background:#e87991;color:#fff;font-size:10px;font-weight:900}
+.member-notification-count[hidden]{display:none}
+.member-notification-page{position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(30,57,78,.48);backdrop-filter:blur(6px)}
+.member-notification-page[hidden]{display:none}
+.member-notification-panel{width:min(680px,100%);max-height:92vh;overflow:auto;padding:19px;border:1px solid #fff;border-radius:22px;background:linear-gradient(150deg,#fafdff,#eaf5fc);box-shadow:0 22px 65px rgba(35,75,108,.28);color:#405d76}
+.member-notification-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #dceaf4}
+.member-notification-head small{display:block;color:#91a9bc;font-size:9px;font-weight:850;letter-spacing:2px}
+.member-notification-head h3{margin:3px 0 0;color:#315f85;font-size:21px;font-weight:900}
+.member-notification-head-actions{display:flex;align-items:center;gap:7px}
+.member-notification-head-actions button{padding:8px 11px;border:1px solid #d5e7f3;border-radius:20px;background:#fff;color:#477fae;font-size:11px;font-weight:750}
+.member-notification-close{width:35px;height:35px;padding:0!important;border-radius:50%!important;font-size:21px!important}
+.member-notification-subtitle{margin:12px 0 15px;color:#8299ad;font-size:11px}
+.member-notification-list{display:grid;gap:10px}
+.member-notification-item{width:100%;display:flex;align-items:flex-start;gap:11px;padding:14px;border:1px solid #e0edf5;border-radius:15px;background:#fff;color:#405d76;text-align:left;cursor:pointer}
+.member-notification-item.unread{border-color:#b9d8ed;background:#f5fbff}
+.member-notification-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#e5f3fc;font-size:19px}
+.member-notification-copy{flex:1;min-width:0}
+.member-notification-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.member-notification-title{color:#315f85;font-size:13px;font-weight:850}
+.member-notification-unread{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#6da8d0}
+.member-notification-body{display:-webkit-box;margin-top:5px;overflow:hidden;color:#647f95;font-size:12px;line-height:1.65;white-space:pre-line;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.member-notification-meta{display:flex;justify-content:space-between;gap:8px;margin-top:8px;color:#9aafbf;font-size:10px}
+.member-notification-empty{padding:35px 14px;border:1px dashed #cbdfea;border-radius:15px;background:rgba(255,255,255,.65);color:#8299ad;text-align:center;font-size:13px}
+@media(max-width:520px){.member-notification-page{padding:8px}.member-notification-panel{padding:14px;border-radius:18px}.member-notification-head h3{font-size:19px}.member-notification-head-actions button{padding:7px 9px;font-size:10px}.member-notification-item{padding:11px;gap:9px}.member-notification-icon{width:34px;height:34px;flex-basis:34px}.member-center-welcome{align-items:center}.member-notification-bell{width:42px;height:42px;flex-basis:42px}}
 </style>
 <style id="sobbleking-policy-style">
 .policy-modal[hidden]{display:none}.policy-modal{position:fixed;inset:0;z-index:30000;display:grid;place-items:center;padding:18px}.policy-modal-backdrop{position:absolute;inset:0;background:rgba(24,49,70,.62);backdrop-filter:blur(5px)}.policy-modal-card{position:relative;z-index:1;width:min(920px,100%);max-height:88vh;overflow:auto;background:#f7fbfe;border:1px solid #d7e7f2;border-radius:22px;box-shadow:0 24px 80px #173b5a55}.policy-modal-card .policy-section{max-width:1000px;margin:auto;padding:30px 5% 38px}.policy-modal-close{position:sticky;top:10px;float:right;margin:10px 12px 0 0;z-index:2;border:1px solid #d7e7f2;background:#fff;border-radius:50%;width:36px;height:36px;font-size:24px;color:#315f85;cursor:pointer}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-list{max-width:900px;margin:auto}.policy-list details{background:rgba(255,255,255,.9);border:1px solid #d7e7f2;border-radius:16px;padding:18px 20px;margin:12px 0}.policy-list summary{font-size:15px;color:#315F85}.policy-copy{padding-top:12px;color:#5c748b;font-size:13px;line-height:1.95}.policy-copy p{margin:8px 0}.policy-copy ul{padding-left:21px;margin:7px 0}.policy-contact{padding:15px 17px;border-radius:14px;background:#f0f8fd;border:1px solid #d7e7f2;margin-top:14px}.policy-footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 18px;margin:12px 0}.policy-footer-links a{color:#477FAF;text-decoration:underline;text-underline-offset:3px;font-size:12px}
@@ -1191,7 +1218,7 @@ button {
     </div>
     <div class="member-status" id="member-status" aria-live="polite">尚未登入會員</div>
     <div class="member-center-dashboard" id="member-center-dashboard" hidden>
-      <div class="member-center-welcome member-center-welcome-only"><div><span class="member-center-eyebrow">WELCOME BACK, SOBBSTARS</span><h3><span id="member-center-name">會員您好</span></h3><p>很高興再次見到你，這裡可以管理你的會員服務。</p></div></div>
+      <div class="member-center-welcome member-center-welcome-only"><div><span class="member-center-eyebrow">WELCOME BACK, SOBBSTARS</span><h3><span id="member-center-name">會員您好</span></h3><p>很高興再次見到你，這裡可以管理你的會員服務。</p></div><button type="button" class="member-notification-bell" id="member-notification-bell" aria-label="開啟通知中心" title="通知中心">♧<span class="member-notification-count" id="member-notification-count" hidden>0</span></button></div>
       <div class="member-center-shortcuts">
     <div class="customer-order-history-entry" id="customer-order-history" hidden>
       <button type="button" class="customer-order-history-open" id="customer-order-history-open">
@@ -1314,6 +1341,7 @@ button {
       <button class="member-button wallet-refresh-button" id="wallet-refresh-button" type="button" onclick="refreshMemberWallet()" hidden>更新錢包餘額</button>
     </div>
     </div>
+    <div class="member-notification-page" id="member-notification-page" hidden><div class="member-notification-panel" role="dialog" aria-modal="true" aria-labelledby="member-notification-title"><div class="member-notification-head"><div><small>SOBBSTARS MEMBER</small><h3 id="member-notification-title">通知中心</h3></div><div class="member-notification-head-actions"><button type="button" id="member-notification-mark-all">全部標記已讀</button><button type="button" class="member-notification-close" id="member-notification-close" aria-label="關閉通知中心">×</button></div></div><p class="member-notification-subtitle">訂單與儲值進度都會保留在這裡，重要狀態也會同步透過官方 LINE 通知 💙</p><div class="member-notification-list" id="member-notification-list" aria-live="polite"><div class="member-notification-empty">登入會員後即可查看通知。</div></div></div></div>
     <div class="member-guide-modal" id="member-guide-modal" hidden>
       <div class="member-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="member-guide-title">
         <button class="member-guide-close" id="member-guide-close" type="button" aria-label="關閉">×</button>
@@ -1428,16 +1456,7 @@ button {
     </div>
     <div id="checkout-step-3" class="checkout-step-panel" hidden>
       <div class="checkout-final-review"><strong>即將建立訂單</strong><p>請確認商品、會員登入方式與付款設定皆正確。送出後會顯示付款資訊，並依提示提供遊戲資料。</p><div id="checkout-final-total"></div></div>
-      <div class="notification-choice-card">
-        <strong class="notification-choice-title">📩 訂單成立通知 Email</strong>
-        <div class="notification-email-field">
-          <input id="checkout-notification-email" type="email" maxlength="254" autocomplete="email" placeholder="請輸入常用 Email（必填）">
-          <small class="notification-email-hint">訂單成立後會寄送 Email；付款確認及後續訂單狀態，將統一透過官方 LINE 通知。</small>
-        </div>
-        <div style="margin-top:12px;padding:11px 12px;border-radius:11px;background:#eaf5fc;color:#456783;font-size:12px;line-height:1.7">
-          💙 請先加入 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener" style="font-weight:850;text-decoration:underline;color:#315f85">SOBBLEKING 官方 LINE</a>，後續付款確認及訂單進度才不會漏接通知。
-        </div>
-      </div>
+      <div class="notification-choice-card"><strong class="notification-choice-title">🔔 訂單通知提醒</strong><p class="notification-email-hint">訂單成立後可在會員中心通知中心查看；付款確認及後續訂單進度也會同步透過官方 LINE 通知。</p><div style="margin-top:12px;padding:11px 12px;border-radius:11px;background:#eaf5fc;color:#456783;font-size:12px;line-height:1.7">💙 請先加入 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener" style="font-weight:850;text-decoration:underline;color:#315f85">SOBBLEKING 官方 LINE</a>，避免漏接重要進度。</div></div>
     <p id="checkout-result" class="checkout-hint">請確認付款方式，再建立訂單。</p>
     <button id="reopen-payment-button" class="payment-copy" type="button" onclick="reopenPaymentModal()" hidden>重新查看付款資訊</button>
     <div class="checkout-actions">
@@ -1537,16 +1556,7 @@ button {
         <p id="wallet-topup-confirm-bank-row" hidden>存款銀行 <strong id="wallet-topup-confirm-bank"></strong></p>
         <p id="wallet-topup-confirm-promo-row" hidden>活動贈額 <strong id="wallet-topup-confirm-promo"></strong></p>
       </div>
-      <div class="notification-choice-card">
-        <strong class="notification-choice-title">📩 儲值申請成立通知 Email</strong>
-        <div class="notification-email-field">
-          <input id="wallet-topup-notification-email" type="email" maxlength="254" autocomplete="email" placeholder="請輸入常用 Email（必填）">
-          <small class="notification-email-hint">申請成立後會寄送 Email；儲值確認及後續申請狀態，將統一透過官方 LINE 通知。</small>
-        </div>
-        <div style="margin-top:12px;padding:11px 12px;border-radius:11px;background:#eaf5fc;color:#456783;font-size:12px;line-height:1.7">
-          💙 請先加入 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener" style="font-weight:850;text-decoration:underline;color:#315f85">SOBBLEKING 官方 LINE</a>，後續儲值入帳及申請狀態才不會漏接通知。
-        </div>
-      </div>
+      <div class="notification-choice-card"><strong class="notification-choice-title">🔔 儲值申請通知提醒</strong><p class="notification-email-hint">申請成立後可在會員中心通知中心查看；儲值確認及後續申請狀態也會同步透過官方 LINE 通知。</p><div style="margin-top:12px;padding:11px 12px;border-radius:11px;background:#eaf5fc;color:#456783;font-size:12px;line-height:1.7">💙 請先加入 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener" style="font-weight:850;text-decoration:underline;color:#315f85">SOBBLEKING 官方 LINE</a>，避免漏接重要進度。</div></div>
       <p class="wallet-topup-notice">送出後系統會建立專屬申請編號。申請成立不代表已付款或已入帳，請依下一步的付款資訊完成付款。</p>
       <p id="wallet-topup-error" class="checkout-hint" role="status"></p>
       <div class="wallet-topup-step-actions">
@@ -1678,6 +1688,7 @@ const CREATE_ORDER_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/
 const ORDER_CREDENTIALS_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/submit-order-credentials";
 const CREATE_TOPUP_REQUEST_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/create-topup-request";
 const CUSTOMER_ORDER_LOOKUP_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/customer-order-lookup";
+const CUSTOMER_NOTIFICATION_CENTER_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/customer-notification-center";
 
 /* 商品資料庫 ID 與顯示順序 */
 const PRODUCT_ORDER = [
@@ -1706,6 +1717,7 @@ let productCategoryOrder = [];
 let cart = {};
 let currentCustomerId = null;
 let currentMemberCode = "";
+let memberNotificationPoller = null;
 let currentWalletBalance = 0;
 let checkoutRequestId = null;
 let orderWasCreated = false;
@@ -2131,8 +2143,6 @@ async function submitWalletTopup(){
   const amount=Number(document.getElementById("wallet-topup-amount").value);
   const method=document.querySelector('input[name="topup-payment-method"]:checked')?.value||"";
   const bank=method==="無卡存款"?document.getElementById("wallet-topup-bank").value:"";
-  const notificationEmail=document.getElementById("wallet-topup-notification-email")?.value.trim().toLowerCase()||"";
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(notificationEmail)){errorBox.textContent="請輸入有效的 Email，才能接收儲值申請成立通知。";document.getElementById("wallet-topup-notification-email")?.focus();return;}
   if(!Number.isSafeInteger(amount)||amount<500||amount%500!==0){errorBox.textContent="請輸入至少 NT$500，且為 NT$500 的整數倍。";return;}
   if(!method){errorBox.textContent="請先選擇付款方式。";return;}
   if(!window.liff||!liff.isLoggedIn()){errorBox.textContent="LINE 登入已失效，請重新登入後再試。";return;}
@@ -2141,7 +2151,7 @@ async function submitWalletTopup(){
   if(!walletTopupRequestId)walletTopupRequestId=crypto.randomUUID();
   button.disabled=true;button.textContent="正在建立申請⋯";errorBox.textContent="正在驗證會員資料，請稍候，不要重複點擊。";
   try{
-    const response=await fetch(CREATE_TOPUP_REQUEST_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({access_token:accessToken,amount,payment_method:method,payment_bank:bank,notification_channel:"line",customer_email:notificationEmail,client_request_id:walletTopupRequestId})});
+    const response=await fetch(CREATE_TOPUP_REQUEST_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({access_token:accessToken,amount,payment_method:method,payment_bank:bank,notification_channel:"website_line",customer_email:null,client_request_id:walletTopupRequestId})});
     const data=await response.json();
     if(!response.ok||!data.success)throw new Error(data.error||"儲值申請建立失敗，請稍後再試。");
     let info="";
@@ -2261,12 +2271,6 @@ async function submitOrder(){
     resultBox.textContent = "無法取得 LINE 登入憑證，請重新登入後再試。";
     return;
   }
-  const notificationEmail=document.getElementById("checkout-notification-email")?.value.trim().toLowerCase()||"";
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(notificationEmail)){
-    resultBox.textContent="請輸入有效的 Email，才能接收訂單成立通知。";
-    document.getElementById("checkout-notification-email")?.focus();
-    return;
-  }
   const baseAmount=products.reduce((sum,product)=>sum+(cart[product.id]||0)*product.price,0);
   const loginMethod=selectedCheckoutLoginMethod();
   const loginSurcharge=loginSurchargeSettings.enabled&&loginMethod!=="PTC"?Number(loginSurchargeSettings.amount)||0:0;
@@ -2313,8 +2317,8 @@ async function submitOrder(){
         wallet_amount:walletAmount,
         login_method:loginMethod,
         login_surcharge_amount:loginSurcharge,
-        notification_channel:"line",
-        customer_email:notificationEmail,
+        notification_channel:"website_line",
+        customer_email:null,
         client_request_id:checkoutRequestId
       })
     });
@@ -2641,6 +2645,7 @@ function showMember(member,wallet,topupHistory,transactionHistory){
   document.getElementById("customer-topup-lookup").hidden = true;
   setMemberStatus("LINE 會員登入成功！");
   updateCheckoutLineLoginState();
+  startMemberNotificationPolling();
 }
 
 function escapeOrderLookupHtml(value){
@@ -2862,6 +2867,36 @@ async function registerOrLoginMember(){
   }
 }
 
+
+async function requestMemberNotificationCenter(action="list",extra={}){
+ if(!window.liff||!liff.isLoggedIn())throw new Error("請先使用 LINE 登入會員。");
+ const accessToken=liff.getAccessToken();if(!accessToken)throw new Error("LINE 登入憑證已失效，請重新登入。");
+ const response=await fetch(CUSTOMER_NOTIFICATION_CENTER_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+accessToken},body:JSON.stringify({action,...extra})});
+ const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error==="line_authentication_failed"?"LINE 登入已失效，請重新登入會員。":"通知讀取失敗，請稍後再試。");return data;
+}
+function notificationTime(value){if(!value)return "時間未提供";const d=new Date(value);return Number.isNaN(d.getTime())?"時間未提供":d.toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});}
+function renderMemberNotifications(rows,unreadCount){
+ const badge=document.getElementById("member-notification-count"),list=document.getElementById("member-notification-list"),items=Array.isArray(rows)?rows:[];
+ const count=Math.max(0,Number(unreadCount)||0);if(badge){badge.textContent=count>99?"99+":String(count);badge.hidden=count===0;}if(!list)return;
+ if(!items.length){list.innerHTML='<div class="member-notification-empty">目前還沒有新通知 💦<br>訂單及儲值申請的最新進度會顯示在這裡。</div>';return;}
+ list.innerHTML=items.map(row=>{const unread=!row.is_read,icon=row.record_type==="topup"?"💧":row.event_type==="completed"?"✨":"🛍️",number=String(row.record_number||"");return '<button type="button" class="member-notification-item'+(unread?" unread":"")+'" data-notification-id="'+escapeOrderLookupHtml(row.id)+'" data-record-number="'+escapeOrderLookupHtml(number)+'"><span class="member-notification-icon">'+icon+'</span><span class="member-notification-copy"><span class="member-notification-title-row"><span class="member-notification-title">'+escapeOrderLookupHtml(row.title||"SOBBLEKING 通知")+'</span>'+(unread?'<span class="member-notification-unread" aria-label="未讀"></span>':'')+'</span><span class="member-notification-body">'+escapeOrderLookupHtml(row.body||"")+'</span><span class="member-notification-meta"><span>'+escapeOrderLookupHtml(number)+'</span><span>'+escapeOrderLookupHtml(notificationTime(row.created_at))+'</span></span></span></button>';}).join("");
+}
+async function loadMemberNotifications(){if(!window.liff||!liff.isLoggedIn()||!currentCustomerId)return;const list=document.getElementById("member-notification-list");try{const data=await requestMemberNotificationCenter("list");renderMemberNotifications(data.notifications||[],data.unread_count||0);}catch(error){if(list)list.innerHTML='<div class="member-notification-empty">'+escapeOrderLookupHtml(error.message||"通知暫時無法載入。")+'</div>';}}
+function startMemberNotificationPolling(){if(memberNotificationPoller)clearInterval(memberNotificationPoller);loadMemberNotifications();memberNotificationPoller=setInterval(loadMemberNotifications,30000);}
+function stopMemberNotificationPolling(){if(memberNotificationPoller){clearInterval(memberNotificationPoller);memberNotificationPoller=null;}}
+function openMemberNotificationPage(){const page=document.getElementById("member-notification-page");if(page){page.hidden=false;loadMemberNotifications();}}
+function closeMemberNotificationPage(){const page=document.getElementById("member-notification-page");if(page)page.hidden=true;}
+async function markAllMemberNotificationsRead(){const button=document.getElementById("member-notification-mark-all");if(button){button.disabled=true;button.textContent="更新中⋯";}try{await requestMemberNotificationCenter("mark_all_read");await loadMemberNotifications();}catch(error){const list=document.getElementById("member-notification-list");if(list)list.innerHTML='<div class="member-notification-empty">'+escapeOrderLookupHtml(error.message||"操作失敗，請稍後再試。")+'</div>';}finally{if(button){button.disabled=false;button.textContent="全部標記已讀";}}}
+async function openNotificationRecord(button){const id=button.dataset.notificationId||"",number=button.dataset.recordNumber||"";try{if(id)await requestMemberNotificationCenter("mark_read",{notification_id:id});}catch(error){console.warn("通知已讀狀態更新失敗：",error);}await loadMemberNotifications();closeMemberNotificationPage();if(number){document.getElementById("customer-order-history-open")?.click();const input=document.getElementById("customer-unified-lookup-number");if(input){input.value=number;await lookupMemberHistoryRecord();}}}
+document.getElementById("member-notification-bell")?.addEventListener("click",openMemberNotificationPage);
+document.getElementById("member-notification-close")?.addEventListener("click",closeMemberNotificationPage);
+document.getElementById("member-notification-page")?.addEventListener("click",e=>{if(e.target.id==="member-notification-page")closeMemberNotificationPage();});
+document.getElementById("member-notification-mark-all")?.addEventListener("click",markAllMemberNotificationsRead);
+document.getElementById("member-notification-list")?.addEventListener("click",e=>{const button=e.target.closest(".member-notification-item");if(button)openNotificationRecord(button);});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&currentCustomerId)loadMemberNotifications();});
+window.addEventListener("focus",()=>{if(currentCustomerId)loadMemberNotifications();});
+document.addEventListener("keydown",e=>{const page=document.getElementById("member-notification-page");if(e.key==="Escape"&&page&&!page.hidden)closeMemberNotificationPage();});
+
 /* 初始化 LIFF */
 async function initializeLIFF(){
   loginButton.disabled = true;
@@ -2901,6 +2936,10 @@ logoutButton.addEventListener("click",()=>{
   liff.logout();
   currentCustomerId = null;
   currentMemberCode = "";
+  stopMemberNotificationPolling();
+  closeMemberNotificationPage();
+  const notificationBadge=document.getElementById("member-notification-count");
+  if(notificationBadge){notificationBadge.hidden=true;notificationBadge.textContent="0";}
   document.getElementById("wallet-use-toggle").checked = false;
   document.getElementById("wallet-use-amount").value = "0";
   document.getElementById("checkout-member-number-row").hidden = true;
