@@ -2994,6 +2994,10 @@ logoutButton.addEventListener("click",()=>{
   loginButton.disabled = false;
   document.querySelector("#member .member-intro").textContent = "歡迎加入淚眼蜥王國會員行列。";
   document.querySelector("#member .member-sub").textContent = "使用 LINE 登入，即可建立專屬會員卡。";
+   const avatar=document.getElementById("nav-member-avatar");
+   const avatarFallback=document.querySelector(".nav-member-fallback");
+   if(avatar){avatar.removeAttribute("src");avatar.hidden=true;}
+   if(avatarFallback)avatarFallback.hidden=false;
   setMemberStatus("已登出會員。");
 });
 
@@ -3058,7 +3062,7 @@ document.querySelectorAll(".payment-modal,.checkout-flow-modal,.member-guide-mod
     document.body.classList.add("faq-page-mode");
     document.title = "常見問題｜SOBBLEKING";
     if(logo) logo.href = "/";
-    if(nav) nav.innerHTML = '<a href="/" class="nav-home-link">返回官網</a><a href="/member" class="nav-icon nav-member" aria-label="會員中心" title="會員中心"><span class="nav-member-fallback" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.7-3.7 3.2-5.6 7.2-5.6s6.5 1.9 7.2 5.6"/></svg></span><img id="nav-member-avatar" alt="" hidden></a>';
+    if(nav) { nav.classList.add("site-icon-nav"); nav.innerHTML = '<a href="/" class="nav-home-link">返回官網</a><a href="/member" class="nav-icon nav-member" aria-label="會員中心" title="會員中心"><span class="nav-member-fallback" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.7-3.7 3.2-5.6 7.2-5.6s6.5 1.9 7.2 5.6"/></svg></span><img id="nav-member-avatar" alt="" hidden></a>'; }
   }
 })();
 (function(){
