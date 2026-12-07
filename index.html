@@ -1429,14 +1429,13 @@ button {
     <div id="checkout-step-3" class="checkout-step-panel" hidden>
       <div class="checkout-final-review"><strong>即將建立訂單</strong><p>請確認商品、會員登入方式與付款設定皆正確。送出後會顯示付款資訊，並依提示提供遊戲資料。</p><div id="checkout-final-total"></div></div>
       <div class="notification-choice-card">
-        <strong class="notification-choice-title">📩 訂單進度通知方式</strong>
-        <div class="notification-choice-options">
-          <label><input type="radio" name="order-notification-channel" value="line" checked> LINE 官方帳號</label>
-          <label><input type="radio" name="order-notification-channel" value="email"> Email 電子郵件</label>
+        <strong class="notification-choice-title">📩 訂單成立通知 Email</strong>
+        <div class="notification-email-field">
+          <input id="checkout-notification-email" type="email" maxlength="254" autocomplete="email" placeholder="請輸入常用 Email（必填）">
+          <small class="notification-email-hint">訂單成立後會寄送 Email；付款確認及後續訂單狀態，將統一透過官方 LINE 通知。</small>
         </div>
-        <div id="order-notification-email-field" class="notification-email-field" hidden>
-          <input id="checkout-notification-email" type="email" maxlength="254" autocomplete="email" placeholder="請輸入常用 Email">
-          <small class="notification-email-hint">選擇 Email 即代表同意 SOBBLEKING 透過此信箱寄送本筆訂單的成立、付款及狀態更新通知。</small>
+        <div style="margin-top:12px;padding:11px 12px;border-radius:11px;background:#eaf5fc;color:#456783;font-size:12px;line-height:1.7">
+          💙 請先加入 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener" style="font-weight:850;text-decoration:underline;color:#315f85">SOBBLEKING 官方 LINE</a>，後續付款確認及訂單進度才不會漏接通知。
         </div>
       </div>
     <p id="checkout-result" class="checkout-hint">請確認付款方式，再建立訂單。</p>
@@ -1539,14 +1538,13 @@ button {
         <p id="wallet-topup-confirm-promo-row" hidden>活動贈額 <strong id="wallet-topup-confirm-promo"></strong></p>
       </div>
       <div class="notification-choice-card">
-        <strong class="notification-choice-title">📩 儲值申請進度通知方式</strong>
-        <div class="notification-choice-options">
-          <label><input type="radio" name="topup-notification-channel" value="line" checked> LINE 官方帳號</label>
-          <label><input type="radio" name="topup-notification-channel" value="email"> Email 電子郵件</label>
+        <strong class="notification-choice-title">📩 儲值申請成立通知 Email</strong>
+        <div class="notification-email-field">
+          <input id="wallet-topup-notification-email" type="email" maxlength="254" autocomplete="email" placeholder="請輸入常用 Email（必填）">
+          <small class="notification-email-hint">申請成立後會寄送 Email；儲值確認及後續申請狀態，將統一透過官方 LINE 通知。</small>
         </div>
-        <div id="topup-notification-email-field" class="notification-email-field" hidden>
-          <input id="wallet-topup-notification-email" type="email" maxlength="254" autocomplete="email" placeholder="請輸入常用 Email">
-          <small class="notification-email-hint">選擇 Email 即代表同意 SOBBLEKING 透過此信箱寄送本筆儲值申請的成立、入帳及狀態更新通知。</small>
+        <div style="margin-top:12px;padding:11px 12px;border-radius:11px;background:#eaf5fc;color:#456783;font-size:12px;line-height:1.7">
+          💙 請先加入 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener" style="font-weight:850;text-decoration:underline;color:#315f85">SOBBLEKING 官方 LINE</a>，後續儲值入帳及申請狀態才不會漏接通知。
         </div>
       </div>
       <p class="wallet-topup-notice">送出後系統會建立專屬申請編號。申請成立不代表已付款或已入帳，請依下一步的付款資訊完成付款。</p>
@@ -2133,9 +2131,8 @@ async function submitWalletTopup(){
   const amount=Number(document.getElementById("wallet-topup-amount").value);
   const method=document.querySelector('input[name="topup-payment-method"]:checked')?.value||"";
   const bank=method==="無卡存款"?document.getElementById("wallet-topup-bank").value:"";
-  const notificationChannel=document.querySelector('input[name="topup-notification-channel"]:checked')?.value||"line";
   const notificationEmail=document.getElementById("wallet-topup-notification-email")?.value.trim().toLowerCase()||"";
-  if(notificationChannel==="email"&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(notificationEmail)){errorBox.textContent="請輸入有效的 Email，才能接收儲值申請進度通知。";document.getElementById("wallet-topup-notification-email")?.focus();return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(notificationEmail)){errorBox.textContent="請輸入有效的 Email，才能接收儲值申請成立通知。";document.getElementById("wallet-topup-notification-email")?.focus();return;}
   if(!Number.isSafeInteger(amount)||amount<500||amount%500!==0){errorBox.textContent="請輸入至少 NT$500，且為 NT$500 的整數倍。";return;}
   if(!method){errorBox.textContent="請先選擇付款方式。";return;}
   if(!window.liff||!liff.isLoggedIn()){errorBox.textContent="LINE 登入已失效，請重新登入後再試。";return;}
@@ -2144,7 +2141,7 @@ async function submitWalletTopup(){
   if(!walletTopupRequestId)walletTopupRequestId=crypto.randomUUID();
   button.disabled=true;button.textContent="正在建立申請⋯";errorBox.textContent="正在驗證會員資料，請稍候，不要重複點擊。";
   try{
-    const response=await fetch(CREATE_TOPUP_REQUEST_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({access_token:accessToken,amount,payment_method:method,payment_bank:bank,notification_channel:notificationChannel,customer_email:notificationChannel==="email"?notificationEmail:"",client_request_id:walletTopupRequestId})});
+    const response=await fetch(CREATE_TOPUP_REQUEST_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({access_token:accessToken,amount,payment_method:method,payment_bank:bank,notification_channel:"line",customer_email:notificationEmail,client_request_id:walletTopupRequestId})});
     const data=await response.json();
     if(!response.ok||!data.success)throw new Error(data.error||"儲值申請建立失敗，請稍後再試。");
     let info="";
@@ -2241,14 +2238,7 @@ async function refreshSiteOrderStatus(){
  }
 }
 
-document.querySelectorAll('input[name="order-notification-channel"]').forEach(input=>input.addEventListener("change",()=>{
-  const emailField=document.getElementById("order-notification-email-field");
-  emailField.hidden=document.querySelector('input[name="order-notification-channel"]:checked')?.value!=="email";
-}));
-document.querySelectorAll('input[name="topup-notification-channel"]').forEach(input=>input.addEventListener("change",()=>{
-  const emailField=document.getElementById("topup-notification-email-field");
-  emailField.hidden=document.querySelector('input[name="topup-notification-channel"]:checked')?.value!=="email";
-}));
+
 
 async function submitOrder(){
   if(window.SOBBLEKING_ACCEPTING_ORDERS===false){
@@ -2271,10 +2261,9 @@ async function submitOrder(){
     resultBox.textContent = "無法取得 LINE 登入憑證，請重新登入後再試。";
     return;
   }
-  const notificationChannel=document.querySelector('input[name="order-notification-channel"]:checked')?.value||"line";
   const notificationEmail=document.getElementById("checkout-notification-email")?.value.trim().toLowerCase()||"";
-  if(notificationChannel==="email"&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(notificationEmail)){
-    resultBox.textContent="請輸入有效的 Email，才能接收訂單進度通知。";
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(notificationEmail)){
+    resultBox.textContent="請輸入有效的 Email，才能接收訂單成立通知。";
     document.getElementById("checkout-notification-email")?.focus();
     return;
   }
@@ -2324,8 +2313,8 @@ async function submitOrder(){
         wallet_amount:walletAmount,
         login_method:loginMethod,
         login_surcharge_amount:loginSurcharge,
-        notification_channel:notificationChannel,
-        customer_email:notificationChannel==="email"?notificationEmail:"",
+        notification_channel:"line",
+        customer_email:notificationEmail,
         client_request_id:checkoutRequestId
       })
     });
