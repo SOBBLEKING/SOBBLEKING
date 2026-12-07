@@ -864,6 +864,32 @@ body.faq-page-mode header nav a{padding:9px 16px}
 .wallet-topup-final-actions a{background:linear-gradient(135deg,#477FAF,#78B5E2)!important;color:#fff!important}
 @media(max-width:390px){.wallet-topup-stepper li{font-size:9px}.wallet-topup-stepper li span{width:24px;height:24px}.wallet-topup-step-actions{gap:7px}.wallet-topup-step-actions button{padding:10px 8px;font-size:12px}}
 
+
+/* SOBBLEKING AI 小幫手｜零成本 FAQ 聊天介面 */
+.sk-ai-launcher{position:fixed;right:20px;bottom:20px;z-index:10020;display:flex;align-items:center;gap:9px;padding:12px 17px;border-radius:999px;background:linear-gradient(135deg,#477FAF,#78B5E2);color:#fff;box-shadow:0 8px 25px rgba(49,95,133,.25);font-weight:800;font-size:13px;letter-spacing:.2px}
+.sk-ai-launcher .sk-ai-bubble{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);font-size:17px}
+.sk-ai-panel{position:fixed;right:20px;bottom:82px;z-index:10021;width:min(370px,calc(100vw - 28px));height:min(570px,calc(100dvh - 112px));display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.95);border-radius:22px;background:#F8FBFE;box-shadow:0 18px 55px rgba(39,79,112,.24);font-size:13px}
+.sk-ai-panel[hidden],.sk-ai-launcher[hidden]{display:none}
+.sk-ai-head{display:flex;align-items:center;gap:11px;padding:15px 16px;background:linear-gradient(130deg,#477FAF,#83B9DF);color:#fff}
+.sk-ai-avatar{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.7);border-radius:50%;background:rgba(255,255,255,.2);font-size:22px}
+.sk-ai-head-copy{min-width:0;flex:1}.sk-ai-head-copy strong{display:block;font-size:14px;letter-spacing:.3px}.sk-ai-head-copy small{display:block;margin-top:2px;color:rgba(255,255,255,.86);font-size:10px}
+.sk-ai-close{width:31px;height:31px;border-radius:50%;background:rgba(255,255,255,.17);color:white;font-size:20px}
+.sk-ai-messages{flex:1;overflow:auto;padding:15px 12px 10px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.sk-ai-message{max-width:88%;padding:10px 12px;border-radius:15px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.sk-ai-message.bot{align-self:flex-start;background:#fff;border:1px solid #e1edf5;color:#49677f;border-bottom-left-radius:5px}
+.sk-ai-message.user{align-self:flex-end;background:#dceefa;color:#315f85;border-bottom-right-radius:5px}
+.sk-ai-message a{color:#397eae;text-decoration:underline;font-weight:800}
+.sk-ai-suggestions{display:flex;flex-wrap:wrap;gap:7px;padding:0 12px 11px}
+.sk-ai-suggestion{padding:7px 10px;border:1px solid #cfe2f0;border-radius:18px;background:#fff;color:#527a98;font-size:11px}
+.sk-ai-footer{padding:10px 11px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #e4eef5;background:#fff}
+.sk-ai-input-row{display:flex;gap:7px}
+.sk-ai-input{min-width:0;flex:1;height:42px;padding:0 13px;border:1px solid #d7e7f2;border-radius:22px;outline:none;background:#f8fbfe;color:#405d76;font:inherit}
+.sk-ai-input:focus{border-color:#78aecd;box-shadow:0 0 0 3px rgba(120,181,226,.13)}
+.sk-ai-send{width:43px;height:42px;border-radius:50%;background:linear-gradient(135deg,#477FAF,#78B5E2);color:white;font-size:17px}
+.sk-ai-note{margin-top:7px;color:#91a2b1;text-align:center;font-size:9px;line-height:1.5}
+.sk-ai-human{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:8px 11px;border-radius:18px;background:#e6f2fa;color:#315f85;font-weight:800;text-decoration:none}
+@media(max-width:600px){.sk-ai-launcher{right:14px;bottom:14px;padding:10px 14px}.sk-ai-panel{right:10px;bottom:72px;width:calc(100vw - 20px);height:min(610px,calc(100dvh - 90px));border-radius:19px}.sk-ai-messages{padding:12px 10px 8px}}
+
 </style>
 <style id="sobbleking-policy-style">
 .policy-modal[hidden]{display:none}.policy-modal{position:fixed;inset:0;z-index:30000;display:grid;place-items:center;padding:18px}.policy-modal-backdrop{position:absolute;inset:0;background:rgba(24,49,70,.62);backdrop-filter:blur(5px)}.policy-modal-card{position:relative;z-index:1;width:min(920px,100%);max-height:88vh;overflow:auto;background:#f7fbfe;border:1px solid #d7e7f2;border-radius:22px;box-shadow:0 24px 80px #173b5a55}.policy-modal-card .policy-section{max-width:1000px;margin:auto;padding:30px 5% 38px}.policy-modal-close{position:sticky;top:10px;float:right;margin:10px 12px 0 0;z-index:2;border:1px solid #d7e7f2;background:#fff;border-radius:50%;width:36px;height:36px;font-size:24px;color:#315f85;cursor:pointer}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-list{max-width:900px;margin:auto}.policy-list details{background:rgba(255,255,255,.9);border:1px solid #d7e7f2;border-radius:16px;padding:18px 20px;margin:12px 0}.policy-list summary{font-size:15px;color:#315F85}.policy-copy{padding-top:12px;color:#5c748b;font-size:13px;line-height:1.95}.policy-copy p{margin:8px 0}.policy-copy ul{padding-left:21px;margin:7px 0}.policy-contact{padding:15px 17px;border-radius:14px;background:#f0f8fd;border:1px solid #d7e7f2;margin-top:14px}.policy-footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 18px;margin:12px 0}.policy-footer-links a{color:#477FAF;text-decoration:underline;text-underline-offset:3px;font-size:12px}
@@ -2981,5 +3007,143 @@ document.querySelectorAll(".payment-modal,.checkout-flow-modal,.member-guide-mod
   updateFaq();
 })();
 </script>
+
+<!-- SOBBLEKING AI 小幫手｜零成本 FAQ 智慧客服 -->
+<button type="button" class="sk-ai-launcher" id="sk-ai-launcher" aria-label="開啟 SOBBLEKING AI 小幫手" aria-expanded="false">
+  <span class="sk-ai-bubble" aria-hidden="true">💧</span><span>SOBBLEKING AI 小幫手</span>
+</button>
+<section class="sk-ai-panel" id="sk-ai-panel" role="dialog" aria-label="SOBBLEKING AI 小幫手" aria-modal="false" hidden>
+  <div class="sk-ai-head">
+    <div class="sk-ai-avatar" aria-hidden="true">💧</div>
+    <div class="sk-ai-head-copy"><strong>SOBBLEKING AI 小幫手</strong><small>智慧 FAQ｜需要時可轉接真人客服</small></div>
+    <button type="button" class="sk-ai-close" id="sk-ai-close" aria-label="關閉客服">×</button>
+  </div>
+  <div class="sk-ai-messages" id="sk-ai-messages" aria-live="polite">
+    <div class="sk-ai-message bot">嗨！歡迎來到 SOBBLEKING 淚眼蜥王國 💙\n我是小幫手，可以協助查找下單、付款、會員、儲值及訂單問題。\n\n你可以直接輸入問題，或點選下方常見問題。若需要人工協助，也可以隨時轉接官方 LINE！</div>
+  </div>
+  <div class="sk-ai-suggestions" id="sk-ai-suggestions">
+    <button type="button" class="sk-ai-suggestion">如何下單？</button>
+    <button type="button" class="sk-ai-suggestion">查詢訂單</button>
+    <button type="button" class="sk-ai-suggestion">付款方式</button>
+    <button type="button" class="sk-ai-suggestion">會員儲值</button>
+    <button type="button" class="sk-ai-suggestion">退款與取消</button>
+    <button type="button" class="sk-ai-suggestion">真人客服</button>
+  </div>
+  <div class="sk-ai-footer">
+    <form class="sk-ai-input-row" id="sk-ai-form">
+      <input class="sk-ai-input" id="sk-ai-input" type="text" maxlength="300" placeholder="請輸入你想詢問的問題…" autocomplete="off" aria-label="輸入問題">
+      <button class="sk-ai-send" type="submit" aria-label="送出問題">➤</button>
+    </form>
+    <p class="sk-ai-note">智慧 FAQ 自動配對，非真人即時對話；不會要求你提供密碼或驗證碼。</p>
+  </div>
+</section>
+<script>
+/* 零成本版本：只在瀏覽器比對官網既有 FAQ，不呼叫外部 AI API、不傳送對話資料。 */
+(function(){
+  const launcher=document.getElementById('sk-ai-launcher');
+  const panel=document.getElementById('sk-ai-panel');
+  const close=document.getElementById('sk-ai-close');
+  const messages=document.getElementById('sk-ai-messages');
+  const form=document.getElementById('sk-ai-form');
+  const input=document.getElementById('sk-ai-input');
+  const suggestions=document.getElementById('sk-ai-suggestions');
+  if(!launcher||!panel||!messages||!form||!input)return;
+  const lineUrl='https://lin.ee/6OE6Tqo';
+  const open=()=>{panel.hidden=false;launcher.hidden=true;launcher.setAttribute('aria-expanded','true');input.focus();};
+  const shut=()=>{panel.hidden=true;launcher.hidden=false;launcher.setAttribute('aria-expanded','false');launcher.focus();};
+  launcher.addEventListener('click',open);close.addEventListener('click',shut);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)shut();});
+  const normalize=s=>(s||'').toLocaleLowerCase().replace(/[\s，。！？、,.!?：:；;「」『』（）()]/g,'');
+  const faq=[...document.querySelectorAll('.faq-item')].map(el=>({
+    q:el.querySelector('summary')?.textContent.trim()||'',
+    a:el.querySelector('.faq-answer')?.textContent.trim()||'',
+    group:el.closest('.faq-group')?.dataset.faqGroup||''
+  })).filter(x=>x.q&&x.a);
+  document.querySelectorAll('#faq > .faq details').forEach(el=>{
+    const q=el.querySelector('summary')?.textContent.trim()||'';
+    const a=el.querySelector('p')?.textContent.trim()||'';
+    if(q&&a&&!faq.some(x=>x.q===q))faq.push({q,a,group:'常見問題'});
+  });
+  const keywordSets=[
+    ['下單','購買','怎麼買','如何買','購物車','建立訂單','訂購'],
+    ['付款','付錢','轉帳','匯款','無卡','linepay','信用卡','收款'],
+    ['訂單','進度','狀態','查單','訂單編號','訂單紀錄'],
+    ['儲值','錢包','加值','餘額','入帳','儲值申請'],
+    ['退款','退費','取消','撤單','改單'],
+    ['會員','登入','line登入','會員編號','會員卡'],
+    ['遊戲資料','帳號','密碼','驗證碼','google驗證','登入方式'],
+    ['多久','時間','交付','處理時間','等待','急'],
+    ['價格','價錢','多少錢','商品','價目','費用'],
+    ['客服','真人','人工','聯絡','找人','專人']
+  ];
+  const synonyms=[
+    ['下單','購買','如何購買','購物車','建立訂單'],
+    ['付款','轉帳','匯款','無卡存款','LINE Pay','收款'],
+    ['訂單','進度','查詢','訂單編號','處理狀態'],
+    ['儲值','錢包','入帳','餘額','儲值申請'],
+    ['退款','取消','退費','修改訂單'],
+    ['會員','LINE 登入','會員中心','會員編號'],
+    ['遊戲帳號','遊戲資料','密碼','驗證','Google'],
+    ['交付時間','處理時間','等待','訂單量'],
+    ['商品價格','商品','價目表','價格'],
+    ['真人客服','官方 LINE','人工客服','聯絡客服']
+  ];
+  const humanReply='這個問題需要客服進一步確認，我不會自行判定或更改訂單。你可以點下方按鈕聯絡真人客服，並提供訂單編號（如有），方便我們協助你。';
+  function addMessage(text,who='bot',htmlMode=false){
+    const el=document.createElement('div');el.className='sk-ai-message '+who;
+    if(htmlMode)el.innerHTML=text;else el.textContent=text;
+    messages.appendChild(el);messages.scrollTop=messages.scrollHeight;
+  }
+  function humanButton(){
+    const el=document.createElement('div');el.className='sk-ai-message bot';
+    el.innerHTML='<div>'+humanReply+'</div><a class="sk-ai-human" href="'+lineUrl+'" target="_blank" rel="noopener noreferrer">☏ 前往官方 LINE 真人客服</a>';
+    messages.appendChild(el);messages.scrollTop=messages.scrollHeight;
+  }
+  function answer(raw){
+    const q=normalize(raw);
+    if(!q)return;
+    addMessage(raw,'user');
+    if(/真人|人工|客服人員|找客服|聯絡客服|找人/.test(q)){humanButton();return;}
+    if(/密碼|驗證碼|otp|安全碼/.test(q)){
+      addMessage('為了保護你的帳號安全，請不要在這裡輸入遊戲密碼、Google 驗證碼或任何一次性驗證碼。若需要登入驗證協助，請透過官方 LINE 與真人客服聯繫。');
+      humanButton();return;
+    }
+    if(/價格|價錢|多少錢|價目|費用/.test(q)){
+      addMessage('商品價格以官網「商品專區」目前顯示為準，活動或商品調整時也會以網站最新價格為準。你可以回到商品專區查看即時價格。');
+      return;
+    }
+    if(/營業|服務時間|幾點|幾點上班/.test(q)){
+      addMessage('目前客服服務時間為 9:00–23:30，實際服務安排仍以官網公告為準。若非服務時間，也可以先透過官方 LINE 留言。');
+      humanButton();return;
+    }
+    let ranked=faq.map(item=>{
+      const hay=normalize(item.q+' '+item.a+' '+item.group);
+      let score=0;
+      if(normalize(item.q).includes(q))score+=12;
+      if(q.includes(normalize(item.q).slice(0,5)))score+=5;
+      for(const word of keywordSets.flat())if(word.length>1&&q.includes(normalize(word))&&hay.includes(normalize(word)))score+=2;
+      for(let i=0;i<synonyms.length;i++){
+        const hits=synonyms[i].filter(w=>q.includes(normalize(w)));
+        if(hits.length){const groupMatch=hay.includes(normalize(synonyms[i][0]))||synonyms[i].some(w=>hay.includes(normalize(w)));if(groupMatch)score+=4+hits.length;}
+      }
+      return {...item,score};
+    }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+    if(ranked.length&&ranked[0].score>=3){
+      const best=ranked[0];
+      addMessage(best.a+'\n\n相關問題：'+best.q);
+      if(ranked.length>1&&ranked[1].score>=best.score-1){
+        const related=ranked.slice(1,3).map(x=>x.q);
+        addMessage('如果你想問的是其他情況，也可以再補充細節，或直接聯絡真人客服。');
+      }
+      return;
+    }
+    addMessage('我目前在官網常見問題中找不到完全符合的答案，為避免提供錯誤資訊，我不會自行猜測。你可以換個方式描述，或直接轉接真人客服協助。');
+    humanButton();
+  }
+  form.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;input.value='';answer(value);});
+  suggestions?.addEventListener('click',e=>{const btn=e.target.closest('button');if(!btn)return;const value=btn.textContent.trim();if(value==='真人客服'){addMessage(value,'user');humanButton();return;}answer(value);});
+})();
+</script>
+
 </body>
 </html>
