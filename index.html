@@ -21,7 +21,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;border:0
 .bubble:nth-child(1){top:12%}.bubble:nth-child(2){top:58%}.bubble:nth-child(3){top:28%}.bubble:nth-child(4){top:76%}.bubble:nth-child(5){top:43%}.bubble:nth-child(6){top:18%}.bubble:nth-child(7){top:67%}.bubble:nth-child(8){top:34%}.bubble:nth-child(9){top:82%}.bubble:nth-child(10){top:48%}.bubble:nth-child(11){top:8%}.bubble:nth-child(12){top:62%}.bubble:nth-child(13){top:25%}.bubble:nth-child(14){top:72%}
 @media(prefers-reduced-motion:reduce){.bubble{animation:none;opacity:.55}}
 header{width:100%;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:18px;border-bottom:1px solid var(--line);background:rgba(248,251,254,.86);backdrop-filter:blur(16px);position:sticky;top:0;z-index:10}
-.logo{color:#315F85;font-weight:900;letter-spacing:2px;font-size:20px;white-space:nowrap;text-shadow:0 1px 0 #fff}
+.logo{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;color:#315F85;font-weight:900;letter-spacing:2px;font-size:20px;white-space:nowrap;text-shadow:0 1px 0 #fff}.logo-mark{display:block;width:36px;height:36px;flex:0 0 36px;object-fit:contain}
 nav{display:flex;gap:10px;align-items:center;justify-content:flex-end;white-space:nowrap}
 nav a{color:#58738D;font-size:13px;padding:8px 13px;border-radius:30px;transition:.2s}
 nav a:hover{background:#E5F3FC;color:#315F85}.nav-cart{background:linear-gradient(135deg,#477FAF,#78B5E2);color:white}.nav-cart:hover{background:#315F85;color:white}
@@ -319,7 +319,7 @@ footer{position:relative;z-index:1;text-align:center;padding:35px 15px;backgroun
 footer strong{color:#315F85;letter-spacing:2px}footer a{margin:0 7px}
 @media(max-width:850px){.products{grid-template-columns:repeat(2,1fr)}header{padding:14px 3%;gap:8px}nav{gap:4px}nav a{padding:8px 9px;font-size:12px}}
 @media(max-width:600px){
- header{padding:12px 10px;gap:5px}.logo{font-size:14px;letter-spacing:1px}
+ header{padding:12px 10px;gap:5px}.logo{font-size:13px;letter-spacing:1px;gap:6px}.logo-mark{width:29px;height:29px;flex-basis:29px}
  nav{flex:1;justify-content:flex-end;gap:2px;overflow-x:auto;scrollbar-width:none}
  nav::-webkit-scrollbar{display:none}nav a{font-size:10px;padding:7px 7px}.nav-cart{padding:7px 9px}
  .hero{min-height:calc(100vh - 52px);min-height:calc(100svh - 52px);padding:75px 15px 90px}
@@ -1112,7 +1112,7 @@ button {
 </div>
 
 <header>
-  <a class="logo" href="#">SOBBLEKING</a>
+  <a class="logo" href="#"><img class="logo-mark" src="/sobbleking-waterdrop.svg" alt="" aria-hidden="true">SOBBLEKING</a>
   <nav>
     <a href="/member">會員中心</a>
     <a href="/faq">常見問題</a>
