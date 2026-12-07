@@ -907,13 +907,16 @@ async function copyAdminValue(button,value){
   setTimeout(()=>{button.innerHTML=originalHTML;button.disabled=false;},1400);
  }catch(error){alert("複製失敗，請確認瀏覽器允許剪貼簿存取。");}
 }
+
 async function deleteOrderPermanently(orderId,orderNumber){
  const code=String(orderNumber||"此筆訂單");
  if(!confirm("確定要永久刪除 "+code+"？\n\n此操作無法復原。已付款、使用會員錢包、使用優惠券或有錢包交易紀錄的訂單不可刪除，請改用封存。"))return;
  const reason=prompt("請輸入永久刪除原因（必填）：");if(!reason||!reason.trim())return;
  if(!confirm("最後確認：永久刪除 "+code+"？\n這不是封存，訂單及其明細資料將被永久移除。"))return;
  try{await adminRequest("delete_order","",{order_id:orderId,reason:reason.trim()});alert("已永久刪除 "+code+"。");$("orderDetailModal").hidden=true;await loadModule("orders",currentSearch);await loadOverview();}
- catch(error){const msg=error.message==="order_has_financial_or_related_records_cannot_delete_archive_instead"?"此訂單已有付款、錢包、優惠券或其他帳務關聯紀錄，為保留帳務資async function openOrderDetail(orderId){
+ catch(error){const msg=error.message==="order_has_financial_or_related_records_cannot_delete_archive_instead"?"此訂單已有付款、錢包、優惠券或其他帳務關聯紀錄，為保留帳務資料不能永久刪除，請改用封存。":error.message;alert("刪除失敗："+msg);}
+}
+async function openOrderDetail(orderId){
  $("orderDetailTitle").textContent="訂單詳細資料";
  const modal=$("orderDetailModal"),content=$("orderDetailContent");
  modal.hidden=false;content.innerHTML="<p>正在安全讀取訂單詳細資料…</p>";
@@ -1142,8 +1145,7 @@ async function openTopupDetail(requestId){
   });
  }catch(error){content.innerHTML="<div class=\"order-detail-field\">讀取儲值申請失敗："+esc(error.message)+"</div>";}
 }
-l-field\">讀取儲值申請失敗："+esc(error.message)+"</div>";}
-}
+
 function resetCampaignForm(){
  $("campaignId").value="";$("campaignName").value="";$("campaignMin").value="500";$("campaignBonus").value="0";
  $("campaignStarts").value="";$("campaignEnds").value="";$("campaignActive").checked=true;$("campaignFormMessage").textContent="";
