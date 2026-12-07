@@ -169,7 +169,7 @@ Deno.serve(async (req) => {
     let providerMessageId: string | null = null;
 
     if (channel === "email") {
-      recipient = String(record.customer_email || "").trim().toLowerCase();
+      recipient = String(isAutomatic ? (record.customer_email || "") : (body.recipient || record.customer_email || "")).trim().toLowerCase();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
         errorMessage = "customer_email_missing_or_invalid";
       } else {
