@@ -62,6 +62,7 @@ function buildNotification(recordType: string, record: any, items: any[], eventT
       eventType === "completed"
         ? "如果這次購買體驗還不錯，歡迎到 Threads 留下心得 💙\nhttps://www.threads.com/@sobble.king"
         : "若有任何問題，歡迎透過官方客服聯繫我們。",
+      ...(eventType === "order_created" ? ["後續付款確認及訂單狀態更新將透過 SOBBLEKING 官方 LINE 通知。請先加入官方帳號，避免漏接通知：", "https://lin.ee/6OE6Tqo"] : []),
       "",
       "SOBBLEKING 淚眼蜥王國 💦",
     ];
@@ -98,6 +99,7 @@ function buildNotification(recordType: string, record: any, items: any[], eventT
     eventType === "topup_confirmed"
       ? "您可以登入官網會員中心查看錢包餘額。"
       : "如有任何問題，歡迎透過官方客服聯繫我們。",
+    ...(eventType === "topup_created" ? ["後續儲值入帳及申請狀態將透過 SOBBLEKING 官方 LINE 通知。請先加入官方帳號，避免漏接通知：", "https://lin.ee/6OE6Tqo"] : []),
     "",
     "SOBBLEKING 淚眼蜥王國 💦",
   ];
@@ -133,9 +135,9 @@ Deno.serve(async (req) => {
     if (recordError) throw recordError;
     if (!record) return reply({ success: false, error: "notification_record_not_found" }, 404);
 
-    const channel = body.channel === "line" || body.channel === "email"
-      ? body.channel
-      : (record.notification_channel === "email" ? "email" : "line");
+    const creationEmailEvent = (recordType === "order" && eventType === "order_created") ||
+      (recordType === "topup" && eventType === "topup_created");
+    const channel = creationEmailEvent ? "email" : "line";
     const [{ data: customer, error: customerError }, { data: items, error: itemsError }] = await Promise.all([
       record.customer_id
         ? db.from("customers").select("line_user_id").eq("id", record.customer_id).maybeSingle()
