@@ -449,6 +449,36 @@ async function adminRequest(action,query="",extra={}) {
  lastAdminResponse=json;
  return json.data;
 }
+async function loadNotificationHistory(recordType,recordId,containerId){
+ const box=$(containerId);if(!box)return;
+ box.innerHTML="<p style='color:#8299ad;font-size:12px'>正在讀取通知紀錄…</p>";
+ try{
+  const rows=await adminRequest("notification_history","",{record_type:recordType,record_id:recordId});
+  if(!rows?.length){box.innerHTML="<p style='color:#8299ad;font-size:12px'>目前尚無通知紀錄。</p>";return;}
+  box.innerHTML=rows.map((row,index)=>{
+   const status=row.delivery_status==="sent"?"已送出":row.delivery_status==="failed"?"失敗":"略過";
+   const color=row.delivery_status==="sent"?"#28764d":"#a34d4d";
+   return "<div style='padding:10px 0;border-bottom:1px solid #edf2f7;font-size:12px;line-height:1.6'>"+
+    "<strong>"+esc(row.channel==="email"?"Email":"LINE")+"｜"+esc(status)+"</strong>"+
+    "<div style='color:#8299ad'>"+esc(fmt(row.created_at))+"｜"+(row.is_automatic?"自動通知":"手動通知")+"</div>"+
+    "<div style='overflow-wrap:anywhere'>收件人："+esc(row.recipient||"—")+"</div>"+
+    (row.error_message?"<div style='color:#a34d4d'>原因："+esc(row.error_message)+"</div>":"")+
+    (row.delivery_status==="failed"?"<button type='button' class='copy-value-button' data-retry-index='"+index+"' style='margin-top:6px'>重新發送</button>":"")+
+    "</div>";
+  }).join("");
+  box.querySelectorAll("[data-retry-index]").forEach(btn=>btn.addEventListener("click",async()=>{
+   const row=rows[Number(btn.dataset.retryIndex)];if(!row)return;
+   if(!confirm("要重新發送這筆失敗的通知嗎？\n\n通知方式："+(row.channel==="email"?"Email":"LINE")+"\n收件人："+row.recipient))return;
+   btn.disabled=true;btn.textContent="重發中…";
+   try{
+    await adminRequest("send_customer_notification","",{record_type:recordType,record_id:recordId,channel:row.channel,event_type:row.event_type,message:row.body,subject:row.subject||""});
+    alert("通知已重新提交。請查看最新通知紀錄。");
+   }catch(error){alert("重新發送失敗："+error.message);}
+   await loadNotificationHistory(recordType,recordId,containerId);
+  }));
+ }catch(error){box.innerHTML="<p style='color:#a34d4d;font-size:12px'>通知紀錄讀取失敗："+esc(error.message)+"</p>";}
+}
+
 let currentRevenueRows=[];
  let activeLineMessageTarget=null;
 function closeLineMessageModal(){
@@ -547,16 +577,23 @@ $("lineMessageSendBtn").addEventListener("click",async()=>{
 function buildOrderNotificationMessage(template,order,items){
  const orderNumber=String(order.order_number||"—");
  const products=(items||[]).map(item=>String(item.product_name||"商品")+" × "+Number(item.quantity||1)).join("　")||"—";
- const status=template==="processing"?"處理中":template==="completed"?"已完成":"待確認";
- const info=["【訂單資訊】","訂單編號｜"+orderNumber,"訂購商品｜"+products,"訂單狀態｜"+status];
- if(template==="processing"){
-  return ["✨SOBBLEKING💦｜付款確認成功","","我們已確認收到您的款項","現在開始安排商品交付","",...info,"","商品交付完成後","我們會再傳送通知給您💦","","若您在非營業時間收到通知","可以先留下訊息給我們📩","我們會在營業時間依序處理","謝謝您的支持與耐心等候💦","","SOBBLEKING 淚眼蜥王國"].join("\n");
- }
- if(template==="completed"){
-  return ["✨SOBBLEKING💦｜訂單已完成","","您好～您的商品已成功交付！","","可以登入遊戲確認是否正確唷～","如果有任何問題","歡迎隨時留言聯繫客服！","祝您遊戲愉快 💙","",...info,"","如果這次購買體驗還不錯，","歡迎到我們的 Threads 誠文底下","留下您的心得或評價，給我們一點支持！","🔗 https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==","","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
- }
- const reminder=["若您在非營業時間收到通知","可以先留下訊息給我們📩","我們會在營業時間依序處理","謝謝您的支持與耐心等候💦","","SOBBLEKING 淚眼蜥王國"];
- return ["✨SOBBLEKING💦｜訂單成立通知（手動）","","我們已收到您的訂單","目前正在安排處理🔥","",...info,"","請稍候 完成確認後將另行通知您","感謝您耐心等候 如有疑問請留言","",...reminder].join("\n");
+ const statusMap={pending:"待確認",processing:"處理中",completed:"已完成",cancelled:"已取消",refunded:"已退款"};
+ const titleMap={pending:"訂單成立通知",processing:"付款確認成功",completed:"訂單已完成",cancelled:"訂單已取消",refunded:"訂單退款完成"};
+ const introMap={
+  pending:"我們已收到您的訂單，目前正在安排處理。",
+  processing:"我們已確認收到您的款項，現在開始安排商品交付。",
+  completed:"您好～您的商品已成功交付！可以登入遊戲確認是否正確唷～祝您遊戲愉快 💙",
+  cancelled:"您的訂單已取消。如有疑問，歡迎聯繫官方客服。",
+  refunded:"您的訂單已完成退款處理。如有疑問，歡迎聯繫官方客服。"
+ };
+ return ["✨SOBBLEKING💦｜"+(titleMap[template]||"訂單進度通知"),"","您好！"+(introMap[template]||"您的訂單狀態已更新。"),"","【訂單資訊】","訂單編號｜"+orderNumber,"訂購商品｜"+products,"訂單狀態｜"+(statusMap[template]||"—"),"",template==="completed"?"如果這次購買體驗還不錯，歡迎到 Threads 留下心得 💙\nhttps://www.threads.com/@sobble.king":"若有任何問題，歡迎透過官方客服聯繫我們。","","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
+}
+function buildTopupNotificationMessage(template,topup){
+ const code=formatTopupRequestCode(topup.display_request_id||topup.id);
+ const statusMap={topup_created:"待確認",topup_confirmed:"已入帳",topup_rejected:"未通過",topup_cancelled:"已取消"};
+ const titleMap={topup_created:"儲值申請已收到",topup_confirmed:"儲值已完成入帳",topup_rejected:"儲值申請未通過",topup_cancelled:"儲值申請已取消"};
+ const introMap={topup_created:"您的儲值申請已成功送出，目前等待款項確認。",topup_confirmed:"款項已確認，儲值金額已存入您的會員錢包。",topup_rejected:"很抱歉，本次儲值申請未能完成。",topup_cancelled:"您的儲值申請已取消。"};
+ return ["✨SOBBLEKING💦｜"+(titleMap[template]||"儲值申請進度通知"),"","您好！"+(introMap[template]||"您的儲值申請狀態已更新。"),"","【儲值資訊】","申請編號｜"+code,"申請金額｜NT$ "+Number(topup.amount||0).toLocaleString("zh-TW"),"申請狀態｜"+(statusMap[template]||topup.status||"—"),topup.received_amount!=null?"實際收款｜NT$ "+Number(topup.received_amount).toLocaleString("zh-TW"):"",topup.admin_note?"處理說明｜"+topup.admin_note:"","","SOBBLEKING 淚眼蜥王國 💦"].filter(Boolean).join("\n");
 }
 async function loadLoginSurchargeSettings(){
  const status=$("loginSurchargeStatus"),enabled=$("loginSurchargeEnabled"),amount=$("loginSurchargeAmount"),notice=$("loginSurchargeNotice"),msg=$("loginSurchargeMessage");
@@ -964,10 +1001,11 @@ async function openOrderDetail(orderId){
   html+="</div></div>";
   html+="<div class=\"order-detail-section\"><h3>訂購商品</h3><div class=\"order-detail-field\">"+items+"</div></div>";
   html+="<div class=\"order-detail-section\"><h3>訂單通知</h3><div class=\"order-detail-field\">"+
-   "<label style=\"display:block;font-size:12px;font-weight:700;margin:0 0 8px\">通知類型<select id=\"orderNotificationType\" style=\"display:block;width:100%;height:44px;margin-top:7px;padding:0 12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;background:#fff\"><option value=\"pending\">訂單成立通知（手動）</option><option value=\"processing\">付款確認成功</option><option value=\"completed\">訂單已完成</option></select></label>"+
-   "<textarea id=\"orderNotificationMessage\" rows=\"17\" style=\"display:block;width:100%;box-sizing:border-box;padding:12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;font-size:13px;line-height:1.7;resize:vertical;white-space:pre-wrap\"></textarea>"+
-   "<div style=\"display:flex;gap:8px;flex-wrap:wrap;margin-top:10px\"><button type=\"button\" class=\"copy-value-button\" id=\"copyOrderNotification\">複製訊息</button><button type=\"button\" class=\"primary\" id=\"sendOrderNotification\" "+(!o.line_user_id?"disabled":"")+" style=\"width:auto;padding:0 18px;margin:0\">手動發送訂單成立通知</button></div>"+
-   "<p id=\"orderNotificationHint\" style=\"font-size:12px;color:#71869b;margin:9px 0 0\">訊息會自動帶入這筆訂單資料；確認內容後，按下手動發送即可。</p></div></div>";
+   "<label style=\"display:block;font-size:12px;font-weight:700;margin:0 0 8px\">通知類型<select id=\"orderNotificationType\" style=\"display:block;width:100%;height:44px;margin-top:7px;padding:0 12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;background:#fff\"><option value=\"pending\">訂單成立通知</option><option value=\"processing\">付款確認成功</option><option value=\"completed\">訂單已完成</option><option value=\"cancelled\">訂單已取消</option><option value=\"refunded\">訂單退款完成</option></select></label>"+
+   "<label style=\"display:block;font-size:12px;font-weight:700;margin:0 0 8px\">通知方式<select id=\"orderNotificationChannel\" style=\"display:block;width:100%;height:44px;margin-top:7px;padding:0 12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;background:#fff\"><option value=\"line\">LINE 官方帳號</option><option value=\"email\">Email｜"+esc(o.customer_email||"尚未填寫")+"</option></select></label>"+
+   "<textarea id=\"orderNotificationMessage\" rows=\"13\" style=\"display:block;width:100%;box-sizing:border-box;padding:12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;font-size:13px;line-height:1.7;resize:vertical;white-space:pre-wrap\"></textarea>"+
+   "<div style=\"display:flex;gap:8px;flex-wrap:wrap;margin-top:10px\"><button type=\"button\" class=\"copy-value-button\" id=\"copyOrderNotification\">複製訊息</button><button type=\"button\" class=\"primary\" id=\"sendOrderNotification\" style=\"width:auto;padding:0 18px;margin:0\">手動發送訂單通知</button></div>"+
+   "<p id=\"orderNotificationHint\" style=\"font-size:12px;color:#71869b;margin:9px 0 0\">可選擇 LINE 或 Email；訊息內容可修改，發送前請先確認。</p><div style=\"margin-top:12px\"><strong>通知紀錄</strong><div id=\"orderNotificationHistory\"></div></div></div></div>";
   html+="<div class=\"order-detail-section\"><h3>Google 登入驗證</h3><p style=\"margin:0;color:#71869b\">Google 驗證詢問已移至訂單列表操作區。</p></div>";
   html+="<div class=\"order-detail-section\"><h3>遊戲登入資料</h3>";
   if(!g){html+="<div class=\"order-detail-field\">客人尚未填寫遊戲資料。</div>";}
@@ -985,37 +1023,37 @@ async function openOrderDetail(orderId){
   html+="</div>";
   content.innerHTML=html;
   const notificationType=$("orderNotificationType"),notificationMessage=$("orderNotificationMessage");
-  const notificationHint=$("orderNotificationHint"),sendNotificationBtn=$("sendOrderNotification");
+  const notificationChannel=$("orderNotificationChannel"),notificationHint=$("orderNotificationHint"),sendNotificationBtn=$("sendOrderNotification");
   if(notificationType&&notificationMessage){
    enableMessageTextareaNewlines(notificationMessage);
-   const initialType=["pending","processing","completed"].includes(o.order_status)?o.order_status:"pending";
+   const initialType=["pending","processing","completed","cancelled","refunded"].includes(o.order_status)?o.order_status:"pending";
    notificationType.value=initialType;
    const refreshOrderNotification=()=>{notificationMessage.value=buildOrderNotificationMessage(notificationType.value,o,data.items||[]);};
+   const syncNotificationButton=()=>{if(sendNotificationBtn)sendNotificationBtn.disabled=o.is_archived||(notificationChannel.value==="email"?!o.customer_email:!o.line_user_id);};
    notificationType.addEventListener("change",refreshOrderNotification);
-   refreshOrderNotification();
+   notificationChannel.addEventListener("change",syncNotificationButton);
+   refreshOrderNotification();syncNotificationButton();
    $("copyOrderNotification").addEventListener("click",()=>copyAdminValue($("copyOrderNotification"),notificationMessage.value));
    if(sendNotificationBtn)sendNotificationBtn.addEventListener("click",async()=>{
-    const messageText=notificationMessage.value.trim();
+    const messageText=notificationMessage.value.trim(),channel=notificationChannel.value,eventType=notificationType.value;
     if(!messageText){alert("訊息內容不可空白。");return;}
     if(o.is_archived){alert("封存中的訂單為唯讀狀態，請先恢復訂單再傳送通知。");return;}
-    if(!o.customer_id||!o.line_user_id){alert("此會員尚未取得 LINE User ID，無法直接傳送訊息。");return;}
-    if(!confirm("確定要透過 SOBBLEKING 官方 LINE 傳送這則訂單通知給 "+(o.member_name||"會員")+"？\n\n訂單編號："+(o.order_number||"—")+"\n\n請確認訊息內容及訂單狀態正確。"))return;
+    if(channel==="email"&&!o.customer_email){alert("這筆訂單沒有留下 Email，無法寄送。");return;}
+    if(channel==="line"&&!o.line_user_id){alert("此會員尚未取得 LINE User ID，無法傳送 LINE 通知。");return;}
+    if(!confirm("確定要透過"+(channel==="email"?"Email":"LINE 官方帳號")+"傳送這則通知給 "+(o.member_name||"會員")+"？\n\n訂單編號："+(o.order_number||"—")+"\n\n請確認訊息內容。"))return;
     sendNotificationBtn.disabled=true;sendNotificationBtn.textContent="傳送中…";
     try{
-     await adminRequest("send_member_line_message","",{member_id:o.customer_id,message:messageText});
-     notificationHint.textContent="✓ 已成功傳送訂單通知｜"+(o.order_number||"");
+     await adminRequest("send_customer_notification","",{record_type:"order",record_id:orderId,channel,event_type:eventType,message:messageText});
+     notificationHint.textContent="✓ 已提交"+(channel==="email"?"Email":"LINE")+"通知｜"+(o.order_number||"");
      notificationHint.style.color="#28764d";
-     alert("✓ 已透過 SOBBLEKING 官方 LINE 傳送訂單通知給 "+(o.member_name||"會員")+"。");
+     alert("通知已成功提交。"+(channel==="line"?"提醒：LINE 接受推播不代表一定送達，仍受好友／近期聊天資格限制。":""));
+     await loadNotificationHistory("order",orderId,"orderNotificationHistory");
     }catch(error){
-     const hints={member_line_user_id_missing:"此會員尚未取得 LINE User ID",LINE_CHANNEL_ACCESS_TOKEN_missing:"官方 LINE 尚未設定 Messaging API Channel Access Token",line_push_failed_http_429:"LINE 訊息額度或頻率限制，請稍後再試",line_push_failed_http_400:"LINE 拒絕傳送，請確認會員已加入官方帳號並允許接收訊息"};
-     notificationHint.textContent="傳送失敗："+(hints[error.message]||error.message);
-     notificationHint.style.color="#a34d4d";
-     alert("訂單通知傳送失敗："+(hints[error.message]||error.message));
-    }finally{
-     sendNotificationBtn.disabled=!o.line_user_id||o.is_archived;
-     sendNotificationBtn.textContent="手動發送訂單成立通知";
-    }
+     notificationHint.textContent="傳送失敗："+error.message;notificationHint.style.color="#a34d4d";
+     alert("通知傳送失敗："+error.message);
+    }finally{sendNotificationBtn.disabled=o.is_archived||(notificationChannel.value==="email"?!o.customer_email:!o.line_user_id);sendNotificationBtn.textContent="手動發送訂單通知";}
    });
+   loadNotificationHistory("order",orderId,"orderNotificationHistory");
   }
   const archiveBtn=$("archiveOrderBtn"),restoreBtn=$("restoreOrderBtn");
    const deleteBtn=$("deleteOrderBtn");if(deleteBtn)deleteBtn.addEventListener("click",()=>deleteOrderPermanently(orderId,o.order_number||""));
@@ -1120,8 +1158,40 @@ async function openTopupDetail(requestId){
    html+="<strong>"+(t.received_amount==null?"尚未確認實際收款":"實際收到："+money(t.received_amount))+"</strong>";
   }
   html+="</div></div>";
+  html+="<div class=\"order-detail-section\"><h3>儲值申請通知</h3><div class=\"order-detail-field\">"+
+   "<label style=\"display:block;font-size:12px;font-weight:700;margin:0 0 8px\">通知類型<select id=\"topupNotificationType\" style=\"display:block;width:100%;height:44px;margin-top:7px;padding:0 12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;background:#fff\"><option value=\"topup_created\">申請成立</option><option value=\"topup_confirmed\">儲值完成入帳</option><option value=\"topup_rejected\">申請未通過</option><option value=\"topup_cancelled\">申請已取消</option></select></label>"+
+   "<label style=\"display:block;font-size:12px;font-weight:700;margin:0 0 8px\">通知方式<select id=\"topupNotificationChannel\" style=\"display:block;width:100%;height:44px;margin-top:7px;padding:0 12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;background:#fff\"><option value=\"line\">LINE 官方帳號</option><option value=\"email\">Email｜"+esc(t.customer_email||"尚未填寫")+"</option></select></label>"+
+   "<textarea id=\"topupNotificationMessage\" rows=\"12\" style=\"display:block;width:100%;box-sizing:border-box;padding:12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;font-size:13px;line-height:1.7;resize:vertical;white-space:pre-wrap\"></textarea>"+
+   "<div style=\"display:flex;gap:8px;flex-wrap:wrap;margin-top:10px\"><button type=\"button\" class=\"copy-value-button\" id=\"copyTopupNotification\">複製訊息</button><button type=\"button\" class=\"primary\" id=\"sendTopupNotification\" style=\"width:auto;padding:0 18px;margin:0\">手動發送儲值通知</button></div>"+
+   "<p id=\"topupNotificationHint\" style=\"font-size:12px;color:#71869b;margin:9px 0 0\">可選擇 LINE 或 Email；訊息內容可修改，發送前請先確認。</p><div style=\"margin-top:12px\"><strong>通知紀錄</strong><div id=\"topupNotificationHistory\"></div></div></div></div>";
   content.innerHTML=html;
   content.querySelectorAll(".copy-value-button[data-copy-value]").forEach(btn=>btn.addEventListener("click",()=>copyAdminValue(btn,btn.dataset.copyValue)));
+  const topupType=$("topupNotificationType"),topupChannel=$("topupNotificationChannel"),topupMessage=$("topupNotificationMessage");
+  const topupHint=$("topupNotificationHint"),topupSendBtn=$("sendTopupNotification");
+  if(topupType&&topupChannel&&topupMessage){
+   topupType.value=t.status==="confirmed"?"topup_confirmed":t.status==="rejected"?"topup_rejected":"topup_created";
+   const refreshTopupMessage=()=>{topupMessage.value=buildTopupNotificationMessage(topupType.value,t);};
+   const syncTopupButton=()=>{if(topupSendBtn)topupSendBtn.disabled=topupChannel.value==="email"?!t.customer_email:!t.line_user_id;};
+   topupType.addEventListener("change",refreshTopupMessage);topupChannel.addEventListener("change",syncTopupButton);
+   enableMessageTextareaNewlines(topupMessage);refreshTopupMessage();syncTopupButton();
+   $("copyTopupNotification").addEventListener("click",()=>copyAdminValue($("copyTopupNotification"),topupMessage.value));
+   topupSendBtn?.addEventListener("click",async()=>{
+    const channel=topupChannel.value,eventType=topupType.value,messageText=topupMessage.value.trim();
+    if(!messageText){alert("訊息內容不可空白。");return;}
+    if(channel==="email"&&!t.customer_email){alert("這筆儲值申請沒有留下 Email，無法寄送。");return;}
+    if(channel==="line"&&!t.line_user_id){alert("此會員尚未取得 LINE User ID，無法傳送 LINE 通知。");return;}
+    if(!confirm("確定要透過"+(channel==="email"?"Email":"LINE 官方帳號")+"傳送這則儲值通知？\n\n申請編號："+formatTopupRequestCode(t.display_request_id||t.id)))return;
+    topupSendBtn.disabled=true;topupSendBtn.textContent="傳送中…";
+    try{
+     await adminRequest("send_customer_notification","",{record_type:"topup",record_id:requestId,channel,event_type:eventType,message:messageText});
+     topupHint.textContent="✓ 已提交"+(channel==="email"?"Email":"LINE")+"通知";topupHint.style.color="#28764d";
+     alert("通知已成功提交。"+(channel==="line"?"提醒：LINE 接受推播不代表一定送達，仍受好友／近期聊天資格限制。":""));
+     await loadNotificationHistory("topup",requestId,"topupNotificationHistory");
+    }catch(error){topupHint.textContent="傳送失敗："+error.message;topupHint.style.color="#a34d4d";alert("通知傳送失敗："+error.message);}
+    finally{topupSendBtn.disabled=topupChannel.value==="email"?!t.customer_email:!t.line_user_id;topupSendBtn.textContent="手動發送儲值通知";}
+   });
+   loadNotificationHistory("topup",requestId,"topupNotificationHistory");
+  }
   const confirmBtn=$("confirmTopupBtn");
   if(confirmBtn)confirmBtn.addEventListener("click",async()=>{
    const received=Number($("topupReceivedAmount").value);
