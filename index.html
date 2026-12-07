@@ -776,6 +776,10 @@ body.faq-page-mode header nav a{padding:9px 16px}
 .checkout-ordered-product strong{color:#315f85;white-space:nowrap}
 .checkout-payment-detail{line-height:1.9;overflow-wrap:anywhere}
 .checkout-payment-reminder,.checkout-credential-safety{margin-top:13px;padding:13px 15px;border:1px solid #d7e7f2;border-radius:13px;background:#f1f8fd;color:#58738d;font-size:12px;line-height:1.8}
+.checkout-line-proof-reminder{margin-top:16px;padding:18px;border:2px solid #5b9dca;border-radius:17px;background:linear-gradient(145deg,#eaf6ff,#f8fcff);box-shadow:0 8px 22px rgba(49,95,133,.12);color:#405f7b;font-size:13px;line-height:1.85}
+.checkout-line-proof-reminder[hidden]{display:none!important}
+.checkout-line-proof-reminder h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;color:#245f8d;font-size:17px;font-weight:900}
+.checkout-line-proof-reminder .proof-action{display:block;margin-top:12px;padding:12px 16px;border-radius:24px;background:linear-gradient(135deg,#287db5,#78b5e2);color:#fff;text-align:center;font-weight:850}
 .checkout-credential-safety strong{display:block;color:#315f85;margin-bottom:4px}
 .checkout-credential-safety p{margin:0}
 #checkout-step-5 .credentials-entry{display:block!important;margin-top:14px;padding:16px;border:1px solid #d7e7f2;border-radius:15px;background:#fff}
@@ -1430,7 +1434,7 @@ button {
       <div class="checkout-order-detail-card"><h3>訂單明細</h3><div id="payment-order-info" class="checkout-order-detail-info"></div></div>
       <div class="checkout-order-detail-card" style="margin-top:13px"><h3>購買商品</h3><div id="checkout-ordered-products" class="checkout-ordered-products"></div></div>
       <div class="checkout-order-detail-card" style="margin-top:13px"><h3>付款資訊</h3><div id="payment-method-info" class="checkout-payment-detail"></div></div>
-      <div id="checkout-payment-reminder" class="checkout-payment-reminder" hidden>完成付款後，請將付款成功截圖及訂單編號一併傳送至官方 LINE 客服，方便核對款項。非營業時間請耐心等候客服確認。</div>
+      <div id="checkout-payment-reminder" class="checkout-payment-reminder" hidden>完成付款後請先保留付款成功截圖，填寫並送出遊戲資料後，再將截圖及訂單編號傳送給官方 LINE 客服核對款項。</div>
       <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(3)">上一步</button><button type="button" class="checkout-step-primary" onclick="advanceCheckoutStep(5)">下一步：填寫遊戲資料</button></div>
     </div>
     <div id="checkout-step-5" class="checkout-step-panel" hidden>
@@ -1455,6 +1459,7 @@ button {
       </label>
       <button id="credential-submit-button" class="credentials-submit" type="button" onclick="submitOrderCredentials()">安全送出遊戲資料</button>
       <div id="credential-status" class="credentials-status" role="status"></div>
+      <div id="checkout-line-proof-reminder" class="checkout-line-proof-reminder" hidden><h4>📸 最後提醒｜請回傳付款截圖</h4><p><strong>遊戲資料已成功送出！</strong></p><p>請將「付款成功截圖」及「本筆訂單編號」一併傳送至 SOBBLEKING 官方 LINE，客服才能核對款項並安排後續處理。</p><a class="proof-action" href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener">前往 SOBBLEKING 官方 LINE 客服</a><p style="margin-top:9px;font-size:11px;color:#71869b">非營業時間請耐心等候客服確認。</p></div>
     </div>
       <div class="checkout-credential-safety"><strong>帳號資料安全提醒</strong><p>請確認登入資料正確。資料僅供本筆訂單交付使用。</p></div>
       <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(4)">上一步</button></div>
@@ -1960,6 +1965,7 @@ function showPaymentModal(data,payment){
   document.getElementById("reopen-payment-button").hidden=false;
   document.getElementById("credential-login-method").value=data.login_method||selectedCheckoutLoginMethod();document.getElementById("credential-login-method").disabled=true;
   document.getElementById("credential-status").textContent=data.credentials_submitted?"✓ 遊戲資料已送出。":"";
+  document.getElementById("checkout-line-proof-reminder").hidden=data.credentials_submitted!==true;
   document.getElementById("credential-submit-button").disabled=data.credentials_submitted===true;document.getElementById("credential-submit-button").textContent=data.credentials_submitted?"已成功送出":"安全送出遊戲資料";
   setCheckoutStep(4);document.getElementById("checkout").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -2005,7 +2011,8 @@ async function submitOrderCredentials(){
     if(!response.ok || !result.success) throw new Error(result.error||"資料送出失敗");
     savedPaymentDetails.data.credentials_submitted=true;
     try{sessionStorage.setItem("sobbleking_payment_details",JSON.stringify(savedPaymentDetails));}catch(error){console.warn("訂單資料暫存失敗",error);}
-    status.textContent="✓ 遊戲資料已安全送出！客服確認收款後即可開始處理。";
+    status.textContent="✓ 遊戲資料已安全送出！請接著回傳付款截圖給官方 LINE 客服。";
+    document.getElementById("checkout-line-proof-reminder").hidden=false;
     button.textContent="已成功送出";
     button.disabled=true;
     document.getElementById("credential-password").value="";
