@@ -77,9 +77,6 @@ Deno.serve(async (req) => {
     const items = body.items;
     const customerNote = typeof body.note === "string" ? body.note.slice(0, 900) : "";
     const customerEmail = typeof body.customer_email === "string" ? body.customer_email.trim().toLowerCase().slice(0, 254) : "";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
-      return respond({ success: false, error: "valid_customer_email_required" }, 400);
-    }
     const paymentMethod = typeof body.payment_method === "string" ? body.payment_method : "";
     const paymentBank = typeof body.payment_bank === "string" ? body.payment_bank : "";
     const loginMethod = typeof body.login_method === "string" ? body.login_method : "";
