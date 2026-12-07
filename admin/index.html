@@ -587,14 +587,14 @@ function buildOrderNotificationMessage(template,order,items){
   cancelled:"您的訂單已取消。如有疑問，歡迎聯繫官方客服。",
   refunded:"您的訂單已完成退款處理。如有疑問，歡迎聯繫官方客服。"
  };
- return ["✨SOBBLEKING💦｜"+(titleMap[template]||"訂單進度通知"),"","您好！"+(introMap[template]||"您的訂單狀態已更新。"),"","【訂單資訊】","訂單編號｜"+orderNumber,"訂購商品｜"+products,"訂單狀態｜"+(statusMap[template]||"—"),"",template==="completed"?"如果這次購買體驗還不錯，歡迎到 Threads 留下心得 💙\nhttps://www.threads.com/@sobble.king":template==="order_created"?"後續付款確認及訂單狀態將透過官方 LINE 通知，請先加入官方帳號：\nhttps://lin.ee/6OE6Tqo":"若有任何問題，歡迎透過官方客服聯繫我們。","","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
+ return ["✨SOBBLEKING💦｜"+(titleMap[template]||"訂單進度通知"),"","您好！"+(introMap[template]||"您的訂單狀態已更新。"),"","【訂單資訊】","訂單編號｜"+orderNumber,"訂購商品｜"+products,"訂單狀態｜"+(statusMap[template]||"—"),"",template==="completed"?"如果這次購買體驗還不錯，歡迎到 Threads 留下心得 💙\nhttps://www.threads.com/@sobble.king":template==="order_created"?"後續付款確認及訂單進度會顯示於會員中心通知，並同步透過官方 LINE 提醒。請先加入官方帳號：\nhttps://lin.ee/6OE6Tqo":"若有任何問題，歡迎透過官方客服聯繫我們。","","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
 }
 function buildTopupNotificationMessage(template,topup){
  const code=formatTopupRequestCode(topup.display_request_id||topup.id);
  const statusMap={topup_created:"待確認",topup_confirmed:"已入帳",topup_rejected:"未通過",topup_cancelled:"已取消"};
  const titleMap={topup_created:"儲值申請已收到",topup_confirmed:"儲值已完成入帳",topup_rejected:"儲值申請未通過",topup_cancelled:"儲值申請已取消"};
  const introMap={topup_created:"您的儲值申請已成功送出，目前等待款項確認。",topup_confirmed:"款項已確認，儲值金額已存入您的會員錢包。",topup_rejected:"很抱歉，本次儲值申請未能完成。",topup_cancelled:"您的儲值申請已取消。"};
- return ["✨SOBBLEKING💦｜"+(titleMap[template]||"儲值申請進度通知"),"","您好！"+(introMap[template]||"您的儲值申請狀態已更新。"),"","【儲值資訊】","申請編號｜"+code,"申請金額｜NT$ "+Number(topup.amount||0).toLocaleString("zh-TW"),"申請狀態｜"+(statusMap[template]||topup.status||"—"),topup.received_amount!=null?"實際收款｜NT$ "+Number(topup.received_amount).toLocaleString("zh-TW"):"",topup.admin_note?"處理說明｜"+topup.admin_note:"","","SOBBLEKING 淚眼蜥王國 💦"].filter(Boolean).join("\n");
+ return ["✨SOBBLEKING💦｜"+(titleMap[template]||"儲值申請進度通知"),"","您好！"+(introMap[template]||"您的儲值申請狀態已更新。"),"","【儲值資訊】","申請編號｜"+code,"申請金額｜NT$ "+Number(topup.amount||0).toLocaleString("zh-TW"),"申請狀態｜"+(statusMap[template]||topup.status||"—"),topup.received_amount!=null?"實際收款｜NT$ "+Number(topup.received_amount).toLocaleString("zh-TW"):"",topup.admin_note?"處理說明｜"+topup.admin_note:"",...(template==="topup_created"?["後續儲值申請狀態會顯示於會員中心通知，並同步透過官方 LINE 提醒。請先加入官方帳號：","https://lin.ee/6OE6Tqo"]:[]),"SOBBLEKING 淚眼蜥王國 💦"].filter(Boolean).join("\n");
 }
 async function loadLoginSurchargeSettings(){
  const status=$("loginSurchargeStatus"),enabled=$("loginSurchargeEnabled"),amount=$("loginSurchargeAmount"),notice=$("loginSurchargeNotice"),msg=$("loginSurchargeMessage");
