@@ -869,15 +869,15 @@ body.faq-page-mode header nav a{padding:9px 16px}
 .member-notification-bell{position:relative;flex:0 0 46px;width:46px;height:46px;display:grid;place-items:center;border:1px solid #d5e8f5;border-radius:50%;background:#fff;color:#477fae;font-size:22px;box-shadow:0 5px 14px rgba(49,95,133,.1)}
 .member-notification-count{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center;border:2px solid #fff;border-radius:20px;background:#e87991;color:#fff;font-size:10px;font-weight:900}
 .member-notification-count[hidden]{display:none}
-.member-notification-page{position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(30,57,78,.48);backdrop-filter:blur(6px)}
+.member-notification-page{position:fixed;inset:0;z-index:10060;display:flex;align-items:stretch;justify-content:center;padding:0;background:linear-gradient(180deg,#fafdff 0%,#eaf5fc 100%);overflow:auto}
 .member-notification-page[hidden]{display:none}
-.member-notification-panel{width:min(680px,100%);max-height:92vh;overflow:auto;padding:19px;border:1px solid #fff;border-radius:22px;background:linear-gradient(150deg,#fafdff,#eaf5fc);box-shadow:0 22px 65px rgba(35,75,108,.28);color:#405d76}
+.member-notification-panel{width:min(980px,100%);min-height:100svh;overflow:auto;padding:clamp(20px,4vw,38px);border:0;border-radius:0;background:transparent;box-shadow:none;color:#405d76}
 .member-notification-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #dceaf4}
 .member-notification-head small{display:block;color:#91a9bc;font-size:9px;font-weight:850;letter-spacing:2px}
 .member-notification-head h3{margin:3px 0 0;color:#315f85;font-size:21px;font-weight:900}
 .member-notification-head-actions{display:flex;align-items:center;gap:7px}
 .member-notification-head-actions button{padding:8px 11px;border:1px solid #d5e7f3;border-radius:20px;background:#fff;color:#477fae;font-size:11px;font-weight:750}
-.member-notification-close{width:35px;height:35px;padding:0!important;border-radius:50%!important;font-size:21px!important}
+.member-notification-close{min-height:36px;padding:7px 13px!important;border-radius:20px!important;font-size:11px!important;white-space:nowrap}
 .member-notification-subtitle{margin:12px 0 15px;color:#8299ad;font-size:11px}
 .member-notification-list{display:grid;gap:10px}
 .member-notification-item{width:100%;display:flex;align-items:flex-start;gap:11px;padding:14px;border:1px solid #e0edf5;border-radius:15px;background:#fff;color:#405d76;text-align:left;cursor:pointer}
@@ -890,7 +890,7 @@ body.faq-page-mode header nav a{padding:9px 16px}
 .member-notification-body{display:-webkit-box;margin-top:5px;overflow:hidden;color:#647f95;font-size:12px;line-height:1.65;white-space:pre-line;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .member-notification-meta{display:flex;justify-content:space-between;gap:8px;margin-top:8px;color:#9aafbf;font-size:10px}
 .member-notification-empty{padding:35px 14px;border:1px dashed #cbdfea;border-radius:15px;background:rgba(255,255,255,.65);color:#8299ad;text-align:center;font-size:13px}
-@media(max-width:520px){.member-notification-page{padding:8px}.member-notification-panel{padding:14px;border-radius:18px}.member-notification-head h3{font-size:19px}.member-notification-head-actions button{padding:7px 9px;font-size:10px}.member-notification-item{padding:11px;gap:9px}.member-notification-icon{width:34px;height:34px;flex-basis:34px}.member-center-welcome{align-items:center}.member-notification-bell{width:42px;height:42px;flex-basis:42px}}
+@media(max-width:520px){.member-notification-page{padding:0}.member-notification-panel{min-height:100svh;padding:18px 14px}.member-notification-head h3{font-size:19px}.member-notification-head-actions button{padding:7px 9px;font-size:10px}.member-notification-item{padding:11px;gap:9px}.member-notification-icon{width:34px;height:34px;flex-basis:34px}.member-center-welcome{align-items:center}.member-notification-bell{width:42px;height:42px;flex-basis:42px}}
 
 /* Compact icon-only navigation */
 .site-icon-nav{display:flex;align-items:center;justify-content:flex-end;gap:10px;white-space:nowrap}
@@ -1362,7 +1362,7 @@ button {
       <button class="member-button wallet-refresh-button" id="wallet-refresh-button" type="button" onclick="refreshMemberWallet()" hidden>更新錢包餘額</button>
     </div>
     </div>
-    <div class="member-notification-page" id="member-notification-page" hidden><div class="member-notification-panel" role="dialog" aria-modal="true" aria-labelledby="member-notification-title"><div class="member-notification-head"><div><small>SOBBSTARS MEMBER</small><h3 id="member-notification-title">通知中心</h3></div><div class="member-notification-head-actions"><button type="button" id="member-notification-mark-all">全部標記已讀</button><button type="button" class="member-notification-close" id="member-notification-close" aria-label="關閉通知中心">×</button></div></div><p class="member-notification-subtitle">訂單與儲值進度都會保留在這裡，重要狀態也會同步透過官方 LINE 通知 💙</p><div class="member-notification-list" id="member-notification-list" aria-live="polite"><div class="member-notification-empty">登入會員後即可查看通知。</div></div></div></div>
+    <div class="member-notification-page" id="member-notification-page" hidden><div class="member-notification-panel" role="region" aria-labelledby="member-notification-title"><div class="member-notification-head"><div><small>SOBBSTARS MEMBER</small><h3 id="member-notification-title">通知中心</h3></div><div class="member-notification-head-actions"><button type="button" id="member-notification-mark-all">全部標記已讀</button><button type="button" class="member-notification-close" id="member-notification-close" aria-label="返回會員中心">← 返回會員中心</button></div></div><p class="member-notification-subtitle">這裡集中保留你的訂單與儲值進度；付款及後續重要狀態也會同步透過官方 LINE 通知 💙</p><div class="member-notification-list" id="member-notification-list" aria-live="polite"><div class="member-notification-empty">登入會員後即可查看通知。</div></div></div></div>
     <div class="member-guide-modal" id="member-guide-modal" hidden>
       <div class="member-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="member-guide-title">
         <button class="member-guide-close" id="member-guide-close" type="button" aria-label="關閉">×</button>
