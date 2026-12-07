@@ -720,7 +720,10 @@ if(action==="orders") document.querySelectorAll("[data-order-payment-confirm]").
   if(!confirm(confirmText))return;btn.disabled=true;btn.textContent="確認中…";
   try{
    const d=await adminRequest("confirm_order_payment","",{order_id:order.id,received_amount:received});
+   const notice=lastAdminResponse?.customer_notification;
    if(Number(d.wallet_credit||0)>0)showExcessWalletMessage(order.order_number,d.wallet_credit);
+   else if(notice?.sent)alert("收款確認成功！訂單已更新為已付款，"+(notice.channel==="email"?"Email":"LINE")+"通知已提交。"+(notice.channel==="line"?"實際送達仍受 LINE 好友／近期聊天資格限制。":""));
+   else if(notice)alert("收款確認成功，但客人通知未送出："+(notice.error||"未知原因")+"。可在訂單詳細資料查看通知紀錄並手動重發。");
    else alert("收款確認成功！訂單已更新為已付款。");
    await loadOverview();await loadModule(currentAction,currentSearch);
   }catch(error){alert("確認收款失敗："+error.message);btn.disabled=false;btn.textContent="✓ 確認收款";}
@@ -735,7 +738,8 @@ if(action==="orders"||action==="topups"){const body=$("dataTable").querySelector
  if(!confirm("確認已實際收到 NT$ "+received.toLocaleString("zh-TW")+"？\\n儲值申請編號："+formatTopupRequestCode(topup.display_request_id||topup.id)+"\\n確認後系統會自動入帳，且無法重複確認。"))return;
  btn.disabled=true;btn.textContent="入帳中…";
  try{const result=await adminRequest("confirm_wallet_topup","",{request_id:requestId,received_amount:received});
- alert("儲值已入帳！\\n入帳金額：NT$"+Number(result.wallet_credit-(result.bonus_amount||0)).toLocaleString("zh-TW")+"\\n活動贈送：NT$"+Number(result.bonus_amount||0).toLocaleString("zh-TW")+"\\n目前餘額：NT$"+Number(result.balance_after).toLocaleString("zh-TW"));
+ const notice=lastAdminResponse?.notification;
+ alert("儲值已入帳！\\n入帳金額：NT$"+Number(result.wallet_credit-(result.bonus_amount||0)).toLocaleString("zh-TW")+"\\n活動贈送：NT$"+Number(result.bonus_amount||0).toLocaleString("zh-TW")+"\\n目前餘額：NT$"+Number(result.balance_after).toLocaleString("zh-TW")+(notice?(notice.sent?"\\n"+(notice.channel==="email"?"Email":"LINE")+"通知已提交。":"\\n通知未送出："+(notice.error||"未知原因")+"，請查看通知紀錄。"):""));
  await loadOverview();await loadModule(currentAction,currentSearch);
  }catch(error){alert("儲值入帳失敗："+error.message);btn.disabled=false;btn.textContent="✓ 確認收款並入帳";}
 }));
