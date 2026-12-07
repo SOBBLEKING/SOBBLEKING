@@ -192,9 +192,8 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
  body.admin-menu-open #dashboard>#processingTimeControl,
  body.admin-menu-open #dashboard>#loginSurchargeControl,
  body.admin-menu-open #dashboard>.data-panel{visibility:hidden;pointer-events:none}
- body.admin-menu-open #adminSidebarBackdrop{background:rgba(26,54,76,.12)}
- #adminSidebarBackdrop{display:block;position:fixed;inset:0;background:rgba(26,54,76,.38);opacity:0;pointer-events:none;transition:opacity .22s;z-index:1000}
- body.admin-menu-open #adminSidebarBackdrop{opacity:1;pointer-events:auto}
+ /* 選單開啟時只顯示側邊選單，不再顯示半透明遮罩 */
+ #adminSidebarBackdrop{display:none!important}
  #adminSidebar .side-title{font-size:12px;padding:6px 10px 18px}
  #adminSidebar .module-nav button{min-height:50px;font-size:14px}
 }
