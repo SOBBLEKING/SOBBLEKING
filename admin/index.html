@@ -1026,7 +1026,7 @@ async function openOrderDetail(orderId){
   const notificationChannel=$("orderNotificationChannel"),notificationHint=$("orderNotificationHint"),sendNotificationBtn=$("sendOrderNotification");
   if(notificationType&&notificationMessage){
    enableMessageTextareaNewlines(notificationMessage);
-   const initialType=["pending","processing","completed","cancelled","refunded"].includes(o.order_status)?o.order_status:"pending";
+   const initialType=o.payment_status==="refunded"?"refunded":(["pending","processing","completed","cancelled"].includes(o.order_status)?o.order_status:"pending");
    notificationType.value=initialType;notificationChannel.value=o.notification_channel==="email"?"email":"line";
    const refreshOrderNotification=()=>{notificationMessage.value=buildOrderNotificationMessage(notificationType.value,o,data.items||[]);};
    const syncNotificationButton=()=>{if(sendNotificationBtn)sendNotificationBtn.disabled=o.is_archived||(notificationChannel.value==="email"?!o.customer_email:!o.line_user_id);};
@@ -1170,7 +1170,7 @@ async function openTopupDetail(requestId){
   const topupType=$("topupNotificationType"),topupChannel=$("topupNotificationChannel"),topupMessage=$("topupNotificationMessage");
   const topupHint=$("topupNotificationHint"),topupSendBtn=$("sendTopupNotification");
   if(topupType&&topupChannel&&topupMessage){
-   topupType.value=t.status==="confirmed"?"topup_confirmed":t.status==="rejected"?"topup_rejected":"topup_created";topupChannel.value=t.notification_channel==="email"?"email":"line";
+   topupType.value=t.status==="confirmed"?"topup_confirmed":t.status==="rejected"?"topup_rejected":t.status==="cancelled"?"topup_cancelled":"topup_created";topupChannel.value=t.notification_channel==="email"?"email":"line";
    const refreshTopupMessage=()=>{topupMessage.value=buildTopupNotificationMessage(topupType.value,t);};
    const syncTopupButton=()=>{if(topupSendBtn)topupSendBtn.disabled=!!t.is_archived||(topupChannel.value==="email"?!t.customer_email:!t.line_user_id);};
    topupType.addEventListener("change",refreshTopupMessage);topupChannel.addEventListener("change",syncTopupButton);
