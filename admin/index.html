@@ -669,7 +669,7 @@ if(action==="orders") document.querySelectorAll("[data-order-payment-confirm]").
   const confirmText="確認已實際收到 NT$ "+received.toLocaleString("zh-TW")+"？\\n訂單編號："+(order.order_number||"—")+"\\n應收款：NT$ "+Math.ceil(amount).toLocaleString("zh-TW")+(excess>0?"\\n超額 NT$ "+excess.toLocaleString("zh-TW")+" 將自動存入會員錢包。":"");
   if(!confirm(confirmText))return;btn.disabled=true;btn.textContent="確認中…";
   try{
-   const result=await adminRequest("confirm_order_payment","",{order_id:order.id,received_amount:received});const d=result?.data||{};
+   const d=await adminRequest("confirm_order_payment","",{order_id:order.id,received_amount:received});
    if(Number(d.wallet_credit||0)>0)showExcessWalletMessage(order.order_number,d.wallet_credit);
    else alert("收款確認成功！訂單已更新為已付款。");
    await loadOverview();await loadModule(currentAction,currentSearch);
