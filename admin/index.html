@@ -1188,7 +1188,8 @@ function setAdminView(action){
  const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
  if(website){loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();}
- if(!overview&&!website&&!payment)loadModule(action);
+ if(overview)loadModule("orders");
+ else if(!website&&!payment)loadModule(action);
 }
 document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("click",()=>{setAdminView(b.dataset.action);closeAdminMenu();}));
 const adminMenuBtn=document.getElementById("adminMenuBtn");
