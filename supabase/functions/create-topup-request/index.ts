@@ -159,7 +159,7 @@ Deno.serve(async (req) => {
         amount,
         payment_method: paymentMethod,
         payment_bank: paymentMethod === "無卡存款" ? paymentBank : "",
-        customer_email: customerEmail,
+        customer_email: customerEmail || null,
         notification_channel: "line",
         client_request_id: clientRequestId,
       })
