@@ -542,7 +542,7 @@ function buildOrderNotificationMessage(template,order,items){
   return ["✨SOBBLEKING💦｜訂單已完成","","您好～您的商品已成功交付！","","可以登入遊戲確認是否正確唷～","如果有任何問題","歡迎隨時留言聯繫客服！","祝您遊戲愉快 💙","",...info,"","如果這次購買體驗還不錯，","歡迎到我們的 Threads 誠文底下","留下您的心得或評價，給我們一點支持！","🔗 https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==","","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
  }
  const reminder=["若您在非營業時間收到通知","可以先留下訊息給我們📩","我們會在營業時間依序處理","謝謝您的支持與耐心等候💦","","SOBBLEKING 淚眼蜥王國"];
- return ["✨SOBBLEKING💦｜訂單等待確認","","我們已收到您的訂單","目前正在安排處理🔥","",...info,"","請稍候 完成確認後將另行通知您","感謝您耐心等候 如有疑問請留言","",...reminder].join("\n");
+ return ["✨SOBBLEKING💦｜訂單成立通知（手動）","","我們已收到您的訂單","目前正在安排處理🔥","",...info,"","請稍候 完成確認後將另行通知您","感謝您耐心等候 如有疑問請留言","",...reminder].join("\n");
 }
 async function loadLoginSurchargeSettings(){
  const status=$("loginSurchargeStatus"),enabled=$("loginSurchargeEnabled"),amount=$("loginSurchargeAmount"),notice=$("loginSurchargeNotice"),msg=$("loginSurchargeMessage");
@@ -870,10 +870,10 @@ async function openOrderDetail(orderId){
   html+="</div></div>";
   html+="<div class=\"order-detail-section\"><h3>訂購商品</h3><div class=\"order-detail-field\">"+items+"</div></div>";
   html+="<div class=\"order-detail-section\"><h3>訂單通知</h3><div class=\"order-detail-field\">"+
-   "<label style=\"display:block;font-size:12px;font-weight:700;margin:0 0 8px\">通知類型<select id=\"orderNotificationType\" style=\"display:block;width:100%;height:44px;margin-top:7px;padding:0 12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;background:#fff\"><option value=\"pending\">訂單等待確認</option><option value=\"processing\">付款確認成功</option><option value=\"completed\">訂單已完成</option></select></label>"+
+   "<label style=\"display:block;font-size:12px;font-weight:700;margin:0 0 8px\">通知類型<select id=\"orderNotificationType\" style=\"display:block;width:100%;height:44px;margin-top:7px;padding:0 12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;background:#fff\"><option value=\"pending\">訂單成立通知（手動）</option><option value=\"processing\">付款確認成功</option><option value=\"completed\">訂單已完成</option></select></label>"+
    "<textarea id=\"orderNotificationMessage\" rows=\"17\" style=\"display:block;width:100%;box-sizing:border-box;padding:12px;border:1px solid #dceaf5;border-radius:10px;color:#315f85;font-size:13px;line-height:1.7;resize:vertical;white-space:pre-wrap\"></textarea>"+
-   "<div style=\"display:flex;gap:8px;flex-wrap:wrap;margin-top:10px\"><button type=\"button\" class=\"copy-value-button\" id=\"copyOrderNotification\">複製訊息</button><button type=\"button\" class=\"primary\" id=\"sendOrderNotification\" "+(!o.line_user_id?"disabled":"")+" style=\"width:auto;padding:0 18px;margin:0\">複製並開啟 LINE OA</button></div>"+
-   "<p id=\"orderNotificationHint\" style=\"font-size:12px;color:#71869b;margin:9px 0 0\">訊息會自動帶入這筆訂單資料；按下手動傳送後，請到 LINE OA Manager 選擇客人聊天室並貼上送出。</p></div></div>";
+   "<div style=\"display:flex;gap:8px;flex-wrap:wrap;margin-top:10px\"><button type=\"button\" class=\"copy-value-button\" id=\"copyOrderNotification\">複製訊息</button><button type=\"button\" class=\"primary\" id=\"sendOrderNotification\" "+(!o.line_user_id?"disabled":"")+" style=\"width:auto;padding:0 18px;margin:0\">手動發送訂單成立通知</button></div>"+
+   "<p id=\"orderNotificationHint\" style=\"font-size:12px;color:#71869b;margin:9px 0 0\">訊息會自動帶入這筆訂單資料；確認內容後，按下手動發送即可。</p></div></div>";
   const googleLoginMethod=[o.login_method,g?.login_method].filter(Boolean).join(" ").trim().toLowerCase();
   const needsGoogleVerification=googleLoginMethod.includes("google");
   if(needsGoogleVerification){
@@ -934,7 +934,7 @@ const topupLineManualBtn=$("topupMemberLineManualBtn");
    enableMessageTextareaNewlines(notificationMessage);
    const initialType=["pending","processing","completed"].includes(o.order_status)?o.order_status:"pending";
    notificationType.value=initialType;
-   const refreshOrderNotification=()=>{notificationMessage.value=buildOrderNotificationMessage(notificationType.value,o,data.items||[]);if(sendNotificationBtn)sendNotificationBtn.textContent=notificationType.value==="pending"?"手動發送訂單成立通知":"手動發送 LINE 通知";};
+   const refreshOrderNotification=()=>{notificationMessage.value=buildOrderNotificationMessage(notificationType.value,o,data.items||[]);};
    notificationType.addEventListener("change",refreshOrderNotification);
    refreshOrderNotification();
    $("copyOrderNotification").addEventListener("click",()=>copyAdminValue($("copyOrderNotification"),notificationMessage.value));
@@ -942,23 +942,22 @@ const topupLineManualBtn=$("topupMemberLineManualBtn");
     const messageText=notificationMessage.value.trim();
     if(!messageText){alert("訊息內容不可空白。");return;}
     if(o.is_archived){alert("封存中的訂單為唯讀狀態，請先恢復訂單再傳送通知。");return;}
-    if(!confirm("確定要手動傳送這則訂單通知給 "+(o.member_name||"會員")+"？\n\n訂單編號："+(o.order_number||"—")+"\n\n系統會先複製訊息並開啟 LINE OA Manager，請你確認聊天室後自行貼上送出。"))return;
-    sendNotificationBtn.disabled=true;sendNotificationBtn.textContent="準備訊息中…";
-    window.open("https://manager.line.biz/","_blank","noopener");
+    if(!o.customer_id||!o.line_user_id){alert("此會員尚未取得 LINE User ID，無法直接傳送訊息。");return;}
+    if(!confirm("確定要透過 SOBBLEKING 官方 LINE 傳送這則訂單通知給 "+(o.member_name||"會員")+"？\n\n訂單編號："+(o.order_number||"—")+"\n\n請確認訊息內容及訂單狀態正確。"))return;
+    sendNotificationBtn.disabled=true;sendNotificationBtn.textContent="傳送中…";
     try{
-     const copied=await copyLineMessageText(messageText);
-     if(!copied)throw new Error("copy_failed");
-     notificationHint.textContent="✓ 訂單通知已複製。請在 LINE OA Manager 選擇 "+(o.member_name||"該會員")+" 的聊天室，貼上後手動送出。";
+     await adminRequest("send_member_line_message","",{member_id:o.customer_id,message:messageText});
+     notificationHint.textContent="✓ 已成功傳送訂單通知｜"+(o.order_number||"");
      notificationHint.style.color="#28764d";
-     alert("✓ 訂單通知已複製並開啟 LINE OA Manager。請選擇客人聊天室，貼上後按送出。");
+     alert("✓ 已透過 SOBBLEKING 官方 LINE 傳送訂單通知給 "+(o.member_name||"會員")+"。");
     }catch(error){
-     notificationHint.textContent="複製失敗，請長按訊息內容選取複製，再到 LINE OA Manager 貼上。";
+     const hints={member_line_user_id_missing:"此會員尚未取得 LINE User ID",LINE_CHANNEL_ACCESS_TOKEN_missing:"官方 LINE 尚未設定 Messaging API Channel Access Token",line_push_failed_http_429:"LINE 訊息額度或頻率限制，請稍後再試",line_push_failed_http_400:"LINE 拒絕傳送，請確認會員已加入官方帳號並允許接收訊息"};
+     notificationHint.textContent="傳送失敗："+(hints[error.message]||error.message);
      notificationHint.style.color="#a34d4d";
-     notificationMessage.focus();notificationMessage.select();
-     alert("訊息複製失敗，已開啟 LINE OA Manager。請手動選取訊息內容後複製貼上。");
+     alert("訂單通知傳送失敗："+(hints[error.message]||error.message));
     }finally{
-     sendNotificationBtn.disabled=!!o.is_archived;
-     sendNotificationBtn.textContent=notificationType.value==="pending"?"手動發送訂單成立通知":"手動發送 LINE 通知";
+     sendNotificationBtn.disabled=!o.line_user_id||o.is_archived;
+     sendNotificationBtn.textContent="手動發送訂單成立通知";
     }
    });
   }
