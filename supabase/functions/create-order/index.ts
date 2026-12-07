@@ -187,9 +187,12 @@ Deno.serve(async (req) => {
     }).eq("id", orderId);
     if (notificationPreferenceError) throw notificationPreferenceError;
 
-    // Customer order-created LINE notices are manual-only to preserve the OA monthly push quota.
-    // The order detail page provides an explicit, administrator-triggered send action.
-    let customerNotification: Record<string, unknown> = { sent: false, skipped: true, reason: "idempotent_replay" };
+    // Preserve the existing LINE quota rule: order-created LINE notices remain manual.
+    // Email order-created notices are automatic; later status changes use the selected channel.
+    let customerNotification: Record<string, unknown> = {
+      sent: false, skipped: true,
+      reason: order.reused === true ? "idempotent_replay" : "manual_send_only",
+    };
 
     // Send a Resend email to the administrator only for a newly created order.
     // Email failure must never undo a successfully created order.
@@ -269,10 +272,10 @@ Deno.serve(async (req) => {
       console.warn("RESEND_API_KEY is not configured; admin order email was skipped.");
     }
     // Notify the selected customer channel after the order is committed.
-    if (order.reused !== true) {
+    if (order.reused !== true && notificationChannel === "email") {
       customerNotification = await sendCustomerNotification(supabaseUrl, serviceRoleKey, {
         record_type: "order", record_id: orderId, event_type: "order_created",
-        channel: notificationChannel, is_automatic: true,
+        channel: "email", is_automatic: true,
       });
     }
 
