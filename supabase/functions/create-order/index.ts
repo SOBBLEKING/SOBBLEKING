@@ -181,7 +181,7 @@ Deno.serve(async (req) => {
     if (!orderId) return respond({ success: false, error: "order_id_missing" }, 500);
 
     const { error: notificationPreferenceError } = await admin.from("sk_orders").update({
-      customer_email: customerEmail,
+      customer_email: customerEmail || null,
       notification_channel: "line",
     }).eq("id", orderId);
     if (notificationPreferenceError) throw notificationPreferenceError;
