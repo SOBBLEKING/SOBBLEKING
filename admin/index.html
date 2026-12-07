@@ -746,8 +746,21 @@ if(action==="orders"||action==="topups"){const body=$("dataTable").querySelector
 if(action==="topups") document.querySelectorAll(".topup-status-select").forEach(select=>select.addEventListener("change",async()=>{
  const requestId=select.dataset.topupId,amount=Number(select.dataset.topupAmount),value=select.value;select.disabled=true;
  try{
-  if(value==="confirmed"){const raw=prompt("請輸入實際收到金額（NT$）：",String(amount));if(raw===null){await loadModule(currentAction,currentSearch);return;}const received=Number(raw);if(!Number.isSafeInteger(received)||received<amount){alert("實收金額不可低於申請金額。");await loadModule(currentAction,currentSearch);return;}if(!confirm("確認已實際收到 NT$"+received.toLocaleString("zh-TW")+"？確認後會入帳且不可重複操作。")){await loadModule(currentAction,currentSearch);return;}await adminRequest("confirm_wallet_topup","",{request_id:requestId,received_amount:received});alert("儲值已入帳。");}
-  else if(value==="rejected"){const reason=prompt("請輸入拒絕原因（必填）：");if(!reason||!reason.trim()){await loadModule(currentAction,currentSearch);return;}if(!confirm("確定拒絕這筆儲值申請？會員錢包不會增加。")){await loadModule(currentAction,currentSearch);return;}await adminRequest("reject_wallet_topup","",{request_id:requestId,reason:reason.trim()});alert("已拒絕申請。");}
+  if(value==="confirmed"){
+   const raw=prompt("請輸入實際收到金額（NT$）：",String(amount));if(raw===null){await loadModule(currentAction,currentSearch);return;}
+   const received=Number(raw);if(!Number.isSafeInteger(received)||received<amount){alert("實收金額不可低於申請金額。");await loadModule(currentAction,currentSearch);return;}
+   if(!confirm("確認已實際收到 NT$"+received.toLocaleString("zh-TW")+"？確認後會入帳且不可重複操作。")){await loadModule(currentAction,currentSearch);return;}
+   await adminRequest("confirm_wallet_topup","",{request_id:requestId,received_amount:received});
+   const notice=lastAdminResponse?.notification;
+   alert("儲值已入帳。"+(notice?(notice.sent?" "+(notice.channel==="email"?"Email":"LINE")+"通知已提交。":" 但通知未送出："+(notice.error||"未知原因")+"，請查看通知紀錄。"):""));
+  }
+  else if(value==="rejected"){
+   const reason=prompt("請輸入拒絕原因（必填）：");if(!reason||!reason.trim()){await loadModule(currentAction,currentSearch);return;}
+   if(!confirm("確定拒絕這筆儲值申請？會員錢包不會增加。")){await loadModule(currentAction,currentSearch);return;}
+   await adminRequest("reject_wallet_topup","",{request_id:requestId,reason:reason.trim()});
+   const notice=lastAdminResponse?.customer_notification;
+   alert("已拒絕申請。"+(notice?(notice.sent?" "+(notice.channel==="email"?"Email":"LINE")+"通知已提交。":" 但通知未送出："+(notice.error||"未知原因")+"，請查看通知紀錄。"):""));
+  }
   await loadOverview();await loadModule(currentAction,currentSearch);
  }catch(error){alert("儲值申請狀態更新失敗："+error.message);await loadModule(currentAction,currentSearch);}
 }));
