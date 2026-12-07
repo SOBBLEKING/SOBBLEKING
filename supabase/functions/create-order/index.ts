@@ -13,6 +13,21 @@ function respond(body: Record<string, unknown>, status = 200) {
   });
 }
 
+async function sendCustomerNotification(supabaseUrl: string, serviceRoleKey: string, payload: Record<string, unknown>) {
+  try {
+    const response = await fetch(supabaseUrl + "/functions/v1/customer-notifications", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + serviceRoleKey, "apikey": serviceRoleKey, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const result = await response.json().catch(() => ({}));
+    return result?.data ?? { sent: false, error: result?.error || "customer_notification_failed" };
+  } catch (error) {
+    console.error("Customer notification invocation failed:", error);
+    return { sent: false, error: "customer_notification_invocation_failed" };
+  }
+}
+
 function formatCustomerNotification(message: string) {
   let text = String(message || "").replace(/\\n/g, "\n");
   text = text.replace(
@@ -61,6 +76,11 @@ Deno.serve(async (req) => {
     const accessToken = typeof body.access_token === "string" ? body.access_token : "";
     const items = body.items;
     const customerNote = typeof body.note === "string" ? body.note.slice(0, 900) : "";
+    const notificationChannel = body.notification_channel === "email" ? "email" : "line";
+    const customerEmail = typeof body.customer_email === "string" ? body.customer_email.trim().toLowerCase().slice(0, 254) : "";
+    if (notificationChannel === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+      return respond({ success: false, error: "valid_customer_email_required" }, 400);
+    }
     const paymentMethod = typeof body.payment_method === "string" ? body.payment_method : "";
     const paymentBank = typeof body.payment_bank === "string" ? body.payment_bank : "";
     const loginMethod = typeof body.login_method === "string" ? body.login_method : "";
@@ -161,13 +181,15 @@ Deno.serve(async (req) => {
 
     if (!orderId) return respond({ success: false, error: "order_id_missing" }, 500);
 
+    const { error: notificationPreferenceError } = await admin.from("sk_orders").update({
+      customer_email: notificationChannel === "email" ? customerEmail : null,
+      notification_channel: notificationChannel,
+    }).eq("id", orderId);
+    if (notificationPreferenceError) throw notificationPreferenceError;
+
     // Customer order-created LINE notices are manual-only to preserve the OA monthly push quota.
     // The order detail page provides an explicit, administrator-triggered send action.
-    const customerNotification: Record<string, unknown> = {
-      sent: false,
-      skipped: true,
-      reason: order.reused === true ? "idempotent_replay" : "manual_send_only",
-    };
+    let customerNotification: Record<string, unknown> = { sent: false, skipped: true, reason: "idempotent_replay" };
 
     // Send a Resend email to the administrator only for a newly created order.
     // Email failure must never undo a successfully created order.
@@ -246,7 +268,13 @@ Deno.serve(async (req) => {
     } else if (!resendApiKey) {
       console.warn("RESEND_API_KEY is not configured; admin order email was skipped.");
     }
-    // Routine new-order alerts use email and the admin dashboard; preserve LINE push quota.
+    // Notify the selected customer channel after the order is committed.
+    if (order.reused !== true) {
+      customerNotification = await sendCustomerNotification(supabaseUrl, serviceRoleKey, {
+        record_type: "order", record_id: orderId, event_type: "order_created",
+        channel: notificationChannel, is_automatic: true,
+      });
+    }
 
     return respond({ ...order, customer_notification: customerNotification });
   } catch (error) {
