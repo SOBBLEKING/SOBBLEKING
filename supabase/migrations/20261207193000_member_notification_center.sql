@@ -23,3 +23,11 @@ create index if not exists sk_member_notifications_unread_idx
 alter table public.sk_member_notifications enable row level security;
 revoke all on public.sk_member_notifications from anon, authenticated;
 grant all on public.sk_member_notifications to service_role;
+
+-- The notification history now also records in-site notifications.
+alter table public.sk_customer_notification_logs
+  drop constraint if exists sk_customer_notification_logs_channel_check;
+
+alter table public.sk_customer_notification_logs
+  add constraint sk_customer_notification_logs_channel_check
+  check (channel in ('line','email','website'));
