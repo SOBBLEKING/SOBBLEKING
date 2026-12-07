@@ -296,8 +296,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
       <label style="display:block;font-size:12px;font-weight:700;margin:10px 0 6px">前台活動提示文字</label><textarea id="loginSurchargeNotice" rows="3" maxlength="500" style="width:100%;resize:vertical;border:1px solid var(--line);border-radius:11px;padding:11px;color:var(--ink);font:inherit" placeholder="輸入活動期間顯示給客人的提示"></textarea>
       <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="primary" id="saveLoginSurchargeBtn" type="button" style="width:auto;min-width:150px;padding:0 18px;margin:0">儲存加價設定</button></div><p id="loginSurchargeMessage" role="status" style="font-size:12px;color:var(--muted);margin:10px 0 0">關閉時不顯示提示，也不收取活動加價。</p>
     </section>
-</nav>
-    <section class="data-panel" id="paymentSettingsPanel" hidden>
+<section class="data-panel" id="paymentSettingsPanel" hidden>
       <div class="panel-head"><div><h2>付款設定</h2><p>集中查看目前結帳使用的付款方式與會員錢包規則。</p></div><strong style="padding:8px 12px;border-radius:20px;background:#fff2dc;color:#94651c">設定項目整理中</strong></div>
       <div class="order-detail-grid">
         <div class="order-detail-field"><small>LINE Pay</small><strong>目前結帳付款方式</strong><p style="margin:6px 0 0;color:var(--muted);font-size:12px">保留現有 LINE Pay 付款流程。</p></div>
@@ -1184,7 +1183,7 @@ function setAdminView(action){
  const show=(id,value)=>{const el=$(id);if(el)el.hidden=!value;};
  show("quickSearchPanel",overview);show("welcomePanel",overview);show("statsGrid",overview);show("newOrderToast",overview);
  show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
- show("paymentSettingsPanel",payment);show("moduleDataPanel",!overview&&!website&&!payment);
+ show("paymentSettingsPanel",payment);show("moduleDataPanel",!website&&!payment);
  const title=overview?"管理總覽":website?"網站設定":payment?"付款設定":(labels[action]||"管理後台");
  const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
