@@ -116,9 +116,8 @@ Deno.serve(async (req) => {
     const paymentMethod = typeof body.payment_method === "string" ? body.payment_method : "";
     const paymentBank = typeof body.payment_bank === "string" ? body.payment_bank : "";
     const clientRequestId = typeof body.client_request_id === "string" ? body.client_request_id : "";
-    const notificationChannel = body.notification_channel === "email" ? "email" : "line";
     const customerEmail = typeof body.customer_email === "string" ? body.customer_email.trim().toLowerCase().slice(0, 254) : "";
-    if (notificationChannel === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
       return respond({ success: false, error: "valid_customer_email_required" }, 400);
     }
 
@@ -160,8 +159,8 @@ Deno.serve(async (req) => {
         amount,
         payment_method: paymentMethod,
         payment_bank: paymentMethod === "無卡存款" ? paymentBank : "",
-        customer_email: notificationChannel === "email" ? customerEmail : null,
-        notification_channel: notificationChannel,
+        customer_email: customerEmail,
+        notification_channel: "line",
         client_request_id: clientRequestId,
       })
       .select("id,amount,status,created_at")
@@ -177,7 +176,7 @@ Deno.serve(async (req) => {
       if (existingError) throw existingError;
       if (!existing || Number(existing.amount) !== amount || existing.payment_method !== paymentMethod ||
           (existing.payment_bank || "") !== (paymentMethod === "無卡存款" ? paymentBank : "") ||
-          (existing.notification_channel || "line") !== notificationChannel || (existing.customer_email || "") !== (notificationChannel === "email" ? customerEmail : "")) {
+          (existing.customer_email || "") !== customerEmail) {
         return respond({ success: false, error: "request_id_conflict" }, 409);
       }
       const displayRequestId = "SKT-" + String(existing.id || "").replace(/-/g, "").slice(0, 8).toUpperCase();
@@ -191,12 +190,12 @@ Deno.serve(async (req) => {
     // Use one customer-facing request code everywhere; retain the UUID in the database.
     const displayRequestId = "SKT-" + String(inserted.id || "").replace(/-/g, "").slice(0, 8).toUpperCase();
 
-    // Automatically notify the channel selected by the customer.
+    // Send the application-created email; subsequent status updates use Official LINE.
     const customerNotification = await sendCustomerNotification(supabaseUrl, serviceRoleKey, {
       record_type: "topup",
       record_id: inserted.id,
       event_type: "topup_created",
-      channel: notificationChannel,
+      channel: "email",
       is_automatic: true,
     });
 
