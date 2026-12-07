@@ -135,9 +135,9 @@ Deno.serve(async (req) => {
     if (recordError) throw recordError;
     if (!record) return reply({ success: false, error: "notification_record_not_found" }, 404);
 
-    const creationEmailEvent = (recordType === "order" && eventType === "order_created") ||
+    const creationWebsiteEvent = (recordType === "order" && eventType === "order_created") ||
       (recordType === "topup" && eventType === "topup_created");
-    const channel = creationEmailEvent ? "email" : "line";
+    const channel = creationWebsiteEvent ? "website" : "line";
     const [{ data: customer, error: customerError }, { data: items, error: itemsError }] = await Promise.all([
       record.customer_id
         ? db.from("customers").select("line_user_id").eq("id", record.customer_id).maybeSingle()
@@ -156,6 +156,38 @@ Deno.serve(async (req) => {
       ? body.subject.trim().slice(0, 180)
       : generated.subject;
 
+    // Create the in-site notification for every automatic lifecycle event.
+    // Manual LINE sends must not create duplicate member-center entries.
+    if (isAutomatic && record.customer_id) {
+      const titleMap: Record<string, string> = {
+        order_created: "訂單已成立 💦",
+        payment_confirmed: "付款確認成功 ✨",
+        pending: "訂單等待確認",
+        processing: "訂單處理中",
+        completed: "訂單已完成",
+        cancelled: "訂單已取消",
+        refunded: "訂單退款完成",
+        topup_created: "儲值申請已成立",
+        topup_confirmed: "儲值已完成入帳",
+        topup_rejected: "儲值申請未通過",
+        topup_cancelled: "儲值申請已取消",
+      };
+      const recordNumber = recordType === "order"
+        ? String(record.order_number || record.id)
+        : "SKT-" + String(record.id || "").replace(/-/g, "").slice(0, 8).toUpperCase();
+      const { error: memberNotificationError } = await db.from("sk_member_notifications").upsert({
+        customer_id: record.customer_id,
+        record_type: recordType,
+        record_id: recordId,
+        event_type: eventType,
+        record_number: recordNumber,
+        title: titleMap[eventType] || "SOBBLEKING 進度通知",
+        body: message,
+        is_read: false,
+      }, { onConflict: "customer_id,record_type,record_id,event_type", ignoreDuplicates: true });
+      if (memberNotificationError) throw memberNotificationError;
+    }
+
     if (isAutomatic) {
       const { data: previous, error: previousError } = await db.from("sk_customer_notification_logs")
         .select("id").eq("record_type", recordType).eq("record_id", recordId)
@@ -170,33 +202,10 @@ Deno.serve(async (req) => {
     let errorMessage: string | null = null;
     let providerMessageId: string | null = null;
 
-    if (channel === "email") {
-      recipient = String(isAutomatic ? (record.customer_email || "") : (body.recipient || record.customer_email || "")).trim().toLowerCase();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) {
-        errorMessage = "customer_email_missing_or_invalid";
-      } else {
-        const resendKey = Deno.env.get("RESEND_API_KEY") || "";
-        const fromEmail = Deno.env.get("RESEND_FROM_EMAIL") || "";
-        if (!resendKey) errorMessage = "RESEND_API_KEY_missing";
-        else if (!fromEmail || !fromEmail.includes("@")) errorMessage = "RESEND_FROM_EMAIL_missing_or_unverified";
-        else {
-          const html = '<div style="max-width:640px;margin:0 auto;padding:24px;font-family:Arial,\'Noto Sans TC\',sans-serif;color:#315f85;background:#f5faff;border-radius:18px"><h2 style="color:#477fae">SOBBLEKING 💦</h2><h3>' + esc(subject) + '</h3><div style="white-space:pre-wrap;line-height:1.85;background:#fff;border:1px solid #dceaf5;border-radius:12px;padding:18px">' + esc(message) + '</div><p style="margin-top:20px;color:#7890a5;font-size:12px">此信件由 SOBBLEKING 淚眼蜥王國系統自動寄送，請勿直接回覆。</p></div>';
-          const response = await fetch("https://api.resend.com/emails", {
-            method: "POST",
-            headers: { "Authorization": "Bearer " + resendKey, "Content-Type": "application/json" },
-            body: JSON.stringify({ from: fromEmail, to: [recipient], subject, text: message, html }),
-          });
-          const raw = await response.text();
-          let parsed: any = {};
-          try { parsed = JSON.parse(raw); } catch { /* provider returned non-JSON */ }
-          if (response.ok) {
-            sent = true;
-            providerMessageId = typeof parsed.id === "string" ? parsed.id : null;
-          } else {
-            errorMessage = "Resend HTTP " + response.status + ": " + String(parsed.message || raw).slice(0, 700);
-          }
-        }
-      }
+    if (channel === "website") {
+      recipient = String(record.customer_id || "");
+      if (!recipient) errorMessage = "customer_id_missing_for_member_notification";
+      else sent = true;
     } else {
       recipient = String(customer?.line_user_id || "");
       const lineToken = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
@@ -223,7 +232,7 @@ Deno.serve(async (req) => {
       event_type: eventType,
       channel,
       recipient,
-      subject: channel === "email" ? subject : null,
+      subject: channel === "website" ? subject : null,
       body: message,
       delivery_status: sent ? "sent" : "failed",
       provider_message_id: providerMessageId,
