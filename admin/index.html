@@ -934,7 +934,7 @@ const topupLineManualBtn=$("topupMemberLineManualBtn");
    enableMessageTextareaNewlines(notificationMessage);
    const initialType=["pending","processing","completed"].includes(o.order_status)?o.order_status:"pending";
    notificationType.value=initialType;
-   const refreshOrderNotification=()=>{notificationMessage.value=buildOrderNotificationMessage(notificationType.value,o,data.items||[]);};
+   const refreshOrderNotification=()=>{notificationMessage.value=buildOrderNotificationMessage(notificationType.value,o,data.items||[]);if(sendNotificationBtn)sendNotificationBtn.textContent=notificationType.value==="pending"?"手動發送訂單成立通知":"手動發送 LINE 通知";};
    notificationType.addEventListener("change",refreshOrderNotification);
    refreshOrderNotification();
    $("copyOrderNotification").addEventListener("click",()=>copyAdminValue($("copyOrderNotification"),notificationMessage.value));
