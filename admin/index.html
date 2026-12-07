@@ -214,6 +214,17 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 #adminSidebar .module-nav button{width:100%}
 #paymentSettingsPanel .order-detail-field p{line-height:1.6}
 @media(max-width:760px){#adminSidebar .nav-group{gap:4px}#adminSidebar .nav-group-title{padding-top:7px}}
+
+/* 訂單整張底色：未完成淺藍、已退款淺紅（含手機卡片） */
+#dataTable tbody tr.status-pending>td{background:#eaf4ff}
+#dataTable tbody tr.status-pending:hover>td{background:#dfedfb}
+#dataTable tbody tr.status-rejected>td{background:#fff0f0}
+#dataTable tbody tr.status-rejected:hover>td{background:#ffe5e5}
+@media(max-width:700px){
+ #dataTable tbody tr.mobile-record-card.status-pending{background:#eaf4ff!important;border-color:#d2e6f5}
+ #dataTable tbody tr.mobile-record-card.status-rejected{background:#fff0f0!important;border-color:#f2d6d6}
+ #dataTable tbody tr.mobile-record-card.status-pending>td,#dataTable tbody tr.mobile-record-card.status-rejected>td{background:transparent!important}
+}
 </style>
 <!-- Admin deployment trigger 2026-11-27 -->
 </head>
