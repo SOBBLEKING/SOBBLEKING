@@ -117,9 +117,6 @@ Deno.serve(async (req) => {
     const paymentBank = typeof body.payment_bank === "string" ? body.payment_bank : "";
     const clientRequestId = typeof body.client_request_id === "string" ? body.client_request_id : "";
     const customerEmail = typeof body.customer_email === "string" ? body.customer_email.trim().toLowerCase().slice(0, 254) : "";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail)) {
-      return respond({ success: false, error: "valid_customer_email_required" }, 400);
-    }
 
     if (!accessToken || !Number.isSafeInteger(amount) || amount < 500 || amount % 500 !== 0) {
       return respond({ success: false, error: "invalid_topup_amount" }, 400);
