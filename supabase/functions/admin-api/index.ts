@@ -748,6 +748,7 @@ Deno.serve(async (req) => {
       const result = await sendCustomerNotification(url, serviceKey, {
         record_type: recordType, record_id: recordId, channel, event_type: eventType,
         message, subject: typeof body.subject === "string" ? body.subject.slice(0, 180) : undefined,
+        recipient: typeof body.recipient === "string" ? body.recipient.trim().slice(0, 254) : undefined,
         is_automatic: false, sent_by: email,
       });
       return reply({ success: result?.sent === true, data: result, error: result?.sent ? undefined : result?.error || "notification_send_failed" }, result?.sent ? 200 : 502);
