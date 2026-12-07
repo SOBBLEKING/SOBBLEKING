@@ -942,9 +942,9 @@ const topupLineManualBtn=$("topupMemberLineManualBtn");
     const messageText=notificationMessage.value.trim();
     if(!messageText){alert("訊息內容不可空白。");return;}
     if(o.is_archived){alert("封存中的訂單為唯讀狀態，請先恢復訂單再傳送通知。");return;}
-    if(!confirm("確定要手動傳送這則訂單通知給 "+(o.member_name||"會員")+"？\\n\\n訂單編號："+(o.order_number||"—")+"\\n\\n系統會先複製訊息並開啟 LINE OA Manager，請你確認聊天室後自行貼上送出。"))return;
+    if(!confirm("確定要手動傳送這則訂單通知給 "+(o.member_name||"會員")+"？\n\n訂單編號："+(o.order_number||"—")+"\n\n系統會先複製訊息並開啟 LINE OA Manager，請你確認聊天室後自行貼上送出。"))return;
     sendNotificationBtn.disabled=true;sendNotificationBtn.textContent="準備訊息中…";
-    const managerWindow=window.open("https://manager.line.biz/","_blank","noopener");
+    window.open("https://manager.line.biz/","_blank","noopener");
     try{
      const copied=await copyLineMessageText(messageText);
      if(!copied)throw new Error("copy_failed");
@@ -958,7 +958,7 @@ const topupLineManualBtn=$("topupMemberLineManualBtn");
      alert("訊息複製失敗，已開啟 LINE OA Manager。請手動選取訊息內容後複製貼上。");
     }finally{
      sendNotificationBtn.disabled=!!o.is_archived;
-     sendNotificationBtn.textContent="複製並開啟 LINE OA";
+     sendNotificationBtn.textContent=notificationType.value==="pending"?"手動發送訂單成立通知":"手動發送 LINE 通知";
     }
    });
   }
