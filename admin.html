@@ -142,7 +142,7 @@ const columns={
  audit_logs:[["admin_email","管理員"],["action","操作"],["target_type","資料類型"],["target_id","資料編號"],["created_at","時間"]]
 };
 function esc(v){return String(v??"—").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
-function fmt(v){if(v==null||v==="")return "—";if(typeof v==="string"&&/^\\d{4}-\\d{2}-\\d{2}T/.test(v)){const date=new Date(v);return Number.isNaN(date.getTime())?v:date.toLocaleString("zh-TW")}return v}
+function fmt(v){if(v==null||v==="")return "—";if(typeof v==="string"&&/^\d{4}-\d{2}-\d{2}T/.test(v)){const date=new Date(v);return Number.isNaN(date.getTime())?v:date.toLocaleString("zh-TW")}return v}
 async function adminRequest(action,query="",extra={}) {
  const {data:{session}}=await client.auth.getSession();
  if(!session?.access_token)throw new Error("登入已逾時，請重新登入。");
