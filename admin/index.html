@@ -962,7 +962,7 @@ async function openOrderDetail(orderId){
   const o=data.order||{},g=data.credentials;
   const items=(data.items||[]).map(item=>esc(item.product_name)+" × "+esc(item.quantity)+"（NT$"+Number(item.subtotal||0).toLocaleString("zh-TW")+"）").join("<br>")||"—";
   const base=[
-   ["訂單編號",o.order_number,true],["會員名稱",o.member_name||"未命名會員"],["會員編號",o.member_code||o.customer_code||"尚未建立",true],
+   ["訂單編號",o.order_number,true],["會員名稱",o.member_name||"未命名會員"],["會員編號",o.member_code||o.customer_code||"尚未建立",true],["通知方式",o.notification_channel==="email"?"Email":"LINE"],["通知 Email",o.customer_email||"未填寫"],
    ["訂單金額","NT$"+Number(o.total_amount||0).toLocaleString("zh-TW")],
    ["遊戲登入方式",o.login_method||"尚未選擇"],["活動處理費","NT$"+Number(o.login_surcharge_amount||0).toLocaleString("zh-TW")],
    ["付款方式",o.payment_method],["付款狀態",o.payment_status],["訂單狀態",o.order_status],
@@ -1027,7 +1027,7 @@ async function openOrderDetail(orderId){
   if(notificationType&&notificationMessage){
    enableMessageTextareaNewlines(notificationMessage);
    const initialType=["pending","processing","completed","cancelled","refunded"].includes(o.order_status)?o.order_status:"pending";
-   notificationType.value=initialType;
+   notificationType.value=initialType;notificationChannel.value=o.notification_channel==="email"?"email":"line";
    const refreshOrderNotification=()=>{notificationMessage.value=buildOrderNotificationMessage(notificationType.value,o,data.items||[]);};
    const syncNotificationButton=()=>{if(sendNotificationBtn)sendNotificationBtn.disabled=o.is_archived||(notificationChannel.value==="email"?!o.customer_email:!o.line_user_id);};
    notificationType.addEventListener("change",refreshOrderNotification);
@@ -1130,7 +1130,7 @@ async function openTopupDetail(requestId){
   const base=[
    ["儲值申請編號",formatTopupRequestCode(t.display_request_id || t.id),true],
    ["會員名稱",t.member_name||"未命名會員"],
-   ["會員編號",t.member_code||"尚未建立",true],
+   ["會員編號",t.member_code||"尚未建立",true],["通知方式",t.notification_channel==="email"?"Email":"LINE"],["通知 Email",t.customer_email||"未填寫"],
    ["申請金額",money(t.amount)],
    ["付款方式",t.payment_method||"—"],
    ["存款銀行",t.payment_bank||"—"],
@@ -1169,7 +1169,7 @@ async function openTopupDetail(requestId){
   const topupType=$("topupNotificationType"),topupChannel=$("topupNotificationChannel"),topupMessage=$("topupNotificationMessage");
   const topupHint=$("topupNotificationHint"),topupSendBtn=$("sendTopupNotification");
   if(topupType&&topupChannel&&topupMessage){
-   topupType.value=t.status==="confirmed"?"topup_confirmed":t.status==="rejected"?"topup_rejected":"topup_created";
+   topupType.value=t.status==="confirmed"?"topup_confirmed":t.status==="rejected"?"topup_rejected":"topup_created";topupChannel.value=t.notification_channel==="email"?"email":"line";
    const refreshTopupMessage=()=>{topupMessage.value=buildTopupNotificationMessage(topupType.value,t);};
    const syncTopupButton=()=>{if(topupSendBtn)topupSendBtn.disabled=topupChannel.value==="email"?!t.customer_email:!t.line_user_id;};
    topupType.addEventListener("change",refreshTopupMessage);topupChannel.addEventListener("change",syncTopupButton);
