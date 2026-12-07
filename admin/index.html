@@ -1023,13 +1023,11 @@ $("quickSearchMembersBtn").addEventListener("click",()=>runQuickSearch("members"
 $("toggleArchivedOrdersBtn").addEventListener("click",async()=>{
  showArchivedOrders=!showArchivedOrders;
  $("toggleArchivedOrdersBtn").textContent=showArchivedOrders?"返回一般訂單":"查看封存訂單";
- $("orderSearchInput").placeholder=showArchivedOrders?"搜尋封存訂單編號、會員名稱或會員編號":"例如：SKD-XXXXXXXX";
+ $("quickSearchInput").placeholder=showArchivedOrders?"搜尋封存訂單編號、會員名稱或會員編號":"訂單編號、儲值申請編號、會員名稱／編號或 LINE User ID";
  await loadModule("orders",$("quickSearchInput").value.trim());
 });
-$("topupSearchBtn").addEventListener("click",runTopupSearch);
 $("toggleArchivedTopupsBtn").addEventListener("click",async()=>{showArchivedTopups=!showArchivedTopups;await loadModule("topups", $("quickSearchInput").value.trim());});
 $("toggleArchivedMembersBtn").addEventListener("click",async()=>{showArchivedMembers=!showArchivedMembers;await loadModule("members", $("quickSearchInput").value.trim());});
-$("memberSearchBtn").addEventListener("click",()=>runSearch("members","memberSearchInput"));
 $("quickWalletAdjustBtn").addEventListener("click",async()=>{
  const q=$("quickSearchInput").value.trim();
  if(!q){alert("請先在快速查詢欄輸入會員名稱、LINE User ID 或會員編號。");$("quickSearchInput").focus();return;}
