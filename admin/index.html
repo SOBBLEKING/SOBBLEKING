@@ -1172,7 +1172,7 @@ async function openTopupDetail(requestId){
   if(topupType&&topupChannel&&topupMessage){
    topupType.value=t.status==="confirmed"?"topup_confirmed":t.status==="rejected"?"topup_rejected":"topup_created";topupChannel.value=t.notification_channel==="email"?"email":"line";
    const refreshTopupMessage=()=>{topupMessage.value=buildTopupNotificationMessage(topupType.value,t);};
-   const syncTopupButton=()=>{if(topupSendBtn)topupSendBtn.disabled=topupChannel.value==="email"?!t.customer_email:!t.line_user_id;};
+   const syncTopupButton=()=>{if(topupSendBtn)topupSendBtn.disabled=!!t.is_archived||(topupChannel.value==="email"?!t.customer_email:!t.line_user_id);};
    topupType.addEventListener("change",refreshTopupMessage);topupChannel.addEventListener("change",syncTopupButton);
    enableMessageTextareaNewlines(topupMessage);refreshTopupMessage();syncTopupButton();
    $("copyTopupNotification").addEventListener("click",()=>copyAdminValue($("copyTopupNotification"),topupMessage.value));
@@ -1189,7 +1189,7 @@ async function openTopupDetail(requestId){
      alert("通知已成功提交。"+(channel==="line"?"提醒：LINE 接受推播不代表一定送達，仍受好友／近期聊天資格限制。":""));
      await loadNotificationHistory("topup",requestId,"topupNotificationHistory");
     }catch(error){topupHint.textContent="傳送失敗："+error.message;topupHint.style.color="#a34d4d";alert("通知傳送失敗："+error.message);}
-    finally{topupSendBtn.disabled=topupChannel.value==="email"?!t.customer_email:!t.line_user_id;topupSendBtn.textContent="手動發送儲值通知";}
+    finally{topupSendBtn.disabled=!!t.is_archived||(topupChannel.value==="email"?!t.customer_email:!t.line_user_id);topupSendBtn.textContent="手動發送儲值通知";}
    });
    loadNotificationHistory("topup",requestId,"topupNotificationHistory");
   }
