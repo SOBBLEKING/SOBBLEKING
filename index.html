@@ -3242,14 +3242,14 @@ document.querySelectorAll(".payment-modal,.checkout-flow-modal,.member-guide-mod
     document.body.classList.add("member-page-mode");
     document.title = "會員中心｜SOBBLEKING";
     if(logo) logo.href = "/";
-    if(nav){nav.classList.add("site-icon-nav");nav.innerHTML='<a href="/" class="nav-home-link">返回首頁</a><div class="nav-member-menu-wrap"><button type="button" class="nav-icon nav-member" id="nav-member-menu-button" aria-label="會員選單" aria-haspopup="true" aria-expanded="false"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span></button><div class="nav-member-dropdown member-account-popover" id="nav-member-dropdown" hidden>
+    if(nav){nav.classList.add("site-icon-nav");nav.innerHTML=`<a href="/" class="nav-home-link">返回首頁</a><div class="nav-member-menu-wrap"><button type="button" class="nav-icon nav-member" id="nav-member-menu-button" aria-label="會員選單" aria-haspopup="true" aria-expanded="false"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span></button><div class="nav-member-dropdown member-account-popover" id="nav-member-dropdown" hidden>
   <div class="member-account-popover-head"><span class="member-account-popover-avatar">💧</span><span><strong id="member-menu-name">SOBBSTARS 會員</strong><small id="member-menu-code">會員編號載入中</small></span></div>
   <button type="button" id="member-menu-profile">會員資料</button>
   <button type="button" id="member-menu-orders">我的訂單</button>
   <button type="button" id="member-menu-wallet">錢包紀錄</button>
   <button type="button" id="nav-member-logout" hidden>登出會員</button>
   <a href="/member" id="nav-member-login-link">登入／加入會員</a>
-</div></div>';}
+</div></div>`;}
   }else if(path === "/faq"){
     document.body.classList.add("faq-page-mode");
     document.title = "常見問題｜SOBBLEKING";
