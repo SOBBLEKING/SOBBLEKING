@@ -2741,14 +2741,14 @@ function renderWalletHistory(topupHistory, transactionHistory){
 function showMember(member,wallet,topupHistory,transactionHistory){
   document.getElementById("member-name").textContent = member.line_display_name || "SOBBSTARS 會員";
   document.getElementById("member-center-name").textContent = member.line_display_name || "SOBBSTARS 會員";
-  const menuName=document.getElementById("member-menu-name");
-  const menuCode=document.getElementById("member-menu-code");
-  if(menuName)menuName.textContent=member.line_display_name||"SOBBSTARS 會員";
-  if(menuCode)menuCode.textContent=currentMemberCode||"會員編號載入中";
   document.querySelector("#member .member-intro").textContent = "SOBBSTARS 會員中心";
   document.querySelector("#member .member-sub").textContent = "管理您的會員卡、訂單與錢包服務。";
   const rawMemberNo = member.member_code || member.customer_code || member.member_no || "";
   currentMemberCode = String(rawMemberNo).replace(/^SB(?=[0-9-])/, "SK");
+  const menuName=document.getElementById("member-menu-name");
+  const menuCode=document.getElementById("member-menu-code");
+  if(menuName)menuName.textContent=member.line_display_name||"SOBBSTARS 會員";
+  if(menuCode)menuCode.textContent=currentMemberCode||"會員編號讀取中";
   document.getElementById("member-number").textContent = currentMemberCode || "會員編號讀取中";
   document.getElementById("checkout-member-number").textContent = currentMemberCode;
   document.getElementById("checkout-member-number-row").hidden = !currentMemberCode;
@@ -3063,7 +3063,12 @@ async function initializeLIFF(){
     try{syncNavMemberMenu();}catch(menuError){console.warn("會員導覽列同步稍後重試：",menuError);}
     if(liff.isLoggedIn()){
       setMemberStatus("已偵測到 LINE 登入，正在讀取會員資料⋯");
-      await registerOrLoginMember();
+      let navigateAfterLogin=false;
+      try{
+        navigateAfterLogin=sessionStorage.getItem("sobbleking_member_login_redirect")==="1";
+        sessionStorage.removeItem("sobbleking_member_login_redirect");
+      }catch(storageError){}
+      await registerOrLoginMember({navigateToMember:navigateAfterLogin});
     }else{
       setMemberStatus("尚未登入會員，請使用 LINE 登入。");
       loginButton.disabled=false;
@@ -3084,6 +3089,7 @@ loginButton.addEventListener("click",async()=>{
   }
   try{
     if(!liff.isLoggedIn()){
+      try{sessionStorage.setItem("sobbleking_member_login_redirect","1");}catch(storageError){}
       liff.login({redirectUri:window.location.href});
       return;
     }
