@@ -716,7 +716,7 @@ body.member-page-mode #member{min-height:100svh;padding-top:34px}
 .site-icon-nav .nav-member-sobble{display:block;width:31px;height:31px;object-fit:contain;image-rendering:auto}
 .site-icon-nav .nav-member img[hidden]{display:none}
 .site-icon-nav .nav-member:has(#nav-member-avatar:not([hidden])) .nav-member-fallback{display:none}
-@media(max-width:520px){.site-icon-nav{gap:5px}.site-icon-nav .nav-home{min-width:48px;padding:0 4px;gap:3px}.site-icon-nav .nav-home-label{font-size:10px}.site-icon-nav .nav-home svg{width:17px;height:17px}.site-icon-nav .nav-member-sobble{width:29px;height:29px}}
+@media(max-width:520px){.site-icon-nav{gap:5px}.site-icon-nav .nav-member-sobble{width:29px;height:29px}}
 @media(max-width:600px){
   body.member-page-mode #member{padding:26px 4% 56px}
 }
@@ -1176,7 +1176,6 @@ button {
 <header>
   <a class="logo" href="/">SOBBLEKING</a>
   <nav class="site-icon-nav" aria-label="主要導覽">
-    <a href="/" class="nav-icon nav-home" aria-label="返回官網首頁" title="返回官網首頁"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5.5 9v11h13V9M9.5 20v-6h5v6"/></svg><span class="nav-home-label">首頁</span></a>
     <a href="/member" class="nav-icon nav-member" aria-label="會員登入／會員中心" title="會員登入／會員中心">
       <span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span>
       <span class="nav-member-label">會員登入</span>
