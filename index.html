@@ -102,7 +102,7 @@ section{padding:75px 7%;scroll-margin-top:90px}
 .member-actions{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:25px}
 .member-button{border-radius:30px;padding:12px 25px;background:linear-gradient(135deg,#477FAF,#78B5E2);color:#fff;font-weight:700;box-shadow:0 5px 15px rgba(71,127,175,.18);transition:.2s}
 .member-button:hover{transform:translateY(-2px);background:linear-gradient(135deg,#315F85,#659CC8)}
-.member-button.line-member-login{display:flex;align-items:center;justify-content:flex-start;gap:13px;width:min(100%,340px);min-height:70px;margin:0;padding:12px 17px;border:1px solid rgba(255,255,255,.72);border-radius:18px;background:linear-gradient(120deg,#06C755 0%,#12B85A 48%,#079E4D 100%);box-shadow:0 9px 22px rgba(6,199,85,.2);text-align:left}.member-button.line-member-login:hover{background:linear-gradient(120deg,#05b94f,#079e4d);box-shadow:0 12px 25px rgba(6,199,85,.25)}.line-member-login-mark{width:42px;height:32px;flex:0 0 42px;display:grid;place-items:center;border-radius:10px;background:#fff;color:#06a84d;font-size:12px;font-weight:950;letter-spacing:-.5px}.line-member-login-copy{display:block;flex:1;min-width:0}.line-member-login-copy strong,.line-member-login-copy small{display:block}.line-member-login-copy strong{font-size:15px;font-weight:850;line-height:1.35}.line-member-login-copy small{margin-top:3px;color:rgba(255,255,255,.88);font-size:10px;font-weight:550}.line-member-login-arrow{font-size:24px;font-weight:400;opacity:.9}.member-actions .line-member-login[hidden]{display:none}
+
 .member-button.secondary{background:rgba(255,255,255,.75);color:#477FAF;border:1px solid rgba(71,127,175,.22);box-shadow:none}
 .member-button:disabled{opacity:.6;cursor:wait;transform:none}
 .member-tools-row{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;max-width:620px;margin:18px auto 0;flex-wrap:wrap}
@@ -903,7 +903,7 @@ body.faq-page-mode header nav a{padding:9px 16px}
 .site-icon-nav .nav-icon{position:relative;width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;padding:0;border:1px solid rgba(118,169,208,.24);border-radius:50%;background:rgba(255,255,255,.9);color:#477fae;box-shadow:0 4px 13px rgba(49,95,133,.07);transition:transform .18s,box-shadow .18s,background .18s}
 .site-icon-nav .nav-icon:hover{transform:translateY(-2px);background:#fff;box-shadow:0 7px 17px rgba(49,95,133,.13);color:#315f85}
 .site-icon-nav .nav-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.site-icon-nav .nav-member{overflow:hidden;background:linear-gradient(145deg,#fff,#e7f4fc)}
+.site-icon-nav .nav-member{width:auto;min-width:112px;height:42px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;overflow:visible;border-radius:24px;background:linear-gradient(135deg,#fff,#eaf5fc);color:#315f85}.site-icon-nav .nav-member-avatar-wrap{position:relative;width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#e1f0fa}.site-icon-nav .nav-member .nav-member-avatar-wrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}.site-icon-nav .nav-member .nav-member-avatar-wrap>img[hidden]{display:none}.site-icon-nav .nav-member-fallback,.site-icon-nav .nav-member-fallback img{width:100%;height:100%;display:grid;place-items:center;object-fit:contain;border-radius:50%}.site-icon-nav .nav-member-label{display:block;font-size:12px;font-weight:850;letter-spacing:.2px;white-space:nowrap}.site-icon-nav .nav-member:hover{background:#fff;color:#315f85}
 .site-icon-nav .nav-member img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .site-icon-nav .nav-member img[hidden]{display:none}
 .site-icon-nav .nav-member-fallback{display:grid;place-items:center}
@@ -913,7 +913,7 @@ body.faq-page-mode header nav a{padding:9px 16px}
 .site-icon-nav .nav-cart #cart-count{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;border:2px solid #f8fbfe;border-radius:20px;background:#e87991;color:#fff;font-size:10px;font-weight:850;line-height:1}
 .site-icon-nav .nav-cart #cart-count:empty{display:none}
 .site-icon-nav .nav-icon:focus-visible{outline:3px solid rgba(120,181,226,.4);outline-offset:3px}
-header{width:100%;min-width:0;gap:12px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}.logo{flex:0 1 auto;min-width:0}.site-icon-nav{flex:0 0 auto;min-width:0;gap:9px;padding:3px 4px 3px 0}.site-icon-nav .nav-cart{margin-right:2px}.site-icon-nav .nav-cart #cart-count{top:-2px;right:-2px}@media(max-width:520px){header{padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));gap:8px}.logo{font-size:16px;letter-spacing:1px}.site-icon-nav{gap:6px;padding-right:3px}.site-icon-nav .nav-icon{width:36px;height:36px;flex-basis:36px}.site-icon-nav .nav-icon svg{width:18px;height:18px}}@media(max-width:360px){.logo{font-size:14px;letter-spacing:.5px}.site-icon-nav{gap:5px}.site-icon-nav .nav-icon{width:34px;height:34px;flex-basis:34px}}
+header{width:100%;min-width:0;gap:12px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}.logo{flex:0 1 auto;min-width:0}.site-icon-nav{flex:0 0 auto;min-width:0;gap:9px;padding:3px 4px 3px 0}.site-icon-nav .nav-cart{margin-right:2px}.site-icon-nav .nav-cart #cart-count{top:-2px;right:-2px}@media(max-width:520px){header{padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));gap:8px}.logo{font-size:16px;letter-spacing:1px}.site-icon-nav{gap:6px;padding-right:3px}.site-icon-nav .nav-icon{width:36px;height:36px;flex-basis:36px}.site-icon-nav .nav-member{width:auto;min-width:100px;height:36px;flex-basis:auto;padding:0 9px;gap:6px}.site-icon-nav .nav-member-avatar-wrap{width:25px;height:25px;flex-basis:25px}.site-icon-nav .nav-member-label{font-size:11px}.site-icon-nav .nav-icon svg{width:18px;height:18px}}@media(max-width:360px){.logo{font-size:14px;letter-spacing:.5px}.site-icon-nav{gap:5px}.site-icon-nav .nav-icon{width:34px;height:34px;flex-basis:34px}}
 
 </style>
 <style id="sobbleking-policy-style">
@@ -1175,9 +1175,9 @@ button {
 <header>
   <a class="logo" href="/">SOBBLEKING</a>
   <nav class="site-icon-nav" aria-label="主要導覽">
-    <a href="/member" class="nav-icon nav-member" aria-label="會員中心" title="會員中心">
-      <span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/816.png" alt="淚眼蜥預設會員頭像"></span>
-      <img id="nav-member-avatar" alt="LINE 會員頭像" hidden>
+    <a href="/member" class="nav-icon nav-member" aria-label="會員登入／會員中心" title="會員登入／會員中心">
+      <span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span>
+      <span class="nav-member-label">會員登入</span>
     </a>
     <a href="/faq" class="nav-icon nav-faq" aria-label="常見問題" title="常見問題"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1.1-1.8 1.3-1.8 3"/><path d="M12 17.2h.01"/></svg></a>
     <a href="#cart" class="nav-icon nav-cart" aria-label="購物車" title="購物車"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg><span id="cart-count">0</span></a>
@@ -1240,7 +1240,7 @@ button {
     <p class="member-intro">歡迎加入淚眼蜥王國會員行列。</p>
     <p class="member-sub">使用 LINE 登入，即可建立專屬會員卡。</p>
     <div class="member-actions">
-      <button type="button" class="member-button line-member-login" id="line-login-button"><span class="line-member-login-mark" aria-hidden="true">LINE</span><span class="line-member-login-copy"><strong>LINE 會員登入</strong><small>登入後查看會員卡、錢包與訂單</small></span><span class="line-member-login-arrow" aria-hidden="true">→</span></button>
+      <button type="button" class="member-button" id="line-login-button">使用 LINE 登入／加入會員</button>
       <button type="button" class="member-button secondary" id="line-logout-button" hidden>登出會員</button>
     </div>
     <div class="member-status" id="member-status" aria-live="polite">尚未登入會員</div>
