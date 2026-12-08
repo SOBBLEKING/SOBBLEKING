@@ -726,27 +726,30 @@ body.member-page-mode #member{min-height:100svh;padding-top:34px}
 body.faq-page-mode main>section:not(#faq-page){display:none!important}
 body.faq-page-mode #faq-page{display:block!important;min-height:calc(100svh - 70px);padding:58px 6% 76px}
 body.faq-page-mode header{display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;min-width:0;gap:8px;padding:10px 12px}
-body.faq-page-mode header .logo{flex:0 1 auto!important;width:auto!important;min-width:0;font-size:clamp(13px,4vw,18px);letter-spacing:.5px;white-space:nowrap}
-body.faq-page-mode header nav{display:flex!important;flex:0 0 auto!important;width:auto!important;min-width:0;flex-wrap:nowrap!important;align-items:center;justify-content:flex-end;gap:7px}
+body.faq-page-mode header .logo{display:block;flex:1 1 auto!important;width:auto!important;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(13px,4vw,18px);letter-spacing:.5px}
+body.faq-page-mode header nav{display:flex!important;flex:0 0 auto!important;width:auto!important;min-width:0;flex-wrap:nowrap!important;align-items:center;justify-content:flex-end;gap:7px;white-space:nowrap}
+body.faq-page-mode header nav a{flex:0 0 auto;padding:8px 10px}
 body.faq-page-mode header nav .nav-home-link{min-height:34px;padding:0 10px;font-size:12px}
-body.faq-page-mode .site-icon-nav .nav-member{width:36px;min-width:36px;height:36px;flex:0 0 36px;padding:0;border-radius:50%;overflow:visible}
-body.faq-page-mode .site-icon-nav .nav-member-avatar-wrap{width:25px;height:25px;flex:0 0 25px}
-@media(max-width:360px){body.faq-page-mode header{gap:5px;padding-left:8px;padding-right:8px}body.faq-page-mode header .logo{font-size:12px;letter-spacing:0}body.faq-page-mode header nav{gap:5px}body.faq-page-mode header nav .nav-home-link{padding:0 8px;font-size:11px}}
-body.faq-page-mode header .logo{flex:0 1 auto;min-width:0}
-body.faq-page-mode header nav a{padding:9px 16px}
-body.faq-page-mode header nav .nav-icon{padding:0}
-body.faq-page-mode .site-icon-nav .nav-member{width:42px;min-width:42px;height:42px;flex:0 0 42px;padding:0;border-radius:50%;overflow:hidden}
-body.faq-page-mode .site-icon-nav .nav-member-avatar-wrap{position:relative;width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#e1f0fa}
+body.faq-page-mode .site-icon-nav .nav-member{width:auto;min-width:36px;height:36px;flex:0 0 auto;padding:0 7px;border-radius:999px;overflow:visible}
+body.faq-page-mode .site-icon-nav .nav-member-avatar-wrap{position:relative;width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#e1f0fa}
 body.faq-page-mode .site-icon-nav .nav-member .nav-member-avatar-wrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
 body.faq-page-mode .site-icon-nav .nav-member .nav-member-avatar-wrap>img[hidden]{display:none}
 body.faq-page-mode .site-icon-nav .nav-member-fallback{width:100%;height:100%;display:grid;place-items:center}
 @media(max-width:520px){
- body.faq-page-mode header{flex-wrap:wrap;align-items:center;row-gap:10px;padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left))}
- body.faq-page-mode header .logo{flex:1 1 100%;width:100%;font-size:18px;letter-spacing:1.2px}
- body.faq-page-mode header nav{width:100%;flex:1 1 100%;justify-content:flex-end;gap:8px}
- body.faq-page-mode .site-icon-nav .nav-member{width:36px;min-width:36px;height:36px;flex-basis:36px}
- body.faq-page-mode .site-icon-nav .nav-member-avatar-wrap{width:25px;height:25px;flex-basis:25px}
- body.faq-page-mode header nav .nav-home-link{min-height:36px;padding:0 14px}
+ body.faq-page-mode header{flex-wrap:nowrap!important;gap:6px;padding:10px max(8px,env(safe-area-inset-right)) 10px max(8px,env(safe-area-inset-left))}
+ body.faq-page-mode header .logo{font-size:clamp(12px,3.5vw,16px);letter-spacing:0;flex:1 1 auto!important;min-width:0}
+ body.faq-page-mode header nav{flex:0 0 auto!important;gap:5px}
+ body.faq-page-mode header nav a{padding:7px 8px}
+ body.faq-page-mode .site-icon-nav .nav-member{min-width:34px;height:34px;padding:0 5px}
+ body.faq-page-mode .site-icon-nav .nav-member-avatar-wrap{width:24px;height:24px;flex-basis:24px}
+ body.faq-page-mode .site-icon-nav .nav-member-label{font-size:10px}
+}
+@media(max-width:360px){
+ body.faq-page-mode header{gap:4px;padding-left:6px;padding-right:6px}
+ body.faq-page-mode header .logo{font-size:11px;letter-spacing:0}
+ body.faq-page-mode header nav{gap:3px}
+ body.faq-page-mode header nav a{padding:6px}
+ body.faq-page-mode .site-icon-nav .nav-member-label{display:none}
 }
 .faq-page-wrap{max-width:900px;margin:0 auto}
 .faq-search-wrap{display:flex;align-items:center;gap:12px;max-width:700px;margin:0 auto 22px;padding:0 18px;height:54px;border:1px solid rgba(118,169,208,.3);border-radius:18px;background:rgba(255,255,255,.88);box-shadow:0 8px 25px rgba(49,95,133,.07);color:#78A5C7}
@@ -3055,51 +3058,7 @@ syncNavMemberMenu();
 
 /* 登出 LINE 會員 */
 
-/* 會員頭像快捷選單：登入狀態沿用既有 LINE 登入流程 */
-(function setupAvatarMenu(){
-  const avatarLink=document.querySelector("header .site-icon-nav .nav-member");
-  if(!avatarLink || avatarLink.dataset.menuReady==="1") return;
-  avatarLink.dataset.menuReady="1";
-  avatarLink.setAttribute("aria-haspopup","true");
-  avatarLink.setAttribute("aria-expanded","false");
-  const menu=document.createElement("div");
-  menu.className="nav-avatar-menu";
-  menu.hidden=true;
-  menu.innerHTML='<a href="/member">會員中心</a><button type="button" data-avatar-login>使用 LINE 登入</button><button type="button" data-avatar-logout>登出會員</button>';
-  avatarLink.appendChild(menu);
-  const loginItem=menu.querySelector("[data-avatar-login]");
-  const logoutItem=menu.querySelector("[data-avatar-logout]");
-  function syncMenu(){
-    const loggedIn=!!(window.liff&&liff.isLoggedIn());
-    loginItem.hidden=loggedIn;
-    logoutItem.hidden=!loggedIn;
-  }
-  avatarLink.addEventListener("click",event=>{
-    if(event.target.closest(".nav-avatar-menu")) return;
-    event.preventDefault();
-    syncMenu();
-    menu.hidden=!menu.hidden;
-    avatarLink.setAttribute("aria-expanded",String(!menu.hidden));
-  });
-  loginItem.addEventListener("click",()=>{
-    menu.hidden=true;
-    if(loginButton) loginButton.click();
-    else if(window.liff) liff.login({redirectUri:window.location.href});
-  });
-  logoutItem.addEventListener("click",()=>{
-    menu.hidden=true;
-    if(logoutButton) logoutButton.click();
-  });
-  document.addEventListener("click",event=>{
-    if(!avatarLink.contains(event.target)){
-      menu.hidden=true;
-      avatarLink.setAttribute("aria-expanded","false");
-    }
-  });
-  document.addEventListener("keydown",event=>{
-    if(event.key==="Escape"){menu.hidden=true;avatarLink.setAttribute("aria-expanded","false");}
-  });
-})();
+
 
 logoutButton.addEventListener("click",()=>{
   if(!window.liff || !liff.isLoggedIn()) return;
