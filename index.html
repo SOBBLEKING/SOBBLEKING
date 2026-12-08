@@ -720,6 +720,8 @@ body.member-page-mode .site-icon-nav .nav-member-dropdown{right:0}
 .site-icon-nav .nav-home-link{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 15px;border:1px solid #d6e8f3;border-radius:999px;background:rgba(255,255,255,.82);color:#315f85;font-size:13px;font-weight:750;text-decoration:none;white-space:nowrap}
 .site-icon-nav .nav-member-fallback{width:100%;height:100%;display:grid;place-items:center}
 .site-icon-nav .nav-member-sobble{display:block;width:29px;height:29px;object-fit:contain;image-rendering:auto;filter:none;box-shadow:none;transform:translateY(-1px)}
+/* 讓預設淚眼蜥完整等比例顯示，避免被通用頭像 cover 規則裁切出暗角 */
+.site-icon-nav .nav-member .nav-member-sobble{width:29px;height:29px;object-fit:contain;object-position:center;filter:none;box-shadow:none}
 .site-icon-nav .nav-member img[hidden]{display:none}
 .site-icon-nav .nav-member:has(#nav-member-avatar:not([hidden])) .nav-member-fallback{display:none}
 @media(max-width:520px){.site-icon-nav{gap:5px}.site-icon-nav .nav-member-sobble{width:29px;height:29px}}
