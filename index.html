@@ -719,7 +719,7 @@ body.member-page-mode .site-icon-nav .nav-member-fallback{width:100%;height:100%
 body.member-page-mode .site-icon-nav .nav-member-dropdown{right:0}
 .site-icon-nav .nav-home-link{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 15px;border:1px solid #d6e8f3;border-radius:999px;background:rgba(255,255,255,.82);color:#315f85;font-size:13px;font-weight:750;text-decoration:none;white-space:nowrap}
 .site-icon-nav .nav-member-fallback{width:100%;height:100%;display:grid;place-items:center}
-.site-icon-nav .nav-member-sobble{display:block;width:31px;height:31px;object-fit:contain;image-rendering:auto}
+.site-icon-nav .nav-member-sobble{display:block;width:29px;height:29px;object-fit:contain;image-rendering:auto;filter:none;box-shadow:none;transform:translateY(-1px)}
 .site-icon-nav .nav-member img[hidden]{display:none}
 .site-icon-nav .nav-member:has(#nav-member-avatar:not([hidden])) .nav-member-fallback{display:none}
 @media(max-width:520px){.site-icon-nav{gap:5px}.site-icon-nav .nav-member-sobble{width:29px;height:29px}}
@@ -1221,7 +1221,7 @@ button {
   <nav class="site-icon-nav" aria-label="主要導覽">
     <div class="nav-member-menu-wrap">
       <button type="button" class="nav-icon nav-member" id="nav-member-menu-button" aria-label="會員選單" aria-haspopup="true" aria-expanded="false">
-        <span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span>
+        <span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span>
         <span class="nav-member-label">會員登入</span>
       </button>
       <div class="nav-member-dropdown" id="nav-member-dropdown" hidden>
@@ -3164,12 +3164,12 @@ document.querySelectorAll(".payment-modal,.checkout-flow-modal,.member-guide-mod
     document.body.classList.add("member-page-mode");
     document.title = "會員中心｜SOBBLEKING";
     if(logo) logo.href = "/";
-    if(nav){nav.classList.add("site-icon-nav");nav.innerHTML='<a href="/" class="nav-home-link">返回首頁</a><div class="nav-member-menu-wrap"><button type="button" class="nav-icon nav-member" id="nav-member-menu-button" aria-label="會員選單" aria-haspopup="true" aria-expanded="false"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span></button><div class="nav-member-dropdown" id="nav-member-dropdown" hidden><a href="/member" id="nav-member-center-link">會員中心</a><button type="button" id="nav-member-logout" hidden>登出會員</button><a href="/member" id="nav-member-login-link">登入／加入會員</a></div></div>';}
+    if(nav){nav.classList.add("site-icon-nav");nav.innerHTML='<a href="/" class="nav-home-link">返回首頁</a><div class="nav-member-menu-wrap"><button type="button" class="nav-icon nav-member" id="nav-member-menu-button" aria-label="會員選單" aria-haspopup="true" aria-expanded="false"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span></button><div class="nav-member-dropdown" id="nav-member-dropdown" hidden><a href="/member" id="nav-member-center-link">會員中心</a><button type="button" id="nav-member-logout" hidden>登出會員</button><a href="/member" id="nav-member-login-link">登入／加入會員</a></div></div>';}
   }else if(path === "/faq"){
     document.body.classList.add("faq-page-mode");
     document.title = "常見問題｜SOBBLEKING";
     if(logo) logo.href = "/";
-    if(nav) { nav.classList.add("site-icon-nav"); nav.innerHTML = '<a href="/" class="nav-home-link">返回官網</a><a href="/member" class="nav-icon nav-member" aria-label="會員中心" title="會員中心"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span></a>'; }
+    if(nav) { nav.classList.add("site-icon-nav"); nav.innerHTML = '<a href="/" class="nav-home-link">返回官網</a><a href="/member" class="nav-icon nav-member" aria-label="會員中心" title="會員中心"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span></a>'; }
   }
 })();
 /* 會員中心導覽列會在前段程式重新建立 DOM，改用事件委派確保新按鈕仍可操作 */
@@ -3189,6 +3189,7 @@ if (window.location.pathname.replace(/\/$/, "") === "/member") {
   syncMemberRouteMenu();
   document.addEventListener("click", event => {
     const menuButton = event.target.closest("#nav-member-menu-button");
+    const loginLinkInMenu = event.target.closest("#nav-member-login-link");
     const logoutButtonInMenu = event.target.closest("#nav-member-logout");
     if (menuButton) {
       event.preventDefault();
@@ -3196,6 +3197,16 @@ if (window.location.pathname.replace(/\/$/, "") === "/member") {
       if (!dropdown) return;
       dropdown.hidden = !dropdown.hidden;
       menuButton.setAttribute("aria-expanded", String(!dropdown.hidden));
+      return;
+    }
+    if (loginLinkInMenu) {
+      event.preventDefault();
+      const actualLoginButton = document.getElementById("line-login-button");
+      if (actualLoginButton) actualLoginButton.click();
+      const dropdown = document.getElementById("nav-member-dropdown");
+      if (dropdown) dropdown.hidden = true;
+      const menuButton = document.getElementById("nav-member-menu-button");
+      if (menuButton) menuButton.setAttribute("aria-expanded", "false");
       return;
     }
     if (logoutButtonInMenu) {
