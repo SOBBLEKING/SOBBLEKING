@@ -3064,7 +3064,7 @@ document.querySelectorAll(".payment-modal,.checkout-flow-modal,.member-guide-mod
     document.body.classList.add("member-page-mode");
     document.title = "會員中心｜SOBBLEKING";
     if(logo) logo.href = "/";
-    if(nav) nav.innerHTML = '<a href="/">返回官網</a>';
+    /* 會員中心保留官網完整圖示導覽列 */
   }else if(path === "/faq"){
     document.body.classList.add("faq-page-mode");
     document.title = "常見問題｜SOBBLEKING";
