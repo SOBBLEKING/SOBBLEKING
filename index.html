@@ -3168,6 +3168,56 @@ document.querySelectorAll(".payment-modal,.checkout-flow-modal,.member-guide-mod
     if(nav) { nav.classList.add("site-icon-nav"); nav.innerHTML = '<a href="/" class="nav-home-link">返回官網</a><a href="/member" class="nav-icon nav-member" aria-label="會員中心" title="會員中心"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span></a>'; }
   }
 })();
+/* 會員中心導覽列會在前段程式重新建立 DOM，改用事件委派確保新按鈕仍可操作 */
+if (window.location.pathname.replace(/\\/$/, "") === "/member") {
+  const syncMemberRouteMenu = () => {
+    const loggedIn = !!(window.liff && liff.isLoggedIn());
+    const dropdown = document.getElementById("nav-member-dropdown");
+    const centerLink = document.getElementById("nav-member-center-link");
+    const loginLink = document.getElementById("nav-member-login-link");
+    const logout = document.getElementById("nav-member-logout");
+    if (centerLink) centerLink.hidden = !loggedIn;
+    if (loginLink) loginLink.hidden = loggedIn;
+    if (logout) logout.hidden = !loggedIn;
+    return dropdown;
+  };
+  syncMemberRouteMenu();
+  document.addEventListener("click", event => {
+    const menuButton = event.target.closest("#nav-member-menu-button");
+    const logoutButtonInMenu = event.target.closest("#nav-member-logout");
+    if (menuButton) {
+      event.preventDefault();
+      const dropdown = syncMemberRouteMenu();
+      if (!dropdown) return;
+      dropdown.hidden = !dropdown.hidden;
+      menuButton.setAttribute("aria-expanded", String(!dropdown.hidden));
+      return;
+    }
+    if (logoutButtonInMenu) {
+      event.preventDefault();
+      const actualLogoutButton = document.getElementById("line-logout-button");
+      if (actualLogoutButton) actualLogoutButton.click();
+      const dropdown = document.getElementById("nav-member-dropdown");
+      if (dropdown) dropdown.hidden = true;
+      const menuButton = document.getElementById("nav-member-menu-button");
+      if (menuButton) menuButton.setAttribute("aria-expanded", "false");
+      return;
+    }
+    if (!event.target.closest(".nav-member-menu-wrap")) {
+      const dropdown = document.getElementById("nav-member-dropdown");
+      const menuButton = document.getElementById("nav-member-menu-button");
+      if (dropdown) dropdown.hidden = true;
+      if (menuButton) menuButton.setAttribute("aria-expanded", "false");
+    }
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    const dropdown = document.getElementById("nav-member-dropdown");
+    const menuButton = document.getElementById("nav-member-menu-button");
+    if (dropdown) dropdown.hidden = true;
+    if (menuButton) menuButton.setAttribute("aria-expanded", "false");
+  });
+}
 (function(){
   const input=document.getElementById("faq-search");
   const groups=[...document.querySelectorAll(".faq-group")];
