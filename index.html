@@ -725,8 +725,23 @@ body.member-page-mode #member{min-height:100svh;padding-top:34px}
 .faq-page-section{display:none}
 body.faq-page-mode main>section:not(#faq-page){display:none!important}
 body.faq-page-mode #faq-page{display:block!important;min-height:calc(100svh - 70px);padding:58px 6% 76px}
-body.faq-page-mode header{justify-content:space-between}
+body.faq-page-mode header{justify-content:space-between;min-width:0}
+body.faq-page-mode header .logo{flex:0 1 auto;min-width:0}
 body.faq-page-mode header nav a{padding:9px 16px}
+body.faq-page-mode header nav .nav-icon{padding:0}
+body.faq-page-mode .site-icon-nav .nav-member{width:42px;min-width:42px;height:42px;flex:0 0 42px;padding:0;border-radius:50%;overflow:hidden}
+body.faq-page-mode .site-icon-nav .nav-member-avatar-wrap{position:relative;width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#e1f0fa}
+body.faq-page-mode .site-icon-nav .nav-member .nav-member-avatar-wrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+body.faq-page-mode .site-icon-nav .nav-member .nav-member-avatar-wrap>img[hidden]{display:none}
+body.faq-page-mode .site-icon-nav .nav-member-fallback{width:100%;height:100%;display:grid;place-items:center}
+@media(max-width:520px){
+ body.faq-page-mode header{flex-wrap:wrap;align-items:center;row-gap:10px;padding:12px max(12px,env(safe-area-inset-right)) 12px max(12px,env(safe-area-inset-left))}
+ body.faq-page-mode header .logo{flex:1 1 100%;width:100%;font-size:18px;letter-spacing:1.2px}
+ body.faq-page-mode header nav{width:100%;flex:1 1 100%;justify-content:flex-end;gap:8px}
+ body.faq-page-mode .site-icon-nav .nav-member{width:36px;min-width:36px;height:36px;flex-basis:36px}
+ body.faq-page-mode .site-icon-nav .nav-member-avatar-wrap{width:25px;height:25px;flex-basis:25px}
+ body.faq-page-mode header nav .nav-home-link{min-height:36px;padding:0 14px}
+}
 .faq-page-wrap{max-width:900px;margin:0 auto}
 .faq-search-wrap{display:flex;align-items:center;gap:12px;max-width:700px;margin:0 auto 22px;padding:0 18px;height:54px;border:1px solid rgba(118,169,208,.3);border-radius:18px;background:rgba(255,255,255,.88);box-shadow:0 8px 25px rgba(49,95,133,.07);color:#78A5C7}
 .faq-search-wrap span{font-size:25px;line-height:1}
@@ -3071,7 +3086,7 @@ document.querySelectorAll(".payment-modal,.checkout-flow-modal,.member-guide-mod
     document.body.classList.add("faq-page-mode");
     document.title = "常見問題｜SOBBLEKING";
     if(logo) logo.href = "/";
-    if(nav) { nav.classList.add("site-icon-nav"); nav.innerHTML = '<a href="/" class="nav-home-link">返回官網</a><a href="/member" class="nav-icon nav-member" aria-label="會員中心" title="會員中心"><span class="nav-member-fallback" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.8 20c.7-3.7 3.2-5.6 7.2-5.6s6.5 1.9 7.2 5.6"/></svg></span><img id="nav-member-avatar" alt="" hidden></a>'; }
+    if(nav) { nav.classList.add("site-icon-nav"); nav.innerHTML = '<a href="/" class="nav-home-link">返回官網</a><a href="/member" class="nav-icon nav-member" aria-label="會員中心" title="會員中心"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span></a>'; }
   }
 })();
 (function(){
