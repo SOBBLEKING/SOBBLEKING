@@ -1195,6 +1195,25 @@ button {
 </style>
 
 
+
+<style id="sobbleking-member-avatar-popover">
+/* 會員中心：精簡標題區，將會員操作集中到頭像視窗 */
+body.member-page-mode #member>.section-title,
+body.member-page-mode #member .member-intro,
+body.member-page-mode #member .member-sub,
+body.member-page-mode #member .member-status,
+body.member-page-mode #member #line-logout-button{display:none!important}
+body.member-page-mode #member .member{padding-top:28px;padding-bottom:42px}
+.member-account-popover{width:min(260px,calc(100vw - 28px));min-width:0!important;padding:12px!important;gap:5px!important;border:1px solid #d7e9f5!important;border-radius:19px!important;background:linear-gradient(150deg,#fff 0%,#f1f9fe 100%)!important;box-shadow:0 16px 38px rgba(43,91,126,.2)!important}
+.member-account-popover-head{display:flex;align-items:center;gap:11px;padding:8px 7px 13px;margin-bottom:5px;border-bottom:1px solid #e2eef6}
+.member-account-popover-avatar{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:50%;background:#e3f2fb;font-size:21px}
+.member-account-popover-head strong,.member-account-popover-head small{display:block;max-width:175px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.member-account-popover-head strong{color:#315f85;font-size:13px;font-weight:850}
+.member-account-popover-head small{margin-top:2px;color:#8ba2b5;font-size:10px}
+.member-account-popover>a,.member-account-popover>button{min-height:40px!important;padding:0 12px!important;border-radius:11px!important;color:#426d8d!important;font-size:12px!important;font-weight:750!important}
+.member-account-popover>a:hover,.member-account-popover>button:hover{background:#eaf5fc!important}
+.member-account-popover #nav-member-logout{margin-top:5px;border-top:1px solid #e4eef5;border-radius:0 0 10px 10px!important;color:#b36f7d!important}
+</style>
 </head>
 <body>
 
@@ -2722,6 +2741,10 @@ function renderWalletHistory(topupHistory, transactionHistory){
 function showMember(member,wallet,topupHistory,transactionHistory){
   document.getElementById("member-name").textContent = member.line_display_name || "SOBBSTARS 會員";
   document.getElementById("member-center-name").textContent = member.line_display_name || "SOBBSTARS 會員";
+  const menuName=document.getElementById("member-menu-name");
+  const menuCode=document.getElementById("member-menu-code");
+  if(menuName)menuName.textContent=member.line_display_name||"SOBBSTARS 會員";
+  if(menuCode)menuCode.textContent=currentMemberCode||"會員編號載入中";
   document.querySelector("#member .member-intro").textContent = "SOBBSTARS 會員中心";
   document.querySelector("#member .member-sub").textContent = "管理您的會員卡、訂單與錢包服務。";
   const rawMemberNo = member.member_code || member.customer_code || member.member_no || "";
@@ -2949,7 +2972,7 @@ async function refreshMemberWallet(){
  }catch(error){button.textContent="更新失敗，請重試";button.disabled=false;}
 }
 /* 將 LINE Access Token 傳給 Supabase Edge Function */
-async function registerOrLoginMember(){
+async function registerOrLoginMember({navigateToMember=false}={}){
   let loginSucceeded=false;
   if(loginButton)loginButton.disabled=true;
   try{
@@ -2984,10 +3007,10 @@ async function registerOrLoginMember(){
     showMember(memberData,result.wallet,result.topup_history,result.transaction_history);
     loginSucceeded=true;
     try{syncNavMemberMenu();}catch(error){console.warn("會員導覽列更新失敗：",error);}
-    // 首頁登入成功後，直接前往獨立會員中心；若已在會員中心則定位到會員專區。
-    if(window.location.pathname.replace(/\/$/,"")!=="/member"){
+    // 只有使用者主動點擊登入時才導向會員中心；背景恢復登入狀態不得改變目前頁面。
+    if(navigateToMember && window.location.pathname.replace(/\/$/,"")!=="/member"){
       window.location.assign("/member");
-    }else{
+    }else if(navigateToMember){
       requestAnimationFrame(()=>document.getElementById("member-center-dashboard")?.scrollIntoView({behavior:"smooth",block:"start"}));
     }
   }catch(error){
@@ -3064,7 +3087,7 @@ loginButton.addEventListener("click",async()=>{
       liff.login({redirectUri:window.location.href});
       return;
     }
-    await registerOrLoginMember();
+    await registerOrLoginMember({navigateToMember:true});
   }catch(error){
     console.error("LINE 登入啟動失敗：",error);
     setMemberStatus(error.message||"LINE 登入啟動失敗，請稍後重試。");
@@ -3213,7 +3236,14 @@ document.querySelectorAll(".payment-modal,.checkout-flow-modal,.member-guide-mod
     document.body.classList.add("member-page-mode");
     document.title = "會員中心｜SOBBLEKING";
     if(logo) logo.href = "/";
-    if(nav){nav.classList.add("site-icon-nav");nav.innerHTML='<a href="/" class="nav-home-link">返回首頁</a><div class="nav-member-menu-wrap"><button type="button" class="nav-icon nav-member" id="nav-member-menu-button" aria-label="會員選單" aria-haspopup="true" aria-expanded="false"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span></button><div class="nav-member-dropdown" id="nav-member-dropdown" hidden><a href="/member" id="nav-member-center-link">會員中心</a><button type="button" id="nav-member-logout" hidden>登出會員</button><a href="/member" id="nav-member-login-link">登入／加入會員</a></div></div>';}
+    if(nav){nav.classList.add("site-icon-nav");nav.innerHTML='<a href="/" class="nav-home-link">返回首頁</a><div class="nav-member-menu-wrap"><button type="button" class="nav-icon nav-member" id="nav-member-menu-button" aria-label="會員選單" aria-haspopup="true" aria-expanded="false"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span></button><div class="nav-member-dropdown member-account-popover" id="nav-member-dropdown" hidden>
+  <div class="member-account-popover-head"><span class="member-account-popover-avatar">💧</span><span><strong id="member-menu-name">SOBBSTARS 會員</strong><small id="member-menu-code">會員編號載入中</small></span></div>
+  <button type="button" id="member-menu-profile">會員資料</button>
+  <button type="button" id="member-menu-orders">我的訂單</button>
+  <button type="button" id="member-menu-wallet">錢包紀錄</button>
+  <button type="button" id="nav-member-logout" hidden>登出會員</button>
+  <a href="/member" id="nav-member-login-link">登入／加入會員</a>
+</div></div>';}
   }else if(path === "/faq"){
     document.body.classList.add("faq-page-mode");
     document.title = "常見問題｜SOBBLEKING";
@@ -3246,6 +3276,30 @@ if (window.location.pathname.replace(/\/$/, "") === "/member") {
       if (!dropdown) return;
       dropdown.hidden = !dropdown.hidden;
       menuButton.setAttribute("aria-expanded", String(!dropdown.hidden));
+      return;
+    }
+    const profileAction=event.target.closest("#member-menu-profile");
+    const ordersAction=event.target.closest("#member-menu-orders");
+    const walletAction=event.target.closest("#member-menu-wallet");
+    if(profileAction){
+      event.preventDefault();
+      document.getElementById("member-card")?.scrollIntoView({behavior:"smooth",block:"center"});
+      document.getElementById("nav-member-dropdown").hidden=true;
+      document.getElementById("nav-member-menu-button")?.setAttribute("aria-expanded","false");
+      return;
+    }
+    if(ordersAction){
+      event.preventDefault();
+      document.getElementById("customer-order-history-open")?.click();
+      document.getElementById("nav-member-dropdown").hidden=true;
+      document.getElementById("nav-member-menu-button")?.setAttribute("aria-expanded","false");
+      return;
+    }
+    if(walletAction){
+      event.preventDefault();
+      if(typeof openMemberWalletRecords==="function")openMemberWalletRecords();
+      document.getElementById("nav-member-dropdown").hidden=true;
+      document.getElementById("nav-member-menu-button")?.setAttribute("aria-expanded","false");
       return;
     }
     if (loginLinkInMenu) {
