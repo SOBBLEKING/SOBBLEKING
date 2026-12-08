@@ -2994,6 +2994,8 @@ async function initializeLIFF(){
   setMemberStatus("正在初始化 LINE 會員系統⋯");
   try{
     await liff.init({liffId:LIFF_ID});
+    // LIFF 初始化完成後才讀取登入狀態，避免 SDK 在 init 前拋錯中斷首頁後續程式。
+    try{syncNavMemberMenu();}catch(menuError){console.warn("會員導覽列同步稍後重試：",menuError);}
     if(liff.isLoggedIn()){
       setMemberStatus("已偵測到 LINE 登入，正在讀取會員資料⋯");
       await registerOrLoginMember();
@@ -3028,7 +3030,9 @@ const navMemberLogout=document.getElementById("nav-member-logout");
 const navMemberCenterLink=document.getElementById("nav-member-center-link");
 const navMemberLoginLink=document.getElementById("nav-member-login-link");
 function syncNavMemberMenu(){
-  const loggedIn=!!(window.liff&&liff.isLoggedIn());
+  let loggedIn=false;
+  // liff.isLoggedIn() 在 liff.init() 完成前會拋出錯誤；此時先保持未登入狀態。
+  try{loggedIn=!!(window.liff&&liff.isLoggedIn());}catch(error){loggedIn=false;}
   if(navMemberLogout) navMemberLogout.hidden=!loggedIn;
   if(navMemberCenterLink) navMemberCenterLink.hidden=!loggedIn;
   if(navMemberLoginLink) navMemberLoginLink.hidden=loggedIn;
@@ -3171,7 +3175,8 @@ document.querySelectorAll(".payment-modal,.checkout-flow-modal,.member-guide-mod
 /* 會員中心導覽列會在前段程式重新建立 DOM，改用事件委派確保新按鈕仍可操作 */
 if (window.location.pathname.replace(/\\/$/, "") === "/member") {
   const syncMemberRouteMenu = () => {
-    const loggedIn = !!(window.liff && liff.isLoggedIn());
+    let loggedIn = false;
+    try { loggedIn = !!(window.liff && liff.isLoggedIn()); } catch (error) { loggedIn = false; }
     const dropdown = document.getElementById("nav-member-dropdown");
     const centerLink = document.getElementById("nav-member-center-link");
     const loginLink = document.getElementById("nav-member-login-link");
