@@ -3173,7 +3173,7 @@ document.querySelectorAll(".payment-modal,.checkout-flow-modal,.member-guide-mod
   }
 })();
 /* 會員中心導覽列會在前段程式重新建立 DOM，改用事件委派確保新按鈕仍可操作 */
-if (window.location.pathname.replace(/\\/$/, "") === "/member") {
+if (window.location.pathname.replace(/\/$/, "") === "/member") {
   const syncMemberRouteMenu = () => {
     let loggedIn = false;
     try { loggedIn = !!(window.liff && liff.isLoggedIn()); } catch (error) { loggedIn = false; }
