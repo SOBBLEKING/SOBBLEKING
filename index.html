@@ -3069,8 +3069,16 @@ async function initializeLIFF(){
       setMemberStatus("已偵測到 LINE 登入，正在讀取會員資料⋯");
       let navigateAfterLogin=false;
       try{
-        navigateAfterLogin=sessionStorage.getItem("sobbleking_member_login_redirect")==="1";
+        const rawIntent=sessionStorage.getItem("sobbleking_member_login_redirect");
         sessionStorage.removeItem("sobbleking_member_login_redirect");
+        if(rawIntent){
+          const intent=JSON.parse(rawIntent);
+          const currentPath=window.location.pathname.replace(/\/$/,"")||"/";
+          const intentPath=String(intent.path||"").replace(/\/$/,"")||"/";
+          const isFresh=Number.isFinite(Number(intent.createdAt))&&(Date.now()-Number(intent.createdAt))<120000;
+          // 僅允許從首頁主動發起的登入，在同一個回跳頁面完成後前往會員中心。
+          navigateAfterLogin=isFresh&&intentPath==="/"&&currentPath==="/";
+        }
       }catch(storageError){}
       await registerOrLoginMember({navigateToMember:navigateAfterLogin});
     }else{
@@ -3093,7 +3101,12 @@ loginButton.addEventListener("click",async()=>{
   }
   try{
     if(!liff.isLoggedIn()){
-      try{sessionStorage.setItem("sobbleking_member_login_redirect","1");}catch(storageError){}
+      try{
+        sessionStorage.setItem("sobbleking_member_login_redirect",JSON.stringify({
+          path:window.location.pathname.replace(/\/$/,"")||"/",
+          createdAt:Date.now()
+        }));
+      }catch(storageError){}
       liff.login({redirectUri:window.location.href});
       return;
     }
