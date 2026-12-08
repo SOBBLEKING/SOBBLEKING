@@ -2984,6 +2984,12 @@ async function registerOrLoginMember(){
     showMember(memberData,result.wallet,result.topup_history,result.transaction_history);
     loginSucceeded=true;
     try{syncNavMemberMenu();}catch(error){console.warn("會員導覽列更新失敗：",error);}
+    // 首頁登入成功後，直接前往獨立會員中心；若已在會員中心則定位到會員專區。
+    if(window.location.pathname.replace(/\/$/,"")!=="/member"){
+      window.location.assign("/member");
+    }else{
+      requestAnimationFrame(()=>document.getElementById("member-center-dashboard")?.scrollIntoView({behavior:"smooth",block:"start"}));
+    }
   }catch(error){
     console.error("LINE 會員登入錯誤：",error);
     setMemberStatus(error.message||"會員登入失敗，請稍後再試。");
