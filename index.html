@@ -1214,6 +1214,11 @@ body.member-page-mode #member .member{padding-top:28px;padding-bottom:42px}
 .member-account-popover>a,.member-account-popover>button{min-height:40px!important;padding:0 12px!important;border-radius:11px!important;color:#426d8d!important;font-size:12px!important;font-weight:750!important}
 .member-account-popover>a:hover,.member-account-popover>button:hover{background:#eaf5fc!important}
 .member-account-popover #nav-member-logout{margin-top:5px;border-top:1px solid #e4eef5;border-radius:0 0 10px 10px!important;color:#b36f7d!important}
+.site-icon-nav .nav-member.is-avatar-only{width:42px!important;min-width:42px!important;height:42px!important;flex:0 0 42px!important;padding:0!important;border-radius:50%!important;justify-content:center!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.site-icon-nav .nav-member.is-avatar-only .nav-member-avatar-wrap{width:38px;height:38px;flex-basis:38px;border:2px solid #d8ebf7;box-shadow:0 2px 8px rgba(49,95,133,.08)}
+.site-icon-nav .nav-member-label[hidden]{display:none!important}
+.nav-member-dropdown.member-account-popover{right:0;top:calc(100% + 10px)}
+
 </style>
 </head>
 <body>
@@ -1246,8 +1251,11 @@ body.member-page-mode #member .member{padding-top:28px;padding-bottom:42px}
         <span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span>
         <span class="nav-member-label">會員登入</span>
       </button>
-      <div class="nav-member-dropdown" id="nav-member-dropdown" hidden>
-        <a href="/member" id="nav-member-center-link">會員中心</a>
+      <div class="nav-member-dropdown member-account-popover" id="nav-member-dropdown" hidden>
+        <div class="member-account-popover-head"><span class="member-account-popover-avatar"><span id="member-menu-avatar-fallback">💧</span><img id="member-menu-avatar" alt="會員頭像" hidden></span><span><strong id="member-menu-name">SOBBSTARS 會員</strong><small id="member-menu-code">會員編號載入中</small></span></div>
+        <button type="button" id="member-menu-profile">會員資料</button>
+        <button type="button" id="member-menu-orders">我的訂單</button>
+        <button type="button" id="member-menu-wallet">錢包紀錄</button>
         <button type="button" id="nav-member-logout" hidden>登出會員</button>
         <a href="/member" id="nav-member-login-link">登入／加入會員</a>
       </div>
@@ -3133,7 +3141,11 @@ function syncNavMemberMenu(){
   if(navMemberCenterLink) navMemberCenterLink.hidden=!loggedIn;
   if(navMemberLoginLink) navMemberLoginLink.hidden=loggedIn;
   const label=document.querySelector(".nav-member-label");
-  if(label) label.textContent=loggedIn?"會員中心":"會員登入";
+  if(label){label.textContent=loggedIn?"":"會員登入";label.hidden=loggedIn;}
+  if(navMemberMenuButton){
+    navMemberMenuButton.classList.toggle("is-avatar-only",loggedIn);
+    navMemberMenuButton.setAttribute("aria-label",loggedIn?"開啟會員視窗":"會員登入");
+  }
 }
 if(navMemberMenuButton&&navMemberDropdown){
   navMemberMenuButton.addEventListener("click",()=>{
@@ -3264,23 +3276,50 @@ header{box-shadow:none!important;filter:none!important}
 <script>
 /* 導覽列在獨立頁面會被路由程式重新建立，因此使用事件委派確保新按鈕仍可操作。 */
 (function(){
+  function closeMemberPopover(){
+    const dropdown=document.getElementById("nav-member-dropdown");
+    const button=document.getElementById("nav-member-menu-button");
+    if(dropdown)dropdown.hidden=true;
+    if(button)button.setAttribute("aria-expanded","false");
+  }
   document.addEventListener("click",async function(event){
     const menuButton=event.target.closest("#nav-member-menu-button");
     if(menuButton){
-      event.preventDefault();
-      event.stopImmediatePropagation();
+      event.preventDefault();event.stopImmediatePropagation();
       const dropdown=document.getElementById("nav-member-dropdown");
       if(!dropdown)return;
       try{if(typeof syncNavMemberMenu==="function")syncNavMemberMenu();}catch(error){}
-      const willOpen=dropdown.hidden;
-      dropdown.hidden=!willOpen;
-      menuButton.setAttribute("aria-expanded",String(willOpen));
+      const willOpen=dropdown.hidden;dropdown.hidden=!willOpen;
+      menuButton.setAttribute("aria-expanded",String(willOpen));return;
+    }
+    const profile=event.target.closest("#member-menu-profile");
+    const orders=event.target.closest("#member-menu-orders");
+    const wallet=event.target.closest("#member-menu-wallet");
+    const logout=event.target.closest("#nav-member-logout");
+    const loginLink=event.target.closest("#nav-member-login-link");
+    if(profile||orders||wallet||logout||loginLink){
+      event.preventDefault();event.stopImmediatePropagation();
+      closeMemberPopover();
+      if(loginLink){
+        const login=document.getElementById("line-login-button");
+        if(login)login.click();else window.location.assign("/member");
+        return;
+      }
+      if(logout){const actual=document.getElementById("line-logout-button");if(actual)actual.click();return;}
+      if(!document.body.classList.contains("member-page-mode")){
+        const action=profile?"profile":orders?"orders":"wallet";
+        try{sessionStorage.setItem("sobbleking_member_pending_action",action);}catch(error){}
+        window.location.assign("/member");return;
+      }
+      if(profile)document.getElementById("member-card")?.scrollIntoView({behavior:"smooth",block:"center"});
+      if(orders)document.getElementById("customer-order-history-open")?.click();
+      if(wallet&&typeof openMemberWalletRecords==="function")openMemberWalletRecords();
       return;
     }
+    if(!event.target.closest(".nav-member-menu-wrap"))closeMemberPopover();
     const login=event.target.closest("#line-login-button");
     if(!login)return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
+    event.preventDefault();event.stopImmediatePropagation();
     if(login.disabled)return;
     login.disabled=true;
     try{
@@ -3290,8 +3329,7 @@ header{box-shadow:none!important;filter:none!important}
       if(!window.liff||typeof liff.isLoggedIn!=="function")throw new Error("LINE 登入元件初始化失敗，請重新整理後再試。");
       if(!liff.isLoggedIn()){
         try{sessionStorage.setItem("sobbleking_member_login_redirect",JSON.stringify({path:window.location.pathname.replace(/\/$/,"")||"/",createdAt:Date.now()}));}catch(storageError){}
-        liff.login({redirectUri:window.location.href});
-        return;
+        liff.login({redirectUri:window.location.href});return;
       }
       await registerOrLoginMember({navigateToMember:true});
     }catch(error){
@@ -3300,6 +3338,7 @@ header{box-shadow:none!important;filter:none!important}
       login.disabled=false;
     }
   },true);
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMemberPopover();},true);
 })();
 </script>
 /* 獨立頁面路由：會員中心沿用既有 LIFF；FAQ 使用既有首頁樣式與內容 */
