@@ -2496,7 +2496,7 @@ async function refreshSiteOrderStatus(){
    if(low===0&&high<=10)duration="10 分鐘內";
    else if(low===high)duration="約 "+formatMinutes(high);
    else duration="約 "+formatMinutes(low)+"～"+formatMinutes(high);
-   estimate.innerHTML="預計處理時間｜<strong>"+duration+"</strong><div class=\"checkout-business-hours\">營業時間｜平日 09:00–23:30・假日 10:00–23:00</div>";
+   estimate.innerHTML="預計處理時間｜<strong>"+duration+"</strong><div class=\"checkout-business-hours\"><div>平日｜09:00–23:30</div><div>假日｜10:00–23:00</div></div>";
   }
   window.SOBBLEKING_ACCEPTING_ORDERS=open;
   if(!open){
