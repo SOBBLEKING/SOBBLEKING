@@ -3552,5 +3552,26 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
   updateFaq();
 })();
 </script>
+
+<style id="member-center-mobile-layout-fix">
+/* 手機版會員歡迎文字：使用整個內容寬度，填滿後自然換行 */
+@media(max-width:520px){
+  .member-center-welcome{width:100%;min-width:0}
+  .member-center-welcome>div{width:100%;min-width:0;flex:1 1 auto}
+  .member-center-welcome p{width:100%;max-width:none!important;white-space:normal;overflow-wrap:normal;word-break:normal}
+}
+/* 會員卡介紹視窗：固定置於全站最上層 */
+.member-guide-modal{
+  position:fixed!important;
+  inset:0!important;
+  z-index:2147483647!important;
+  isolation:isolate;
+}
+.member-guide-modal .member-guide-dialog{
+  position:relative;
+  z-index:1;
+}
+</style>
+
 </body>
 </html>
