@@ -1408,6 +1408,37 @@ html{scroll-padding-top:90px}
 }
 </style>
 
+
+<style id="sobbleking-all-box-text-width-audit">
+/* 追加涵蓋官網其餘資訊格、流程格、會員卡、付款與通知卡 */
+:where(.cart-item,.checkout-summary,.checkout-summary-row,.checkout-order-detail-info,
+.checkout-step-panel,.checkout-flow-step,.payment-modal-card,.payment-modal-sub,
+.policy-modal-card,.faq-contact-panel,.member-card-content,.member-card-details,
+.member-card-guide,.member-card-guide-copy,.member-notification-card-top,
+.member-notification-panel,.notification-overview-card,.topup-request-id-row,
+.wallet-history-item,.wallet-history-panel,.wallet-topup-card,
+.wallet-topup-step-panel,.wallet-topup-step-desc,.customer-order-items){
+  box-sizing:border-box;min-width:0;max-width:100%;
+}
+:where(.cart-item,.checkout-summary,.checkout-summary-row,.checkout-order-detail-info,
+.checkout-step-panel,.checkout-flow-step,.payment-modal-card,.payment-modal-sub,
+.policy-modal-card,.faq-contact-panel,.member-card-content,.member-card-details,
+.member-card-guide,.member-card-guide-copy,.member-notification-card-top,
+.member-notification-panel,.notification-overview-card,.topup-request-id-row,
+.wallet-history-item,.wallet-history-panel,.wallet-topup-card,
+.wallet-topup-step-panel,.wallet-topup-step-desc,.customer-order-items)
+:where(p,small,strong,label,.title,.name,.desc,.hint,.note,.value,.label,.text){
+  min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;
+}
+:where(.checkout-summary,.checkout-order-detail-info,.checkout-step-panel,
+.payment-modal-card,.policy-modal-card,.faq-contact-panel,
+.member-notification-panel,.notification-overview-card,.wallet-history-item,
+.wallet-history-panel,.wallet-topup-card,.wallet-topup-step-panel)
+:where(p,.desc,.hint,.note,.text){
+  display:block;width:100%;box-sizing:border-box;
+}
+</style>
+
 </head>
 <body>
 
