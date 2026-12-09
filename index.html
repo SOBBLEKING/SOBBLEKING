@@ -2774,6 +2774,24 @@ function renderWalletHistory(topupHistory, transactionHistory){
   }
 }
 
+function scrollToMemberCard(){
+  const card=document.getElementById("member-card");
+  if(!card||card.hidden)return false;
+  const performScroll=()=>{
+    const target=document.getElementById("member-card");
+    if(!target||target.hidden)return;
+    const header=document.querySelector("header");
+    const headerHeight=header?header.getBoundingClientRect().height:76;
+    const top=target.getBoundingClientRect().top+window.scrollY-headerHeight-18;
+    window.scrollTo({top:Math.max(0,top),behavior:"smooth"});
+  };
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    performScroll();
+    /* 手機版首幀後可能仍在排版，延遲校正一次 */
+    setTimeout(performScroll,220);
+  }));
+  return true;
+}
 function showMember(member,wallet,topupHistory,transactionHistory){
   document.getElementById("member-name").textContent = member.line_display_name || "SOBBSTARS 會員";
   document.getElementById("member-center-name").textContent = member.line_display_name || "SOBBSTARS 會員";
@@ -2825,7 +2843,7 @@ function showMember(member,wallet,topupHistory,transactionHistory){
     if(pendingAction){
       sessionStorage.removeItem("sobbleking_member_pending_action");
       requestAnimationFrame(()=>{
-        if(pendingAction==="profile")document.getElementById("member-card")?.scrollIntoView({behavior:"smooth",block:"center"});
+        if(pendingAction==="profile")scrollToMemberCard();
         if(pendingAction==="orders")document.getElementById("customer-order-history-open")?.click();
         if(pendingAction==="wallet"&&typeof openMemberWalletRecords==="function")openMemberWalletRecords();
       });
@@ -3339,7 +3357,7 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
         try{sessionStorage.setItem("sobbleking_member_pending_action",action);}catch(e){}
         location.assign("/member");return;
       }
-      if(profile)document.getElementById("member-card")?.scrollIntoView({behavior:"smooth",block:"center"});
+      if(profile)scrollToMemberCard();
       if(orders)document.getElementById("customer-order-history-open")?.click();
       if(wallet&&typeof openMemberWalletRecords==="function")openMemberWalletRecords();
       return;
