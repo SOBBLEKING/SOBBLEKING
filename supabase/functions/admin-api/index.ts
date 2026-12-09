@@ -1312,6 +1312,31 @@ Deno.serve(async (req) => {
       })) });
     }
 
+    if (action === "topup_detail") {
+      const requestId = typeof body.request_id === "string" ? body.request_id.trim() : "";
+      if (!requestId) return reply({ success: false, error: "request_id_required" }, 400);
+      const { data: request, error: requestError } = await db.from("sk_wallet_topup_requests")
+        .select("id,customer_id,amount,payment_method,payment_bank,status,created_at,updated_at,confirmed_at,received_amount,excess_amount,admin_note,reviewed_at,reviewed_by,is_archived,archived_at,archived_by,archive_reason")
+        .eq("id", requestId).maybeSingle();
+      if (requestError) throw requestError;
+      if (!request) return reply({ success: false, error: "topup_request_not_found" }, 404);
+      const [memberRows, auditResult] = await Promise.all([
+        attachMemberCodes(db, [request]),
+        db.from("sk_admin_audit_logs").select("action,admin_email,details,created_at")
+          .eq("target_type", "topup").eq("target_id", requestId)
+          .order("created_at", { ascending: false }).limit(20),
+      ]);
+      if (auditResult.error) throw auditResult.error;
+      const member = memberRows[0] || request;
+      return reply({
+        success: true,
+        data: {
+          request: { ...member, display_request_id: formatTopupRequestCode(request.id) },
+          audit_logs: auditResult.data || [],
+        },
+      });
+    }
+
     if (action === "topups") {
       const showArchived = body.show_archived === true;
       const { data, error } = await db.from("sk_wallet_topup_requests")
