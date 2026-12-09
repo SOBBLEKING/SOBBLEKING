@@ -543,7 +543,7 @@ Deno.serve(async (req) => {
           "若有疑問，歡迎聯繫 SOBBLEKING 官方客服。",
           "",
           "SOBBLEKING｜淚眼蜥王國 💦",
-        ].join("\\n");
+        ].join("\n");
         customerNotification = await sendCustomerLinePush(customer?.line_user_id, message);
       } catch (notifyError) {
         console.error("Customer cancelled-order LINE notification error:", notifyError);
