@@ -946,7 +946,7 @@ async function openOrderDetail(orderId){
   html+="<div class=\"order-detail-section\"><h3>會員錢包折抵明細</h3><div class=\"order-detail-grid\">"+
    [["訂單總額",money(o.total_amount)],["會員卡折抵",money(walletUsed)],["折抵前錢包餘額",walletInfo.balance_before==null?(walletUsed>0?"資料未提供":"本單未使用餘額"):money(walletInfo.balance_before)],["折抵後錢包餘額",walletInfo.balance_after==null?(walletUsed>0?"資料未提供":"—"):money(walletInfo.balance_after)],["尚需外部付款",money(externalDue)],["目前錢包餘額",walletInfo.current_balance==null?"—":money(walletInfo.current_balance)]]
    .map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1])+"</strong></div>").join("")+"</div></div>";
-  html+="<div class=\"order-detail-section\"><h3>付款確認</h3><div class=\"order-detail-field\">"+(t.status==="pending"?"請回到儲值申請列表，直接輸入實收金額並點擊「確認收款並入帳」。":"此申請已完成收款處理。")+"</div></div>";
+  html+="<div class=\"order-detail-section\"><h3>付款資訊</h3><div class=\"order-detail-grid\">"+[["付款方式",o.payment_method||"—"],["付款狀態",o.payment_status||"—"],["尚需外部付款",money(externalDue)],["實際收款金額",o.received_amount==null?"尚未確認":money(o.received_amount)],["付款確認時間",fmt(o.paid_at)]].map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1])+"</strong></div>").join("")+"</div></div>";
   content.innerHTML=html;
   content.querySelectorAll(".copy-value-button[data-copy-value]").forEach(btn=>btn.addEventListener("click",()=>copyAdminValue(btn,btn.dataset.copyValue)));
   const confirmBtn=$("confirmTopupBtn");
