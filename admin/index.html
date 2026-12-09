@@ -82,6 +82,20 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 @media(max-width:600px){.line-message-card{padding:18px 15px;border-radius:18px}.line-message-card h2{font-size:20px}#lineMessageTextarea{min-height:260px;padding:14px;font-size:16px}.line-message-actions{display:grid;grid-template-columns:1fr 1.5fr}.line-message-actions button{width:100%;min-width:0}.line-message-foot{font-size:11px}}
 
 
+
+.order-summary-card{background:linear-gradient(125deg,#477fae,#83b8df);color:#fff;border-radius:17px;padding:18px 20px;margin:0 0 18px;box-shadow:0 9px 24px rgba(49,95,133,.12)}
+.order-summary-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.order-summary-top small,.order-summary-total small{display:block;color:#eaf5fc;font-size:11px}.order-number-large{display:block;color:#fff;font-size:20px;letter-spacing:.4px;overflow-wrap:anywhere;margin-top:4px}
+.order-status-pill{display:inline-flex;align-items:center;border:1px solid #ffffff70;background:#ffffff25;border-radius:30px;padding:6px 10px;color:#fff;font-size:11px;font-weight:800;white-space:nowrap}
+.order-summary-meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:13px;color:#edf7fd;font-size:11px}.order-summary-total{display:flex;justify-content:space-between;align-items:end;border-top:1px solid #ffffff55;margin-top:14px;padding-top:12px}.order-summary-total strong{font-size:25px;color:#fff}
+.order-detail-section{margin-top:17px}.order-detail-section>h3{font-size:14px;letter-spacing:.3px;margin:0 0 10px;color:#426f93}
+.game-account-card{border:1px solid #d8e9f5;background:linear-gradient(180deg,#f3f9fd,#fff);border-radius:15px;padding:15px;display:grid;gap:12px}
+.game-account-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:11px;border-bottom:1px solid #e2edf5}.game-account-head small,.game-account-row small,.game-account-note small{display:block;color:#8299ac;font-size:11px;margin-bottom:4px}.game-account-head strong{display:block;font-size:18px;color:#315f85;overflow-wrap:anywhere}
+.game-account-head .order-status-pill{background:#e7f5ec;color:#28764d;border-color:#cce8d5}.game-account-row{display:grid;gap:4px}.game-account-row>strong{font-size:14px;color:#315f85;overflow-wrap:anywhere}.order-copy-row{display:flex;align-items:center;gap:8px;min-width:0}.order-copy-row>strong{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px}.game-account-note{background:#fff;border:1px solid #e5eef5;border-radius:10px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}.game-account-time{color:#91a5b6;font-size:10px;line-height:1.6}
+.order-product-list{border:1px solid #e4eef5;border-radius:13px;overflow:hidden}.order-product-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px;border-bottom:1px solid #edf2f7}.order-product-row:last-child{border-bottom:0}.order-product-row>div{min-width:0}.order-product-row strong{font-size:13px;color:#315f85}.order-product-row small{display:block;color:#8198ac;font-size:11px;margin-top:4px}
+.order-notify-panel{border:1px solid #dceaf5;border-radius:15px;background:#f7fbfe;padding:14px}.order-notify-panel p{font-size:12px;line-height:1.6;color:#71869b;margin:0 0 12px}.order-notify-buttons,.order-notify-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.order-notify-buttons button,.order-notify-actions button{border:1px solid #cbdfee;border-radius:10px;background:#fff;color:#477fae;padding:10px 6px;font-size:12px;font-weight:800;cursor:pointer}.order-notify-buttons button.active{background:#477fae;border-color:#477fae;color:#fff}.order-notify-actions{grid-template-columns:1fr 1fr;margin-top:10px}.order-notify-actions button{min-height:42px}.order-notify-actions button:disabled{opacity:.45;cursor:not-allowed}.order-notify-panel>small{display:block;color:#8299ac;font-size:10px;line-height:1.5;margin-top:10px}
+.order-admin-actions>summary{cursor:pointer;color:#71869b;font-size:12px;font-weight:800;padding:10px 2px}.order-admin-actions .order-detail-field{margin-top:8px}
+@media(max-width:520px){.order-summary-card{padding:16px}.order-number-large{font-size:18px}.order-notify-buttons{grid-template-columns:1fr}.order-notify-buttons button{text-align:left;padding:11px 13px}.order-notify-actions{grid-template-columns:1fr 1fr}.game-account-card{padding:13px}}
+
 /* First-version visual refinement: presentation only; all IDs, actions and logic remain unchanged. */
 :root{--shadow:0 14px 38px rgba(49,95,133,.085)}
 .shell{max-width:1240px}
@@ -913,77 +927,90 @@ async function deleteOrderPermanently(orderId,orderNumber){
  try{await adminRequest("delete_order","",{order_id:orderId,reason:reason.trim()});alert("已永久刪除 "+code+"。");$("orderDetailModal").hidden=true;await loadModule("orders",currentSearch);await loadOverview();}
  catch(error){const msg=error.message==="order_has_financial_or_related_records_cannot_delete_archive_instead"?"此訂單已有付款、錢包、優惠券或其他帳務關聯紀錄，為保留帳務資料不能永久刪除，請改用封存。":error.message;alert("刪除失敗："+msg);}
 }
+function openOrderStatusMessage(order,items,template,manual){
+ const memberName=order.member_name||"會員";
+ const messageText=buildOrderNotificationMessage(template,order,items);
+ activeLineMessageTarget={memberId:order.customer_id,memberName,manual};
+ $("lineMessageTitle").textContent=manual?"訂單狀態通知｜人工傳送":"訂單狀態通知｜官方 LINE";
+ $("lineMessageRecipient").textContent="傳送給："+memberName;
+ $("lineMessageOrderHint").textContent="訂單編號："+(order.order_number||"—")+"｜"+({pending:"待確認",processing:"處理中",completed:"已完成"}[template]||"訂單通知");
+ $("lineMessageTextarea").value=messageText;
+ $("lineMessageStatus").textContent=manual?"訊息已自動帶入，可編輯後複製到 LINE OA 傳送。":"訊息已自動帶入，確認內容後將透過官方 LINE 傳送。";
+ $("lineMessageSendBtn").disabled=false;
+ $("lineMessageSendBtn").textContent=manual?"複製訊息":"傳送 LINE 訊息";
+ $("lineMessageModal").hidden=false;
+ setTimeout(()=>$("lineMessageTextarea").focus(),50);
+}
 async function openOrderDetail(orderId){
  $("orderDetailTitle").textContent="訂單詳細資料";
  const modal=$("orderDetailModal"),content=$("orderDetailContent");
  modal.hidden=false;content.innerHTML="<p>正在安全讀取訂單詳細資料…</p>";
  try{
   const data=await adminRequest("order_credentials","",{order_id:orderId});
-  const o=data.order||{},g=data.credentials;
-  const items=(data.items||[]).map(item=>esc(item.product_name)+" × "+esc(item.quantity)+"（NT$"+Number(item.subtotal||0).toLocaleString("zh-TW")+"）").join("<br>")||"—";
-  const base=[
-   ["訂單編號",o.order_number,true],["會員名稱",o.member_name||"未命名會員"],["會員編號",o.member_code||o.customer_code||"尚未建立",true],
-   ["訂單金額","NT$"+Number(o.total_amount||0).toLocaleString("zh-TW")],
-   ["遊戲登入方式",o.login_method||"尚未選擇"],["活動處理費","NT$"+Number(o.login_surcharge_amount||0).toLocaleString("zh-TW")],
-   ["付款方式",o.payment_method],["付款狀態",o.payment_status],["訂單狀態",o.order_status],
-   ["建立時間",fmt(o.created_at)],["付款確認時間",fmt(o.paid_at)]
-  ];
-  let html="<div class=\"line-contact-tools\"><a class=\"line-manager-link\" href=\"https://manager.line.biz/\" target=\"_blank\" rel=\"noopener noreferrer\">💬 聯絡客人（LINE 人工聊天）</a><button type=\"button\" class=\"copy-value-button\" id=\"copyOrderLineContext\">複製會員／訂單資料</button><button type=\"button\" class=\"copy-value-button\" id=\"orderMemberLineBtn\" "+(!o.line_user_id||o.is_archived?"disabled title=\"無法使用 API 傳送\"":"")+" title=\"透過 Messaging API 傳送，可能計入訊息額度\">API 通知（可能計額度）</button><div class=\"line-contact-hint\">免費推播額度用完時，可使用 LINE 人工聊天聯絡客人。</div></div><div class=\"order-detail-grid\">"+base.map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1]||"—")+"</strong>"+(x[2]?" <button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(x[1]||"")+"\">複製</button>":"")+"</div>").join("")+"</div>";
-  html+="<div class=\"order-detail-section\"><h3>訂單管理</h3><div class=\"order-detail-field\">";
-  if(o.is_archived){
-   html+="<p style=\"margin:0 0 10px;color:#8a6730\">此訂單目前已封存，不會出現在一般訂單列表；所有原始訂單與金流紀錄仍完整保留。</p><p>封存時間："+esc(fmt(o.archived_at))+"</p><p>封存原因："+esc(o.archive_reason||"—")+"</p><div class=\"product-actions\"><button type=\"button\" class=\"primary\" id=\"restoreOrderBtn\" style=\"width:auto;padding:0 20px;margin:0\">恢復訂單</button><button type=\"button\" class=\"danger\" id=\"deleteOrderBtn\">完全刪除</button></div>";
-  }else{
-   html+="<p style=\"margin:0 0 10px;color:#71869b\">可將不需要顯示在一般列表的訂單封存。封存不會改變付款狀態，也不會刪除任何交易紀錄。</p><div class=\"product-actions\"><button type=\"button\" class=\"logout\" id=\"archiveOrderBtn\" style=\"color:#a34d4d;border-color:#e8caca\">封存訂單</button><button type=\"button\" class=\"danger\" id=\"deleteOrderBtn\">完全刪除</button></div>";
-  }
-  const orderLineBtn=$("orderMemberLineBtn");
-  if(orderLineBtn)orderLineBtn.addEventListener("click",()=>sendMemberLineMessage(o.customer_id,o.member_name||"會員",o.order_number||""));
-  const copyOrderContext=$("copyOrderLineContext");
-  if(copyOrderContext)copyOrderContext.addEventListener("click",()=>copyAdminValue(copyOrderContext,"會員名稱："+(o.member_name||"未命名會員")+"\n會員編號："+(o.member_code||o.customer_code||"—")+"\n訂單編號："+(o.order_number||"—")));
-  html+="<p style=\"margin:0;color:#71869b\">取消訂單請直接在訂單列表的操作區進行；系統仍只允許取消尚未付款且待處理的訂單。</p>";
-  html+="</div></div>";
-  const walletUsed=Number(o.wallet_amount_used||0),externalDue=Number(o.external_due??(Number(o.total_amount||0)-walletUsed)),walletInfo=data.wallet_payment||{};
+  const o=data.order||{},g=data.credentials,items=Array.isArray(data.items)?data.items:[];
   const money=value=>"NT$ "+Number(value||0).toLocaleString("zh-TW");
-  html+="<div class=\"order-detail-section\"><h3>會員錢包折抵明細</h3><div class=\"order-detail-grid\">"+
-   [["訂單總額",money(o.total_amount)],["會員卡折抵",money(walletUsed)],["折抵前錢包餘額",walletInfo.balance_before==null?(walletUsed>0?"資料未提供":"本單未使用餘額"):money(walletInfo.balance_before)],["折抵後錢包餘額",walletInfo.balance_after==null?(walletUsed>0?"資料未提供":"—"):money(walletInfo.balance_after)],["尚需外部付款",money(externalDue)],["目前錢包餘額",walletInfo.current_balance==null?"—":money(walletInfo.current_balance)]]
-   .map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1])+"</strong></div>").join("")+"</div></div>";
-  html+="<div class=\"order-detail-section\"><h3>付款資訊</h3><div class=\"order-detail-grid\">"+[["付款方式",o.payment_method||"—"],["付款狀態",o.payment_status||"—"],["尚需外部付款",money(externalDue)],["實際收款金額",o.received_amount==null?"尚未確認":money(o.received_amount)],["付款確認時間",fmt(o.paid_at)]].map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1])+"</strong></div>").join("")+"</div></div>";
-  const itemRows=(data.items||[]).map(item=>"<div class=\"order-detail-field\"><small>"+esc(item.product_name||"商品")+"</small><strong>"+esc(item.quantity||1)+" 件｜單價 "+money(item.unit_price)+"｜小計 "+money(item.subtotal)+"</strong></div>").join("");
-  html+="<div class=\"order-detail-section\"><h3>訂購商品</h3><div class=\"order-detail-grid\">"+(itemRows||"<div class=\"order-detail-field\">此訂單沒有商品明細。</div>")+"</div></div>";
+  const field=(label,value,copy=false)=>"<div class=\"order-detail-field\"><small>"+esc(label)+"</small><strong>"+esc(value||"—")+"</strong>"+(copy&&value?"<button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(value)+"\">複製</button>":"")+"</div>";
+  const statusLabels={pending:"待確認",processing:"處理中",completed:"已完成",cancelled:"已取消",refunded:"已退款"};
+  const paymentLabels={pending:"待確認",paid:"已付款",unpaid:"未付款",refunded:"已退款"};
+  let html="";
+  html+="<div class=\"order-summary-card\"><div class=\"order-summary-top\"><div><small>訂單編號</small><strong class=\"order-number-large\">"+esc(o.order_number||"—")+"</strong></div><span class=\"order-status-pill\">"+esc(statusLabels[o.order_status]||o.order_status||"—")+"</span></div><div class=\"order-summary-meta\"><span>"+esc(fmt(o.created_at))+"</span><span>"+esc(o.member_name||"未命名會員")+"</span></div><div class=\"order-summary-total\"><small>訂單總額</small><strong>"+money(o.total_amount)+"</strong></div></div>";
+  html+="<section class=\"order-detail-section\"><h3>01｜客戶資訊</h3><div class=\"order-detail-grid\">"+
+   field("會員名稱",o.member_name||"未命名會員")+
+   field("會員編號",o.member_code||o.customer_code||"尚未建立",true)+
+   field("訂單編號",o.order_number||"—",true)+
+   "</div><div class=\"line-contact-tools\" style=\"margin-top:10px\"><a class=\"line-manager-link\" href=\"https://manager.line.biz/\" target=\"_blank\" rel=\"noopener noreferrer\">💬 開啟 LINE OA 管理員</a><button type=\"button\" class=\"copy-value-button\" id=\"copyOrderLineContext\">複製會員／訂單資料</button></div></section>";
+  html+="<section class=\"order-detail-section\"><h3>02｜遊戲帳號資料</h3>";
   if(g){
-   html+="<div class=\"order-detail-section\"><h3>遊戲登入資料</h3><div class=\"order-detail-grid\">"+
-    [["遊戲暱稱",g.game_nickname],["登入方式",g.login_method],["登入帳號",g.account],["登入密碼",g.password],["資料提交時間",fmt(g.submitted_at)],["資料更新時間",fmt(g.updated_at)]]
-    .map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1]||"—")+"</strong></div>").join("")+"</div>"+
-    (g.note?"<div class=\"order-detail-field\" style=\"margin-top:10px\"><small>遊戲資料備註</small><strong>"+esc(g.note)+"</strong></div>":"")+"</div>";
+   html+="<div class=\"game-account-card\"><div class=\"game-account-head\"><div><small>客戶提供的遊戲資料</small><strong>"+esc(g.game_nickname||"尚未填寫遊戲暱稱")+"</strong></div><span class=\"order-status-pill\">已提交</span></div>";
+   html+="<div class=\"game-account-row\"><small>登入方式</small><strong>"+esc(g.login_method||o.login_method||"未提供")+"</strong></div>";
+   html+="<div class=\"game-account-row\"><small>登入帳號</small><div class=\"order-copy-row\"><strong>"+esc(g.account||"未提供")+"</strong>"+(g.account?"<button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(g.account)+"\">複製</button>":"")+"</div></div>";
+   html+="<div class=\"game-account-row\"><small>登入密碼</small><div class=\"order-copy-row\"><strong class=\"game-password-value\" data-password=\""+esc(g.password||"")+"\">"+(g.password?"••••••••":"未提供")+"</strong>"+(g.password?"<button type=\"button\" class=\"copy-value-button\" data-password-toggle>顯示</button><button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(g.password)+"\">複製</button>":"")+"</div></div>";
+   if(g.note)html+="<div class=\"game-account-note\"><small>客戶備註</small><div>"+esc(g.note)+"</div></div>";
+   html+="<div class=\"game-account-time\">資料提交："+esc(fmt(g.submitted_at))+"　｜　更新："+esc(fmt(g.updated_at))+"</div></div>";
   }else{
-   const credentialMessage=data.credentials_error==="credentials_encryption_key_missing"?"遊戲資料已提交，但後台尚未設定有效的加密金鑰，因此暫時無法解密顯示。訂單與商品明細仍可正常查看。":data.credentials_error==="credentials_decryption_failed"?"遊戲資料已提交，但解密失敗。請確認後台 ORDER_CREDENTIALS_ENCRYPTION_KEY 與客人提交資料時使用的金鑰一致。":"客人尚未提交遊戲登入資料。";
-   html+="<div class=\"order-detail-section\"><h3>遊戲登入資料</h3><div class=\"order-detail-field\"><strong>"+esc(credentialMessage)+"</strong></div></div>";
+   const credentialMessage=data.credentials_error==="credentials_encryption_key_missing"?"遊戲資料已提交，但後台尚未設定有效的加密金鑰，暫時無法解密。":data.credentials_error==="credentials_decryption_failed"?"遊戲資料已提交，但解密失敗。請確認後台加密金鑰設定。":"客戶尚未提交遊戲登入資料。";
+   html+="<div class=\"order-detail-field\"><strong>"+esc(credentialMessage)+"</strong></div>";
   }
-  if(o.note)html+="<div class=\"order-detail-section\"><h3>訂單備註</h3><div class=\"order-detail-field\"><strong style=\"white-space:pre-wrap\">"+esc(o.note)+"</strong></div></div>";
-  if(data.credentials_error)html+="<div class=\"order-detail-field\" style=\"margin-top:10px;background:#fff8e8;border-color:#f0dfb7\"><strong style=\"color:#87652b\">注意：訂單資料已載入，但遊戲帳密尚未能解密顯示（"+esc(data.credentials_error)+"）。</strong></div>";
+  html+="</section>";
+  const itemRows=items.map(item=>"<div class=\"order-product-row\"><div><strong>"+esc(item.product_name||"商品")+"</strong><small>"+esc(item.quantity||1)+" 件 × "+money(item.unit_price)+"</small></div><strong>"+money(item.subtotal??(Number(item.unit_price||0)*Number(item.quantity||1)))+"</strong></div>").join("");
+  html+="<section class=\"order-detail-section\"><h3>03｜商品明細</h3><div class=\"order-product-list\">"+(itemRows||"<div class=\"order-detail-field\">此訂單沒有商品明細。</div>")+"</div></section>";
+  const walletUsed=Number(o.wallet_amount_used||0),externalDue=Number(o.external_due??(Number(o.total_amount||0)-walletUsed)),walletInfo=data.wallet_payment||{};
+  html+="<section class=\"order-detail-section\"><h3>04｜付款資訊</h3><div class=\"order-detail-grid\">"+
+   field("付款方式",o.payment_method||"—")+
+   field("付款狀態",paymentLabels[o.payment_status]||o.payment_status||"—")+
+   field("訂單金額",money(o.total_amount))+
+   field("會員錢包折抵",money(walletUsed))+
+   field("尚需外部付款",money(externalDue))+
+   field("實際收款金額",o.received_amount==null?"尚未確認":money(o.received_amount))+
+   field("付款確認時間",fmt(o.paid_at))+
+   field("目前錢包餘額",walletInfo.current_balance==null?"—":money(walletInfo.current_balance))+
+   "</div></section>";
+  html+="<section class=\"order-detail-section\"><h3>05｜訂單狀態通知</h3><div class=\"order-notify-panel\"><p>選擇要通知客戶的訂單狀態，系統會自動帶入訊息；開啟後可修改內容再傳送。</p><div class=\"order-notify-buttons\"><button type=\"button\" data-order-notify=\"pending\">待確認通知</button><button type=\"button\" data-order-notify=\"processing\">處理中通知</button><button type=\"button\" data-order-notify=\"completed\">完成通知</button></div><div class=\"order-notify-actions\"><button type=\"button\" class=\"line-manual-small\" data-order-notify-mode=\"manual\">人工傳送／複製</button><button type=\"button\" class=\"line-auto-small\" data-order-notify-mode=\"auto\" "+(!o.line_user_id||o.is_archived?"disabled title=\"此會員無法使用官方 LINE API 傳送\"":"")+">官方 LINE 傳送</button></div><small>人工傳送不會扣除 LINE 推播額度；官方 LINE 傳送可能計入訊息額度。</small></div></section>";
+  if(o.note)html+="<section class=\"order-detail-section\"><h3>06｜訂單備註</h3><div class=\"order-detail-field order-detail-note\">"+esc(o.note)+"</div></section>";
+  html+="<details class=\"order-detail-section order-admin-actions\"><summary>其他訂單管理</summary><div class=\"order-detail-field\">";
+  if(o.is_archived){
+   html+="<p>此訂單目前已封存，原始訂單與金流紀錄仍完整保留。</p><p>封存時間："+esc(fmt(o.archived_at))+"<br>封存原因："+esc(o.archive_reason||"—")+"</p><div class=\"product-actions\"><button type=\"button\" class=\"primary\" id=\"restoreOrderBtn\" style=\"width:auto;padding:0 20px;margin:0\">恢復訂單</button><button type=\"button\" class=\"danger\" id=\"deleteOrderBtn\">完全刪除</button></div>";
+  }else{
+   html+="<p>封存不會改變付款狀態，也不會刪除交易紀錄。取消訂單請在訂單列表操作區進行。</p><div class=\"product-actions\"><button type=\"button\" class=\"logout\" id=\"archiveOrderBtn\" style=\"color:#a34d4d;border-color:#e8caca\">封存訂單</button><button type=\"button\" class=\"danger\" id=\"deleteOrderBtn\">完全刪除</button></div>";
+  }
+  html+="</div></details>";
+  if(data.credentials_error)html+="<div class=\"order-detail-field\" style=\"margin-top:10px;background:#fff8e8;border-color:#f0dfb7\"><strong style=\"color:#87652b\">遊戲帳密解密狀態："+esc(data.credentials_error)+"。其他訂單資料不受影響。</strong></div>";
   content.innerHTML=html;
   content.querySelectorAll(".copy-value-button[data-copy-value]").forEach(btn=>btn.addEventListener("click",()=>copyAdminValue(btn,btn.dataset.copyValue)));
-  const confirmBtn=$("confirmTopupBtn");
-  if(confirmBtn)confirmBtn.addEventListener("click",async()=>{
-   const received=Number($("topupReceivedAmount").value);
-   if(!Number.isSafeInteger(received)||received<Number(t.amount))return alert("實收金額不可低於申請金額，請重新確認。");
-   if(!confirm("確認已在實際收款帳戶收到 NT$ "+received.toLocaleString("zh-TW")+"？確認後系統會自動入帳，且無法重複確認。"))return;
-   confirmBtn.disabled=true;confirmBtn.textContent="正在入帳…";
-   try{
-    const result=await adminRequest("confirm_wallet_topup","",{request_id:requestId,received_amount:received});
-    alert("儲值已入帳！\n本金及超額：NT$"+Number(result.wallet_credit-(result.bonus_amount||0)).toLocaleString("zh-TW")+"\n活動贈送：NT$"+Number(result.bonus_amount||0).toLocaleString("zh-TW")+"\n目前餘額：NT$"+Number(result.balance_after).toLocaleString("zh-TW"));
-    await loadOverview();await loadModule("topups",currentSearch);await openTopupDetail(requestId);
-   }catch(error){alert("儲值入帳失敗："+error.message);confirmBtn.disabled=false;confirmBtn.textContent="確認收款並入帳";}
-  });
-  const rejectBtn=$("rejectTopupBtn");
-  if(rejectBtn)rejectBtn.addEventListener("click",async()=>{
-   const reason=prompt("請輸入拒絕原因（必填）：");
-   if(!reason||!reason.trim())return;
-   if(!confirm("確定拒絕這筆儲值申請？拒絕後不會增加會員餘額。"))return;
-   rejectBtn.disabled=true;
-   try{await adminRequest("reject_wallet_topup","",{request_id:requestId,reason:reason.trim()});alert("已拒絕申請，會員錢包餘額不變。");await loadOverview();await loadModule("topups",currentSearch);await openTopupDetail(requestId);}
-   catch(error){alert("拒絕失敗："+error.message);rejectBtn.disabled=false;}
-  });
- }catch(error){content.innerHTML="<div class=\"order-detail-field\">讀取儲值申請失敗："+esc(error.message)+"</div>";}
+  content.querySelectorAll("[data-password-toggle]").forEach(btn=>btn.addEventListener("click",()=>{const value=btn.parentElement.querySelector("[data-password]");const visible=btn.dataset.visible==="1";value.textContent=visible?"••••••••":(value.dataset.password||"");btn.dataset.visible=visible?"0":"1";btn.textContent=visible?"顯示":"隱藏";}));
+  const copyOrderContext=$("copyOrderLineContext");
+  if(copyOrderContext)copyOrderContext.addEventListener("click",()=>copyAdminValue(copyOrderContext,"會員名稱："+(o.member_name||"未命名會員")+"\n會員編號："+(o.member_code||o.customer_code||"—")+"\n訂單編號："+(o.order_number||"—")));
+  let selectedNotifyTemplate="processing";
+  content.querySelectorAll("[data-order-notify]").forEach(btn=>btn.addEventListener("click",()=>{selectedNotifyTemplate=btn.dataset.orderNotify;content.querySelectorAll("[data-order-notify]").forEach(b=>b.classList.toggle("active",b===btn));}));
+  const openStatusMessage=manual=>openOrderStatusMessage(o,items,selectedNotifyTemplate,manual);
+  content.querySelectorAll("[data-order-notify-mode]").forEach(btn=>btn.addEventListener("click",()=>openStatusMessage(btn.dataset.orderNotifyMode==="manual")));
+  const archiveBtn=$("archiveOrderBtn");
+  if(archiveBtn)archiveBtn.addEventListener("click",async()=>{const reason=prompt("請輸入封存原因（必填）：");if(!reason||!reason.trim())return;if(!confirm("確定封存這筆訂單？原始資料及交易紀錄會完整保留。"))return;archiveBtn.disabled=true;try{await adminRequest("archive_order","",{order_id:orderId,reason:reason.trim()});alert("訂單已封存。");closeOrderDetail();await loadModule("orders",currentSearch);await loadOverview();}catch(error){alert("封存失敗："+error.message);archiveBtn.disabled=false;}});
+  const restoreBtn=$("restoreOrderBtn");
+  if(restoreBtn)restoreBtn.addEventListener("click",async()=>{if(!confirm("確定恢復這筆訂單？"))return;restoreBtn.disabled=true;try{await adminRequest("restore_order","",{order_id:orderId});alert("訂單已恢復。");closeOrderDetail();await loadModule("orders",currentSearch);await loadOverview();}catch(error){alert("恢復失敗："+error.message);restoreBtn.disabled=false;}});
+  const deleteBtn=$("deleteOrderBtn");
+  if(deleteBtn)deleteBtn.addEventListener("click",()=>deleteOrderPermanently(orderId,o.order_number||"此筆訂單"));
+ }catch(error){content.innerHTML="<div class=\"order-detail-field\">讀取訂單詳細資料失敗："+esc(error.message)+"</div>";}
 }
 function resetCampaignForm(){
  $("campaignId").value="";$("campaignName").value="";$("campaignMin").value="500";$("campaignBonus").value="0";
