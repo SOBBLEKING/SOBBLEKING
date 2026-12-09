@@ -3274,7 +3274,6 @@ document.querySelectorAll(".payment-modal,.checkout-flow-modal,.member-guide-mod
 });
 </script>
 
-<script>
 <style id="sobbleking-nav-cleanup">
 /* 導覽列視覺清理：移除按鈕、品牌字樣及 sticky header 的多餘陰影 */
 header{box-shadow:none!important;filter:none!important}
@@ -3284,6 +3283,14 @@ header{box-shadow:none!important;filter:none!important}
 .site-icon-nav .nav-member,
 .site-icon-nav .nav-member:hover{box-shadow:none!important;filter:none!important;text-shadow:none!important}
 .site-icon-nav .nav-icon:hover{transform:none!important}
+</style>
+<style id="sobbleking-nav-shadow-fix">
+header{background:#f8fbfe!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;filter:none!important}
+header::before,header::after{box-shadow:none!important;filter:none!important}
+.site-icon-nav,.site-icon-nav *{text-shadow:none!important;filter:none!important}
+.site-icon-nav .nav-icon,.site-icon-nav .nav-icon:hover,.site-icon-nav .nav-member,.site-icon-nav .nav-member:hover,.site-icon-nav .nav-member-avatar-wrap{box-shadow:none!important}
+.site-icon-nav .nav-member{background:transparent!important;border-color:transparent!important}
+.site-icon-nav .nav-member.is-avatar-only{background:transparent!important;border:0!important}
 </style>
 <script>
 /* 導覽列在獨立頁面會被路由程式重新建立，因此使用事件委派確保新按鈕仍可操作。 */
@@ -3318,8 +3325,20 @@ header{box-shadow:none!important;filter:none!important}
       event.preventDefault();event.stopImmediatePropagation();
       closeMemberPopover();
       if(loginLink){
-        const login=document.getElementById("line-login-button");
-        if(login)login.click();else window.location.assign("/member");
+        try{
+          if(typeof ensureLiffInitialized!=="function")throw new Error("LINE 登入程式尚未就緒，請重新整理後再試。");
+          if(typeof setMemberStatus==="function")setMemberStatus("正在連線 LINE，請稍候⋯");
+          await ensureLiffInitialized();
+          if(!window.liff||typeof liff.isLoggedIn!=="function")throw new Error("LINE 登入元件初始化失敗，請重新整理後再試。");
+          if(!liff.isLoggedIn()){
+            try{sessionStorage.setItem("sobbleking_member_login_redirect",JSON.stringify({path:"/member",createdAt:Date.now()}));}catch(storageError){}
+            liff.login({redirectUri:window.location.origin+"/member"});return;
+          }
+          await registerOrLoginMember({navigateToMember:true});
+        }catch(error){
+          console.error("導覽列 LINE 登入失敗：",error);
+          if(typeof setMemberStatus==="function")setMemberStatus(error&&error.message?error.message:"LINE 登入失敗，請稍後再試。");
+        }
         return;
       }
       if(logout){const actual=document.getElementById("line-logout-button");if(actual)actual.click();return;}
