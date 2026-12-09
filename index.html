@@ -1201,6 +1201,43 @@ button {
 #checkout-submit-button:disabled[data-site-paused="true"]{opacity:.55;cursor:not-allowed}
 
 .notification-choice-card{margin:14px 0;padding:14px;border:1px solid #cfe1ee;border-radius:14px;background:#f7fbfe;color:#315f85}
+/* 文字資訊方塊統一填滿父層寬度，文字到最右側才自然換行 */
+.notification-choice-card,
+.checkout-final-review,
+.checkout-order-detail-card,
+.checkout-payment-reminder,
+.checkout-credential-safety,
+.wallet-topup-promo,
+.wallet-topup-confirm-card,
+.wallet-topup-notice,
+.checkout-wait-estimate,
+.payment-info,
+.customer-order-card,
+.member-notification-item{
+  box-sizing:border-box;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.notification-choice-card p,
+.notification-choice-card>div,
+.checkout-final-review *,
+.checkout-order-detail-card *,
+.checkout-payment-reminder *,
+.checkout-credential-safety *,
+.wallet-topup-promo *,
+.wallet-topup-confirm-card *,
+.wallet-topup-notice *,
+.payment-info *{
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+  word-break:normal;
+}
+.notification-choice-card a{white-space:nowrap;display:inline-block;max-width:100%;vertical-align:baseline}
+
 .notification-choice-title{display:block;margin-bottom:9px;font-weight:850;font-size:14px}
 .notification-choice-options{display:flex;gap:12px;flex-wrap:wrap}
 .notification-choice-options label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:750;cursor:pointer}
