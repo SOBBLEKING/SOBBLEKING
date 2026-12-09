@@ -1226,7 +1226,12 @@ body.member-page-mode #member .member{padding-top:28px;padding-bottom:42px}
 .site-icon-nav .nav-member.is-avatar-only .nav-member-avatar-wrap{width:38px;height:38px;flex-basis:38px;border:0!important;box-shadow:none!important}
 .site-icon-nav .nav-member-dropdown[hidden]{display:none!important}
 .member-account-popover #member-menu-profile[hidden],.member-account-popover #member-menu-orders[hidden],.member-account-popover #member-menu-wallet[hidden]{display:none!important}
-body>.nav-member-dropdown.member-account-popover{position:fixed!important;z-index:100000!important;max-height:min(70vh,420px);overflow-y:auto}
+body>.nav-member-dropdown.member-account-popover{position:fixed!important;z-index:2147483000!important;display:flex!important;max-height:min(70vh,420px);overflow-y:auto}
+header,header nav,.site-icon-nav,.nav-member-menu-wrap{position:relative;z-index:20}
+.site-icon-nav .nav-member-menu-wrap{pointer-events:auto!important}
+.site-icon-nav #nav-member-menu-button{position:relative!important;z-index:30!important;pointer-events:auto!important;touch-action:manipulation!important}
+.site-icon-nav #nav-member-menu-button *{pointer-events:none!important}
+.nav-member-dropdown[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -3282,68 +3287,54 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
 .site-icon-nav .nav-member.is-avatar-only{background:transparent!important;border:0!important}
 </style>
 <script>
-/* 全站只使用一套會員頭像選單事件，支援首頁與重新建立的導覽列。 */
+/* 官網與 FAQ 共用會員頭像選單；以一般 click 事件處理，不攔截頁面其他導覽。 */
 (function(){
+  function getMenu(){return document.getElementById("nav-member-dropdown");}
   function closeMenu(){
-    const menu=document.getElementById("nav-member-dropdown");
-    const button=document.getElementById("nav-member-menu-button");
+    const menu=getMenu(),button=document.getElementById("nav-member-menu-button");
     if(menu)menu.hidden=true;
     if(button)button.setAttribute("aria-expanded","false");
   }
+  function openMenu(button){
+    const menu=getMenu();if(!menu)return;
+    if(typeof syncNavMemberMenu==="function")syncNavMemberMenu();
+    if(menu.parentElement!==document.body)document.body.appendChild(menu);
+    const rect=button.getBoundingClientRect();
+    menu.style.position="fixed";
+    menu.style.top=Math.max(12,Math.min(rect.bottom+8,window.innerHeight-280))+"px";
+    menu.style.right=Math.max(12,window.innerWidth-rect.right)+"px";
+    menu.style.left="auto";menu.style.zIndex="2147483000";
+    menu.hidden=false;button.setAttribute("aria-expanded","true");
+  }
   document.addEventListener("click",async event=>{
-    const target=event.target instanceof Element?event.target:null;
-    if(!target)return;
-    const menuButton=target.closest("#nav-member-menu-button");
-    if(menuButton){
-      event.preventDefault();
-      const menu=document.getElementById("nav-member-dropdown");
-      if(!menu)return;
-      if(typeof syncNavMemberMenu==="function")syncNavMemberMenu();
-      const opening=menu.hidden;
-      if(opening){
-        /* 手機版 nav 有 overflow-x:auto，將選單移到 body，避免被導覽列裁切 */
-        if(menu.parentElement!==document.body)document.body.appendChild(menu);
-        const rect=menuButton.getBoundingClientRect();
-        menu.style.position="fixed";
-        menu.style.top=Math.min(rect.bottom+10,window.innerHeight-260)+"px";
-        menu.style.right=Math.max(12,window.innerWidth-rect.right)+"px";
-        menu.style.left="auto";
-        menu.style.zIndex="100000";
-        menu.hidden=false;
-      }else{
-        menu.hidden=true;
-      }
-      menuButton.setAttribute("aria-expanded",String(opening));
-      return;
-    }
+    const target=event.target instanceof Element?event.target:null;if(!target)return;
+    const button=target.closest("#nav-member-menu-button");
+    if(button){event.preventDefault();const menu=getMenu();if(menu&&!menu.hidden)closeMenu();else openMenu(button);return;}
     const login=target.closest("#nav-member-login-link");
     const logout=target.closest("#nav-member-logout");
     const profile=target.closest("#member-menu-profile");
     const orders=target.closest("#member-menu-orders");
     const wallet=target.closest("#member-menu-wallet");
     if(login||logout||profile||orders||wallet){
-      event.preventDefault();
-      closeMenu();
-      if(login){
-        const actual=document.getElementById("line-login-button");
-        if(actual){actual.click();return;}
-        window.location.assign("/member");return;
-      }
+      event.preventDefault();closeMenu();
+      if(login){const actual=document.getElementById("line-login-button");if(actual)actual.click();else location.assign("/member");return;}
       if(logout){document.getElementById("line-logout-button")?.click();return;}
       if(!document.body.classList.contains("member-page-mode")){
         const action=profile?"profile":orders?"orders":"wallet";
-        try{sessionStorage.setItem("sobbleking_member_pending_action",action);}catch(error){}
-        window.location.assign("/member");return;
+        try{sessionStorage.setItem("sobbleking_member_pending_action",action);}catch(e){}
+        location.assign("/member");return;
       }
       if(profile)document.getElementById("member-card")?.scrollIntoView({behavior:"smooth",block:"center"});
       if(orders)document.getElementById("customer-order-history-open")?.click();
       if(wallet&&typeof openMemberWalletRecords==="function")openMemberWalletRecords();
       return;
     }
-    if(!target.closest(".nav-member-menu-wrap")&&!target.closest("#nav-member-dropdown"))closeMenu();
-  },true);
-  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMenu();},true);
-})();
+    if(!target.closest("#nav-member-dropdown"))closeMenu();
+  });
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMenu();});
+  window.addEventListener("resize",closeMenu);
+  window.addEventListener("scroll",closeMenu,true);
+})(););
 </script>
 <script>
 /* 獨立頁面路由：會員中心沿用既有 LIFF；FAQ 使用既有首頁樣式與內容 */
