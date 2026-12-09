@@ -3244,7 +3244,8 @@ document.querySelectorAll("[data-notification-filter]").forEach(button=>button.a
 async function loadMemberNotifications(){if(!window.liff||!liff.isLoggedIn()||!currentCustomerId)return;const list=document.getElementById("member-notification-list");try{const data=await requestMemberNotificationCenter("list");renderMemberNotifications(data.notifications||[],data.unread_count||0);}catch(error){if(list)list.innerHTML='<div class="member-notification-empty">'+escapeOrderLookupHtml(error.message||"通知暫時無法載入。")+'</div>';}}
 function startMemberNotificationPolling(){if(memberNotificationPoller)clearInterval(memberNotificationPoller);loadMemberNotifications();memberNotificationPoller=setInterval(loadMemberNotifications,30000);}
 function stopMemberNotificationPolling(){if(memberNotificationPoller){clearInterval(memberNotificationPoller);memberNotificationPoller=null;}}
-function openMemberNotificationPage(){const page=document.getElementById("member-notification-page");if(page){page.hidden=false;loadMemberNotifications();}}
+function openMemberNotificationPage(){const page=document.getElementById("member-notification-page");if(!page)return;if(page.parentElement!==document.body)document.body.appendChild(page);page.hidden=false;loadMemberNotifications();}
+window.openMemberNotificationPage=openMemberNotificationPage;
 function closeMemberNotificationPage(){const page=document.getElementById("member-notification-page");if(page)page.hidden=true;}
 async function markAllMemberNotificationsRead(){const button=document.getElementById("member-notification-mark-all");if(button){button.disabled=true;button.textContent="更新中⋯";}try{await requestMemberNotificationCenter("mark_all_read");await loadMemberNotifications();}catch(error){const list=document.getElementById("member-notification-list");if(list)list.innerHTML='<div class="member-notification-empty">'+escapeOrderLookupHtml(error.message||"操作失敗，請稍後再試。")+'</div>';}finally{if(button){button.disabled=false;button.textContent="全部標記已讀";}}}
 async function openNotificationRecord(button){const id=button.dataset.notificationId||"",number=button.dataset.recordNumber||"";try{if(id)await requestMemberNotificationCenter("mark_read",{notification_id:id});}catch(error){console.warn("通知已讀狀態更新失敗：",error);}await loadMemberNotifications();closeMemberNotificationPage();if(number){document.getElementById("customer-order-history-open")?.click();const input=document.getElementById("customer-unified-lookup-number");if(input){input.value=number;await lookupMemberHistoryRecord();}}}
@@ -3490,7 +3491,7 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
       event.preventDefault();closeMenu();
       if(login){const actual=document.getElementById("line-login-button");if(actual)actual.click();else location.assign("/member");return;}
       if(logout){document.getElementById("line-logout-button")?.click();return;}
-      if(notifications){if(typeof openMemberNotificationPage==="function")openMemberNotificationPage();return;}
+      if(notifications){if(typeof window.openMemberNotificationPage==="function")window.openMemberNotificationPage();return;}
       if(!document.body.classList.contains("member-page-mode")){
         const action=profile?"profile":orders?"orders":"wallet";
         try{sessionStorage.setItem("sobbleking_member_pending_action",action);}catch(e){}
