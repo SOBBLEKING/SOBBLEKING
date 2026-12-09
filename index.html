@@ -2796,6 +2796,18 @@ function showMember(member,wallet,topupHistory,transactionHistory){
   setMemberStatus("LINE 會員登入成功！");
   updateCheckoutLineLoginState();
   startMemberNotificationPolling();
+  // 從官網會員視窗進入會員中心時，完成會員資料載入後接續執行使用者選取的功能。
+  try{
+    const pendingAction=sessionStorage.getItem("sobbleking_member_pending_action");
+    if(pendingAction){
+      sessionStorage.removeItem("sobbleking_member_pending_action");
+      requestAnimationFrame(()=>{
+        if(pendingAction==="profile")document.getElementById("member-card")?.scrollIntoView({behavior:"smooth",block:"center"});
+        if(pendingAction==="orders")document.getElementById("customer-order-history-open")?.click();
+        if(pendingAction==="wallet"&&typeof openMemberWalletRecords==="function")openMemberWalletRecords();
+      });
+    }
+  }catch(actionError){}
 }
 
 function escapeOrderLookupHtml(value){
