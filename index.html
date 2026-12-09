@@ -932,6 +932,8 @@ body.faq-page-mode .site-icon-nav .nav-member-fallback{width:100%;height:100%;di
 .member-notification-bell{position:relative;width:100%;min-width:0;min-height:67px;display:flex;align-items:center;gap:11px;padding:14px;border:1px solid #d8e9f3;border-radius:15px;background:rgba(255,255,255,.88);color:#315f85;text-align:left;cursor:pointer;box-shadow:0 5px 16px rgba(49,95,133,.05);font:inherit;transition:transform .2s,box-shadow .2s}.member-notification-bell:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(49,95,133,.1)}.member-notification-bell .notification-action-icon{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:12px;background:#e5f3fc;color:#5488ad}.member-notification-bell .notification-action-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.member-notification-bell .notification-action-copy{display:block;min-width:0}.member-notification-bell strong,.member-notification-bell small{display:block}.member-notification-bell strong{font-size:13px;font-weight:800}.member-notification-bell small{margin-top:3px;color:#8a9eaf;font-size:10px}.member-notification-bell .member-notification-count{top:8px;right:9px;border-color:#fff}
 .member-notification-count{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center;border:2px solid #fff;border-radius:20px;background:#e87991;color:#fff;font-size:10px;font-weight:900}
 .member-notification-count[hidden]{display:none}
+.site-icon-nav .nav-member-notification-dot{position:absolute;top:2px;right:2px;width:10px;height:10px;border:2px solid #f8fbfe;border-radius:50%;background:#e65f78;box-shadow:0 1px 4px rgba(49,95,133,.18);pointer-events:none}
+.site-icon-nav .nav-member-notification-dot[hidden]{display:none!important}
 .member-notification-page{position:fixed;inset:0;z-index:10060;display:flex;align-items:stretch;justify-content:center;padding:0;background:linear-gradient(180deg,#fafdff 0%,#eaf5fc 100%);overflow:auto}
 .member-notification-page[hidden]{display:none}
 .member-notification-panel{width:min(980px,100%);min-height:100svh;overflow:auto;padding:clamp(20px,4vw,38px);border:0;border-radius:0;background:transparent;box-shadow:none;color:#405d76}
@@ -1337,10 +1339,11 @@ html{scroll-padding-top:90px}
     <div class="nav-member-menu-wrap">
       <button type="button" class="nav-icon nav-member" id="nav-member-menu-button" aria-label="會員選單" aria-haspopup="true" aria-expanded="false">
         <span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span>
-        <span class="nav-member-label">會員登入</span>
+        <span class="nav-member-label">會員登入</span><span class="nav-member-notification-dot" id="nav-member-notification-dot" aria-label="有未讀通知" hidden></span>
       </button>
       <div class="nav-member-dropdown member-account-popover" id="nav-member-dropdown" hidden>
         <div class="member-account-popover-head"><span class="member-account-popover-avatar"><span id="member-menu-avatar-fallback">💧</span><img id="member-menu-avatar" alt="會員頭像" hidden></span><span><strong id="member-menu-name">SOBBSTARS 會員</strong><small id="member-menu-code">會員編號載入中</small></span></div>
+        <button type="button" id="nav-member-notifications" hidden>通知中心</button>
         <button type="button" id="member-menu-profile">會員資料</button>
         <button type="button" id="member-menu-orders">我的訂單</button>
         <button type="button" id="member-menu-wallet">錢包紀錄</button>
@@ -3217,8 +3220,8 @@ async function requestMemberNotificationCenter(action="list",extra={}){
 }
 function notificationTime(value){if(!value)return "時間未提供";const d=new Date(value);return Number.isNaN(d.getTime())?"時間未提供":d.toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});}
 function renderMemberNotifications(rows,unreadCount){
- const badge=document.getElementById("member-notification-count"),list=document.getElementById("member-notification-list"),items=Array.isArray(rows)?rows:[];
- const count=Math.max(0,Number(unreadCount)||0);if(badge){badge.textContent=count>99?"99+":String(count);badge.hidden=count===0;}if(!list)return;
+ const badge=document.getElementById("member-notification-count"),navDot=document.getElementById("nav-member-notification-dot"),list=document.getElementById("member-notification-list"),items=Array.isArray(rows)?rows:[];
+ const count=Math.max(0,Number(unreadCount)||0);if(badge){badge.textContent=count>99?"99+":String(count);badge.hidden=count===0;}if(navDot)navDot.hidden=count===0;if(!list)return;
  if(!items.length){list.innerHTML='<div class="member-notification-empty">目前還沒有新通知 💦<br>訂單及儲值申請的最新進度會顯示在這裡。</div>';return;}
  list.innerHTML=items.map(row=>{const unread=!row.is_read,icon=row.record_type==="topup"?"💧":row.event_type==="completed"?"✨":"🛍️",number=String(row.record_number||"");return '<button type="button" class="member-notification-item'+(unread?" unread":"")+'" data-notification-id="'+escapeOrderLookupHtml(row.id)+'" data-record-number="'+escapeOrderLookupHtml(number)+'"><span class="member-notification-icon">'+icon+'</span><span class="member-notification-copy"><span class="member-notification-title-row"><span class="member-notification-title">'+escapeOrderLookupHtml(row.title||"SOBBLEKING 通知")+'</span>'+(unread?'<span class="member-notification-unread" aria-label="未讀"></span>':'')+'</span><span class="member-notification-body">'+escapeOrderLookupHtml(row.body||"")+'</span><span class="member-notification-meta"><span>'+escapeOrderLookupHtml(number)+'</span><span>'+escapeOrderLookupHtml(notificationTime(row.created_at))+'</span></span></span></button>';}).join("");
 }
@@ -3313,7 +3316,8 @@ function syncNavMemberMenu(){
   if(logout)logout.hidden=!loggedIn;
   if(center)center.hidden=!loggedIn;
   if(login)login.hidden=loggedIn;
-  ["member-menu-profile","member-menu-orders","member-menu-wallet"].forEach(id=>{
+  const notificationItem=document.getElementById("nav-member-notifications");if(notificationItem)notificationItem.hidden=!loggedIn;
+   ["member-menu-profile","member-menu-orders","member-menu-wallet"].forEach(id=>{
     const item=document.getElementById(id);if(item)item.hidden=!loggedIn;
   });
   const label=document.querySelector(".nav-member-label");
@@ -3342,6 +3346,7 @@ logoutButton.addEventListener("click",()=>{
   closeMemberNotificationPage();
   const notificationBadge=document.getElementById("member-notification-count");
   if(notificationBadge){notificationBadge.hidden=true;notificationBadge.textContent="0";}
+   const navNotificationDot=document.getElementById("nav-member-notification-dot");if(navNotificationDot)navNotificationDot.hidden=true;
   document.getElementById("wallet-use-toggle").checked = false;
   document.getElementById("wallet-use-amount").value = "0";
   document.getElementById("checkout-member-number-row").hidden = true;
@@ -3464,10 +3469,12 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     const profile=target.closest("#member-menu-profile");
     const orders=target.closest("#member-menu-orders");
     const wallet=target.closest("#member-menu-wallet");
-    if(login||logout||profile||orders||wallet){
+    const notifications=target.closest("#nav-member-notifications");
+    if(login||logout||profile||orders||wallet||notifications){
       event.preventDefault();closeMenu();
       if(login){const actual=document.getElementById("line-login-button");if(actual)actual.click();else location.assign("/member");return;}
       if(logout){document.getElementById("line-logout-button")?.click();return;}
+      if(notifications){if(typeof openMemberNotificationPage==="function")openMemberNotificationPage();return;}
       if(!document.body.classList.contains("member-page-mode")){
         const action=profile?"profile":orders?"orders":"wallet";
         try{sessionStorage.setItem("sobbleking_member_pending_action",action);}catch(e){}
@@ -3502,8 +3509,9 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     document.body.classList.add("member-page-mode");
     document.title = "會員中心｜SOBBLEKING";
     if(logo) logo.href = "/";
-    if(nav){nav.classList.add("site-icon-nav");nav.innerHTML=`<a href="/" class="nav-home-link">返回首頁</a><div class="nav-member-menu-wrap"><button type="button" class="nav-icon nav-member" id="nav-member-menu-button" aria-label="會員選單" aria-haspopup="true" aria-expanded="false"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span></button><div class="nav-member-dropdown member-account-popover" id="nav-member-dropdown" hidden>
+    if(nav){nav.classList.add("site-icon-nav");nav.innerHTML=`<a href="/" class="nav-home-link">返回首頁</a><div class="nav-member-menu-wrap"><button type="button" class="nav-icon nav-member" id="nav-member-menu-button" aria-label="會員選單" aria-haspopup="true" aria-expanded="false"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span><span class="nav-member-notification-dot" id="nav-member-notification-dot" aria-label="有未讀通知" hidden></span></button><div class="nav-member-dropdown member-account-popover" id="nav-member-dropdown" hidden>
   <div class="member-account-popover-head"><span class="member-account-popover-avatar"><span id="member-menu-avatar-fallback">💧</span><img id="member-menu-avatar" alt="會員頭像" hidden></span><span><strong id="member-menu-name">SOBBSTARS 會員</strong><small id="member-menu-code">會員編號載入中</small></span></div>
+  <button type="button" id="nav-member-notifications" hidden>通知中心</button>
   <button type="button" id="member-menu-profile">會員資料</button>
   <button type="button" id="member-menu-orders">我的訂單</button>
   <button type="button" id="member-menu-wallet">錢包紀錄</button>
