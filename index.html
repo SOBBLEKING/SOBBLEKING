@@ -1227,6 +1227,8 @@ body.member-page-mode #member .member{padding-top:28px;padding-bottom:42px}
 .site-icon-nav .nav-member-dropdown[hidden]{display:none!important}
 .member-account-popover #member-menu-profile[hidden],.member-account-popover #member-menu-orders[hidden],.member-account-popover #member-menu-wallet[hidden]{display:none!important}
 body>.nav-member-dropdown.member-account-popover{position:fixed!important;z-index:2147483000!important;display:flex!important;max-height:min(70vh,420px);overflow-y:auto}
+/* body 直屬會員視窗的定位規則不可蓋過 hidden，否則點擊外部也無法收合 */
+body>.nav-member-dropdown.member-account-popover[hidden]{display:none!important}
 header,header nav,.site-icon-nav,.nav-member-menu-wrap{position:relative;z-index:20}
 .site-icon-nav .nav-member-menu-wrap{pointer-events:auto!important}
 .site-icon-nav #nav-member-menu-button{position:relative!important;z-index:30!important;pointer-events:auto!important;touch-action:manipulation!important}
