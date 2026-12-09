@@ -1220,6 +1220,13 @@ body.member-page-mode #member .member{padding-top:28px;padding-bottom:42px}
 .nav-member-dropdown.member-account-popover{right:0;top:calc(100% + 10px)}
 
 </style>
+<style id="sobbleking-member-avatar-final">
+.site-icon-nav .nav-member{cursor:pointer;pointer-events:auto;position:relative;z-index:5}
+.site-icon-nav .nav-member.is-avatar-only{width:42px!important;min-width:42px!important;height:42px!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.site-icon-nav .nav-member.is-avatar-only .nav-member-avatar-wrap{width:38px;height:38px;flex-basis:38px;border:0!important;box-shadow:none!important}
+.site-icon-nav .nav-member-dropdown[hidden]{display:none!important}
+.member-account-popover #member-menu-profile[hidden],.member-account-popover #member-menu-orders[hidden],.member-account-popover #member-menu-wallet[hidden]{display:none!important}
+</style>
 </head>
 <body>
 
@@ -3147,44 +3154,25 @@ const navMemberCenterLink=document.getElementById("nav-member-center-link");
 const navMemberLoginLink=document.getElementById("nav-member-login-link");
 function syncNavMemberMenu(){
   let loggedIn=false;
-  // liff.isLoggedIn() 在 liff.init() 完成前會拋出錯誤；此時先保持未登入狀態。
   try{loggedIn=!!(window.liff&&liff.isLoggedIn());}catch(error){loggedIn=false;}
-  if(navMemberLogout) navMemberLogout.hidden=!loggedIn;
-  if(navMemberCenterLink) navMemberCenterLink.hidden=!loggedIn;
-  if(navMemberLoginLink) navMemberLoginLink.hidden=loggedIn;
+  const button=document.getElementById("nav-member-menu-button");
+  const dropdown=document.getElementById("nav-member-dropdown");
+  const logout=document.getElementById("nav-member-logout");
+  const center=document.getElementById("nav-member-center-link");
+  const login=document.getElementById("nav-member-login-link");
+  if(logout)logout.hidden=!loggedIn;
+  if(center)center.hidden=!loggedIn;
+  if(login)login.hidden=loggedIn;
+  ["member-menu-profile","member-menu-orders","member-menu-wallet"].forEach(id=>{
+    const item=document.getElementById(id);if(item)item.hidden=!loggedIn;
+  });
   const label=document.querySelector(".nav-member-label");
   if(label){label.textContent=loggedIn?"":"會員登入";label.hidden=loggedIn;}
-  if(navMemberMenuButton){
-    navMemberMenuButton.classList.toggle("is-avatar-only",loggedIn);
-    navMemberMenuButton.setAttribute("aria-label",loggedIn?"開啟會員視窗":"會員登入");
+  if(button){
+    button.classList.toggle("is-avatar-only",loggedIn);
+    button.setAttribute("aria-label",loggedIn?"開啟會員視窗":"會員登入");
   }
 }
-if(navMemberMenuButton&&navMemberDropdown){
-  navMemberMenuButton.addEventListener("click",()=>{
-    syncNavMemberMenu();
-    const open=navMemberDropdown.hidden;
-    navMemberDropdown.hidden=!open;
-    navMemberMenuButton.setAttribute("aria-expanded",String(open));
-  });
-  document.addEventListener("click",event=>{
-    if(!event.target.closest(".nav-member-menu-wrap")){
-      navMemberDropdown.hidden=true;
-      navMemberMenuButton.setAttribute("aria-expanded","false");
-    }
-  });
-  document.addEventListener("keydown",event=>{
-    if(event.key==="Escape"){
-      navMemberDropdown.hidden=true;
-      navMemberMenuButton.setAttribute("aria-expanded","false");
-    }
-  });
-  navMemberLogout?.addEventListener("click",()=>{
-    navMemberDropdown.hidden=true;
-    logoutButton?.click();
-    syncNavMemberMenu();
-  });
-}
-syncNavMemberMenu();
 
 /* 登出 LINE 會員 */
 
@@ -3293,55 +3281,42 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
 .site-icon-nav .nav-member.is-avatar-only{background:transparent!important;border:0!important}
 </style>
 <script>
-/* 導覽列在獨立頁面會被路由程式重新建立，因此使用事件委派確保新按鈕仍可操作。 */
+/* 全站只使用一套會員頭像選單事件，支援首頁與重新建立的導覽列。 */
 (function(){
-  function closeMemberPopover(){
-    const dropdown=document.getElementById("nav-member-dropdown");
+  function closeMenu(){
+    const menu=document.getElementById("nav-member-dropdown");
     const button=document.getElementById("nav-member-menu-button");
-    if(dropdown)dropdown.hidden=true;
+    if(menu)menu.hidden=true;
     if(button)button.setAttribute("aria-expanded","false");
   }
-  document.addEventListener("click",async function(event){
-    const menuButton=event.target.closest("#nav-member-menu-button");
+  document.addEventListener("click",async event=>{
+    const target=event.target instanceof Element?event.target:null;
+    if(!target)return;
+    const menuButton=target.closest("#nav-member-menu-button");
     if(menuButton){
-      event.preventDefault();event.stopImmediatePropagation();
-      const dropdown=document.getElementById("nav-member-dropdown");
-      if(!dropdown)return;
-      try{if(typeof syncNavMemberMenu==="function")syncNavMemberMenu();}catch(error){}
-      let loggedIn=false;try{loggedIn=!!(window.liff&&liff.isLoggedIn());}catch(error){}
-      const currentLogout=document.getElementById("nav-member-logout");
-      const currentLoginLink=document.getElementById("nav-member-login-link");
-      if(currentLogout)currentLogout.hidden=!loggedIn;
-      if(currentLoginLink)currentLoginLink.hidden=loggedIn;
-      const willOpen=dropdown.hidden;dropdown.hidden=!willOpen;
-      menuButton.setAttribute("aria-expanded",String(willOpen));return;
+      event.preventDefault();
+      const menu=document.getElementById("nav-member-dropdown");
+      if(!menu)return;
+      if(typeof syncNavMemberMenu==="function")syncNavMemberMenu();
+      const opening=menu.hidden;
+      menu.hidden=!opening;
+      menuButton.setAttribute("aria-expanded",String(opening));
+      return;
     }
-    const profile=event.target.closest("#member-menu-profile");
-    const orders=event.target.closest("#member-menu-orders");
-    const wallet=event.target.closest("#member-menu-wallet");
-    const logout=event.target.closest("#nav-member-logout");
-    const loginLink=event.target.closest("#nav-member-login-link");
-    if(profile||orders||wallet||logout||loginLink){
-      event.preventDefault();event.stopImmediatePropagation();
-      closeMemberPopover();
-      if(loginLink){
-        try{
-          if(typeof ensureLiffInitialized!=="function")throw new Error("LINE 登入程式尚未就緒，請重新整理後再試。");
-          if(typeof setMemberStatus==="function")setMemberStatus("正在連線 LINE，請稍候⋯");
-          await ensureLiffInitialized();
-          if(!window.liff||typeof liff.isLoggedIn!=="function")throw new Error("LINE 登入元件初始化失敗，請重新整理後再試。");
-          if(!liff.isLoggedIn()){
-            try{sessionStorage.setItem("sobbleking_member_login_redirect",JSON.stringify({path:"/member",createdAt:Date.now()}));}catch(storageError){}
-            liff.login({redirectUri:window.location.origin+"/member"});return;
-          }
-          await registerOrLoginMember({navigateToMember:true});
-        }catch(error){
-          console.error("導覽列 LINE 登入失敗：",error);
-          if(typeof setMemberStatus==="function")setMemberStatus(error&&error.message?error.message:"LINE 登入失敗，請稍後再試。");
-        }
-        return;
+    const login=target.closest("#nav-member-login-link");
+    const logout=target.closest("#nav-member-logout");
+    const profile=target.closest("#member-menu-profile");
+    const orders=target.closest("#member-menu-orders");
+    const wallet=target.closest("#member-menu-wallet");
+    if(login||logout||profile||orders||wallet){
+      event.preventDefault();
+      closeMenu();
+      if(login){
+        const actual=document.getElementById("line-login-button");
+        if(actual){actual.click();return;}
+        window.location.assign("/member");return;
       }
-      if(logout){const actual=document.getElementById("line-logout-button");if(actual)actual.click();return;}
+      if(logout){document.getElementById("line-logout-button")?.click();return;}
       if(!document.body.classList.contains("member-page-mode")){
         const action=profile?"profile":orders?"orders":"wallet";
         try{sessionStorage.setItem("sobbleking_member_pending_action",action);}catch(error){}
@@ -3352,30 +3327,10 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
       if(wallet&&typeof openMemberWalletRecords==="function")openMemberWalletRecords();
       return;
     }
-    if(!event.target.closest(".nav-member-menu-wrap"))closeMemberPopover();
-    const login=event.target.closest("#line-login-button");
-    if(!login)return;
-    event.preventDefault();event.stopImmediatePropagation();
-    if(login.disabled)return;
-    login.disabled=true;
-    try{
-      if(typeof ensureLiffInitialized!=="function")throw new Error("LINE 登入程式尚未就緒，請重新整理後再試。");
-      if(typeof setMemberStatus==="function")setMemberStatus("正在連線 LINE，請稍候⋯");
-      await ensureLiffInitialized();
-      if(!window.liff||typeof liff.isLoggedIn!=="function")throw new Error("LINE 登入元件初始化失敗，請重新整理後再試。");
-      if(!liff.isLoggedIn()){
-        try{sessionStorage.setItem("sobbleking_member_login_redirect",JSON.stringify({path:window.location.pathname.replace(/\/$/,"")||"/",createdAt:Date.now()}));}catch(storageError){}
-        liff.login({redirectUri:window.location.href});return;
-      }
-      await registerOrLoginMember({navigateToMember:true});
-    }catch(error){
-      console.error("會員登入按鈕執行失敗：",error);
-      if(typeof setMemberStatus==="function")setMemberStatus(error&&error.message?error.message:"LINE 登入失敗，請稍後再試。");
-      login.disabled=false;
-    }
+    if(!target.closest(".nav-member-menu-wrap"))closeMenu();
   },true);
-  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMemberPopover();},true);
-})();
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMenu();},true);
+})(););
 </script>
 <script>
 /* 獨立頁面路由：會員中心沿用既有 LIFF；FAQ 使用既有首頁樣式與內容 */
