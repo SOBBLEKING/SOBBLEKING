@@ -3301,6 +3301,11 @@ header{box-shadow:none!important;filter:none!important}
       const dropdown=document.getElementById("nav-member-dropdown");
       if(!dropdown)return;
       try{if(typeof syncNavMemberMenu==="function")syncNavMemberMenu();}catch(error){}
+      let loggedIn=false;try{loggedIn=!!(window.liff&&liff.isLoggedIn());}catch(error){}
+      const currentLogout=document.getElementById("nav-member-logout");
+      const currentLoginLink=document.getElementById("nav-member-login-link");
+      if(currentLogout)currentLogout.hidden=!loggedIn;
+      if(currentLoginLink)currentLoginLink.hidden=loggedIn;
       const willOpen=dropdown.hidden;dropdown.hidden=!willOpen;
       menuButton.setAttribute("aria-expanded",String(willOpen));return;
     }
