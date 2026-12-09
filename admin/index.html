@@ -944,6 +944,52 @@ function openOrderStatusMessage(order,items,template,manual){
  $("lineMessageModal").hidden=false;
  setTimeout(()=>$("lineMessageTextarea").focus(),50);
 }
+async function openTopupDetail(requestId){
+ $("orderDetailTitle").textContent="儲值申請詳細資料";
+ const modal=$("orderDetailModal"),content=$("orderDetailContent");
+ modal.hidden=false;content.innerHTML="<p>正在安全讀取儲值申請詳細資料…</p>";
+ try{
+  const result=await adminRequest("topup_detail","",{request_id:requestId});
+  const r=result.request||{},logs=Array.isArray(result.audit_logs)?result.audit_logs:[];
+  const money=value=>"NT$ "+Number(value||0).toLocaleString("zh-TW");
+  const field=(label,value,copy=false)=>"<div class=\"order-detail-field\"><small>"+esc(label)+"</small><strong>"+esc(value==null||value===""?"—":String(value))+"</strong>"+(copy&&value?"<button type=\"button\" class=\"copy-value-button\" data-copy-value=\""+esc(value)+"\">複製</button>":"")+"</div>";
+  const statusLabels={pending:"待確認",confirmed:"已入帳",rejected:"已拒絕",cancelled:"已取消"};
+  const status=String(r.status||"pending").toLowerCase();
+  const summaryStatus=statusLabels[status]||status;
+  const memberName=r.member_name||"未命名會員";
+  let html="";
+  html+="<div class=\"order-summary-card\"><div class=\"order-summary-top\"><div><small>儲值申請編號</small><strong class=\"order-number-large\">"+esc(r.display_request_id||formatTopupRequestCode(r.id))+"</strong></div><span class=\"order-status-pill\">"+esc(summaryStatus)+"</span></div><div class=\"order-summary-meta\"><span>"+esc(fmt(r.created_at))+"</span><span>"+esc(memberName)+"</span></div><div class=\"order-summary-total\"><small>申請儲值金額</small><strong>"+money(r.amount)+"</strong></div></div>";
+  html+="<section class=\"order-detail-section\"><h3>01｜會員資訊</h3><div class=\"order-detail-grid\">"+
+   field("會員名稱",memberName)+
+   field("會員編號",r.member_code||"尚未建立",true)+
+   field("LINE User ID",r.line_user_id||"未綁定",true)+
+   field("申請編號",r.display_request_id||formatTopupRequestCode(r.id),true)+
+   "</div><div class=\"line-contact-tools\" style=\"margin-top:10px\"><a class=\"line-manager-link\" href=\"https://manager.line.biz/\" target=\"_blank\" rel=\"noopener noreferrer\">💬 開啟 LINE OA 管理員</a><button type=\"button\" class=\"copy-value-button\" id=\"copyTopupMemberContext\">複製會員／申請資料</button></div></section>";
+  html+="<section class=\"order-detail-section\"><h3>02｜儲值申請內容</h3><div class=\"order-detail-grid\">"+
+   field("申請金額",money(r.amount))+
+   field("付款方式",r.payment_method||"—")+
+   field("存款銀行／匯款銀行",r.payment_bank||"不適用")+
+   field("申請狀態",summaryStatus)+
+   "</div></section>";
+  html+="<section class=\"order-detail-section\"><h3>03｜款項確認資訊</h3><div class=\"order-detail-grid\">"+
+   field("實際收到金額",r.received_amount==null?"尚未確認":money(r.received_amount))+
+   field("超額入帳金額",r.excess_amount==null?"—":money(r.excess_amount))+
+   field("申請建立時間",fmt(r.created_at))+
+   field("最近更新時間",fmt(r.updated_at))+
+   field("款項入帳時間",fmt(r.confirmed_at))+
+   field("審核完成時間",fmt(r.reviewed_at))+
+   field("審核人員",r.reviewed_by||"—")+
+   "</div></section>";
+  if(r.admin_note)html+="<section class=\"order-detail-section\"><h3>04｜管理員備註</h3><div class=\"order-detail-field order-detail-note\">"+esc(r.admin_note)+"</div></section>";
+  if(r.is_archived)html+="<section class=\"order-detail-section\"><h3>05｜封存資訊</h3><div class=\"order-detail-grid\">"+field("封存時間",fmt(r.archived_at))+field("封存人員",r.archived_by||"—")+field("封存原因",r.archive_reason||"—")+"</div></section>";
+  html+="<details class=\"order-detail-section order-admin-actions\"><summary>審核操作紀錄（"+logs.length+"）</summary><div class=\"order-detail-field\">"+(logs.length?logs.map(log=>"<div style=\"padding:9px 0;border-bottom:1px solid #edf2f7\"><strong>"+esc(log.action||"操作")+"</strong><small style=\"display:block;color:#8198ac;margin-top:4px\">"+esc(fmt(log.created_at))+"｜"+esc(log.admin_email||"管理員")+"</small><div style=\"font-size:12px;color:#71869b;margin-top:5px;white-space:pre-wrap\">"+esc(log.details?JSON.stringify(log.details):"")+"</div></div>").join(""):"目前沒有額外審核紀錄。")+"</div></details>";
+  content.innerHTML=html;
+  content.querySelectorAll(".copy-value-button[data-copy-value]").forEach(btn=>btn.addEventListener("click",()=>copyAdminValue(btn,btn.dataset.copyValue)));
+  const copyContext=$("copyTopupMemberContext");
+  if(copyContext)copyContext.addEventListener("click",()=>copyAdminValue(copyContext,"會員名稱："+memberName+"\n會員編號："+(r.member_code||"—")+"\nLINE User ID："+(r.line_user_id||"—")+"\n儲值申請編號："+(r.display_request_id||formatTopupRequestCode(r.id))+"\n申請金額："+money(r.amount)+"\n付款方式："+(r.payment_method||"—")+"\n存款銀行："+(r.payment_bank||"—")));
+ }catch(error){content.innerHTML="<div class=\"order-detail-field\">讀取儲值申請詳細資料失敗："+esc(error.message)+"</div>";}
+}
+
 async function openOrderDetail(orderId){
  $("orderDetailTitle").textContent="訂單詳細資料";
  const modal=$("orderDetailModal"),content=$("orderDetailContent");
