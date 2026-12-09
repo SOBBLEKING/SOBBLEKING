@@ -866,6 +866,38 @@ if(action==="orders") document.querySelectorAll(".order-link[data-order-id]").fo
 }
 
 
+function openMemberWallet(member){
+ if(!member||!member.id){alert("找不到會員資料，請重新查詢。");return;}
+ document.getElementById("memberWalletAdjustModal")?.remove();
+ const overlay=document.createElement("div");
+ overlay.id="memberWalletAdjustModal";
+ overlay.style.cssText="position:fixed;inset:0;z-index:10060;background:rgba(20,43,65,.52);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box";
+ overlay.innerHTML='<section role="dialog" aria-modal="true" aria-labelledby="memberWalletAdjustTitle" style="width:min(460px,100%);max-height:90vh;overflow:auto;background:#fff;border:1px solid #dceaf5;border-radius:20px;padding:22px;box-shadow:0 20px 60px rgba(24,55,80,.24);box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div style="font-size:11px;letter-spacing:.12em;color:#7b9bb5;font-weight:800">SOBBLEKING · MEMBER WALLET</div><h2 id="memberWalletAdjustTitle" style="margin:5px 0;color:#315f85;font-size:21px">會員錢包調整</h2><p style="margin:0;color:#6f879c;font-size:13px">'+esc(member.name||"未命名會員")+' · '+esc(member.member_code||"尚無會員編號")+'</p></div><button type="button" data-wallet-close aria-label="關閉" style="width:36px;height:36px;border:1px solid #dceaf5;border-radius:50%;background:#f7fbff;color:#52718c;font-size:22px;cursor:pointer">×</button></div><div style="margin:18px 0;padding:15px;border-radius:14px;background:linear-gradient(120deg,#eef7fd,#e5f2fb)"><div style="font-size:12px;color:#6e8ba5">目前錢包餘額</div><strong style="display:block;margin-top:4px;font-size:27px;color:#315f85">NT$ '+Number(member.wallet_balance||0).toLocaleString("zh-TW")+'</strong></div><form id="memberWalletAdjustForm"><label style="display:block;margin:0 0 6px;color:#456984;font-size:13px;font-weight:700">調整方式</label><select name="direction" required style="width:100%;height:46px;padding:0 12px;border:1px solid #d5e5f0;border-radius:11px;background:#fff;color:#315f85;font:inherit"><option value="credit">增加餘額｜手動入帳</option><option value="debit">扣除餘額｜手動扣款</option></select><label style="display:block;margin:14px 0 6px;color:#456984;font-size:13px;font-weight:700">調整金額（NT$）</label><input name="amount" type="number" min="1" step="1" inputmode="numeric" required placeholder="請輸入整數金額" style="width:100%;height:46px;padding:0 12px;border:1px solid #d5e5f0;border-radius:11px;box-sizing:border-box;color:#315f85;font:inherit"><label style="display:block;margin:14px 0 6px;color:#456984;font-size:13px;font-weight:700">調整原因（必填）</label><textarea name="reason" required maxlength="500" rows="3" placeholder="請填寫入帳或扣款原因，將保留於管理員紀錄。" style="width:100%;padding:11px 12px;border:1px solid #d5e5f0;border-radius:11px;box-sizing:border-box;color:#315f85;font:inherit;resize:vertical"></textarea><p data-wallet-message role="status" style="min-height:18px;margin:9px 0 0;color:#b35b54;font-size:12px"></p><div style="display:flex;justify-content:flex-end;gap:9px;margin-top:14px"><button type="button" data-wallet-close style="padding:11px 16px;border:1px solid #dceaf5;border-radius:10px;background:#fff;color:#52718c;font-weight:700">取消</button><button type="submit" style="padding:11px 18px;border:0;border-radius:10px;background:linear-gradient(120deg,#477fa8,#65a6ce);color:#fff;font-weight:800">確認調整</button></div></form></section>';
+ document.body.appendChild(overlay);
+ const close=()=>overlay.remove();
+ overlay.querySelectorAll("[data-wallet-close]").forEach(button=>button.addEventListener("click",close));
+ overlay.addEventListener("click",event=>{if(event.target===overlay)close();});
+ overlay.querySelector("#memberWalletAdjustForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget,submit=form.querySelector('button[type="submit"]'),message=form.querySelector("[data-wallet-message]");
+  const direction=form.elements.direction.value,amount=Number(form.elements.amount.value),reason=form.elements.reason.value.trim();
+  if(!Number.isSafeInteger(amount)||amount<=0){message.textContent="請輸入大於 0 的整數金額。";return;}
+  if(!reason){message.textContent="請填寫調整原因。";form.elements.reason.focus();return;}
+  const actionLabel=direction==="credit"?"增加":"扣除";
+  if(!confirm("確定要為「"+(member.name||"此會員")+"」"+actionLabel+"錢包 NT$ "+amount.toLocaleString("zh-TW")+"？\n原因："+reason))return;
+  submit.disabled=true;submit.textContent="處理中…";message.textContent="正在更新錢包與管理紀錄…";
+  try{
+   const result=await adminRequest("manual_wallet_adjustment","",{customer_id:member.id,direction,amount,reason});
+   const newBalance=Number(result?.balance_after??result?.balance??(Number(member.wallet_balance||0)+(direction==="credit"?amount:-amount)));
+   alert("會員錢包調整成功！\n"+actionLabel+"金額：NT$ "+amount.toLocaleString("zh-TW")+"\n目前餘額：NT$ "+newBalance.toLocaleString("zh-TW"));
+   close();
+   await loadModule("members",currentSearch||member.member_code||member.name||"");
+  }catch(error){message.textContent="調整失敗："+error.message;submit.disabled=false;submit.textContent="確認調整";}
+ });
+ overlay.querySelector('select[name="direction"]').focus();
+}
+
+
 function showExcessWalletMessage(orderNumber,amount){
  const message="✨SOBBLEKING💦｜超額款項已存入錢包\n\n您好！本筆訂單已完成收款確認 💙\n\n本次實際收款金額高於訂單應收金額，超出的 NT$ "+Number(amount).toLocaleString("zh-TW")+" 已自動存入您的 SOBBLEKING 會員錢包。\n\n訂單編號｜"+(orderNumber||"—")+"\n存入金額｜NT$ "+Number(amount).toLocaleString("zh-TW")+"\n\n您可以前往官網會員中心查看目前錢包餘額，後續下單時也可以選擇使用錢包餘額折抵。\n\n感謝您的支持！\nSOBBLEKING 淚眼蜥王國 💦";
  const overlay=document.createElement("div");
