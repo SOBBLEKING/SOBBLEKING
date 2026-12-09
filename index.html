@@ -1310,6 +1310,104 @@ html{scroll-padding-top:90px}
 /* 會員視窗依照 LINE 登入狀態切換，避免 CSS 顯示規則蓋過 hidden */
 #nav-member-login-link[hidden],#nav-member-logout[hidden],#member-menu-profile[hidden],#member-menu-orders[hidden],#member-menu-wallet[hidden]{display:none!important}
 </style>
+
+<style id="sobbleking-pause-notice-and-card-text-refinement">
+/* 暫停接單公告：置中、留白一致、柔和水滴質感 */
+#site-order-pause-modal{padding:18px}
+.site-pause-dialog{
+  width:min(440px,100%);
+  max-height:calc(100dvh - 36px);
+  padding:30px 26px 23px;
+  border-radius:28px;
+  background:
+    radial-gradient(ellipse at 50% -12%,rgba(255,255,255,.98),transparent 58%),
+    linear-gradient(155deg,#fbfdff 0%,#eff8fd 52%,#e4f2fb 100%);
+  box-shadow:0 26px 80px rgba(36,76,105,.23),inset 0 1px 0 #fff;
+  text-align:center;
+}
+.site-pause-dialog:before{width:94px;height:94px;top:-42px;right:-27px;opacity:.72}
+.site-pause-dialog:after{width:48px;height:48px;bottom:72px;left:-19px;opacity:.6}
+.site-pause-close{z-index:2;top:14px;right:14px;width:34px;height:34px}
+.site-pause-icon{
+  position:relative;
+  width:58px;height:58px;
+  margin:0 auto 15px;
+  border-radius:20px;
+  background:radial-gradient(circle at 30% 22%,#fff 0 12%,#eaf7ff 36%,#b9d9ef 100%);
+  box-shadow:inset 2px 2px 9px #fff,0 9px 22px rgba(105,161,197,.2);
+  font-size:29px;
+}
+.site-pause-dialog h2{
+  width:100%;margin:0 0 13px;
+  color:#315f85;font-size:22px;font-weight:900;
+  letter-spacing:1.6px;line-height:1.45;text-align:center;
+}
+.site-pause-dialog p{
+  display:block;width:100%;max-width:100%;
+  margin:0;color:#58738d;font-size:14px;
+  line-height:1.85;white-space:pre-line;
+  text-align:center;overflow-wrap:anywhere;
+}
+.site-pause-dialog .site-pause-social-note{
+  width:100%;margin:15px 0 0;padding:12px 14px;
+  border:1px solid rgba(193,220,238,.7);border-radius:16px;
+  background:rgba(255,255,255,.72);
+  color:#587b98;font-size:12px;line-height:1.8;text-align:center;
+}
+.site-pause-threads{
+  width:100%;min-height:46px;margin-top:14px;padding:11px 14px;
+  border:1px solid rgba(91,151,190,.3);border-radius:15px;
+  background:rgba(255,255,255,.82);color:#477fae;
+  font-size:13px;font-weight:850;line-height:1.5;
+  text-align:center;white-space:normal;overflow-wrap:anywhere;
+}
+.site-pause-confirm{
+  width:100%;min-height:48px;margin-top:11px;padding:12px 18px;
+  border-radius:15px;font-size:14px;font-weight:850;
+  letter-spacing:.5px;
+}
+.site-pause-foot{width:100%;margin-top:13px;text-align:center;letter-spacing:1.2px}
+@media(max-width:480px){
+  #site-order-pause-modal{padding:15px}
+  .site-pause-dialog{width:100%;padding:28px 19px 21px;border-radius:24px}
+  .site-pause-dialog h2{font-size:20px}
+  .site-pause-dialog p{font-size:13px;line-height:1.85}
+  .site-pause-dialog .site-pause-social-note{padding:11px 12px}
+}
+
+/* 全站卡片／格子文字：文字容器使用完整可用寬度，不因內層預設寬度提早折行 */
+:where(.product,.step,.faq-item,.faq-answer,.member-center-welcome,.member-center-action,
+.customer-order-lookup,.customer-order-history-open,.notification-choice-card,
+.checkout-final-review,.checkout-order-detail-card,.checkout-payment-reminder,
+.checkout-credential-safety,.wallet-topup-promo,.wallet-topup-confirm-card,
+.wallet-topup-notice,.checkout-wait-estimate,.payment-info,.customer-order-card,
+.member-notification-item){
+  min-width:0;
+}
+:where(.product,.step,.faq-item,.faq-answer,.member-center-welcome,.member-center-action,
+.customer-order-lookup,.customer-order-history-open,.notification-choice-card,
+.checkout-final-review,.checkout-order-detail-card,.checkout-payment-reminder,
+.checkout-credential-safety,.wallet-topup-promo,.wallet-topup-confirm-card,
+.wallet-topup-notice,.checkout-wait-estimate,.payment-info,.customer-order-card,
+.member-notification-item)
+:where(p,.desc,.hint,.note,.description,.faq-answer){
+  box-sizing:border-box;width:100%;max-width:100%;min-width:0;
+  overflow-wrap:anywhere;word-break:normal;
+}
+:where(.member-center-action,.customer-order-history-open)
+:where(strong,small){
+  display:block;max-width:100%;min-width:0;
+  overflow-wrap:anywhere;word-break:normal;white-space:normal;
+}
+:where(.checkout-final-review,.checkout-order-detail-card,.checkout-payment-reminder,
+.checkout-credential-safety,.wallet-topup-promo,.wallet-topup-confirm-card,
+.wallet-topup-notice,.checkout-wait-estimate,.payment-info,.customer-order-card,
+.member-notification-item) *{
+  box-sizing:border-box;min-width:0;max-width:100%;
+  overflow-wrap:anywhere;word-break:normal;
+}
+</style>
+
 </head>
 <body>
 
