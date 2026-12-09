@@ -3251,6 +3251,57 @@ document.querySelectorAll(".payment-modal,.checkout-flow-modal,.member-guide-mod
 </script>
 
 <script>
+<style id="sobbleking-nav-cleanup">
+/* 導覽列視覺清理：移除按鈕、品牌字樣及 sticky header 的多餘陰影 */
+header{box-shadow:none!important;filter:none!important}
+.logo{text-shadow:none!important;filter:none!important}
+.site-icon-nav .nav-icon,
+.site-icon-nav .nav-icon:hover,
+.site-icon-nav .nav-member,
+.site-icon-nav .nav-member:hover{box-shadow:none!important;filter:none!important;text-shadow:none!important}
+.site-icon-nav .nav-icon:hover{transform:none!important}
+</style>
+<script>
+/* 導覽列在獨立頁面會被路由程式重新建立，因此使用事件委派確保新按鈕仍可操作。 */
+(function(){
+  document.addEventListener("click",async function(event){
+    const menuButton=event.target.closest("#nav-member-menu-button");
+    if(menuButton){
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const dropdown=document.getElementById("nav-member-dropdown");
+      if(!dropdown)return;
+      try{if(typeof syncNavMemberMenu==="function")syncNavMemberMenu();}catch(error){}
+      const willOpen=dropdown.hidden;
+      dropdown.hidden=!willOpen;
+      menuButton.setAttribute("aria-expanded",String(willOpen));
+      return;
+    }
+    const login=event.target.closest("#line-login-button");
+    if(!login)return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if(login.disabled)return;
+    login.disabled=true;
+    try{
+      if(typeof ensureLiffInitialized!=="function")throw new Error("LINE 登入程式尚未就緒，請重新整理後再試。");
+      if(typeof setMemberStatus==="function")setMemberStatus("正在連線 LINE，請稍候⋯");
+      await ensureLiffInitialized();
+      if(!window.liff||typeof liff.isLoggedIn!=="function")throw new Error("LINE 登入元件初始化失敗，請重新整理後再試。");
+      if(!liff.isLoggedIn()){
+        try{sessionStorage.setItem("sobbleking_member_login_redirect",JSON.stringify({path:window.location.pathname.replace(/\/$/,"")||"/",createdAt:Date.now()}));}catch(storageError){}
+        liff.login({redirectUri:window.location.href});
+        return;
+      }
+      await registerOrLoginMember({navigateToMember:true});
+    }catch(error){
+      console.error("會員登入按鈕執行失敗：",error);
+      if(typeof setMemberStatus==="function")setMemberStatus(error&&error.message?error.message:"LINE 登入失敗，請稍後再試。");
+      login.disabled=false;
+    }
+  },true);
+})();
+</script>
 /* 獨立頁面路由：會員中心沿用既有 LIFF；FAQ 使用既有首頁樣式與內容 */
 (function(){
   const path = window.location.pathname.replace(/\/$/, "");
