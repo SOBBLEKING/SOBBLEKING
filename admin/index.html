@@ -947,6 +947,19 @@ async function openOrderDetail(orderId){
    [["訂單總額",money(o.total_amount)],["會員卡折抵",money(walletUsed)],["折抵前錢包餘額",walletInfo.balance_before==null?(walletUsed>0?"資料未提供":"本單未使用餘額"):money(walletInfo.balance_before)],["折抵後錢包餘額",walletInfo.balance_after==null?(walletUsed>0?"資料未提供":"—"):money(walletInfo.balance_after)],["尚需外部付款",money(externalDue)],["目前錢包餘額",walletInfo.current_balance==null?"—":money(walletInfo.current_balance)]]
    .map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1])+"</strong></div>").join("")+"</div></div>";
   html+="<div class=\"order-detail-section\"><h3>付款資訊</h3><div class=\"order-detail-grid\">"+[["付款方式",o.payment_method||"—"],["付款狀態",o.payment_status||"—"],["尚需外部付款",money(externalDue)],["實際收款金額",o.received_amount==null?"尚未確認":money(o.received_amount)],["付款確認時間",fmt(o.paid_at)]].map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1])+"</strong></div>").join("")+"</div></div>";
+  const itemRows=(data.items||[]).map(item=>"<div class=\"order-detail-field\"><small>"+esc(item.product_name||"商品")+"</small><strong>"+esc(item.quantity||1)+" 件｜單價 "+money(item.unit_price)+"｜小計 "+money(item.subtotal)+"</strong></div>").join("");
+  html+="<div class=\"order-detail-section\"><h3>訂購商品</h3><div class=\"order-detail-grid\">"+(itemRows||"<div class=\"order-detail-field\">此訂單沒有商品明細。</div>")+"</div></div>";
+  if(g){
+   html+="<div class=\"order-detail-section\"><h3>遊戲登入資料</h3><div class=\"order-detail-grid\">"+
+    [["遊戲暱稱",g.game_nickname],["登入方式",g.login_method],["登入帳號",g.account],["登入密碼",g.password],["資料提交時間",fmt(g.submitted_at)],["資料更新時間",fmt(g.updated_at)]]
+    .map(x=>"<div class=\"order-detail-field\"><small>"+esc(x[0])+"</small><strong>"+esc(x[1]||"—")+"</strong></div>").join("")+"</div>"+
+    (g.note?"<div class=\"order-detail-field\" style=\"margin-top:10px\"><small>遊戲資料備註</small><strong>"+esc(g.note)+"</strong></div>":"")+"</div>";
+  }else{
+   const credentialMessage=data.credentials_error==="credentials_encryption_key_missing"?"遊戲資料已提交，但後台尚未設定有效的加密金鑰，因此暫時無法解密顯示。訂單與商品明細仍可正常查看。":data.credentials_error==="credentials_decryption_failed"?"遊戲資料已提交，但解密失敗。請確認後台 ORDER_CREDENTIALS_ENCRYPTION_KEY 與客人提交資料時使用的金鑰一致。":"客人尚未提交遊戲登入資料。";
+   html+="<div class=\"order-detail-section\"><h3>遊戲登入資料</h3><div class=\"order-detail-field\"><strong>"+esc(credentialMessage)+"</strong></div></div>";
+  }
+  if(o.note)html+="<div class=\"order-detail-section\"><h3>訂單備註</h3><div class=\"order-detail-field\"><strong style=\"white-space:pre-wrap\">"+esc(o.note)+"</strong></div></div>";
+  if(data.credentials_error)html+="<div class=\"order-detail-field\" style=\"margin-top:10px;background:#fff8e8;border-color:#f0dfb7\"><strong style=\"color:#87652b\">注意：訂單資料已載入，但遊戲帳密尚未能解密顯示（"+esc(data.credentials_error)+"）。</strong></div>";
   content.innerHTML=html;
   content.querySelectorAll(".copy-value-button[data-copy-value]").forEach(btn=>btn.addEventListener("click",()=>copyAdminValue(btn,btn.dataset.copyValue)));
   const confirmBtn=$("confirmTopupBtn");
