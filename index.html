@@ -3364,6 +3364,13 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     }
     if(!target.closest("#nav-member-dropdown"))closeMenu();
   });
+  /* 點擊畫面任意非會員視窗位置立即關閉；不攔截頁面其他按鈕的點擊 */
+  document.addEventListener("pointerdown",event=>{
+    const target=event.target instanceof Element?event.target:null;
+    if(!target)return;
+    if(target.closest("#nav-member-dropdown")||target.closest("#nav-member-menu-button"))return;
+    closeMenu();
+  },true);
   document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMenu();});
   window.addEventListener("resize",closeMenu);
   window.addEventListener("scroll",closeMenu,true);
