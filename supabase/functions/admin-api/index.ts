@@ -430,9 +430,6 @@ Deno.serve(async (req) => {
       const orderId = typeof body.order_id === "string" ? body.order_id : "";
       if (!orderId) return reply({ success: false, error: "order_id_required" }, 400);
       const encryptionKeyHex = Deno.env.get("ORDER_CREDENTIALS_ENCRYPTION_KEY") || "";
-      if (!/^[0-9a-fA-F]{64}$/.test(encryptionKeyHex)) {
-        return reply({ success: false, error: "credentials_encryption_key_missing" }, 503);
-      }
       const { data: order, error: orderError } = await db.from("sk_orders")
         .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_method,payment_status,order_status,note,created_at,paid_at,received_amount,excess_amount,excess_wallet_credited,login_method,login_surcharge_amount,is_archived,archived_at,archived_by,archive_reason")
         .eq("id", orderId).maybeSingle();
@@ -452,19 +449,29 @@ Deno.serve(async (req) => {
         .select("status,asked_at,response_at,completed_at,ask_count,updated_at").eq("order_id", orderId).maybeSingle();
       if (googleVerificationError) throw googleVerificationError;
       let credentials = null;
+      let credentialsError: string | null = null;
       if (credential) {
-        credentials = await decryptOrderCredentials(
-          credential.encrypted_payload,
-          credential.iv,
-          encryptionKeyHex,
-        );
-        credentials.submitted_at = credential.submitted_at;
-        credentials.updated_at = credential.updated_at;
-        const { error: logError } = await db.from("sk_order_credential_access_logs").insert({
-          order_id: orderId,
-          admin_email: email,
-        });
-        if (logError) console.error("Credential access audit log failed:", logError.message);
+        if (!/^[0-9a-fA-F]{64}$/.test(encryptionKeyHex)) {
+          credentialsError = "credentials_encryption_key_missing";
+        } else {
+          try {
+            credentials = await decryptOrderCredentials(
+              credential.encrypted_payload,
+              credential.iv,
+              encryptionKeyHex,
+            );
+            credentials.submitted_at = credential.submitted_at;
+            credentials.updated_at = credential.updated_at;
+            const { error: logError } = await db.from("sk_order_credential_access_logs").insert({
+              order_id: orderId,
+              admin_email: email,
+            });
+            if (logError) console.error("Credential access audit log failed:", logError.message);
+          } catch (decryptError) {
+            console.error("Order credential decryption failed:", decryptError);
+            credentialsError = "credentials_decryption_failed";
+          }
+        }
       }
       const [orderWithMemberCode] = await attachMemberCodes(db, [order]);
       orderWithMemberCode.customer_code = orderWithMemberCode.member_code;
@@ -472,7 +479,7 @@ Deno.serve(async (req) => {
         .select("line_user_id").eq("id", order.customer_id).maybeSingle();
       if (orderCustomerError) throw orderCustomerError;
       orderWithMemberCode.line_user_id = orderCustomer?.line_user_id ?? null;
-      return reply({ success: true, data: { order: orderWithMemberCode, items: items || [], credentials, google_verification: googleVerification || { status: "not_asked", ask_count: 0, asked_at: null, response_at: null, completed_at: null }, wallet_payment: {
+      return reply({ success: true, data: { order: orderWithMemberCode, items: items || [], credentials, credentials_error: credentialsError, google_verification: googleVerification || { status: "not_asked", ask_count: 0, asked_at: null, response_at: null, completed_at: null }, wallet_payment: {
         balance_before: walletUse?.balance_before ?? null,
         balance_after: walletUse?.balance_after ?? null,
         current_balance: walletAccount?.balance ?? null,
