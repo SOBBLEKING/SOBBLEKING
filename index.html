@@ -88,7 +88,7 @@ section{padding:75px 7%;scroll-margin-top:90px}
 .member-center-eyebrow{color:#8aa7bc;font-size:9px;font-weight:850;letter-spacing:2px}.member-center-welcome h3{margin:4px 0;color:#315F85;font-size:22px;font-weight:850}.member-center-welcome p{color:#8299ad;font-size:12px}
 .member-center-balance{min-width:145px;padding:12px 15px;border-radius:15px;background:linear-gradient(135deg,#e3f3fc,#f8fcff);text-align:right}.member-center-balance small,.member-center-balance span{display:block;color:#8299ad;font-size:9px;letter-spacing:.8px}.member-center-balance strong{display:block;margin:3px 0;color:#315F85;font-size:22px;font-weight:900}
 .member-center-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:16px 0 22px}.member-center-action{width:100%;min-width:0;display:flex;align-items:center;gap:11px;padding:14px;border:1px solid #d8e9f3;border-radius:15px;background:rgba(255,255,255,.88);color:#315F85;text-align:left;cursor:pointer;box-shadow:0 5px 16px rgba(49,95,133,.05);transition:transform .2s,box-shadow .2s}.member-center-action:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(49,95,133,.1)}
-.member-center-action-icon{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:12px;background:#e5f3fc;color:#5488ad;font-size:21px}.member-center-action strong,.member-center-action small{display:block}.member-center-action strong{font-size:13px;font-weight:800}.member-center-action small{margin-top:3px;color:#8a9eaf;font-size:10px}.member-center-action-arrow{margin-left:auto;color:#91b1c8;font-size:23px}
+.member-center-action-icon{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:12px;background:#e5f3fc;color:#5488ad;font-size:21px}.member-center-action>span:nth-child(2){flex:1 1 auto;min-width:0}.member-center-action strong,.member-center-action small{display:block;white-space:normal;overflow-wrap:break-word;word-break:normal}.member-center-action strong{font-size:13px;font-weight:800;line-height:1.45}.member-center-action small{margin-top:4px;color:#8a9eaf;font-size:10px;line-height:1.55}
 .member-center-shortcuts .customer-order-history-entry{max-width:none;margin:0}.member-center-shortcuts .customer-order-history-open{height:100%;min-height:67px;padding:14px;border-radius:15px;background:rgba(255,255,255,.88);box-shadow:0 5px 16px rgba(49,95,133,.05)}.member-center-shortcuts .customer-order-history-open{width:100%;max-width:100%;min-width:0;box-sizing:border-box;display:flex;align-items:center;gap:11px;text-align:left;overflow:hidden}.member-center-shortcuts .customer-order-history-open>span:last-child{display:block;flex:1 1 auto;min-width:0;max-width:100%;overflow:hidden}.member-center-shortcuts .customer-order-history-open strong{display:block;max-width:100%;overflow-wrap:anywhere}.member-center-shortcuts .customer-order-history-open small{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.45}.member-center-shortcuts .customer-order-history-open-icon{width:39px;height:39px;flex:0 0 39px}.member-center-shortcuts .customer-order-history-open-arrow{font-size:23px}.member-center-dashboard .member-card-info{margin-top:5px}.member-center-dashboard .customer-order-lookup{margin:18px auto 0}.member-center-dashboard .member-tools-row{margin-top:14px}
 @media(max-width:520px){.member-center-welcome{align-items:flex-start;padding:22px;gap:10px}.member-center-welcome h3{font-size:18px}.member-center-welcome p{max-width:190px;font-size:11px}.member-center-balance{min-width:112px;padding:10px 11px}.member-center-balance strong{font-size:18px}.member-center-balance small{font-size:8px}.member-center-shortcuts{gap:8px}.member-center-action{gap:8px;padding:11px 9px}.member-center-action-icon{width:33px;height:33px;flex-basis:33px;font-size:18px}.member-center-action strong{font-size:11px}.member-center-action small{font-size:9px}.member-center-shortcuts .customer-order-history-open{gap:8px;padding:11px 9px}.member-center-shortcuts .customer-order-history-open-icon{width:33px;height:33px;flex-basis:33px;font-size:18px}.member-center-shortcuts .customer-order-history-open strong{font-size:11px}.member-center-shortcuts .customer-order-history-open small{font-size:9px}}
 /* 會員專區 */
@@ -102,6 +102,7 @@ section{padding:75px 7%;scroll-margin-top:90px}
 .member-actions{position:relative;display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:25px}
 .member-button{border-radius:30px;padding:12px 25px;background:linear-gradient(135deg,#477FAF,#78B5E2);color:#fff;font-weight:700;box-shadow:0 5px 15px rgba(71,127,175,.18);transition:.2s}
 .member-button:hover{transform:translateY(-2px);background:linear-gradient(135deg,#315F85,#659CC8)}
+
 .member-button.secondary{background:rgba(255,255,255,.75);color:#477FAF;border:1px solid rgba(71,127,175,.22);box-shadow:none}
 .member-button:disabled{opacity:.6;cursor:wait;transform:none}
 .member-tools-row{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;max-width:620px;margin:18px auto 0;flex-wrap:wrap}
@@ -708,8 +709,20 @@ body:not(.member-page-mode):not(.faq-page-mode) main>#member{display:none!import
 body.member-page-mode main>section:not(#member),
 body.member-page-mode footer{display:none!important}
 body.member-page-mode #member{min-height:calc(100svh - 70px);padding:38px 5% 72px;scroll-margin-top:76px}
-body.member-page-mode header{justify-content:space-between}
-body.member-page-mode header nav a{padding:9px 18px}
+body.member-page-mode header{display:flex!important}
+body.member-page-mode #member{min-height:100svh;padding-top:34px}
+body.member-page-mode .site-icon-nav .nav-member{width:38px;min-width:38px;height:38px;flex:0 0 38px;padding:0;border-radius:50%;overflow:visible;background:linear-gradient(135deg,#fff,#eaf5fc);color:#315f85}
+body.member-page-mode .site-icon-nav .nav-member-avatar-wrap{position:relative;width:26px;height:26px;flex:0 0 26px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#e1f0fa}
+body.member-page-mode .site-icon-nav .nav-member .nav-member-avatar-wrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+body.member-page-mode .site-icon-nav .nav-member .nav-member-avatar-wrap>img[hidden]{display:none}
+body.member-page-mode .site-icon-nav .nav-member-fallback{width:100%;height:100%;display:grid;place-items:center}
+body.member-page-mode .site-icon-nav .nav-member-dropdown{right:0}
+.site-icon-nav .nav-home-link{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 15px;border:1px solid #d6e8f3;border-radius:999px;background:rgba(255,255,255,.82);color:#315f85;font-size:13px;font-weight:750;text-decoration:none;white-space:nowrap}
+.site-icon-nav .nav-member-fallback{width:100%;height:100%;display:grid;place-items:center}
+.site-icon-nav .nav-member-sobble{display:block;width:29px;height:29px;object-fit:contain;image-rendering:auto;filter:none;box-shadow:none;transform:translateY(-1px)}
+.site-icon-nav .nav-member img[hidden]{display:none}
+.site-icon-nav .nav-member:has(#nav-member-avatar:not([hidden])) .nav-member-fallback{display:none}
+@media(max-width:520px){.site-icon-nav{gap:5px}.site-icon-nav .nav-member-sobble{width:29px;height:29px}}
 @media(max-width:600px){
   body.member-page-mode #member{padding:26px 4% 56px}
 }
@@ -718,8 +731,32 @@ body.member-page-mode header nav a{padding:9px 18px}
 .faq-page-section{display:none}
 body.faq-page-mode main>section:not(#faq-page){display:none!important}
 body.faq-page-mode #faq-page{display:block!important;min-height:calc(100svh - 70px);padding:58px 6% 76px}
-body.faq-page-mode header{justify-content:space-between}
-body.faq-page-mode header nav a{padding:9px 16px}
+body.faq-page-mode header{display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;min-width:0;gap:8px;padding:10px 12px}
+body.faq-page-mode header .logo{display:block;flex:1 1 auto!important;width:auto!important;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(13px,4vw,18px);letter-spacing:.5px}
+body.faq-page-mode header nav{display:flex!important;flex:0 0 auto!important;width:auto!important;min-width:0;flex-wrap:nowrap!important;align-items:center;justify-content:flex-end;gap:7px;white-space:nowrap}
+body.faq-page-mode header nav a{flex:0 0 auto;padding:8px 10px}
+body.faq-page-mode header nav .nav-home-link{min-height:34px;padding:0 10px;font-size:12px}
+body.faq-page-mode .site-icon-nav .nav-member{width:auto;min-width:36px;height:36px;flex:0 0 auto;padding:0 7px;border-radius:999px;overflow:visible}
+body.faq-page-mode .site-icon-nav .nav-member-avatar-wrap{position:relative;width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#e1f0fa}
+body.faq-page-mode .site-icon-nav .nav-member .nav-member-avatar-wrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+body.faq-page-mode .site-icon-nav .nav-member .nav-member-avatar-wrap>img[hidden]{display:none}
+body.faq-page-mode .site-icon-nav .nav-member-fallback{width:100%;height:100%;display:grid;place-items:center}
+@media(max-width:520px){
+ body.faq-page-mode header{flex-wrap:nowrap!important;gap:6px;padding:10px max(8px,env(safe-area-inset-right)) 10px max(8px,env(safe-area-inset-left))}
+ body.faq-page-mode header .logo{font-size:clamp(12px,3.5vw,16px);letter-spacing:0;flex:1 1 auto!important;min-width:0}
+ body.faq-page-mode header nav{flex:0 0 auto!important;gap:5px}
+ body.faq-page-mode header nav a{padding:7px 8px}
+ body.faq-page-mode .site-icon-nav .nav-member{min-width:34px;height:34px;padding:0 5px}
+ body.faq-page-mode .site-icon-nav .nav-member-avatar-wrap{width:24px;height:24px;flex-basis:24px}
+ body.faq-page-mode .site-icon-nav .nav-member-label{font-size:10px}
+}
+@media(max-width:360px){
+ body.faq-page-mode header{gap:4px;padding-left:6px;padding-right:6px}
+ body.faq-page-mode header .logo{font-size:11px;letter-spacing:0}
+ body.faq-page-mode header nav{gap:3px}
+ body.faq-page-mode header nav a{padding:6px}
+ body.faq-page-mode .site-icon-nav .nav-member-label{display:none}
+}
 .faq-page-wrap{max-width:900px;margin:0 auto}
 .faq-search-wrap{display:flex;align-items:center;gap:12px;max-width:700px;margin:0 auto 22px;padding:0 18px;height:54px;border:1px solid rgba(118,169,208,.3);border-radius:18px;background:rgba(255,255,255,.88);box-shadow:0 8px 25px rgba(49,95,133,.07);color:#78A5C7}
 .faq-search-wrap span{font-size:25px;line-height:1}
@@ -863,6 +900,64 @@ body.faq-page-mode header nav a{padding:9px 16px}
 .wallet-topup-final-actions{margin-top:18px}
 .wallet-topup-final-actions a{background:linear-gradient(135deg,#477FAF,#78B5E2)!important;color:#fff!important}
 @media(max-width:390px){.wallet-topup-stepper li{font-size:9px}.wallet-topup-stepper li span{width:24px;height:24px}.wallet-topup-step-actions{gap:7px}.wallet-topup-step-actions button{padding:10px 8px;font-size:12px}}
+
+/* SOBBSTARS notification center */
+.member-center-welcome{position:relative}
+.member-notification-bell{position:relative;width:100%;min-width:0;min-height:67px;display:flex;align-items:center;gap:11px;padding:14px;border:1px solid #d8e9f3;border-radius:15px;background:rgba(255,255,255,.88);color:#315f85;text-align:left;cursor:pointer;box-shadow:0 5px 16px rgba(49,95,133,.05);font:inherit;transition:transform .2s,box-shadow .2s}.member-notification-bell:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(49,95,133,.1)}.member-notification-bell .notification-action-icon{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:12px;background:#e5f3fc;color:#5488ad}.member-notification-bell .notification-action-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.member-notification-bell .notification-action-copy{display:block;min-width:0}.member-notification-bell strong,.member-notification-bell small{display:block}.member-notification-bell strong{font-size:13px;font-weight:800}.member-notification-bell small{margin-top:3px;color:#8a9eaf;font-size:10px}.member-notification-bell .member-notification-count{top:8px;right:9px;border-color:#fff}
+.member-notification-count{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;display:grid;place-items:center;border:2px solid #fff;border-radius:20px;background:#e87991;color:#fff;font-size:10px;font-weight:900}
+.member-notification-count[hidden]{display:none}
+.member-notification-page{position:fixed;inset:0;z-index:10060;display:flex;align-items:stretch;justify-content:center;padding:0;background:linear-gradient(180deg,#fafdff 0%,#eaf5fc 100%);overflow:auto}
+.member-notification-page[hidden]{display:none}
+.member-notification-panel{width:min(980px,100%);min-height:100svh;overflow:auto;padding:clamp(20px,4vw,38px);border:0;border-radius:0;background:transparent;box-shadow:none;color:#405d76}
+.member-notification-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:14px;border-bottom:1px solid #dceaf4}
+.member-notification-head small{display:block;color:#91a9bc;font-size:9px;font-weight:850;letter-spacing:2px}
+.member-notification-head h3{margin:3px 0 0;color:#315f85;font-size:21px;font-weight:900}
+.member-notification-head-actions{display:flex;align-items:center;gap:7px}
+.member-notification-head-actions button{padding:8px 11px;border:1px solid #d5e7f3;border-radius:20px;background:#fff;color:#477fae;font-size:11px;font-weight:750}
+.member-notification-close{min-height:36px;padding:7px 13px!important;border-radius:20px!important;font-size:11px!important;white-space:nowrap}
+.member-notification-subtitle{margin:12px 0 15px;color:#8299ad;font-size:11px}
+.member-notification-list{display:grid;gap:10px}
+.member-notification-item{width:100%;display:flex;align-items:flex-start;gap:11px;padding:14px;border:1px solid #e0edf5;border-radius:15px;background:#fff;color:#405d76;text-align:left;cursor:pointer}
+.member-notification-item.unread{border-color:#b9d8ed;background:#f5fbff}
+.member-notification-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#e5f3fc;font-size:19px}
+.member-notification-copy{flex:1;min-width:0}
+.member-notification-title-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.member-notification-title{color:#315f85;font-size:13px;font-weight:850}
+.member-notification-unread{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#6da8d0}
+.member-notification-body{display:-webkit-box;margin-top:5px;overflow:hidden;color:#647f95;font-size:12px;line-height:1.65;white-space:pre-line;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.member-notification-meta{display:flex;justify-content:space-between;gap:8px;margin-top:8px;color:#9aafbf;font-size:10px}
+.member-notification-empty{padding:35px 14px;border:1px dashed #cbdfea;border-radius:15px;background:rgba(255,255,255,.65);color:#8299ad;text-align:center;font-size:13px}
+@media(max-width:520px){.member-notification-page{padding:0}.member-notification-panel{min-height:100svh;padding:18px 14px}.member-notification-head h3{font-size:19px}.member-notification-head-actions button{padding:7px 9px;font-size:10px}.member-notification-item{padding:11px;gap:9px}.member-notification-icon{width:34px;height:34px;flex-basis:34px}.member-center-welcome{align-items:center}.member-notification-bell{min-height:62px;padding:11px 9px}.member-notification-bell .notification-action-icon{width:33px;height:33px;flex-basis:33px}.member-notification-bell strong{font-size:11px}.member-notification-bell small{font-size:9px}}
+
+/* Compact icon-only navigation */
+.site-icon-nav{display:flex;align-items:center;justify-content:flex-end;gap:10px;white-space:nowrap}
+.site-icon-nav .nav-icon{position:relative;width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;padding:0;border:1px solid rgba(118,169,208,.24);border-radius:50%;background:rgba(255,255,255,.9);color:#477fae;box-shadow:0 4px 13px rgba(49,95,133,.07);transition:transform .18s,box-shadow .18s,background .18s}
+.site-icon-nav .nav-icon:hover{transform:translateY(-2px);background:#fff;box-shadow:0 7px 17px rgba(49,95,133,.13);color:#315f85}
+.site-icon-nav .nav-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.site-icon-nav .nav-member{width:auto;min-width:112px;height:42px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;overflow:visible;border-radius:24px;background:linear-gradient(135deg,#fff,#eaf5fc);color:#315f85}.site-icon-nav .nav-member-avatar-wrap{position:relative;width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#e1f0fa}.site-icon-nav .nav-member .nav-member-avatar-wrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}.site-icon-nav .nav-member .nav-member-avatar-wrap>img[hidden]{display:none}.site-icon-nav .nav-member-fallback,.site-icon-nav .nav-member-fallback img{width:100%;height:100%;display:grid;place-items:center;object-fit:contain;border-radius:50%}.site-icon-nav .nav-member-label{display:block;font-size:12px;font-weight:850;letter-spacing:.2px;white-space:nowrap}.site-icon-nav .nav-member:hover{background:#fff;color:#315f85}
+.nav-avatar-menu{position:absolute;z-index:1000;top:calc(100% + 9px);right:0;min-width:168px;padding:7px;border:1px solid #dcebf5;border-radius:15px;background:#fff;box-shadow:0 12px 30px rgba(45,86,119,.16);display:grid;gap:3px}
+.nav-avatar-menu[hidden]{display:none}
+.nav-avatar-menu a,.nav-avatar-menu button{display:flex;align-items:center;width:100%;min-height:39px;padding:0 11px;border:0;border-radius:10px;background:transparent;color:#315f85;text-align:left;text-decoration:none;font:700 13px inherit;cursor:pointer}
+.nav-avatar-menu a:hover,.nav-avatar-menu button:hover{background:#edf6fc}
+.site-icon-nav .nav-member{position:relative}
+
+.nav-member-menu-wrap{position:relative;display:flex;align-items:center}
+.nav-member-menu-wrap .nav-member{font:inherit;cursor:pointer;border:0}
+.nav-member-dropdown{position:absolute;z-index:1000;top:calc(100% + 9px);right:0;min-width:150px;padding:7px;background:#fff;border:1px solid #dcecf6;border-radius:14px;box-shadow:0 10px 28px rgba(48,91,120,.16);display:flex;flex-direction:column;gap:3px}
+.nav-member-dropdown[hidden]{display:none}
+.nav-member-dropdown a,.nav-member-dropdown button{display:flex;align-items:center;width:100%;min-height:39px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:#315f85;text-decoration:none;text-align:left;font:600 13px inherit;cursor:pointer}
+.nav-member-dropdown a:hover,.nav-member-dropdown button:hover{background:#edf7fc}
+@media(max-width:520px){.nav-member-dropdown{right:0;min-width:142px}}
+.site-icon-nav .nav-member img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.site-icon-nav .nav-member img[hidden]{display:none}
+.site-icon-nav .nav-member-fallback{display:grid;place-items:center}
+.site-icon-nav .nav-member-fallback svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.site-icon-nav .nav-cart{background:linear-gradient(135deg,#477faf,#78b5e2);border-color:transparent;color:#fff}
+.site-icon-nav .nav-cart:hover{background:linear-gradient(135deg,#315f85,#659cc8);color:#fff}
+.site-icon-nav .nav-cart #cart-count{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;border:2px solid #f8fbfe;border-radius:20px;background:#e87991;color:#fff;font-size:10px;font-weight:850;line-height:1}
+.site-icon-nav .nav-cart #cart-count:empty{display:none}
+.site-icon-nav .nav-icon:focus-visible{outline:3px solid rgba(120,181,226,.4);outline-offset:3px}
+header{width:100%;min-width:0;gap:12px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}.logo{flex:0 1 auto;min-width:0}.site-icon-nav{flex:0 0 auto;min-width:0;gap:9px;padding:3px 4px 3px 0}.site-icon-nav .nav-cart{margin-right:2px}.site-icon-nav .nav-cart #cart-count{top:-2px;right:-2px}@media(max-width:520px){header{padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));gap:8px}.logo{font-size:16px;letter-spacing:1px}.site-icon-nav{gap:6px;padding-right:3px}.site-icon-nav .nav-icon{width:36px;height:36px;flex-basis:36px}.site-icon-nav .nav-member{width:auto;min-width:100px;height:36px;flex-basis:auto;padding:0 9px;gap:6px}.site-icon-nav .nav-member-avatar-wrap{width:25px;height:25px;flex-basis:25px}.site-icon-nav .nav-member-label{font-size:11px}.site-icon-nav .nav-icon svg{width:18px;height:18px}}@media(max-width:360px){.logo{font-size:14px;letter-spacing:.5px}.site-icon-nav{gap:5px}.site-icon-nav .nav-icon{width:34px;height:34px;flex-basis:34px}}
 
 </style>
 <style id="sobbleking-policy-style">
@@ -1087,9 +1182,39 @@ button {
 @keyframes sitePauseFade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#site-order-pause-modal{animation:none}}
 #checkout-submit-button:disabled[data-site-paused="true"]{opacity:.55;cursor:not-allowed}
+
+.notification-choice-card{margin:14px 0;padding:14px;border:1px solid #cfe1ee;border-radius:14px;background:#f7fbfe;color:#315f85}
+.notification-choice-title{display:block;margin-bottom:9px;font-weight:850;font-size:14px}
+.notification-choice-options{display:flex;gap:12px;flex-wrap:wrap}
+.notification-choice-options label{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:750;cursor:pointer}
+.notification-choice-options input{accent-color:#477FAF;width:17px;height:17px}
+.notification-email-field{margin-top:12px}
+.notification-email-field[hidden]{display:none!important}
+.notification-email-field input{width:100%;min-height:45px;padding:10px 12px;border:1px solid #cfe1ee;border-radius:10px;background:#fff;color:#315f85;font:inherit}
+.notification-email-hint{display:block;margin-top:7px;color:#8299ad;font-size:11px;line-height:1.55}
 </style>
 
 
+
+<style id="sobbleking-member-avatar-popover">
+/* 會員中心：精簡標題區，將會員操作集中到頭像視窗 */
+body.member-page-mode #member>.section-title,
+body.member-page-mode #member .member-intro,
+body.member-page-mode #member .member-sub,
+body.member-page-mode #member #line-logout-button{display:none!important}
+body.member-page-mode #member .member-status{display:block!important;max-width:560px;margin:14px auto 0;padding:9px 13px;border:1px solid #d7e9f5;border-radius:12px;background:rgba(255,255,255,.88);color:#496d89;font-size:12px;line-height:1.6;text-align:center;overflow-wrap:anywhere}
+body.member-page-mode #member .member-status[hidden]{display:none!important}
+body.member-page-mode #member .member{padding-top:28px;padding-bottom:42px}
+.member-account-popover{width:min(260px,calc(100vw - 28px));min-width:0!important;padding:12px!important;gap:5px!important;border:1px solid #d7e9f5!important;border-radius:19px!important;background:linear-gradient(150deg,#fff 0%,#f1f9fe 100%)!important;box-shadow:0 16px 38px rgba(43,91,126,.2)!important}
+.member-account-popover-head{display:flex;align-items:center;gap:11px;padding:8px 7px 13px;margin-bottom:5px;border-bottom:1px solid #e2eef6}
+.member-account-popover-avatar{position:relative;width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#e3f2fb;font-size:21px}.member-account-popover-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}.member-account-popover-avatar img[hidden]{display:none}
+.member-account-popover-head strong,.member-account-popover-head small{display:block;max-width:175px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.member-account-popover-head strong{color:#315f85;font-size:13px;font-weight:850}
+.member-account-popover-head small{margin-top:2px;color:#8ba2b5;font-size:10px}
+.member-account-popover>a,.member-account-popover>button{min-height:40px!important;padding:0 12px!important;border-radius:11px!important;color:#426d8d!important;font-size:12px!important;font-weight:750!important}
+.member-account-popover>a:hover,.member-account-popover>button:hover{background:#eaf5fc!important}
+.member-account-popover #nav-member-logout{margin-top:5px;border-top:1px solid #e4eef5;border-radius:0 0 10px 10px!important;color:#b36f7d!important}
+</style>
 </head>
 <body>
 
@@ -1112,11 +1237,21 @@ button {
 </div>
 
 <header>
-  <a class="logo" href="#">SOBBLEKING</a>
-  <nav>
-    <a href="/member">會員中心</a>
-    <a href="/faq">常見問題</a>
-    <a href="#cart" class="nav-cart">購物車 <span id="cart-count">0</span></a>
+  <a class="logo" href="/">SOBBLEKING</a>
+  <nav class="site-icon-nav" aria-label="主要導覽">
+    <a href="/faq" class="nav-icon nav-faq" aria-label="常見問題" title="常見問題"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1.1-1.8 1.3-1.8 3"/><path d="M12 17.2h.01"/></svg></a>
+    <a href="#cart" class="nav-icon nav-cart" aria-label="購物車" title="購物車"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg><span id="cart-count">0</span></a>
+    <div class="nav-member-menu-wrap">
+      <button type="button" class="nav-icon nav-member" id="nav-member-menu-button" aria-label="會員選單" aria-haspopup="true" aria-expanded="false">
+        <span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span>
+        <span class="nav-member-label">會員登入</span>
+      </button>
+      <div class="nav-member-dropdown" id="nav-member-dropdown" hidden>
+        <a href="/member" id="nav-member-center-link">會員中心</a>
+        <button type="button" id="nav-member-logout" hidden>登出會員</button>
+        <a href="/member" id="nav-member-login-link">登入／加入會員</a>
+      </div>
+    </div>
   </nav>
 </header>
 <div id="site-order-pause-banner" role="status" hidden>目前暫停接受新訂單</div>
@@ -1183,6 +1318,7 @@ button {
     <div class="member-center-dashboard" id="member-center-dashboard" hidden>
       <div class="member-center-welcome member-center-welcome-only"><div><span class="member-center-eyebrow">WELCOME BACK, SOBBSTARS</span><h3><span id="member-center-name">會員您好</span></h3><p>很高興再次見到你，這裡可以管理你的會員服務。</p></div></div>
       <div class="member-center-shortcuts">
+      <button type="button" class="member-notification-bell" id="member-notification-bell" aria-label="開啟通知中心" title="通知中心"><span class="notification-action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg></span><span class="notification-action-copy"><strong>通知中心</strong><small>查看訂單與儲值進度</small></span><span class="member-notification-count" id="member-notification-count" hidden>0</span></button>
     <div class="customer-order-history-entry" id="customer-order-history" hidden>
       <button type="button" class="customer-order-history-open" id="customer-order-history-open">
         <span class="customer-order-history-open-icon" aria-hidden="true">▤</span>
@@ -1192,6 +1328,7 @@ button {
       <button type="button" class="member-center-action" onclick="openWalletTopupModal()"><span class="member-center-action-icon">＋</span><span><strong>錢包儲值</strong><small>申請儲值、查看優惠</small></span></button>
       <button type="button" class="member-center-action" onclick="openMemberWalletRecords()"><span class="member-center-action-icon">◈</span><span><strong>交易與儲值紀錄</strong><small>查看錢包收支明細</small></span></button>
       <a class="member-center-action" href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><span class="member-center-action-icon" aria-hidden="true">☏</span><span><strong>聯絡客服</strong><small>透過 LINE 官方帳號聯繫客服</small></span></a>
+      <a class="member-center-action" href="/faq" style="text-decoration:none"><span class="member-center-action-icon" aria-hidden="true">？</span><span><strong>常見問題</strong><small>查看下單與會員使用說明</small></span></a>
       </div>
     <div class="customer-order-modal" id="customer-order-modal" hidden>
       <div class="customer-order-modal-panel" role="dialog" aria-modal="true" aria-labelledby="customer-order-modal-title">
@@ -1304,6 +1441,7 @@ button {
       <button class="member-button wallet-refresh-button" id="wallet-refresh-button" type="button" onclick="refreshMemberWallet()" hidden>更新錢包餘額</button>
     </div>
     </div>
+    <div class="member-notification-page" id="member-notification-page" hidden><div class="member-notification-panel" role="region" aria-labelledby="member-notification-title"><div class="member-notification-head"><div><small>SOBBSTARS MEMBER</small><h3 id="member-notification-title">通知中心</h3></div><div class="member-notification-head-actions"><button type="button" id="member-notification-mark-all">全部標記已讀</button><button type="button" class="member-notification-close" id="member-notification-close" aria-label="返回會員中心">← 返回會員中心</button></div></div><p class="member-notification-subtitle">這裡集中保留你的訂單與儲值進度；付款及後續重要狀態也會同步透過官方 LINE 通知 💙</p><div class="member-notification-list" id="member-notification-list" aria-live="polite"><div class="member-notification-empty">登入會員後即可查看通知。</div></div></div></div>
     <div class="member-guide-modal" id="member-guide-modal" hidden>
       <div class="member-guide-dialog" role="dialog" aria-modal="true" aria-labelledby="member-guide-title">
         <button class="member-guide-close" id="member-guide-close" type="button" aria-label="關閉">×</button>
@@ -1418,6 +1556,7 @@ button {
     </div>
     <div id="checkout-step-3" class="checkout-step-panel" hidden>
       <div class="checkout-final-review"><strong>即將建立訂單</strong><p>請確認商品、會員登入方式與付款設定皆正確。送出後會顯示付款資訊，並依提示提供遊戲資料。</p><div id="checkout-final-total"></div></div>
+      <div class="notification-choice-card"><strong class="notification-choice-title">🔔 訂單通知提醒</strong><p class="notification-email-hint">訂單成立後可在會員中心通知中心查看；付款確認及後續訂單進度也會同步透過官方 LINE 通知。</p><div style="margin-top:12px;padding:11px 12px;border-radius:11px;background:#eaf5fc;color:#456783;font-size:12px;line-height:1.7">💙 請先加入 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener" style="font-weight:850;text-decoration:underline;color:#315f85">SOBBLEKING 官方 LINE</a>，避免漏接重要進度。</div></div>
     <p id="checkout-result" class="checkout-hint">請確認付款方式，再建立訂單。</p>
     <button id="reopen-payment-button" class="payment-copy" type="button" onclick="reopenPaymentModal()" hidden>重新查看付款資訊</button>
     <div class="checkout-actions">
@@ -1517,6 +1656,7 @@ button {
         <p id="wallet-topup-confirm-bank-row" hidden>存款銀行 <strong id="wallet-topup-confirm-bank"></strong></p>
         <p id="wallet-topup-confirm-promo-row" hidden>活動贈額 <strong id="wallet-topup-confirm-promo"></strong></p>
       </div>
+      <div class="notification-choice-card"><strong class="notification-choice-title">🔔 儲值申請通知提醒</strong><p class="notification-email-hint">申請成立後可在會員中心通知中心查看；儲值確認及後續申請狀態也會同步透過官方 LINE 通知。</p><div style="margin-top:12px;padding:11px 12px;border-radius:11px;background:#eaf5fc;color:#456783;font-size:12px;line-height:1.7">💙 請先加入 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener" style="font-weight:850;text-decoration:underline;color:#315f85">SOBBLEKING 官方 LINE</a>，避免漏接重要進度。</div></div>
       <p class="wallet-topup-notice">送出後系統會建立專屬申請編號。申請成立不代表已付款或已入帳，請依下一步的付款資訊完成付款。</p>
       <p id="wallet-topup-error" class="checkout-hint" role="status"></p>
       <div class="wallet-topup-step-actions">
@@ -1648,6 +1788,7 @@ const CREATE_ORDER_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/
 const ORDER_CREDENTIALS_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/submit-order-credentials";
 const CREATE_TOPUP_REQUEST_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/create-topup-request";
 const CUSTOMER_ORDER_LOOKUP_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/customer-order-lookup";
+const CUSTOMER_NOTIFICATION_CENTER_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/customer-notification-center";
 
 /* 商品資料庫 ID 與顯示順序 */
 const PRODUCT_ORDER = [
@@ -1676,6 +1817,7 @@ let productCategoryOrder = [];
 let cart = {};
 let currentCustomerId = null;
 let currentMemberCode = "";
+let memberNotificationPoller = null;
 let currentWalletBalance = 0;
 let checkoutRequestId = null;
 let orderWasCreated = false;
@@ -1698,22 +1840,45 @@ function renderLoginSurchargePreview(){
 }
 document.querySelectorAll('input[name="checkout-login-method"]').forEach(input=>input.addEventListener("change",renderLoginSurchargePreview));
 
+/* 網路請求逾時保護：避免商品或 LINE 初始化永久停在載入中 */
+function awaitWithTimeout(promise, milliseconds, message){
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_,reject)=>{timer=window.setTimeout(()=>reject(new Error(message)),milliseconds);})
+  ]).finally(()=>{if(timer)window.clearTimeout(timer);});
+}
+
 /* 讀取商品 */
 async function loadProducts(){
-  const container = document.getElementById("product-list");
-  container.innerHTML = '<div class="product-status">正在連線讀取商品⋯</div>';
+  const container=document.getElementById("product-list");
+  if(!container)return;
+  container.setAttribute("aria-busy","true");
+  container.innerHTML='<div class="product-status">正在連線讀取商品⋯</div>';
   try{
-    const {data,error} = await supabaseClient.from("products").select("id,name,subtitle,category,price,is_active,sort_order,image_url").eq("is_active",true).order("sort_order",{ascending:true}).order("name",{ascending:true});
-    if(error) throw error;
-    products = (data || []).map(item=>({id:item.id,name:item.name,subtitle:item.subtitle||PRODUCT_DESCRIPTIONS[item.id]||"商品",category:item.category||"其他商品",price:Number(item.price),image_url:item.image_url||""}));
+    const query=supabaseClient.from("products")
+      .select("id,name,subtitle,category,price,is_active,sort_order,image_url")
+      .eq("is_active",true)
+      .order("sort_order",{ascending:true})
+      .order("name",{ascending:true});
+    const {data,error}=await awaitWithTimeout(query,12000,"商品伺服器回應逾時，請重新嘗試。");
+    if(error)throw error;
+    products=(data||[])
+      .filter(item=>item&&item.id&&item.name&&Number.isFinite(Number(item.price)))
+      .map(item=>({id:item.id,name:item.name,subtitle:item.subtitle||PRODUCT_DESCRIPTIONS[item.id]||"商品",category:item.category||"其他商品",price:Number(item.price),image_url:item.image_url||""}));
     try{
-      const {data:categoryData,error:categoryError}=await supabaseClient.from("sk_product_categories").select("name,sort_order").order("sort_order",{ascending:true});
+      const categoryQuery=supabaseClient.from("sk_product_categories")
+        .select("name,sort_order")
+        .order("sort_order",{ascending:true});
+      const {data:categoryData,error:categoryError}=await awaitWithTimeout(categoryQuery,5000,"商品分類讀取逾時");
       if(categoryError)throw categoryError;
       productCategoryOrder=(categoryData||[]).map(item=>String(item.name||"").trim()).filter(Boolean);
-    }catch(categoryError){console.warn("商品分類順序讀取失敗，改用預設排序：",categoryError);productCategoryOrder=[];}
-
+    }catch(categoryError){
+      console.warn("商品分類順序讀取失敗，改用商品資料排序：",categoryError);
+      productCategoryOrder=[];
+    }
     if(products.length===0){
-      container.innerHTML = '<div class="product-status">目前沒有可購買的商品。</div>';
+      container.innerHTML='<div class="product-status">目前沒有可購買的商品。</div>';
       return;
     }
     activeProductCategory="全部商品";
@@ -1721,7 +1886,18 @@ async function loadProducts(){
     renderProducts();
   }catch(error){
     console.error("商品讀取失敗：",error);
-    container.innerHTML = '<div class="product-status">商品載入失敗，請稍後重新整理頁面。<br>若持續發生，請聯絡客服。</div>';
+    container.replaceChildren();
+    const message=document.createElement("div");
+    message.className="product-status";
+    message.textContent="商品暫時無法載入。請確認網路連線後重試。";
+    const retry=document.createElement("button");
+    retry.type="button";
+    retry.className="product-filter active";
+    retry.textContent="重新載入商品";
+    retry.addEventListener("click",loadProducts);
+    container.append(message,retry);
+  }finally{
+    container.setAttribute("aria-busy","false");
   }
 }
 
@@ -2109,7 +2285,7 @@ async function submitWalletTopup(){
   if(!walletTopupRequestId)walletTopupRequestId=crypto.randomUUID();
   button.disabled=true;button.textContent="正在建立申請⋯";errorBox.textContent="正在驗證會員資料，請稍候，不要重複點擊。";
   try{
-    const response=await fetch(CREATE_TOPUP_REQUEST_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({access_token:accessToken,amount,payment_method:method,payment_bank:bank,client_request_id:walletTopupRequestId})});
+    const response=await fetch(CREATE_TOPUP_REQUEST_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({access_token:accessToken,amount,payment_method:method,payment_bank:bank,notification_channel:"website_line",customer_email:null,client_request_id:walletTopupRequestId})});
     const data=await response.json();
     if(!response.ok||!data.success)throw new Error(data.error||"儲值申請建立失敗，請稍後再試。");
     let info="";
@@ -2205,6 +2381,9 @@ async function refreshSiteOrderStatus(){
   // The database trigger remains the authoritative protection if this public status read is unavailable.
  }
 }
+
+
+
 async function submitOrder(){
   if(window.SOBBLEKING_ACCEPTING_ORDERS===false){
     const box=document.getElementById("checkout-result");
@@ -2272,6 +2451,8 @@ async function submitOrder(){
         wallet_amount:walletAmount,
         login_method:loginMethod,
         login_surcharge_amount:loginSurcharge,
+        notification_channel:"website_line",
+        customer_email:null,
         client_request_id:checkoutRequestId
       })
     });
@@ -2451,7 +2632,11 @@ memberCard.addEventListener("keydown",event=>{
 });
 
 function setMemberStatus(message){
+  if(!memberStatus)return;
   memberStatus.textContent = message;
+  // 會員中心隱藏成功提示，但初始化／登入錯誤必須可見，避免按鈕失敗時看起來完全沒反應。
+  const quietMessage = /登入成功|會員資料已更新|已登出會員/.test(String(message||""));
+  if(document.body.classList.contains("member-page-mode")) memberStatus.hidden=quietMessage;
 }
 
 async function copyMemberCardNumber(){
@@ -2565,6 +2750,10 @@ function showMember(member,wallet,topupHistory,transactionHistory){
   document.querySelector("#member .member-sub").textContent = "管理您的會員卡、訂單與錢包服務。";
   const rawMemberNo = member.member_code || member.customer_code || member.member_no || "";
   currentMemberCode = String(rawMemberNo).replace(/^SB(?=[0-9-])/, "SK");
+  const menuName=document.getElementById("member-menu-name");
+  const menuCode=document.getElementById("member-menu-code");
+  if(menuName)menuName.textContent=member.line_display_name||"SOBBSTARS 會員";
+  if(menuCode)menuCode.textContent=currentMemberCode||"會員編號讀取中";
   document.getElementById("member-number").textContent = currentMemberCode || "會員編號讀取中";
   document.getElementById("checkout-member-number").textContent = currentMemberCode;
   document.getElementById("checkout-member-number-row").hidden = !currentMemberCode;
@@ -2598,6 +2787,7 @@ function showMember(member,wallet,topupHistory,transactionHistory){
   document.getElementById("customer-topup-lookup").hidden = true;
   setMemberStatus("LINE 會員登入成功！");
   updateCheckoutLineLoginState();
+  startMemberNotificationPolling();
 }
 
 function escapeOrderLookupHtml(value){
@@ -2787,77 +2977,204 @@ async function refreshMemberWallet(){
  }catch(error){button.textContent="更新失敗，請重試";button.disabled=false;}
 }
 /* 將 LINE Access Token 傳給 Supabase Edge Function */
-async function registerOrLoginMember(){
+async function registerOrLoginMember({navigateToMember=false}={}){
+  let loginSucceeded=false;
+  if(loginButton)loginButton.disabled=true;
   try{
+    if(!window.liff||typeof liff.getAccessToken!=="function")throw new Error("LINE 登入元件尚未完成載入，請稍後重試。");
     setMemberStatus("正在確認 LINE 會員資料⋯");
-    const accessToken = liff.getAccessToken();
-    if(!accessToken) throw new Error("無法取得 LINE 登入憑證，請重新登入。");
-    const response = await fetch(MEMBER_LOGIN_URL,{
+    const accessToken=liff.getAccessToken();
+    if(!accessToken)throw new Error("無法取得 LINE 登入憑證，請重新登入。");
+    const response=await awaitWithTimeout(fetch(MEMBER_LOGIN_URL,{
       method:"POST",
       headers:{
         "Content-Type":"application/json",
         "apikey":SUPABASE_KEY,
-        "Authorization":"Bearer " + accessToken
+        "Authorization":"Bearer "+accessToken
       },
       body:JSON.stringify({access_token:accessToken})
-    });
-    const result = await response.json();
-    if(!response.ok || !result.success) throw new Error(result.error || "會員登入失敗，請稍後再試。");
-    // 保留舊版登入行為：會員資料成功回傳即可顯示，不因 customer_id 欄位缺漏而阻擋登入。
-    const memberData = result.member || result.customer || {};
-    currentCustomerId =
-      result.customer_id ||
-      result.customer?.id ||
-      result.member?.customer_id ||
-      result.member?.id ||
-      result.wallet?.customer_id ||
-      null;
+    }),15000,"LINE 會員服務回應逾時，請重新嘗試登入。");
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||!result.success)throw new Error(result.error||"會員登入失敗，請稍後再試。");
+    const memberData=result.member||result.customer||{};
+    try{
+      const lineProfile=await liff.getProfile();
+      const avatar=document.getElementById("nav-member-avatar");
+      const fallback=document.querySelector(".nav-member-fallback");
+      const menuAvatar=document.getElementById("member-menu-avatar");
+      const menuFallback=document.getElementById("member-menu-avatar-fallback");
+      if(avatar&&lineProfile?.pictureUrl){
+        avatar.src=lineProfile.pictureUrl;
+        avatar.hidden=false;
+        if(fallback)fallback.hidden=true;
+        if(menuAvatar){menuAvatar.src=lineProfile.pictureUrl;menuAvatar.hidden=false;}
+        if(menuFallback)menuFallback.hidden=true;
+        avatar.onerror=()=>{avatar.hidden=true;if(fallback)fallback.hidden=false;if(menuAvatar)menuAvatar.hidden=true;if(menuFallback)menuFallback.hidden=false;};
+      }
+    }catch(profileError){console.warn("LINE 頭像讀取失敗，使用預設會員圖示：",profileError);}
+    currentCustomerId=result.customer_id||result.customer?.id||result.member?.customer_id||result.member?.id||result.wallet?.customer_id||null;
     showMember(memberData,result.wallet,result.topup_history,result.transaction_history);
-  }catch(error){
-    console.error("LINE 會員登入錯誤：",error);
-    setMemberStatus(error.message || "會員登入失敗，請稍後再試。");
-  }
-}
-
-/* 初始化 LIFF */
-async function initializeLIFF(){
-  loginButton.disabled = true;
-  setMemberStatus("正在初始化 LINE 會員系統⋯");
-  try{
-    await liff.init({liffId:LIFF_ID});
-    if(liff.isLoggedIn()){
-      setMemberStatus("已偵測到 LINE 登入，正在讀取會員資料⋯");
-      await registerOrLoginMember();
-    }else{
-      setMemberStatus("尚未登入會員，請使用 LINE 登入。");
-      loginButton.disabled = false;
+    loginSucceeded=true;
+    try{syncNavMemberMenu();}catch(error){console.warn("會員導覽列更新失敗：",error);}
+    // 只有使用者主動點擊登入時才導向會員中心；背景恢復登入狀態不得改變目前頁面。
+    if(navigateToMember && window.location.pathname.replace(/\/$/,"")!=="/member"){
+      window.location.assign("/member");
+    }else if(navigateToMember){
+      requestAnimationFrame(()=>document.getElementById("member-center-dashboard")?.scrollIntoView({behavior:"smooth",block:"start"}));
     }
   }catch(error){
-    console.error("LIFF 初始化失敗：",error);
-    setMemberStatus("LINE 會員系統載入失敗，請確認 LIFF 設定或稍後再試。");
-    loginButton.disabled = false;
+    console.error("LINE 會員登入錯誤：",error);
+    setMemberStatus(error.message||"會員登入失敗，請稍後再試。");
+  }finally{
+    // 登入失敗時必須重新開放按鈕，否則使用者無法重試。
+    if(loginButton&&!loginSucceeded)loginButton.disabled=false;
   }
 }
 
-/* 點擊 LINE 登入 */
-loginButton.addEventListener("click",()=>{
-  if(!window.liff){
-    setMemberStatus("LINE 登入元件尚未載入，請重新整理頁面。");
-    return;
+
+async function requestMemberNotificationCenter(action="list",extra={}){
+ if(!window.liff||!liff.isLoggedIn())throw new Error("請先使用 LINE 登入會員。");
+ const accessToken=liff.getAccessToken();if(!accessToken)throw new Error("LINE 登入憑證已失效，請重新登入。");
+ const response=await fetch(CUSTOMER_NOTIFICATION_CENTER_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+accessToken},body:JSON.stringify({action,...extra})});
+ const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error==="line_authentication_failed"?"LINE 登入已失效，請重新登入會員。":"通知讀取失敗，請稍後再試。");return data;
+}
+function notificationTime(value){if(!value)return "時間未提供";const d=new Date(value);return Number.isNaN(d.getTime())?"時間未提供":d.toLocaleString("zh-TW",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});}
+function renderMemberNotifications(rows,unreadCount){
+ const badge=document.getElementById("member-notification-count"),list=document.getElementById("member-notification-list"),items=Array.isArray(rows)?rows:[];
+ const count=Math.max(0,Number(unreadCount)||0);if(badge){badge.textContent=count>99?"99+":String(count);badge.hidden=count===0;}if(!list)return;
+ if(!items.length){list.innerHTML='<div class="member-notification-empty">目前還沒有新通知 💦<br>訂單及儲值申請的最新進度會顯示在這裡。</div>';return;}
+ list.innerHTML=items.map(row=>{const unread=!row.is_read,icon=row.record_type==="topup"?"💧":row.event_type==="completed"?"✨":"🛍️",number=String(row.record_number||"");return '<button type="button" class="member-notification-item'+(unread?" unread":"")+'" data-notification-id="'+escapeOrderLookupHtml(row.id)+'" data-record-number="'+escapeOrderLookupHtml(number)+'"><span class="member-notification-icon">'+icon+'</span><span class="member-notification-copy"><span class="member-notification-title-row"><span class="member-notification-title">'+escapeOrderLookupHtml(row.title||"SOBBLEKING 通知")+'</span>'+(unread?'<span class="member-notification-unread" aria-label="未讀"></span>':'')+'</span><span class="member-notification-body">'+escapeOrderLookupHtml(row.body||"")+'</span><span class="member-notification-meta"><span>'+escapeOrderLookupHtml(number)+'</span><span>'+escapeOrderLookupHtml(notificationTime(row.created_at))+'</span></span></span></button>';}).join("");
+}
+async function loadMemberNotifications(){if(!window.liff||!liff.isLoggedIn()||!currentCustomerId)return;const list=document.getElementById("member-notification-list");try{const data=await requestMemberNotificationCenter("list");renderMemberNotifications(data.notifications||[],data.unread_count||0);}catch(error){if(list)list.innerHTML='<div class="member-notification-empty">'+escapeOrderLookupHtml(error.message||"通知暫時無法載入。")+'</div>';}}
+function startMemberNotificationPolling(){if(memberNotificationPoller)clearInterval(memberNotificationPoller);loadMemberNotifications();memberNotificationPoller=setInterval(loadMemberNotifications,30000);}
+function stopMemberNotificationPolling(){if(memberNotificationPoller){clearInterval(memberNotificationPoller);memberNotificationPoller=null;}}
+function openMemberNotificationPage(){const page=document.getElementById("member-notification-page");if(page){page.hidden=false;loadMemberNotifications();}}
+function closeMemberNotificationPage(){const page=document.getElementById("member-notification-page");if(page)page.hidden=true;}
+async function markAllMemberNotificationsRead(){const button=document.getElementById("member-notification-mark-all");if(button){button.disabled=true;button.textContent="更新中⋯";}try{await requestMemberNotificationCenter("mark_all_read");await loadMemberNotifications();}catch(error){const list=document.getElementById("member-notification-list");if(list)list.innerHTML='<div class="member-notification-empty">'+escapeOrderLookupHtml(error.message||"操作失敗，請稍後再試。")+'</div>';}finally{if(button){button.disabled=false;button.textContent="全部標記已讀";}}}
+async function openNotificationRecord(button){const id=button.dataset.notificationId||"",number=button.dataset.recordNumber||"";try{if(id)await requestMemberNotificationCenter("mark_read",{notification_id:id});}catch(error){console.warn("通知已讀狀態更新失敗：",error);}await loadMemberNotifications();closeMemberNotificationPage();if(number){document.getElementById("customer-order-history-open")?.click();const input=document.getElementById("customer-unified-lookup-number");if(input){input.value=number;await lookupMemberHistoryRecord();}}}
+document.getElementById("member-notification-bell")?.addEventListener("click",openMemberNotificationPage);
+document.getElementById("member-notification-close")?.addEventListener("click",closeMemberNotificationPage);
+document.getElementById("member-notification-page")?.addEventListener("click",e=>{if(e.target.id==="member-notification-page")closeMemberNotificationPage();});
+document.getElementById("member-notification-mark-all")?.addEventListener("click",markAllMemberNotificationsRead);
+document.getElementById("member-notification-list")?.addEventListener("click",e=>{const button=e.target.closest(".member-notification-item");if(button)openNotificationRecord(button);});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&currentCustomerId)loadMemberNotifications();});
+window.addEventListener("focus",()=>{if(currentCustomerId)loadMemberNotifications();});
+document.addEventListener("keydown",e=>{const page=document.getElementById("member-notification-page");if(e.key==="Escape"&&page&&!page.hidden)closeMemberNotificationPage();});
+
+/* LIFF 初始化與登入：共用初始化 Promise，避免頁面載入競態造成按鈕失效 */
+let liffReady=false;
+let liffInitPromise=null;
+async function ensureLiffInitialized(){
+  if(liffReady&&window.liff&&typeof liff.isLoggedIn==="function")return true;
+  if(!window.liff||typeof liff.init!=="function")throw new Error("LINE 登入元件尚未載入，請重新整理後再試。");
+  if(!liffInitPromise){
+    liffInitPromise=awaitWithTimeout(liff.init({liffId:LIFF_ID}),15000,"LINE 會員系統初始化逾時，請稍後重試。")
+      .then(()=>{liffReady=true;return true;}).finally(()=>{liffInitPromise=null;});
   }
-  if(!liff.isLoggedIn()){
-    liff.login({redirectUri:window.location.href});
-  }else{
-    registerOrLoginMember();
+  return liffInitPromise;
+}
+async function initializeLIFF(){
+  if(!loginButton)return;
+  loginButton.disabled=false;
+  setMemberStatus("正在初始化 LINE 會員系統⋯");
+  try{
+    await ensureLiffInitialized();
+    try{syncNavMemberMenu();}catch(menuError){console.warn("會員導覽列同步稍後重試：",menuError);}
+    if(liff.isLoggedIn()){
+      setMemberStatus("已偵測到 LINE 登入，正在讀取會員資料⋯");
+      let navigateAfterLogin=false;
+      try{
+        const rawIntent=sessionStorage.getItem("sobbleking_member_login_redirect");
+        sessionStorage.removeItem("sobbleking_member_login_redirect");
+        if(rawIntent){
+          const intent=JSON.parse(rawIntent);
+          const currentPath=window.location.pathname.replace(/\/$/,"")||"/";
+          const intentPath=String(intent.path||"").replace(/\/$/,"")||"/";
+          const isFresh=Number.isFinite(Number(intent.createdAt))&&(Date.now()-Number(intent.createdAt))<120000;
+          navigateAfterLogin=isFresh&&intentPath==="/"&&currentPath==="/";
+        }
+      }catch(storageError){}
+      await registerOrLoginMember({navigateToMember:navigateAfterLogin});
+    }else setMemberStatus("尚未登入會員，請使用 LINE 登入。");
+  }catch(error){
+    console.error("LIFF 初始化失敗：",error);
+    setMemberStatus(error.message||"LINE 會員系統載入失敗，請稍後重試。");
+  }finally{if(loginButton)loginButton.disabled=false;}
+}
+loginButton.addEventListener("click",async()=>{
+  if(loginButton.disabled)return;
+  loginButton.disabled=true;
+  try{
+    await ensureLiffInitialized();
+    if(!liff.isLoggedIn()){
+      try{sessionStorage.setItem("sobbleking_member_login_redirect",JSON.stringify({path:window.location.pathname.replace(/\/$/,"")||"/",createdAt:Date.now()}));}catch(storageError){}
+      liff.login({redirectUri:window.location.href});
+      return;
+    }
+    await registerOrLoginMember({navigateToMember:true});
+  }catch(error){
+    console.error("LINE 登入啟動失敗：",error);
+    setMemberStatus(error.message||"LINE 登入啟動失敗，請稍後重試。");
+    loginButton.disabled=false;
   }
 });
 
+/* 導覽列會員頭像選單 */
+const navMemberMenuButton=document.getElementById("nav-member-menu-button");
+const navMemberDropdown=document.getElementById("nav-member-dropdown");
+const navMemberLogout=document.getElementById("nav-member-logout");
+const navMemberCenterLink=document.getElementById("nav-member-center-link");
+const navMemberLoginLink=document.getElementById("nav-member-login-link");
+function syncNavMemberMenu(){
+  let loggedIn=false;
+  // liff.isLoggedIn() 在 liff.init() 完成前會拋出錯誤；此時先保持未登入狀態。
+  try{loggedIn=!!(window.liff&&liff.isLoggedIn());}catch(error){loggedIn=false;}
+  if(navMemberLogout) navMemberLogout.hidden=!loggedIn;
+  if(navMemberCenterLink) navMemberCenterLink.hidden=!loggedIn;
+  if(navMemberLoginLink) navMemberLoginLink.hidden=loggedIn;
+  const label=document.querySelector(".nav-member-label");
+  if(label) label.textContent=loggedIn?"會員中心":"會員登入";
+}
+if(navMemberMenuButton&&navMemberDropdown){
+  navMemberMenuButton.addEventListener("click",()=>{
+    syncNavMemberMenu();
+    const open=navMemberDropdown.hidden;
+    navMemberDropdown.hidden=!open;
+    navMemberMenuButton.setAttribute("aria-expanded",String(open));
+  });
+  document.addEventListener("click",event=>{
+    if(!event.target.closest(".nav-member-menu-wrap")){
+      navMemberDropdown.hidden=true;
+      navMemberMenuButton.setAttribute("aria-expanded","false");
+    }
+  });
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"){
+      navMemberDropdown.hidden=true;
+      navMemberMenuButton.setAttribute("aria-expanded","false");
+    }
+  });
+  navMemberLogout?.addEventListener("click",()=>{
+    navMemberDropdown.hidden=true;
+    logoutButton?.click();
+    syncNavMemberMenu();
+  });
+}
+syncNavMemberMenu();
+
 /* 登出 LINE 會員 */
+
+
+
 logoutButton.addEventListener("click",()=>{
   if(!window.liff || !liff.isLoggedIn()) return;
   liff.logout();
   currentCustomerId = null;
   currentMemberCode = "";
+  stopMemberNotificationPolling();
+  closeMemberNotificationPage();
+  const notificationBadge=document.getElementById("member-notification-count");
+  if(notificationBadge){notificationBadge.hidden=true;notificationBadge.textContent="0";}
   document.getElementById("wallet-use-toggle").checked = false;
   document.getElementById("wallet-use-amount").value = "0";
   document.getElementById("checkout-member-number-row").hidden = true;
@@ -2880,6 +3197,10 @@ logoutButton.addEventListener("click",()=>{
   loginButton.disabled = false;
   document.querySelector("#member .member-intro").textContent = "歡迎加入淚眼蜥王國會員行列。";
   document.querySelector("#member .member-sub").textContent = "使用 LINE 登入，即可建立專屬會員卡。";
+   const avatar=document.getElementById("nav-member-avatar");
+   const avatarFallback=document.querySelector(".nav-member-fallback");
+   if(avatar){avatar.removeAttribute("src");avatar.hidden=true;}
+   if(avatarFallback)avatarFallback.hidden=false;
   setMemberStatus("已登出會員。");
 });
 
@@ -2939,14 +3260,107 @@ document.querySelectorAll(".payment-modal,.checkout-flow-modal,.member-guide-mod
     document.body.classList.add("member-page-mode");
     document.title = "會員中心｜SOBBLEKING";
     if(logo) logo.href = "/";
-    if(nav) nav.innerHTML = '<a href="/">返回官網</a>';
+    if(nav){nav.classList.add("site-icon-nav");nav.innerHTML=`<a href="/" class="nav-home-link">返回首頁</a><div class="nav-member-menu-wrap"><button type="button" class="nav-icon nav-member" id="nav-member-menu-button" aria-label="會員選單" aria-haspopup="true" aria-expanded="false"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span></button><div class="nav-member-dropdown member-account-popover" id="nav-member-dropdown" hidden>
+  <div class="member-account-popover-head"><span class="member-account-popover-avatar"><span id="member-menu-avatar-fallback">💧</span><img id="member-menu-avatar" alt="會員頭像" hidden></span><span><strong id="member-menu-name">SOBBSTARS 會員</strong><small id="member-menu-code">會員編號載入中</small></span></div>
+  <button type="button" id="member-menu-profile">會員資料</button>
+  <button type="button" id="member-menu-orders">我的訂單</button>
+  <button type="button" id="member-menu-wallet">錢包紀錄</button>
+  <button type="button" id="nav-member-logout" hidden>登出會員</button>
+  <a href="/member" id="nav-member-login-link">登入／加入會員</a>
+</div></div>`;}
   }else if(path === "/faq"){
     document.body.classList.add("faq-page-mode");
     document.title = "常見問題｜SOBBLEKING";
     if(logo) logo.href = "/";
-    if(nav) nav.innerHTML = '<a href="/">返回官網</a><a href="/member">會員中心</a>';
+    if(nav) { nav.classList.add("site-icon-nav"); nav.innerHTML = '<a href="/" class="nav-home-link">返回官網</a><a href="/member" class="nav-icon nav-member" aria-label="會員中心" title="會員中心"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span></a>'; }
   }
 })();
+/* 會員中心導覽列會在前段程式重新建立 DOM，改用事件委派確保新按鈕仍可操作 */
+if (window.location.pathname.replace(/\/$/, "") === "/member") {
+  const syncMemberRouteMenu = () => {
+    let loggedIn = false;
+    try { loggedIn = !!(window.liff && liff.isLoggedIn()); } catch (error) { loggedIn = false; }
+    const dropdown = document.getElementById("nav-member-dropdown");
+    const centerLink = document.getElementById("nav-member-center-link");
+    const loginLink = document.getElementById("nav-member-login-link");
+    const logout = document.getElementById("nav-member-logout");
+    if (centerLink) centerLink.hidden = !loggedIn;
+    if (loginLink) loginLink.hidden = loggedIn;
+    if (logout) logout.hidden = !loggedIn;
+    return dropdown;
+  };
+  syncMemberRouteMenu();
+  document.addEventListener("click", event => {
+    const menuButton = event.target.closest("#nav-member-menu-button");
+    const loginLinkInMenu = event.target.closest("#nav-member-login-link");
+    const logoutButtonInMenu = event.target.closest("#nav-member-logout");
+    if (menuButton) {
+      event.preventDefault();
+      const dropdown = syncMemberRouteMenu();
+      if (!dropdown) return;
+      dropdown.hidden = !dropdown.hidden;
+      menuButton.setAttribute("aria-expanded", String(!dropdown.hidden));
+      return;
+    }
+    const profileAction=event.target.closest("#member-menu-profile");
+    const ordersAction=event.target.closest("#member-menu-orders");
+    const walletAction=event.target.closest("#member-menu-wallet");
+    if(profileAction){
+      event.preventDefault();
+      document.getElementById("member-card")?.scrollIntoView({behavior:"smooth",block:"center"});
+      document.getElementById("nav-member-dropdown").hidden=true;
+      document.getElementById("nav-member-menu-button")?.setAttribute("aria-expanded","false");
+      return;
+    }
+    if(ordersAction){
+      event.preventDefault();
+      document.getElementById("customer-order-history-open")?.click();
+      document.getElementById("nav-member-dropdown").hidden=true;
+      document.getElementById("nav-member-menu-button")?.setAttribute("aria-expanded","false");
+      return;
+    }
+    if(walletAction){
+      event.preventDefault();
+      if(typeof openMemberWalletRecords==="function")openMemberWalletRecords();
+      document.getElementById("nav-member-dropdown").hidden=true;
+      document.getElementById("nav-member-menu-button")?.setAttribute("aria-expanded","false");
+      return;
+    }
+    if (loginLinkInMenu) {
+      event.preventDefault();
+      const actualLoginButton = document.getElementById("line-login-button");
+      if (actualLoginButton) actualLoginButton.click();
+      const dropdown = document.getElementById("nav-member-dropdown");
+      if (dropdown) dropdown.hidden = true;
+      const menuButton = document.getElementById("nav-member-menu-button");
+      if (menuButton) menuButton.setAttribute("aria-expanded", "false");
+      return;
+    }
+    if (logoutButtonInMenu) {
+      event.preventDefault();
+      const actualLogoutButton = document.getElementById("line-logout-button");
+      if (actualLogoutButton) actualLogoutButton.click();
+      const dropdown = document.getElementById("nav-member-dropdown");
+      if (dropdown) dropdown.hidden = true;
+      const menuButton = document.getElementById("nav-member-menu-button");
+      if (menuButton) menuButton.setAttribute("aria-expanded", "false");
+      return;
+    }
+    if (!event.target.closest(".nav-member-menu-wrap")) {
+      const dropdown = document.getElementById("nav-member-dropdown");
+      const menuButton = document.getElementById("nav-member-menu-button");
+      if (dropdown) dropdown.hidden = true;
+      if (menuButton) menuButton.setAttribute("aria-expanded", "false");
+    }
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Escape") return;
+    const dropdown = document.getElementById("nav-member-dropdown");
+    const menuButton = document.getElementById("nav-member-menu-button");
+    if (dropdown) dropdown.hidden = true;
+    if (menuButton) menuButton.setAttribute("aria-expanded", "false");
+  });
+}
 (function(){
   const input=document.getElementById("faq-search");
   const groups=[...document.querySelectorAll(".faq-group")];
