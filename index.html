@@ -215,9 +215,15 @@ details p{color:#687F95;font-size:13px;margin-top:12px}
 /* 購物車 */
 .cart-area{max-width:850px;margin:auto;background:rgba(255,255,255,.88);border:1px solid white;border-radius:22px;padding:28px;box-shadow:var(--shadow)}
 .cart-empty{color:#71869B;text-align:center;padding:20px}
-.cart-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
-.cart-controls{display:flex;align-items:center;gap:10px}
-.cart-controls button{width:27px;height:27px;border-radius:50%;background:#E5F3FC;color:#315F85;font-weight:900}
+.cart-item{display:grid;grid-template-columns:minmax(0,1fr) 112px minmax(100px,auto);align-items:center;column-gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:14px}
+.cart-item>div:first-child{min-width:0}
+.cart-item>div:first-child strong{display:block;overflow-wrap:anywhere;word-break:break-word}
+.cart-controls{width:112px;display:flex;align-items:center;justify-content:center;gap:10px;flex:0 0 112px}
+.cart-controls button{width:27px;height:27px;flex:0 0 27px;border-radius:50%;background:#E5F3FC;color:#315F85;font-weight:900}
+.cart-item>strong:last-child{min-width:100px;text-align:right;white-space:nowrap}
+.checkout-line-reminder{display:block;margin-top:13px;padding:14px 15px;border:1px solid #cfe4f2;border-radius:14px;background:linear-gradient(145deg,#f4faff,#e9f5fc);color:#52718b;font-size:13px;line-height:1.8}
+.checkout-line-reminder strong{display:block;margin-bottom:4px;color:#315f85;font-size:14px}
+.checkout-line-reminder a{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:12px 16px;border-radius:24px;background:linear-gradient(135deg,#477FAF,#78B5E2);color:#fff;font-weight:850;text-decoration:none;box-shadow:0 5px 14px rgba(71,127,175,.2)}
 .cart-total{display:flex;justify-content:space-between;margin-top:22px;font-size:18px;font-weight:900;color:#315F85}
 .cart-note{color:#8799AA;font-size:12px;margin-top:15px;text-align:center}
 
@@ -327,7 +333,7 @@ footer strong{color:#315F85;letter-spacing:2px}footer a{margin:0 7px}
  #products{padding-top:75px}#products .section-title{margin-bottom:35px}.section-title{margin-bottom:35px}
  .hero .brand-cn{font-size:16px;letter-spacing:5px}.hero .subtitle{letter-spacing:4px}
  section{padding:60px 5%}.products{gap:12px}.product{padding:24px 12px}.product h3{font-size:14px}.price{font-size:19px}
- .steps{grid-template-columns:1fr}.cart-area{padding:20px 15px}.cart-item{font-size:12px;flex-wrap:wrap}
+ .steps{grid-template-columns:1fr}.cart-area{padding:20px 15px}.cart-item{grid-template-columns:minmax(0,1fr) 96px 82px;column-gap:7px;font-size:12px;flex-wrap:nowrap}.cart-controls{width:96px;flex-basis:96px;gap:6px}.cart-controls button{width:27px;height:27px;flex-basis:27px}.cart-item>strong:last-child{min-width:82px;font-size:12px}
  .member{padding:52px 18px}
  .member-card-info{width:100%;aspect-ratio:1.48/1;border-radius:17px;margin-top:25px}
  .member-card-content{padding:17px 18px 15px}.member-card-top{font-size:9px;letter-spacing:1.5px}
@@ -2214,7 +2220,20 @@ async function submitOrderCredentials(){
     if(!response.ok || !result.success) throw new Error(result.error||"資料送出失敗");
     savedPaymentDetails.data.credentials_submitted=true;
     try{sessionStorage.setItem("sobbleking_payment_details",JSON.stringify(savedPaymentDetails));}catch(error){console.warn("訂單資料暫存失敗",error);}
-    status.textContent="✓ 遊戲資料已安全送出！客服確認收款後即可開始處理。";
+    status.textContent="";
+    const successText=document.createElement("strong");
+    successText.textContent="✓ 遊戲資料已安全送出！";
+    const reminder=document.createElement("span");
+    reminder.textContent="請接著前往 SOBBLEKING 官方 LINE，回傳「付款成功截圖」及「訂單編號 "+String(savedPaymentDetails.data.order_number||savedPaymentDetails.data.order_code||savedPaymentDetails.data.order_id)+"」，讓客服核對款項。完成付款核對後才會開始處理訂單。";
+    const lineLink=document.createElement("a");
+    lineLink.href="https://lin.ee/6OE6Tqo";
+    lineLink.target="_blank";
+    lineLink.rel="noopener noreferrer";
+    lineLink.textContent="前往官方 LINE 回傳付款明細 →";
+    const reminderBox=document.createElement("div");
+    reminderBox.className="checkout-line-reminder";
+    reminderBox.append(successText,reminder,lineLink);
+    status.appendChild(reminderBox);
     button.textContent="已成功送出";
     button.disabled=true;
     document.getElementById("credential-password").value="";
