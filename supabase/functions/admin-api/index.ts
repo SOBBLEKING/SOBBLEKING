@@ -496,23 +496,20 @@ Deno.serve(async (req) => {
       if (orderError) throw orderError;
       if (!order) return reply({ success: false, error: "order_not_found" }, 404);
       if (order.order_status === "cancelled") return reply({ success: true, data: { already_cancelled: true, order_id: orderId } });
-      if (order.payment_status !== "unpaid" || order.order_status !== "pending") {
-        return reply({ success: false, error: "only_unpaid_pending_orders_can_be_cancelled" }, 409);
-      }
       const now = new Date().toISOString();
+      // Cancellation is an order-state action only. Never alter payment, wallet, or refund ledgers here.
       const { data: updated, error: updateError } = await db.from("sk_orders").update({
         order_status: "cancelled", updated_at: now,
-      }).eq("id", orderId).eq("payment_status", "unpaid").eq("order_status", "pending")
+      }).eq("id", orderId).neq("order_status", "cancelled")
         .select("id,order_number,payment_status,order_status,updated_at").maybeSingle();
       if (updateError) throw updateError;
       if (!updated) return reply({ success: false, error: "order_status_changed_retry" }, 409);
       const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
         admin_email: email, action: "cancel_order", target_type: "order", target_id: orderId,
-        details: { order_number: order.order_number, reason, previous_status: "pending", order_status: "cancelled" },
+        details: { order_number: order.order_number, reason, previous_status: order.order_status, previous_payment_status: order.payment_status, order_status: "cancelled" },
       });
       if (auditError) console.error("Order cancellation audit log failed:", auditError.message);
 
-      // The admin detail-page cancellation uses this action (not update_order_field).
       // Notify only after the order has been successfully marked cancelled.
       let customerNotification: Record<string, unknown> | null = null;
       try {
@@ -527,19 +524,25 @@ Deno.serve(async (req) => {
           : { data: null, error: null };
         if (customerError) throw customerError;
         const itemLines = ["訂購商品｜" + (items || []).map((item: any) => String(item.product_name || "商品") + " × " + Number(item.quantity || 1)).join("、")];
+        const paidNote = order.payment_status === "paid"
+          ? "此訂單已有付款紀錄；本次取消不代表退款完成，退款將另行處理。"
+          : order.payment_status === "refunded"
+            ? "此訂單的退款紀錄已完成。"
+            : "本次訂單尚未完成付款。";
         const message = [
-          "SOBBLEKING｜訂單處理異常", "",
-          "很抱歉，您的訂單目前無法完成。", "",
+          "SOBBLEKING｜訂單取消通知", "",
+          "您好，您的訂單已由客服協助取消。", "",
           "【訂單資訊】",
           "訂單編號｜" + String(fullOrder?.order_number || order.order_number),
           ...itemLines,
-          "訂單狀態｜處理失敗",
-          "處理原因｜" + reason,
+          "訂單狀態｜已取消",
+          "付款狀態｜" + String(order.payment_status || "未知"),
+          paidNote,
+          "取消原因｜" + reason,
           "",
           "若有疑問，歡迎聯繫 SOBBLEKING 官方客服。",
           "",
-          "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
-            "SOBBLEKING｜淚眼蜥王國",
+          "SOBBLEKING｜淚眼蜥王國 💦",
         ].join("\\n");
         customerNotification = await sendCustomerLinePush(customer?.line_user_id, message);
       } catch (notifyError) {
