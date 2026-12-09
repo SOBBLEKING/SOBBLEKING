@@ -3377,6 +3377,7 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
   document.addEventListener("keydown",event=>{if(event.key==="Escape")closeMemberPopover();},true);
 })();
 </script>
+<script>
 /* 獨立頁面路由：會員中心沿用既有 LIFF；FAQ 使用既有首頁樣式與內容 */
 (function(){
   const path = window.location.pathname.replace(/\/$/, "");
@@ -3401,92 +3402,7 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     if(nav) { nav.classList.add("site-icon-nav"); nav.innerHTML = '<a href="/" class="nav-home-link">返回官網</a><a href="/member" class="nav-icon nav-member" aria-label="會員中心" title="會員中心"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span></a>'; }
   }
 })();
-/* 會員中心導覽列會在前段程式重新建立 DOM，改用事件委派確保新按鈕仍可操作 */
-if (window.location.pathname.replace(/\/$/, "") === "/member") {
-  const syncMemberRouteMenu = () => {
-    let loggedIn = false;
-    try { loggedIn = !!(window.liff && liff.isLoggedIn()); } catch (error) { loggedIn = false; }
-    const dropdown = document.getElementById("nav-member-dropdown");
-    const centerLink = document.getElementById("nav-member-center-link");
-    const loginLink = document.getElementById("nav-member-login-link");
-    const logout = document.getElementById("nav-member-logout");
-    if (centerLink) centerLink.hidden = !loggedIn;
-    if (loginLink) loginLink.hidden = loggedIn;
-    if (logout) logout.hidden = !loggedIn;
-    return dropdown;
-  };
-  syncMemberRouteMenu();
-  document.addEventListener("click", event => {
-    const menuButton = event.target.closest("#nav-member-menu-button");
-    const loginLinkInMenu = event.target.closest("#nav-member-login-link");
-    const logoutButtonInMenu = event.target.closest("#nav-member-logout");
-    if (menuButton) {
-      event.preventDefault();
-      const dropdown = syncMemberRouteMenu();
-      if (!dropdown) return;
-      dropdown.hidden = !dropdown.hidden;
-      menuButton.setAttribute("aria-expanded", String(!dropdown.hidden));
-      return;
-    }
-    const profileAction=event.target.closest("#member-menu-profile");
-    const ordersAction=event.target.closest("#member-menu-orders");
-    const walletAction=event.target.closest("#member-menu-wallet");
-    if(profileAction){
-      event.preventDefault();
-      document.getElementById("member-card")?.scrollIntoView({behavior:"smooth",block:"center"});
-      document.getElementById("nav-member-dropdown").hidden=true;
-      document.getElementById("nav-member-menu-button")?.setAttribute("aria-expanded","false");
-      return;
-    }
-    if(ordersAction){
-      event.preventDefault();
-      document.getElementById("customer-order-history-open")?.click();
-      document.getElementById("nav-member-dropdown").hidden=true;
-      document.getElementById("nav-member-menu-button")?.setAttribute("aria-expanded","false");
-      return;
-    }
-    if(walletAction){
-      event.preventDefault();
-      if(typeof openMemberWalletRecords==="function")openMemberWalletRecords();
-      document.getElementById("nav-member-dropdown").hidden=true;
-      document.getElementById("nav-member-menu-button")?.setAttribute("aria-expanded","false");
-      return;
-    }
-    if (loginLinkInMenu) {
-      event.preventDefault();
-      const actualLoginButton = document.getElementById("line-login-button");
-      if (actualLoginButton) actualLoginButton.click();
-      const dropdown = document.getElementById("nav-member-dropdown");
-      if (dropdown) dropdown.hidden = true;
-      const menuButton = document.getElementById("nav-member-menu-button");
-      if (menuButton) menuButton.setAttribute("aria-expanded", "false");
-      return;
-    }
-    if (logoutButtonInMenu) {
-      event.preventDefault();
-      const actualLogoutButton = document.getElementById("line-logout-button");
-      if (actualLogoutButton) actualLogoutButton.click();
-      const dropdown = document.getElementById("nav-member-dropdown");
-      if (dropdown) dropdown.hidden = true;
-      const menuButton = document.getElementById("nav-member-menu-button");
-      if (menuButton) menuButton.setAttribute("aria-expanded", "false");
-      return;
-    }
-    if (!event.target.closest(".nav-member-menu-wrap")) {
-      const dropdown = document.getElementById("nav-member-dropdown");
-      const menuButton = document.getElementById("nav-member-menu-button");
-      if (dropdown) dropdown.hidden = true;
-      if (menuButton) menuButton.setAttribute("aria-expanded", "false");
-    }
-  });
-  document.addEventListener("keydown", event => {
-    if (event.key !== "Escape") return;
-    const dropdown = document.getElementById("nav-member-dropdown");
-    const menuButton = document.getElementById("nav-member-menu-button");
-    if (dropdown) dropdown.hidden = true;
-    if (menuButton) menuButton.setAttribute("aria-expanded", "false");
-  });
-}
+/* FAQ 搜尋與分類互動 */
 (function(){
   const input=document.getElementById("faq-search");
   const groups=[...document.querySelectorAll(".faq-group")];
