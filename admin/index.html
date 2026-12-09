@@ -918,6 +918,9 @@ function openMemberWallet(member){
 }
 
 
+// 讓快速查詢區與會員列表等不同腳本作用域都能呼叫錢包調整視窗。
+window.openMemberWallet = openMemberWallet;
+
 function showExcessWalletMessage(orderNumber,amount){
  const message="✨SOBBLEKING💦｜超額款項已存入錢包\n\n您好！本筆訂單已完成收款確認 💙\n\n本次實際收款金額高於訂單應收金額，超出的 NT$ "+Number(amount).toLocaleString("zh-TW")+" 已自動存入您的 SOBBLEKING 會員錢包。\n\n訂單編號｜"+(orderNumber||"—")+"\n存入金額｜NT$ "+Number(amount).toLocaleString("zh-TW")+"\n\n您可以前往官網會員中心查看目前錢包餘額，後續下單時也可以選擇使用錢包餘額折抵。\n\n感謝您的支持！\nSOBBLEKING 淚眼蜥王國 💦";
  const overlay=document.createElement("div");
@@ -1224,7 +1227,7 @@ $("quickWalletAdjustBtn").addEventListener("click",async()=>{
  try{
   const rows=await adminRequest("search_members",q);
   if(!rows?.length){alert("找不到符合的會員，請確認搜尋內容。");return;}
-  if(rows.length===1){openMemberWallet(rows[0]);return;}
+  if(rows.length===1){window.openMemberWallet(rows[0]);return;}
   await loadModule("members",q);
   $("panelMessage").style.display="block";
   $("panelMessage").textContent="找到 "+rows.length+" 位會員，請在下方列表選擇正確會員，再點擊「調整餘額」。";
