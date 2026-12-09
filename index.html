@@ -1201,8 +1201,9 @@ button {
 body.member-page-mode #member>.section-title,
 body.member-page-mode #member .member-intro,
 body.member-page-mode #member .member-sub,
-body.member-page-mode #member .member-status,
 body.member-page-mode #member #line-logout-button{display:none!important}
+body.member-page-mode #member .member-status{display:block!important;max-width:560px;margin:14px auto 0;padding:9px 13px;border:1px solid #d7e9f5;border-radius:12px;background:rgba(255,255,255,.88);color:#496d89;font-size:12px;line-height:1.6;text-align:center;overflow-wrap:anywhere}
+body.member-page-mode #member .member-status[hidden]{display:none!important}
 body.member-page-mode #member .member{padding-top:28px;padding-bottom:42px}
 .member-account-popover{width:min(260px,calc(100vw - 28px));min-width:0!important;padding:12px!important;gap:5px!important;border:1px solid #d7e9f5!important;border-radius:19px!important;background:linear-gradient(150deg,#fff 0%,#f1f9fe 100%)!important;box-shadow:0 16px 38px rgba(43,91,126,.2)!important}
 .member-account-popover-head{display:flex;align-items:center;gap:11px;padding:8px 7px 13px;margin-bottom:5px;border-bottom:1px solid #e2eef6}
@@ -2631,7 +2632,11 @@ memberCard.addEventListener("keydown",event=>{
 });
 
 function setMemberStatus(message){
+  if(!memberStatus)return;
   memberStatus.textContent = message;
+  // 會員中心隱藏成功提示，但初始化／登入錯誤必須可見，避免按鈕失敗時看起來完全沒反應。
+  const quietMessage = /登入成功|會員資料已更新|已登出會員/.test(String(message||""));
+  if(document.body.classList.contains("member-page-mode")) memberStatus.hidden=quietMessage;
 }
 
 async function copyMemberCardNumber(){
