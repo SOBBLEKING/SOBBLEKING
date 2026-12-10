@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
     const deductRefunds = config.rules?.deduct_refunds !== false;
     const validOrders = (orders || []).filter((o: any) => {
       const status = String(o.order_status || "").toLowerCase();
-      if (status === "cancelled") return false;
+      if (status !== "completed") return false;
       if (deductRefunds && ["refunded", "refund", "partially_refunded"].includes(status)) return false;
       return true;
     });
@@ -99,9 +99,9 @@ Deno.serve(async (req) => {
     const progress = {
       customer_id: customer.id,
       current_level: Number(currentTier.level || 1),
-      highest_level: Number(currentTier.level || 1),
+      highest_level: Math.max(Number(previous?.highest_level || 1), Number(currentTier.level || 1)),
       level_expires_at: expiry,
-      last_qualified_at: rollingLatest,
+      last_qualified_at: lastQualifiedAt,
       unlocked_badges: unlockedBadges,
       total_spend: Number(lifetimeSpend.toFixed(2)),
       completed_orders: completedCount,
