@@ -869,8 +869,12 @@ Deno.serve(async (req) => {
     }
 
     if (action === "overview") {
+      const taipeiNow = new Date(Date.now() + 8 * 60 * 60 * 1000);
+      const todayTaipei = taipeiNow.toISOString().slice(0, 10);
+      const todayStart = new Date(Date.parse(todayTaipei + "T00:00:00+08:00")).toISOString();
+      const tomorrowStart = new Date(Date.parse(todayTaipei + "T00:00:00+08:00") + 86400000).toISOString();
       const [orders, paid, members, topups, wallet] = await Promise.all([
-        db.from("sk_orders").select("id", { count: "exact", head: true }),
+        db.from("sk_orders").select("id", { count: "exact", head: true }).eq("order_status", "completed").gte("created_at", todayStart).lt("created_at", tomorrowStart),
         db.from("sk_orders").select("total_amount").eq("payment_status", "paid"),
         db.from("customers").select("id", { count: "exact", head: true }),
         db.from("sk_wallet_topup_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
@@ -884,6 +888,20 @@ Deno.serve(async (req) => {
         member_count: members.count || 0, pending_topups: topups.count || 0,
         wallet_total: walletTotal,
       }});
+    }
+
+    if (action === "orders_by_date_range") {
+      const dateFrom = typeof body.date_from === "string" ? body.date_from : "";
+      const dateTo = typeof body.date_to === "string" ? body.date_to : "";
+      const validDate = (value: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z"));
+      if ((!dateFrom && !dateTo) || (dateFrom && !validDate(dateFrom)) || (dateTo && !validDate(dateTo)) || (dateFrom && dateTo && dateFrom > dateTo)) return reply({ success: false, error: "invalid_date_range" }, 400);
+      const from = dateFrom || dateTo;
+      const to = dateTo || dateFrom;
+      const startIso = new Date(Date.parse(from + "T00:00:00+08:00")).toISOString();
+      const endIso = new Date(Date.parse(to + "T00:00:00+08:00") + 86400000).toISOString();
+      const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason").eq("is_archived", false).gte("created_at", startIso).lt("created_at", endIso).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1000);
+      if (error) throw error;
+      return reply({ success: true, data: await attachMemberCodes(db, data || []) });
     }
 
     if (action === "search_orders") {
