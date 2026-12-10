@@ -61,16 +61,35 @@ Deno.serve(async (req) => {
     const completedCount = validOrders.length;
     const rollingLatest = rollingOrders.length ? rollingOrders[rollingOrders.length - 1].created_at : null;
 
-    let currentTier = tiers[0] || { level: 1, code: "Aqua", name: "水漾", threshold: 0, benefit: "" };
-    for (const tier of tiers) if (Number(tier.threshold || 0) <= rollingSpend && Number(tier.level) >= Number(currentTier.level)) currentTier = tier;
-    const expiry = Number(currentTier.level) > 1 && rollingLatest
-      ? new Date(new Date(rollingLatest).getTime() + 365 * 24 * 60 * 60 * 1000).toISOString()
-      : null;
+    let qualifiedTier = tiers[0] || { level: 1, code: "Aqua", name: "水漾", threshold: 0, benefit: "" };
+    for (const tier of tiers) if (Number(tier.threshold || 0) <= rollingSpend && Number(tier.level) >= Number(qualifiedTier.level)) qualifiedTier = tier;
 
     const { data: previous, error: previousError } = await db.from("sobbstars_member_progress")
-      .select("unlocked_badges").eq("customer_id", customer.id).maybeSingle();
+      .select("unlocked_badges,current_level,highest_level,level_expires_at,last_qualified_at").eq("customer_id", customer.id).maybeSingle();
     if (previousError) throw previousError;
     const previouslyUnlocked = Array.isArray(previous?.unlocked_badges) ? previous.unlocked_badges : [];
+    const priorLevel = Number(previous?.current_level || 1);
+    const priorExpiry = previous?.level_expires_at ? new Date(previous.level_expires_at) : null;
+    const priorLastQualified = previous?.last_qualified_at ? new Date(previous.last_qualified_at).getTime() : 0;
+    const latestQualifiedMs = rollingLatest ? new Date(rollingLatest).getTime() : 0;
+    const hasNewQualifyingOrder = latestQualifiedMs > priorLastQualified;
+    let currentTier = tiers.find((tier: any) => Number(tier.level) === priorLevel) || tiers[0] || qualifiedTier;
+    let expiry: string | null = priorExpiry && priorExpiry.getTime() > now.getTime() ? priorExpiry.toISOString() : null;
+    let lastQualifiedAt = previous?.last_qualified_at || null;
+
+    if (!previous || !expiry) {
+      currentTier = qualifiedTier;
+      expiry = Number(currentTier.level) > 1 && rollingLatest
+        ? new Date(latestQualifiedMs + 365 * 24 * 60 * 60 * 1000).toISOString()
+        : null;
+      lastQualifiedAt = Number(currentTier.level) > 1 ? rollingLatest : null;
+    } else if (Number(qualifiedTier.level) > priorLevel ||
+      (hasNewQualifyingOrder && Number(qualifiedTier.level) >= priorLevel && priorLevel > 1)) {
+      currentTier = qualifiedTier;
+      expiry = new Date(latestQualifiedMs + 365 * 24 * 60 * 60 * 1000).toISOString();
+      lastQualifiedAt = rollingLatest;
+    }
+
     const unlocked = new Set(previouslyUnlocked);
     for (const badge of badges) {
       const metric = badge.metric === "orders" ? completedCount : lifetimeSpend;
