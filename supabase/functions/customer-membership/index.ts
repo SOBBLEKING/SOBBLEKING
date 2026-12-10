@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
     if (config.enabled === false) return reply({ success: true, enabled: false, membership: null });
 
     const { data: orders, error: ordersError } = await db.from("sk_orders")
-      .select("id,total_amount,payment_status,order_status,created_at")
+      .select("id,total_amount,payment_status,order_status,created_at,paid_at")
       .eq("customer_id", customer.id).eq("payment_status", "paid")
       .order("created_at", { ascending: true }).limit(5000);
     if (ordersError) throw ordersError;
@@ -55,11 +55,11 @@ Deno.serve(async (req) => {
     });
     const now = new Date();
     const cutoff = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
-    const rollingOrders = validOrders.filter((o: any) => new Date(o.created_at).getTime() >= cutoff.getTime());
+    const rollingOrders = validOrders.filter((o: any) => new Date(o.paid_at || o.created_at).getTime() >= cutoff.getTime());
     const lifetimeSpend = validOrders.reduce((sum: number, o: any) => sum + Number(o.total_amount || 0), 0);
     const rollingSpend = rollingOrders.reduce((sum: number, o: any) => sum + Number(o.total_amount || 0), 0);
-    const completedCount = validOrders.length;
-    const rollingLatest = rollingOrders.length ? rollingOrders[rollingOrders.length - 1].created_at : null;
+    const completedCount = validOrders.filter((o: any) => String(o.order_status || "").toLowerCase() === "completed").length;
+    const rollingLatest = rollingOrders.length ? (rollingOrders[rollingOrders.length - 1].paid_at || rollingOrders[rollingOrders.length - 1].created_at) : null;
 
     let qualifiedTier = tiers[0] || { level: 1, code: "Aqua", name: "水漾", threshold: 0, benefit: "" };
     for (const tier of tiers) if (Number(tier.threshold || 0) <= rollingSpend && Number(tier.level) >= Number(qualifiedTier.level)) qualifiedTier = tier;
