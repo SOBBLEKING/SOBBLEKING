@@ -309,11 +309,16 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
     </section>
     <section class="welcome" id="welcomePanel"><h2>歡迎回來，wei</h2><p>SOBBLEKING 管理中心已登入。以下管理模組將逐步啟用。</p></section>
     <section class="grid" id="statsGrid">
-      <article class="tile" role="button" tabindex="0" data-stat-action="orders" aria-label="前往訂單管理"><div class="ico">🧾</div><h3>訂單總數</h3><p id="statOrders">載入中…</p></article>
+      <article class="tile" role="button" tabindex="0" data-stat-action="orders" aria-label="前往訂單管理"><div class="ico">🧾</div><h3>當日訂單數</h3><p id="statOrders">載入中…</p></article>
       <article class="tile" role="button" tabindex="0" data-stat-action="revenue" aria-label="查看營業額報表"><div class="ico">💰</div><h3>已收款營業額</h3><p id="statRevenue">載入中…</p></article>
       <article class="tile" role="button" tabindex="0" data-stat-action="members" aria-label="前往會員管理"><div class="ico">👥</div><h3>會員人數</h3><p id="statMembers">載入中…</p></article>
       <article class="tile" role="button" tabindex="0" data-stat-action="topups" aria-label="前往儲值管理"><div class="ico">💳</div><h3>待處理儲值</h3><p id="statTopups">載入中…</p></article>
     </section>
+    <div id="orderCountDatePanel" style="display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin:-5px 0 14px;padding:12px 14px;background:#ffffffc9;border:1px solid var(--line);border-radius:13px">
+      <label for="orderCountDate" style="font-size:12px;font-weight:800;color:var(--muted)">查詢訂單日期</label>
+      <input id="orderCountDate" type="date" style="height:39px;border:1px solid var(--line);border-radius:9px;padding:0 10px;color:var(--ink);background:#fff">
+      <button class="logout" id="applyOrderCountDateBtn" type="button" style="min-height:39px">查詢</button>
+    </div>
         <div id="newOrderToast" role="status" style="display:none;position:sticky;top:12px;z-index:20;margin:14px 0;padding:16px 18px;border-radius:15px;background:#fff3d9;border:1px solid #f1d18a;color:#805719;box-shadow:0 8px 24px #0001;font-weight:700;cursor:pointer"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="logout" id="testLineBtn" type="button">💬 測試 LINE 通知</button><button class="logout" id="enableNotificationsBtn" type="button">🔔 開啟桌面通知</button></div>
     <section class="data-panel" id="siteOrderControl" hidden style="margin-top:16px;border:1px solid #cfe2f1;background:linear-gradient(135deg,#f7fbff,#edf6fc)">
@@ -678,9 +683,29 @@ $("saveProcessingTimeBtn").addEventListener("click",async()=>{
  }catch(e){msg.textContent="儲存失敗："+e.message;}
  finally{btn.disabled=false;btn.textContent="儲存處理時間設定";}
 });
-async function loadOverview(){
- try{const d=await adminRequest("overview");$("statOrders").textContent=d.order_count+" 筆";$("statRevenue").textContent="NT$ "+Number(d.paid_revenue||0).toLocaleString("en-US");$("statMembers").textContent=d.member_count+" 位";$("statTopups").textContent=d.pending_topups+" 筆待確認";}catch(e){["statOrders","statRevenue","statMembers","statTopups"].forEach(id=>$(id).textContent="暫時無法讀取");$("panelMessage").textContent="總覽資料載入失敗："+e.message}
+function getTaipeiDateString(){
+ return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 }
+async function loadDailyOrderCount(){
+ const date=$("orderCountDate")?.value||getTaipeiDateString();
+ try{
+  const result=await adminRequest("orders_count_by_date","",{date});
+  $("statOrders").textContent=Number(result.order_count||0).toLocaleString("zh-TW")+" 筆";
+ }catch(error){
+  $("statOrders").textContent="暫時無法讀取";
+  console.error("Daily order count failed:",error);
+ }
+}
+async function loadOverview(){
+ try{
+  const d=await adminRequest("overview");
+  $("statRevenue").textContent="NT$ "+Number(d.paid_revenue||0).toLocaleString("en-US");
+  $("statMembers").textContent=d.member_count+" 位";
+  $("statTopups").textContent=d.pending_topups+" 筆待確認";
+  await loadDailyOrderCount();
+ }catch(e){["statOrders","statRevenue","statMembers","statTopups"].forEach(id=>$(id).textContent="暫時無法讀取");$("panelMessage").textContent="總覽資料載入失敗："+e.message}
+}
+
 function getTaipeiBusinessMinutesElapsed(startMs,endMs){
  if(!Number.isFinite(startMs)||!Number.isFinite(endMs)||endMs<=startMs)return 0;
  const taipeiOffset=8*60*60*1000,dayMs=24*60*60*1000;
@@ -1308,6 +1333,9 @@ $("quickWalletAdjustBtn").addEventListener("click",async()=>{
 });
 $("quickSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("quickSearchOrdersBtn").click()});
 
+$("orderCountDate").value=getTaipeiDateString();
+$("applyOrderCountDateBtn").addEventListener("click",loadDailyOrderCount);
+$("orderCountDate").addEventListener("change",loadDailyOrderCount);
 $("refreshBtn").addEventListener("click",()=>{loadOverview();loadModule(currentAction,currentSearch)});
 $("applyRevenueDateBtn").addEventListener("click",()=>{const from=$("revenueDateFrom").value,to=$("revenueDateTo").value;if(from&&to&&from>to){alert("開始日期不可晚於結束日期。");return;}loadModule("revenue");});
 $("resetRevenueDateBtn").addEventListener("click",()=>{$("revenueDateFrom").value="";$("revenueDateTo").value="";loadModule("revenue");});
