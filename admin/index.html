@@ -661,7 +661,27 @@ $("saveProcessingTimeBtn").addEventListener("click",async()=>{
 async function loadOverview(){
  try{const d=await adminRequest("overview");$("statOrders").textContent=d.order_count+" 筆";$("statRevenue").textContent="NT$ "+Number(d.paid_revenue||0).toLocaleString("en-US");$("statMembers").textContent=d.member_count+" 位";$("statTopups").textContent=d.pending_topups+" 筆待確認";}catch(e){["statOrders","statRevenue","statMembers","statTopups"].forEach(id=>$(id).textContent="暫時無法讀取");$("panelMessage").textContent="總覽資料載入失敗："+e.message}
 }
-function isOverdueUnpaidOrder(row){const created=Date.parse(row?.created_at||"");return !!row&&!row.is_archived&&row.payment_status==="unpaid"&&row.order_status!=="cancelled"&&Number.isFinite(created)&&Date.now()-created>=8*60*60*1000;}
+function getTaipeiBusinessMinutesElapsed(startMs,endMs){
+ if(!Number.isFinite(startMs)||!Number.isFinite(endMs)||endMs<=startMs)return 0;
+ const taipeiOffset=8*60*60*1000,dayMs=24*60*60*1000;
+ const startLocal=new Date(startMs+taipeiOffset),endLocal=new Date(endMs+taipeiOffset);
+ let dayCursor=Date.UTC(startLocal.getUTCFullYear(),startLocal.getUTCMonth(),startLocal.getUTCDate());
+ const lastDay=Date.UTC(endLocal.getUTCFullYear(),endLocal.getUTCMonth(),endLocal.getUTCDate());
+ let totalMs=0;
+ for(;dayCursor<=lastDay;dayCursor+=dayMs){
+  const weekday=new Date(dayCursor).getUTCDay(),isWeekend=weekday===0||weekday===6;
+  const openHour=isWeekend?10:9,closeMinute=isWeekend?0:30;
+  const taipeiMidnight=dayCursor-taipeiOffset;
+  const opening=taipeiMidnight+openHour*60*60*1000;
+  const closing=taipeiMidnight+(23*60+closeMinute)*60*1000;
+  totalMs+=Math.max(0,Math.min(endMs,closing)-Math.max(startMs,opening));
+ }
+ return totalMs/60000;
+}
+function isOverdueUnpaidOrder(row){
+ const created=Date.parse(row?.created_at||"");
+ return !!row&&!row.is_archived&&row.payment_status==="unpaid"&&row.order_status!=="cancelled"&&Number.isFinite(created)&&getTaipeiBusinessMinutesElapsed(created,Date.now())>=8*60;
+}
 function buildUnpaidOrderReminderMessage(order){return ["💦 SOBBLEKING｜尚未收到款項通知","","親愛的顧客您好！💙","","目前我們尚未收到您的付款，提醒您確認訂單是否已完成付款喔！","","📋 訂單資訊","訂單編號｜"+(order.order_number||"—"),"","若您已完成付款，請忽略此通知；若尚未付款，請記得完成付款，以便我們後續核對及安排儲值。","","感謝您的支持與配合！💧","SOBBLEKING 淚眼蜥王國"].join("\n");}
 function statusRowClass(action,row){if(action==="topups"){const s=String(row.status||"").toLowerCase();return s==="pending"?"status-pending":s==="rejected"||s==="cancelled"?"status-rejected":"status-complete";}if(action==="orders"){if(row.payment_status==="refunded"||row.order_status==="cancelled")return "status-rejected";if(row.order_status==="completed")return "status-complete";return "status-pending";}if(action==="revenue")return row.payment_status==="refunded"?"status-rejected":"status-complete";return "";}
 function topupStatusCell(value,requestId,amount){const labels={pending:"待確認",confirmed:"已入帳",rejected:"已拒絕",cancelled:"已取消"};const current=String(value||"pending").toLowerCase();const allowed=current==="pending"?["pending","rejected"]:[current];const html=allowed.map(v=>'<option value="'+v+'"'+(v===current?" selected":"")+">"+(labels[v]||v)+"</option>").join("");return '<td><select class="topup-status-select" data-topup-id="'+esc(requestId)+'" data-topup-amount="'+Number(amount||0)+'" style="max-width:125px;padding:7px 8px;border:1px solid #cfe1ef;border-radius:8px;background:#fff;color:#315f85;font-weight:700">'+html+"</select></td>";}
