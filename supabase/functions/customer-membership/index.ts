@@ -49,13 +49,20 @@ Deno.serve(async (req) => {
     const deductRefunds = config.rules?.deduct_refunds !== false;
     const validOrders = (orders || []).filter((o: any) => {
       const status = String(o.order_status || "").toLowerCase();
-      if (status !== "completed") return false;
-      if (deductRefunds && ["refunded", "refund", "partially_refunded"].includes(status)) return false;
+      const paymentStatus = String(o.payment_status || "").toLowerCase();
+      const isRefund = ["refunded", "refund", "partially_refunded", "partial_refund"].includes(paymentStatus) ||
+        ["refunded", "refund", "partially_refunded"].includes(status);
+      if (status === "cancelled") return false;
+      if (isRefund && deductRefunds) return false;
+      if (!isRefund && (paymentStatus !== "paid" || status !== "completed")) return false;
+      if (isRefund && !["completed", "refunded"].includes(status)) return false;
       return true;
     });
     const now = new Date();
     const cutoff = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
-    const rollingOrders = validOrders.filter((o: any) => new Date(o.paid_at || o.created_at).getTime() >= cutoff.getTime());
+    const rollingOrders = validOrders
+      .filter((o: any) => new Date(o.paid_at || o.created_at).getTime() >= cutoff.getTime())
+      .sort((a: any, b: any) => new Date(a.paid_at || a.created_at).getTime() - new Date(b.paid_at || b.created_at).getTime());
     const lifetimeSpend = validOrders.reduce((sum: number, o: any) => sum + Number(o.total_amount || 0), 0);
     const rollingSpend = rollingOrders.reduce((sum: number, o: any) => sum + Number(o.total_amount || 0), 0);
     const completedCount = validOrders.filter((o: any) => String(o.order_status || "").toLowerCase() === "completed").length;
