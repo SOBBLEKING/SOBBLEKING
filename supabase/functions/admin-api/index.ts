@@ -37,6 +37,11 @@ function formatCustomerNotification(message: string, preserveFormatting = false)
   return text.replace(/\n{3,}/g, "\n\n").trim();
 }
 
+function getFrontendMemberCode(member: any): string {
+  const rawMemberNo = member?.member_code || member?.customer_code || member?.member_no || "";
+  return String(rawMemberNo).replace(/^SB(?=[0-9-])/, "SK");
+}
+
 async function attachMemberCodes(db: any, rows: any[]) {
   const ids = [...new Set((rows || []).map((row: any) => String(row.customer_id ?? row.id ?? "")).filter(Boolean))];
   if (!ids.length) return (rows || []).map((row: any) => ({ ...row, member_code: null, member_name: null }));
@@ -47,7 +52,7 @@ async function attachMemberCodes(db: any, rows: any[]) {
     const member: any = members.get(String(row.customer_id ?? row.id ?? "")) || {};
     return {
       ...row,
-      member_code: member.member_code ?? null,
+      member_code: getFrontendMemberCode(member) || null,
       member_name: member.name ?? member.display_name ?? member.line_display_name ?? member.customer_name ?? null,
       line_user_id: member.line_user_id ?? null,
     };
@@ -61,7 +66,7 @@ async function findMatchingCustomerIds(db: any, query: string): Promise<string[]
     .order("created_at", { ascending: false }).limit(2000);
   if (error) throw error;
   return (data || []).filter((member: any) => [
-    member.member_code, member.name, member.display_name, member.line_display_name,
+    getFrontendMemberCode(member), member.member_code, member.customer_code, member.member_no, member.name, member.display_name, member.line_display_name,
     member.customer_name, member.line_user_id, member.id,
   ].some(value => String(value ?? "").toLowerCase().includes(needle)))
     .map((member: any) => String(member.id)).filter(Boolean).slice(0, 200);
@@ -740,7 +745,7 @@ Deno.serve(async (req) => {
         return {
           ...order,
           member_name: member?.name || member?.display_name || member?.line_display_name || member?.customer_name || "未命名會員",
-          member_code: member?.member_code || "",
+          member_code: getFrontendMemberCode(member),
           items: itemsByOrder.get(String(order.id)) || [],
         };
       });
@@ -917,12 +922,12 @@ Deno.serve(async (req) => {
       const matchesRaw = (data || []).map((row: Record<string, unknown>) => ({
         id: row.id ?? null,
         is_archived: row.is_archived === true,
-        member_code: row.member_code ?? null,
+        member_code: getFrontendMemberCode(row) || null,
         line_user_id: row.line_user_id ?? null,
         name: row.name ?? row.display_name ?? row.line_display_name ?? row.customer_name ?? "未命名會員",
         created_at: row.created_at ?? null,
       })).filter((row: Record<string, unknown>) =>
-        [row.id, row.member_code, row.line_user_id, row.name].some(value => String(value ?? "").toLowerCase().includes(query))
+        [row.id, row.member_code, row.customer_code, row.member_no, getFrontendMemberCode(row), row.line_user_id, row.name].some(value => String(value ?? "").toLowerCase().includes(query))
       ).slice(0, 100);
       const ids = matchesRaw.map((row: Record<string, unknown>) => row.id).filter(Boolean);
       const { data: wallets, error: walletError } = ids.length
