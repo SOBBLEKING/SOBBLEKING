@@ -930,16 +930,18 @@ Deno.serve(async (req) => {
       const tomorrowStart = new Date(Date.parse(todayTaipei + "T00:00:00+08:00") + 86400000).toISOString();
       const [orders, paid, members, topups, wallet] = await Promise.all([
         db.from("sk_orders").select("id", { count: "exact", head: true }).eq("order_status", "completed").gte("created_at", todayStart).lt("created_at", tomorrowStart),
-        db.from("sk_orders").select("total_amount").eq("payment_status", "paid"),
+        db.from("sk_orders").select("total_amount,payment_status,paid_at").in("payment_status", ["paid", "refunded"]).gte("paid_at", todayStart).lt("paid_at", tomorrowStart),
         db.from("customers").select("id", { count: "exact", head: true }),
         db.from("sk_wallet_topup_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
         db.from("sk_wallet_accounts").select("balance"),
       ]);
       for (const x of [orders, paid, members, topups, wallet]) if (x.error) throw x.error;
-      const revenue = (paid.data || []).reduce((sum: number, row: any) => sum + Number(row.total_amount || 0), 0);
+      const paidRevenue = (paid.data || []).filter((row: any) => row.payment_status === "paid").reduce((sum: number, row: any) => sum + Number(row.total_amount || 0), 0);
+      const refundedRevenue = (paid.data || []).filter((row: any) => row.payment_status === "refunded").reduce((sum: number, row: any) => sum + Number(row.total_amount || 0), 0);
+      const revenue = paidRevenue - refundedRevenue;
       const walletTotal = (wallet.data || []).reduce((sum: number, row: any) => sum + Number(row.balance || 0), 0);
       return reply({ success: true, data: {
-        order_count: orders.count || 0, paid_revenue: revenue,
+        order_count: orders.count || 0, paid_revenue: revenue, paid_revenue_gross: paidRevenue, refunded_revenue: refundedRevenue,
         member_count: members.count || 0, pending_topups: topups.count || 0,
         wallet_total: walletTotal,
       }});
