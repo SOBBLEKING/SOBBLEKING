@@ -242,7 +242,7 @@ details p{color:#687F95;font-size:13px;margin-top:12px}
 .checkout-feedback-order{margin:14px 0;padding:11px;border-radius:12px;background:#e5f3fc;color:#315f85;font-weight:850;overflow-wrap:anywhere}
 .checkout-feedback-order-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px}
 .checkout-feedback-order-row strong{overflow-wrap:anywhere}
-.checkout-feedback-copy{flex:0 0 auto;border:0;border-radius:18px;padding:7px 13px;background:#477faF;color:#fff;font:inherit;font-size:12px;font-weight:850;cursor:pointer}
+.checkout-feedback-copy{width:30px;height:30px;flex:0 0 30px;display:inline-grid;place-items:center;border:1px solid #c7dfef;border-radius:50%;padding:0;background:#fff;color:#477faf;cursor:pointer}.checkout-feedback-copy svg,.member-menu-copy svg{width:15px;height:15px;display:block;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.checkout-feedback-copy:hover,.member-account-popover .member-menu-copy:hover{background:#eaf5fc}
 .checkout-feedback-actions{display:grid;gap:9px;margin-top:20px}
 .checkout-feedback-actions button{min-height:46px;display:flex;align-items:center;justify-content:center;border:0;border-radius:24px;padding:11px 15px;font:inherit;font-weight:850;text-decoration:none;cursor:pointer}
 .checkout-feedback-primary{background:linear-gradient(135deg,#477FAF,#78B5E2);color:#fff}
@@ -1280,7 +1280,7 @@ body.member-page-mode #member .member{padding-top:28px;padding-bottom:42px}
 .member-account-popover-head strong,.member-account-popover-head small{display:block;max-width:175px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .member-account-popover-head strong{color:#315f85;font-size:13px;font-weight:850}
 .member-account-popover-head small{margin-top:2px;color:#8ba2b5;font-size:10px}
-.member-account-popover-identity{display:block;min-width:0;flex:1}.member-account-popover-code-row{display:flex;align-items:center;gap:6px;min-width:0}.member-account-popover-code-row small{min-width:0;overflow:hidden;text-overflow:ellipsis}.member-account-popover .member-menu-copy{min-height:22px!important;flex:0 0 auto;margin:0;padding:2px 8px!important;border:1px solid #cfe1ee!important;border-radius:12px!important;background:#fff!important;color:#477faf!important;font-size:10px!important;font-weight:800!important;line-height:1.2;cursor:pointer}.member-account-popover .member-menu-copy:hover{background:#eaf5fc!important}.member-account-popover .member-menu-copy-status{display:block;min-height:0;margin-top:2px;color:#5d8b6b;font-size:9px}
+.member-account-popover-identity{display:block;min-width:0;flex:1}.member-account-popover-code-row{display:flex;align-items:center;gap:6px;min-width:0}.member-account-popover-code-row small{min-width:0;overflow:hidden;text-overflow:ellipsis}.member-account-popover .member-menu-copy{width:22px;height:22px;min-height:22px!important;flex:0 0 22px;display:inline-grid;place-items:center;margin:0;padding:0!important;border:1px solid #cfe1ee!important;border-radius:50%!important;background:#fff!important;color:#477faf!important;cursor:pointer}.member-account-popover .member-menu-copy svg{width:12px;height:12px}.member-account-popover .member-menu-copy-status{display:block;min-height:0;margin-top:2px;color:#5d8b6b;font-size:9px}
 .member-account-popover>a,.member-account-popover>button{min-height:40px!important;padding:0 12px!important;border-radius:11px!important;color:#426d8d!important;font-size:12px!important;font-weight:750!important}
 .member-account-popover>a:hover,.member-account-popover>button:hover{background:#eaf5fc!important}
 .member-account-popover #nav-member-logout{margin-top:5px;border-top:1px solid #e4eef5;border-radius:0 0 10px 10px!important;color:#b36f7d!important}
@@ -1347,7 +1347,7 @@ html{scroll-padding-top:90px}
         <span class="nav-member-label">會員登入</span><span class="nav-member-notification-dot" id="nav-member-notification-dot" aria-label="有未讀通知" hidden></span>
       </button>
       <div class="nav-member-dropdown member-account-popover" id="nav-member-dropdown" hidden>
-        <div class="member-account-popover-head"><span class="member-account-popover-avatar"><span id="member-menu-avatar-fallback">💧</span><img id="member-menu-avatar" alt="會員頭像" hidden></span><span class="member-account-popover-identity"><strong id="member-menu-name">SOBBSTARS 會員</strong><span class="member-account-popover-code-row"><small id="member-menu-code">會員編號載入中</small><button type="button" class="member-menu-copy" onclick="copyNavMemberCode(event)" aria-label="複製會員編號" title="複製會員編號">複製</button></span><small id="member-menu-copy-status" class="member-menu-copy-status" aria-live="polite"></small></span></div>
+        <div class="member-account-popover-head"><span class="member-account-popover-avatar"><span id="member-menu-avatar-fallback">💧</span><img id="member-menu-avatar" alt="會員頭像" hidden></span><span class="member-account-popover-identity"><strong id="member-menu-name">SOBBSTARS 會員</strong><span class="member-account-popover-code-row"><small id="member-menu-code">會員編號載入中</small><button type="button" class="member-menu-copy" onclick="copyNavMemberCode(event)" aria-label="複製會員編號" title="複製會員編號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></span><small id="member-menu-copy-status" class="member-menu-copy-status" aria-live="polite"></small></span></div>
         <button type="button" id="nav-member-notifications" hidden>通知中心</button>
         <button type="button" id="member-menu-profile">會員資料</button>
         <button type="button" id="member-menu-orders">我的訂單</button>
@@ -2250,16 +2250,16 @@ function showCheckoutFeedback({title,message,order,icon="✓",actions,emphasizeM
     const row=document.createElement("div");row.className="checkout-feedback-order-row";
     const label=document.createElement("span");label.textContent=match&&match[1]?match[1]:"訂單編號：";
     const code=document.createElement("strong");code.textContent=match?match[2]:String(order);
-    const copy=document.createElement("button");copy.type="button";copy.className="checkout-feedback-copy";copy.textContent="複製";
+    const copy=document.createElement("button");copy.type="button";copy.className="checkout-feedback-copy";copy.setAttribute("aria-label","複製訂單編號");copy.title="複製訂單編號";copy.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>';
     copy.addEventListener("click",async()=>{
       const value=code.textContent;
-      try{await navigator.clipboard.writeText(value);copy.textContent="已複製 ✓";}
+      try{await navigator.clipboard.writeText(value);copy.setAttribute("aria-label","訂單編號已複製");copy.title="已複製";}
       catch(error){
         const field=document.createElement("textarea");field.value=value;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();
-        try{document.execCommand("copy");copy.textContent="已複製 ✓";}catch(copyError){copy.textContent="請手動複製";}
+        try{document.execCommand("copy");copy.setAttribute("aria-label","訂單編號已複製");copy.title="已複製";}catch(copyError){copy.setAttribute("aria-label","複製失敗");copy.title="複製失敗";}
         field.remove();
       }
-      setTimeout(()=>{copy.textContent="複製";},1800);
+      setTimeout(()=>{copy.setAttribute("aria-label","複製訂單編號");copy.title="複製訂單編號";},1800);
     });
     row.append(label,code,copy);orderBox.appendChild(row);
   }
@@ -2840,12 +2840,12 @@ async function copyNavMemberCode(event){
       const copied=document.execCommand("copy");helper.remove();
       if(!copied)throw new Error("copy failed");
     }
-    if(button){button.textContent="已複製";button.setAttribute("aria-label","已複製會員編號");}
+    if(button){button.setAttribute("aria-label","已複製會員編號");button.title="已複製";}
     if(status)status.textContent="已複製會員編號";
   }catch(error){
     if(status)status.textContent="複製失敗，請手動選取";
   }
-  setTimeout(()=>{if(button){button.textContent="複製";button.setAttribute("aria-label","複製會員編號");}if(status)status.textContent="";},1800);
+  setTimeout(()=>{if(button){button.setAttribute("aria-label","複製會員編號");button.title="複製會員編號";}if(status)status.textContent="";},1800);
 }
 async function copyMemberCardNumber(){
   const code=String(currentMemberCode||"").trim();
@@ -3578,7 +3578,7 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     document.title = "會員中心｜SOBBLEKING";
     if(logo) logo.href = "/";
     if(nav){nav.classList.add("site-icon-nav");nav.innerHTML=`<a href="/" class="nav-home-link">返回首頁</a><div class="nav-member-menu-wrap"><button type="button" class="nav-icon nav-member" id="nav-member-menu-button" aria-label="會員選單" aria-haspopup="true" aria-expanded="false"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span><span class="nav-member-notification-dot" id="nav-member-notification-dot" aria-label="有未讀通知" hidden></span></button><div class="nav-member-dropdown member-account-popover" id="nav-member-dropdown" hidden>
-  <div class="member-account-popover-head"><span class="member-account-popover-avatar"><span id="member-menu-avatar-fallback">💧</span><img id="member-menu-avatar" alt="會員頭像" hidden></span><span class="member-account-popover-identity"><strong id="member-menu-name">SOBBSTARS 會員</strong><span class="member-account-popover-code-row"><small id="member-menu-code">會員編號載入中</small><button type="button" class="member-menu-copy" onclick="copyNavMemberCode(event)" aria-label="複製會員編號" title="複製會員編號">複製</button></span><small id="member-menu-copy-status" class="member-menu-copy-status" aria-live="polite"></small></span></div>
+  <div class="member-account-popover-head"><span class="member-account-popover-avatar"><span id="member-menu-avatar-fallback">💧</span><img id="member-menu-avatar" alt="會員頭像" hidden></span><span class="member-account-popover-identity"><strong id="member-menu-name">SOBBSTARS 會員</strong><span class="member-account-popover-code-row"><small id="member-menu-code">會員編號載入中</small><button type="button" class="member-menu-copy" onclick="copyNavMemberCode(event)" aria-label="複製會員編號" title="複製會員編號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></span><small id="member-menu-copy-status" class="member-menu-copy-status" aria-live="polite"></small></span></div>
   <button type="button" id="nav-member-notifications" hidden>通知中心</button>
   <button type="button" id="member-menu-profile">會員資料</button>
   <button type="button" id="member-menu-orders">我的訂單</button>
