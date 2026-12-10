@@ -1048,7 +1048,7 @@ Deno.serve(async (req) => {
       const safe = (data || []).map((row: Record<string, unknown>) => ({
         id: row.id ?? null,
         is_archived: row.is_archived === true,
-        member_code: row.member_code ?? null,
+        member_code: getFrontendMemberCode(row) || null,
         line_user_id: row.line_user_id ?? null,
         name: row.name ?? row.display_name ?? row.line_display_name ?? row.customer_name ?? "未命名會員",
         wallet_balance: balances.get(String(row.id)) ?? 0,
