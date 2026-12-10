@@ -770,9 +770,64 @@ Deno.serve(async (req) => {
 
     if (action === "get_site_settings") {
       const { data, error } = await db.from("sk_site_settings")
-        .select("accepting_orders,pause_notice,updated_at").eq("id", true).maybeSingle();
+        .select("accepting_orders,pause_notice,processing_mode,processing_delay_minutes,processing_time_tiers,updated_at")
+        .eq("id", true).maybeSingle();
       if (error) throw error;
-      return reply({ success: true, data: data || { accepting_orders: true, pause_notice: "" } });
+      return reply({ success: true, data: data || {
+        accepting_orders: true, pause_notice: "", processing_mode: "normal",
+        processing_delay_minutes: 0,
+        processing_time_tiers: [
+          { max_orders: 5, min_minutes: 0, max_minutes: 10 },
+          { max_orders: 10, min_minutes: 10, max_minutes: 15 },
+          { max_orders: 20, min_minutes: 15, max_minutes: 30 },
+          { max_orders: 30, min_minutes: 30, max_minutes: 60 },
+          { max_orders: 999999, min_minutes: 60, max_minutes: 240 },
+        ],
+      } });
+    }
+
+    if (action === "update_processing_time_settings") {
+      const mode = body.processing_mode === "busy" ? "busy" : body.processing_mode === "normal" ? "normal" : null;
+      const delay = Number(body.processing_delay_minutes);
+      const tiers = body.processing_time_tiers;
+      if (!mode || !Number.isInteger(delay) || delay < 0 || delay > 1440 ||
+          !Array.isArray(tiers) || tiers.length !== 5) {
+        return reply({ success: false, error: "invalid_processing_time_settings" }, 400);
+      }
+      let previousMax = 0;
+      for (let i = 0; i < tiers.length; i++) {
+        const tier = tiers[i] || {};
+        const max = Number(tier.max_orders), min = Number(tier.min_minutes), upper = Number(tier.max_minutes);
+        if (!Number.isInteger(max) || !Number.isInteger(min) || !Number.isInteger(upper) ||
+            max <= previousMax || min < 0 || upper < min || upper > 10080 ||
+            (i === 4 && max !== 999999)) {
+          return reply({ success: false, error: "invalid_processing_time_tier_" + i }, 400);
+        }
+        previousMax = max;
+      }
+      const normalizedTiers = tiers.map((tier: any) => ({
+        max_orders: Number(tier.max_orders),
+        min_minutes: Number(tier.min_minutes),
+        max_minutes: Number(tier.max_minutes),
+      }));
+      const { data, error } = await db.from("sk_site_settings").upsert({
+        id: true,
+        processing_mode: mode,
+        processing_delay_minutes: delay,
+        processing_time_tiers: normalizedTiers,
+        updated_at: new Date().toISOString(),
+        updated_by: email,
+      }, { onConflict: "id" }).select("processing_mode,processing_delay_minutes,processing_time_tiers,updated_at").single();
+      if (error) throw error;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email,
+        action: "update_processing_time_settings",
+        target_type: "site_settings",
+        target_id: "processing_time",
+        details: { processing_mode: mode, processing_delay_minutes: delay, processing_time_tiers: normalizedTiers },
+      });
+      if (auditError) console.error("Processing time settings audit log failed:", auditError.message);
+      return reply({ success: true, data });
     }
 
     if (action === "update_site_settings") {
