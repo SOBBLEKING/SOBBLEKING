@@ -260,6 +260,20 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
  #revenueSummary .grid{grid-template-columns:minmax(0,1fr)!important}
 }
 
+
+/* Daily order count date filter responsive layout */
+#orderCountDatePanel{box-sizing:border-box;width:100%;min-width:0;justify-content:flex-end;flex-wrap:wrap}
+#orderCountDatePanel label{flex:0 0 auto}
+#orderCountDatePanel input{box-sizing:border-box;min-width:0;max-width:100%}
+#orderCountDatePanel button{flex:0 0 auto}
+@media(max-width:520px){
+ #orderCountDatePanel{display:grid!important;grid-template-columns:minmax(0,1fr);justify-content:stretch;gap:8px!important;margin:0 0 14px!important;padding:12px!important}
+ #orderCountDatePanel label{display:block}
+ #orderCountDatePanel input,#orderCountDatePanel button{width:100%;min-width:0;max-width:100%}
+ #orderCountDatePanel input{height:42px!important}
+ #orderCountDatePanel button{min-height:42px}
+}
+
 </style>
 <!-- Admin deployment trigger 2026-11-27 -->
 </head>
