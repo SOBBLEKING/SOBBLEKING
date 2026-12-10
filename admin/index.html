@@ -292,7 +292,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
       <div class="nav-group"><div class="nav-group-title">工作總覽</div><button data-action="overview">總覽</button></div>
       <div class="nav-group"><div class="nav-group-title">主要功能</div><button data-action="orders">訂單管理</button><button data-action="pending_orders" id="pendingOrdersNavBtn">待處理訂單 <span id="pendingOrdersCount" class="nav-count">0</span></button><button data-action="topups">儲值管理</button><button data-action="members">會員管理</button></div>
       <div class="nav-group"><div class="nav-group-title">營運管理</div><button data-action="revenue">營業額報表</button><button data-action="topup_campaigns">儲值活動</button><button data-action="wallet_transactions">錢包交易紀錄</button><button data-action="products">商品管理</button></div>
-      <div class="nav-group"><div class="nav-group-title">系統設定</div><button data-action="payment_settings">付款設定</button><button data-action="website_settings">網站設定</button><button data-action="audit_logs">管理員紀錄</button></div>
+      <div class="nav-group"><div class="nav-group-title">系統設定</div><button data-action="member_settings">SOBBSTARS 會員制度</button><button data-action="payment_settings">付款設定</button><button data-action="website_settings">網站設定</button><button data-action="audit_logs">管理員紀錄</button></div>
     </nav></aside><div id="adminSidebarBackdrop"></div>
 
     <div class="dash-head"><button id="adminMenuBtn" type="button" aria-label="開啟功能選單" aria-expanded="false">☰</button><div><h1>管理總覽</h1><p id="adminEmail"></p></div><button class="logout" id="logoutBtn">登出</button></div>
@@ -370,6 +370,29 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
       </div>
       <p style="margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#fff8e8;color:#87652b;font-size:12px;line-height:1.7">提醒：目前付款方式與帳戶資料尚未有獨立的後台設定 API，因此此頁先整理既有規則，不放無法真正儲存的假開關。下一階段會先確認官網付款資料來源，再接上可編輯設定。</p>
     </section>
+    
+    <section class="data-panel" id="memberSystemPanel" hidden>
+      <div class="panel-head"><div><h2>💧 SOBBSTARS 會員制度</h2><p>自訂會員等級、升級門檻、專屬福利與成就徽章。</p></div><strong style="padding:8px 12px;border-radius:20px;background:#eaf5fc;color:#477fae">管理員設定</strong></div>
+      <div style="padding:14px;border:1px solid #d9e9f4;border-radius:14px;background:#f7fbff;margin-bottom:14px">
+        <label style="display:flex;align-items:center;gap:9px;font-weight:800;color:#315f85"><input id="memberSystemEnabled" type="checkbox" checked> 啟用 SOBBSTARS 會員制度</label>
+        <p style="font-size:12px;color:#71869b;margin:7px 0 0">關閉時保留所有會員與徽章資料，只暫停等級制度的前台呈現。</p>
+      </div>
+      <h3 style="margin:18px 0 9px;color:#315f85">會員等級與升級門檻</h3>
+      <p style="font-size:12px;color:#71869b;margin:0 0 12px">門檻以累積有效消費計算。LV.1 固定從 NT$0 開始，其餘金額由你自行設定。</p>
+      <div id="memberTierEditor" style="display:grid;gap:10px"></div>
+      <h3 style="margin:22px 0 9px;color:#315f85">成就徽章設定</h3>
+      <p style="font-size:12px;color:#71869b;margin:0 0 12px">徽章名稱可修改，完成訂單與累積消費條件也能自行調整。</p>
+      <div id="memberBadgeEditor" style="display:grid;gap:10px"></div>
+      <h3 style="margin:22px 0 9px;color:#315f85">計算規則</h3>
+      <div style="display:grid;gap:9px;padding:14px;border:1px solid #e0ebf3;border-radius:13px;background:#fff">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px"><input id="memberDeductRefunds" type="checkbox" checked> 退款訂單從累積消費扣除</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px"><input id="memberExcludeWalletTopups" type="checkbox" checked> 錢包儲值不列入消費金額</label>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px"><input id="memberLifetimeLevel" type="checkbox" checked> 達成等級後永久保留，不因消費下降而降級</label>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="primary" id="saveMemberSystemBtn" type="button" style="width:auto;min-width:160px;padding:0 20px">儲存會員制度</button></div>
+      <p id="memberSystemMessage" role="status" style="font-size:12px;color:#71869b;margin:10px 0 0">設定儲存後會保存在資料庫，不會影響現有會員、錢包或訂單。</p>
+    </section>
+
     <section class="data-panel" id="moduleDataPanel">
       <div class="panel-head"><div><h2 id="panelTitle">近期訂單</h2><p id="panelHint">最新 50 筆資料</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="logout" id="toggleArchivedTopupsBtn" type="button" hidden>查看封存申請</button><button class="logout" id="refreshBtn">重新整理</button></div></div>
       <div id="campaignEditor" hidden style="margin:0 0 18px;padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff"><h3 style="margin:0 0 12px">儲值活動設定</h3><input id="campaignId" type="hidden"><div class="order-detail-grid"><label class="order-detail-field"><small>活動名稱</small><input id="campaignName" maxlength="100" placeholder="例如：冬季儲值回饋" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>最低儲值金額（500 的倍數）</small><input id="campaignMin" type="number" min="500" step="500" value="500" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>額外贈送金額</small><input id="campaignBonus" type="number" min="0" step="1" value="0" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>開始時間（選填）</small><input id="campaignStarts" type="datetime-local" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>結束時間（選填）</small><input id="campaignEnds" type="datetime-local" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field" style="display:flex;align-items:center;gap:8px"><input id="campaignActive" type="checkbox" checked>立即啟用</label></div><div style="display:flex;gap:10px;margin-top:12px"><button class="primary" id="saveCampaignBtn" type="button" style="width:auto;padding:0 20px">儲存活動</button><button class="logout" id="resetCampaignBtn" type="button">新增／清空</button></div><p id="campaignFormMessage" style="margin:10px 0 0;color:var(--muted);font-size:12px"></p></div><div id="productEditor" hidden style="margin:0 0 18px;padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff"><h3 style="margin:0 0 12px">商品資料設定</h3><section style="margin:0 0 16px;padding:14px;border:1px solid #d7e6f2;border-radius:14px;background:#f7fbff"><div><strong>商品分類標籤管理</strong><p style="margin:4px 0 0;color:var(--muted);font-size:12px">查看已有分類，使用左右箭頭調整官網顯示順序，或新增分類標籤。</p></div><div id="productCategoryManager" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="newProductCategory" maxlength="40" placeholder="輸入新分類標籤" style="flex:1;min-width:140px;padding:10px;border:1px solid var(--line);border-radius:9px"><button class="primary" id="addProductCategoryBtn" type="button" style="width:auto;padding:0 16px;margin:0">新增標籤</button></div><p id="productCategoryMessage" style="margin:8px 0 0;color:var(--muted);font-size:12px"></p></section><p style="margin:0 0 12px;color:var(--muted);font-size:12px">在下方商品列表使用 ↑ ↓ 調整順序，變更會自動儲存；客人只會看到你設定的順序。</p><input id="productId" type="hidden"><div class="order-detail-grid"><label class="order-detail-field"><small>商品名稱</small><input id="productName" maxlength="120" placeholder="輸入商品名稱" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>售價（NT$，整數）</small><input id="productPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="輸入售價" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>商品小標／說明</small><input id="productSubtitle" maxlength="80" placeholder="例如：皮幣儲值、限時優惠" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>商品分類（可選擇或輸入新分類）</small><input id="productCategory" list="productCategoryOptions" maxlength="40" value="其他商品" placeholder="例如：皮幣、通行證、活動商品" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"><datalist id="productCategoryOptions"></datalist></label><div class="order-detail-field" style="grid-column:1/-1"><small style="display:block;margin-bottom:7px">商品圖片（JPG／PNG／WebP，最大 5MB）</small><input id="productImageFile" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff"><input id="productImageUrl" type="hidden"><div style="display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap"><img id="productImagePreview" alt="商品圖片預覽" hidden style="width:112px;height:112px;object-fit:cover;border-radius:12px;border:1px solid #d7e6f2;background:#f5faff"><button id="removeProductImageBtn" type="button" class="logout" style="display:none">移除圖片</button></div></div><label class="order-detail-field" style="display:flex;align-items:center;gap:8px"><input id="productActive" type="checkbox" checked>立即上架</label></div><div style="display:flex;gap:10px;margin-top:12px"><button class="primary" id="saveProductBtn" type="button" style="width:auto;padding:0 20px">儲存商品</button><button class="logout" id="resetProductBtn" type="button">新增／清空</button></div><p id="productFormMessage" style="margin:10px 0 0;color:var(--muted);font-size:12px"></p></div><div id="revenueSummary" hidden style="margin:0 0 16px"><div style="display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:0 0 14px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:14px"><label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:700">開始日期<input id="revenueDateFrom" type="date" style="padding:9px 10px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:#fff"></label><label style="display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:700">結束日期<input id="revenueDateTo" type="date" style="padding:9px 10px;border:1px solid var(--line);border-radius:9px;color:var(--ink);background:#fff"></label><button class="primary" id="applyRevenueDateBtn" type="button" style="width:auto;padding:0 18px;min-height:38px">套用日期</button><button class="logout" id="resetRevenueDateBtn" type="button" style="min-height:38px">全部期間</button><span id="revenueDateHint" style="font-size:12px;color:var(--muted)">未選日期時顯示全部期間</span></div><div style="display:flex;justify-content:flex-end;margin:0 0 12px"><button class="primary" id="exportRevenueExcelBtn" type="button" style="width:auto;padding:0 18px;min-height:40px">下載 Excel 報表</button></div><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"><article class="order-detail-field"><small>已付款訂單金額</small><strong id="revenuePaidTotal">NT$ 0</strong></article><article class="order-detail-field"><small>已退款金額</small><strong id="revenueRefundTotal">NT$ 0</strong></article><article class="order-detail-field"><small>扣除退款後營業額</small><strong id="revenueNetTotal">NT$ 0</strong></article></div><div style="margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px"><div style="font-weight:800;margin-bottom:9px">每日營業額明細</div><div class="table-wrap"><table id="dailyRevenueTable" style="min-width:560px"><thead><tr><th>日期</th><th>已付款</th><th>退款</th><th>淨營業額</th><th>筆數</th></tr></thead><tbody></tbody></table></div></div><p style="font-size:12px;color:#71869b;margin:9px 2px 0">依台灣時間的付款日期逐日統計；已付款以訂單總額計算（包含會員錢包折抵），退款列入同筆訂單的付款日期扣除，未付款訂單不計入。</p></div><div id="panelMessage" class="pending">正在讀取資料…</div>
@@ -465,7 +488,7 @@ function resetAdminIdleTimer(){
  },ADMIN_IDLE_LIMIT);
 }
 ["pointerdown","keydown","touchstart","scroll","click"].forEach(type=>window.addEventListener(type,resetAdminIdleTimer,{passive:true}));
-const labels={orders:"訂單管理",pending_orders:"待處理訂單",revenue:"已收款營業額報表",topups:"儲值管理",topup_campaigns:"儲值活動",members:"會員管理",wallet_transactions:"錢包交易紀錄",audit_logs:"管理員操作紀錄",products:"商品管理"};
+const labels={orders:"訂單管理",pending_orders:"待處理訂單",revenue:"已收款營業額報表",topups:"儲值管理",topup_campaigns:"儲值活動",members:"會員管理",member_settings:"SOBBSTARS 會員制度",wallet_transactions:"錢包交易紀錄",audit_logs:"管理員操作紀錄",products:"商品管理"};
 const columns={
  orders:[["order_number","訂單編號"],["member_name","會員名稱"],["member_code","會員編號"],["total_amount","金額"],["wallet_amount_used","會員卡折抵"],["external_due","尚需付款"],["payment_method","付款方式"],["payment_status","付款狀態"],["order_status","訂單狀態"],["created_at","建立時間"],["unpaid_notice","未付款提醒"],["archive_action","訂單管理"]],
  revenue:[["order_number","訂單編號"],["total_amount","訂單金額"],["payment_method","付款方式"],["payment_status","付款狀態"],["paid_at","付款時間"]],
@@ -1283,12 +1306,64 @@ $("saveProductBtn").addEventListener("click",async()=>{
 function closeOrderDetail(){$("orderDetailModal").hidden=true;$("orderDetailContent").innerHTML="";}
 $("orderDetailModal").addEventListener("click",event=>{if(event.target===$("orderDetailModal"))closeOrderDetail();});
 
+
+const defaultMemberSystemConfig={
+ enabled:true,
+ rules:{deduct_refunds:true,exclude_wallet_topups:true,lifetime_level:true},
+ tiers:[
+  {level:1,code:"Aqua",name:"水漾",threshold:0,benefit:""},
+  {level:2,code:"Bubble",name:"泡沫",threshold:null,benefit:""},
+  {level:3,code:"Crystal",name:"冰晶",threshold:null,benefit:""},
+  {level:4,code:"Starlight",name:"星耀",threshold:null,benefit:""}
+ ],
+ badges:[
+  {id:"first_order",title:"初遇星光",english:"FIRST SPARK",metric:"orders",threshold:1},
+  {id:"little_treasure",title:"閃耀珍藏",english:"LITTLE TREASURE",metric:"spend",threshold:1000},
+  {id:"crystal_keeper",title:"水晶收藏",english:"CRYSTAL KEEPER",metric:"spend",threshold:3000},
+  {id:"star_guardian",title:"星辰守護者",english:"STAR GUARDIAN",metric:"spend",threshold:5000},
+  {id:"sweet_memory",title:"美好紀念",english:"SWEET MEMORY",metric:"orders",threshold:5},
+  {id:"shining_bond",title:"閃耀羈絆",english:"SHINING BOND",metric:"orders",threshold:10},
+  {id:"legend_collector",title:"傳說收藏家",english:"LEGEND COLLECTOR",metric:"orders",threshold:20}
+ ]
+};
+let memberSystemConfig=JSON.parse(JSON.stringify(defaultMemberSystemConfig));
+function renderMemberSystemEditor(){
+ const tierRoot=$("memberTierEditor"),badgeRoot=$("memberBadgeEditor");
+ tierRoot.innerHTML=memberSystemConfig.tiers.map((tier,index)=>'<div data-tier-row="'+index+'" style="padding:13px;border:1px solid #dceaf4;border-radius:13px;background:#fff"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px"><strong style="color:#315f85">LV.'+tier.level+' '+esc(tier.code)+'｜'+esc(tier.name)+'</strong><span style="font-size:11px;color:#8199ad">會員等級</span></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><label style="font-size:11px;color:#71869b">中文名稱<input data-tier-name="'+index+'" maxlength="30" value="'+esc(tier.name)+'" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px;border:1px solid #d5e5f0;border-radius:8px"></label><label style="font-size:11px;color:#71869b">英文名稱<input data-tier-code="'+index+'" maxlength="30" value="'+esc(tier.code)+'" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px;border:1px solid #d5e5f0;border-radius:8px"></label><label style="font-size:11px;color:#71869b;grid-column:1/-1">累積有效消費門檻（NT$）<input data-tier-threshold="'+index+'" type="number" min="0" step="1" '+(index===0?'value="0" disabled':'value="'+(tier.threshold??'')+'" placeholder="請輸入升級門檻"')+' style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px;border:1px solid #d5e5f0;border-radius:8px"></label><label style="font-size:11px;color:#71869b;grid-column:1/-1">專屬福利／權益<input data-tier-benefit="'+index+'" maxlength="180" value="'+esc(tier.benefit||'')+'" placeholder="例如：專屬折扣、生日禮、限定優惠" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px;border:1px solid #d5e5f0;border-radius:8px"></label></div></div>').join("");
+ badgeRoot.innerHTML=memberSystemConfig.badges.map((badge,index)=>'<div style="padding:12px;border:1px solid #dceaf4;border-radius:13px;background:#fff"><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><label style="font-size:11px;color:#71869b">中文徽章名稱<input data-badge-title="'+index+'" maxlength="40" value="'+esc(badge.title)+'" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px;border:1px solid #d5e5f0;border-radius:8px"></label><label style="font-size:11px;color:#71869b">英文名稱<input data-badge-english="'+index+'" maxlength="50" value="'+esc(badge.english)+'" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px;border:1px solid #d5e5f0;border-radius:8px"></label><label style="font-size:11px;color:#71869b">解鎖條件<select data-badge-metric="'+index+'" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px;border:1px solid #d5e5f0;border-radius:8px;background:#fff"><option value="orders" '+(badge.metric==="orders"?"selected":"")+'>完成訂單數</option><option value="spend" '+(badge.metric==="spend"?"selected":"")+'>累積消費金額</option></select></label><label style="font-size:11px;color:#71869b">達成門檻<input data-badge-threshold="'+index+'" type="number" min="1" step="1" value="'+Number(badge.threshold||1)+'" style="display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:9px;border:1px solid #d5e5f0;border-radius:8px"></label></div></div>').join("");
+ $("memberSystemEnabled").checked=memberSystemConfig.enabled!==false;
+ $("memberDeductRefunds").checked=memberSystemConfig.rules?.deduct_refunds!==false;
+ $("memberExcludeWalletTopups").checked=memberSystemConfig.rules?.exclude_wallet_topups!==false;
+ $("memberLifetimeLevel").checked=memberSystemConfig.rules?.lifetime_level!==false;
+}
+async function loadMemberSystemSettings(){
+ const msg=$("memberSystemMessage");msg.textContent="正在讀取會員制度設定…";
+ try{const data=await adminRequest("get_member_system_settings");memberSystemConfig={...JSON.parse(JSON.stringify(defaultMemberSystemConfig)),...(data||{}),rules:{...defaultMemberSystemConfig.rules,...(data?.rules||{})},tiers:Array.isArray(data?.tiers)&&data.tiers.length===4?data.tiers:defaultMemberSystemConfig.tiers,badges:Array.isArray(data?.badges)&&data.badges.length===7?data.badges:defaultMemberSystemConfig.badges};renderMemberSystemEditor();msg.textContent="✓ 已載入目前設定。你可以自行修改等級門檻、福利與徽章條件。";}
+ catch(error){msg.textContent="讀取失敗："+error.message;}
+}
+function collectMemberSystemConfig(){
+ const tiers=memberSystemConfig.tiers.map((tier,index)=>({level:index+1,code:$('[data-tier-code="'+index+'"]').value.trim(),name:$('[data-tier-name="'+index+'"]').value.trim(),threshold:index===0?0:Number($('[data-tier-threshold="'+index+'"]').value),benefit:$('[data-tier-benefit="'+index+'"]').value.trim()}));
+ const badges=memberSystemConfig.badges.map((badge,index)=>({id:badge.id,title:$('[data-badge-title="'+index+'"]').value.trim(),english:$('[data-badge-english="'+index+'"]').value.trim(),metric:$('[data-badge-metric="'+index+'"]').value,threshold:Number($('[data-badge-threshold="'+index+'"]').value)}));
+ if(tiers.some((x,i)=>!x.code||!x.name||!x.benefit&&false||(i>0&&(!Number.isSafeInteger(x.threshold)||x.threshold<1))))throw new Error("請完整填寫四個會員等級名稱及 LV.2–LV.4 的升級門檻。");
+ if(!(tiers[0].threshold===0&&tiers[1].threshold<tiers[2].threshold&&tiers[2].threshold<tiers[3].threshold))throw new Error("升級門檻需依序遞增：LV.1 < LV.2 < LV.3 < LV.4。");
+ if(badges.some(x=>!x.title||!x.english||!["orders","spend"].includes(x.metric)||!Number.isSafeInteger(x.threshold)||x.threshold<1))throw new Error("請完整填寫徽章名稱及有效解鎖門檻。");
+ return {enabled:$("memberSystemEnabled").checked,rules:{deduct_refunds:$("memberDeductRefunds").checked,exclude_wallet_topups:$("memberExcludeWalletTopups").checked,lifetime_level:$("memberLifetimeLevel").checked},tiers,badges};
+}
+$("saveMemberSystemBtn").addEventListener("click",async()=>{
+ const btn=$("saveMemberSystemBtn"),msg=$("memberSystemMessage");let config;
+ try{config=collectMemberSystemConfig();}catch(error){msg.textContent=error.message;return;}
+ btn.disabled=true;btn.textContent="儲存中…";msg.textContent="正在儲存設定…";
+ try{const saved=await adminRequest("save_member_system_settings","",{settings:config});memberSystemConfig=saved||config;renderMemberSystemEditor();msg.textContent="✓ SOBBSTARS 會員制度設定已儲存。";}
+ catch(error){msg.textContent="儲存失敗："+error.message;}
+ finally{btn.disabled=false;btn.textContent="儲存會員制度";}
+});
+
 function setAdminView(action){
- const overview=action==="overview",website=action==="website_settings",payment=action==="payment_settings";
+ const overview=action==="overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings";
  const show=(id,value)=>{const el=$(id);if(el)el.hidden=!value;};
  show("quickSearchPanel",overview);show("welcomePanel",overview);show("statsGrid",overview);show("newOrderToast",overview);
  show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
- show("paymentSettingsPanel",payment);show("moduleDataPanel",!website&&!payment);
+ show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("moduleDataPanel",!website&&!payment&&!memberSettings);
  const title=overview?"管理總覽":website?"網站設定":payment?"付款設定":(labels[action]||"管理後台");
  const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
