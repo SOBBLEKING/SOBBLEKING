@@ -238,7 +238,11 @@ details p{color:#687F95;font-size:13px;margin-top:12px}
 .checkout-feedback-icon{width:64px;height:64px;margin:0 auto 15px;border-radius:50%;display:grid;place-items:center;background:#dff1fb;color:#397aa8;font-size:32px;font-weight:900}
 .checkout-feedback-dialog h3{margin:0 0 10px;color:#315f85;font-size:22px}
 .checkout-feedback-dialog p{margin:0;line-height:1.85;font-size:14px}
+.checkout-feedback-dialog p.checkout-feedback-message-alert{margin-top:14px;padding:13px 14px;border:1px solid #f3b4b4;border-radius:13px;background:#fff0f0;color:#c62828;font-weight:850;line-height:1.9}
 .checkout-feedback-order{margin:14px 0;padding:11px;border-radius:12px;background:#e5f3fc;color:#315f85;font-weight:850;overflow-wrap:anywhere}
+.checkout-feedback-order-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:9px}
+.checkout-feedback-order-row strong{overflow-wrap:anywhere}
+.checkout-feedback-copy{flex:0 0 auto;border:0;border-radius:18px;padding:7px 13px;background:#477faF;color:#fff;font:inherit;font-size:12px;font-weight:850;cursor:pointer}
 .checkout-feedback-actions{display:grid;gap:9px;margin-top:20px}
 .checkout-feedback-actions button{min-height:46px;display:flex;align-items:center;justify-content:center;border:0;border-radius:24px;padding:11px 15px;font:inherit;font-weight:850;text-decoration:none;cursor:pointer}
 .checkout-feedback-primary{background:linear-gradient(135deg,#477FAF,#78B5E2);color:#fff}
@@ -2231,12 +2235,33 @@ function getSelectedPayment(){
   const bank=method==="無卡存款" ? document.getElementById("payment-bank").value : "";
   return {method,bank};
 }
-function showCheckoutFeedback({title,message,order,icon="✓",actions}){
+function showCheckoutFeedback({title,message,order,icon="✓",actions,emphasizeMessage=false}){
   const overlay=document.getElementById("checkout-feedback-overlay");if(!overlay)return;
   document.getElementById("checkout-feedback-title").textContent=title;
-  document.getElementById("checkout-feedback-message").textContent=message;
+  const messageBox=document.getElementById("checkout-feedback-message");
+  messageBox.textContent=message;
+  messageBox.classList.toggle("checkout-feedback-message-alert",emphasizeMessage);
   document.getElementById("checkout-feedback-icon").textContent=icon;
-  const orderBox=document.getElementById("checkout-feedback-order");orderBox.hidden=!order;orderBox.textContent=order||"";
+  const orderBox=document.getElementById("checkout-feedback-order");
+  orderBox.hidden=!order;orderBox.replaceChildren();
+  if(order){
+    const match=String(order).match(/^(訂單編號：)?(.+)$/);
+    const row=document.createElement("div");row.className="checkout-feedback-order-row";
+    const label=document.createElement("span");label.textContent=match&&match[1]?match[1]:"訂單編號：";
+    const code=document.createElement("strong");code.textContent=match?match[2]:String(order);
+    const copy=document.createElement("button");copy.type="button";copy.className="checkout-feedback-copy";copy.textContent="複製";
+    copy.addEventListener("click",async()=>{
+      const value=code.textContent;
+      try{await navigator.clipboard.writeText(value);copy.textContent="已複製 ✓";}
+      catch(error){
+        const field=document.createElement("textarea");field.value=value;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();
+        try{document.execCommand("copy");copy.textContent="已複製 ✓";}catch(copyError){copy.textContent="請手動複製";}
+        field.remove();
+      }
+      setTimeout(()=>{copy.textContent="複製";},1800);
+    });
+    row.append(label,code,copy);orderBox.appendChild(row);
+  }
   const actionsBox=document.getElementById("checkout-feedback-actions");actionsBox.replaceChildren();
   (actions||[]).forEach(action=>{const button=document.createElement("button");button.type="button";button.className=action.kind==="secondary"?"checkout-feedback-secondary":"checkout-feedback-primary";button.textContent=action.label;button.addEventListener("click",action.run);actionsBox.appendChild(button);});
   overlay.hidden=false;document.body.style.overflow="hidden";
@@ -2331,6 +2356,7 @@ async function submitOrderCredentials(){
       title:"遊戲資料已成功送出！",
       message:"最後一步：請前往 SOBBLEKING 官方 LINE，回傳付款成功截圖及訂單編號，讓客服核對款項。若已使用會員錢包全額付款，則無須另外回傳轉帳截圖。",
       order:"訂單編號："+String(savedPaymentDetails.data.order_number||savedPaymentDetails.data.order_code||savedPaymentDetails.data.order_id),
+      emphasizeMessage:true,
       actions:[
         {label:"前往官方 LINE 回傳付款明細 →",kind:"primary",run:()=>{closeCheckoutFeedback();window.open("https://lin.ee/6OE6Tqo","_blank","noopener");}},
         {label:"稍後再前往",kind:"secondary",run:closeCheckoutFeedback}
