@@ -775,7 +775,7 @@ Deno.serve(async (req) => {
       if (error) throw error;
       return reply({ success: true, data: data?.setting_value || {
         enabled: true,
-        rules: { deduct_refunds: true, exclude_wallet_topups: true, lifetime_level: true },
+        rules: { deduct_refunds: true, exclude_wallet_topups: true, lifetime_level: false },
         tiers: [
           { level: 1, code: "Aqua", name: "水漾", threshold: 0, benefit: "" },
           { level: 2, code: "Bubble", name: "泡沫", threshold: null, benefit: "" },
@@ -828,7 +828,7 @@ Deno.serve(async (req) => {
           !badge.metric || !Number.isSafeInteger(badge.threshold) || Number(badge.threshold) < 1)) {
         return reply({ success: false, error: "invalid_member_badge_settings" }, 400);
       }
-      const config = { enabled: settings.enabled, rules: settings.rules, tiers, badges };
+      const config = { enabled: settings.enabled, rules: { ...settings.rules, lifetime_level: false }, tiers, badges };
       const { data, error } = await db.from("sk_admin_settings").upsert({
         setting_key: "sobbstars_membership", setting_value: config,
         updated_by: email, updated_at: new Date().toISOString(),
