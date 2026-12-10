@@ -689,6 +689,7 @@ function getTaipeiDateString(){
 async function loadOverview(){
  try{
   const d=await adminRequest("overview");
+  $("statOrders").textContent=Number(d.order_count||0)+" 筆";
   $("statRevenue").textContent="NT$ "+Number(d.paid_revenue||0).toLocaleString("en-US");
   $("statMembers").textContent=d.member_count+" 位";
   $("statTopups").textContent=d.pending_topups+" 筆待確認";
@@ -1282,7 +1283,7 @@ function setAdminView(action){
  show("paymentSettingsPanel",payment);show("moduleDataPanel",!website&&!payment);
  const title=overview?"管理總覽":website?"網站設定":payment?"付款設定":(labels[action]||"管理後台");
  const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
- document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===requestedAction));
+ document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
  if(website){loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();}
  if(overview)loadModule("orders");
  else if(!website&&!payment)loadModule(action);
