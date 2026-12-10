@@ -240,6 +240,26 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
  #dataTable tbody tr.mobile-record-card.status-rejected{background:#fff0f0!important;border-color:#f2d6d6}
  #dataTable tbody tr.mobile-record-card.status-pending>td,#dataTable tbody tr.mobile-record-card.status-rejected>td{background:transparent!important}
 }
+
+/* Revenue report responsive layout: keep date controls and summary cards inside the viewport. */
+#revenueSummary{min-width:0;width:100%}
+#revenueSummary>div:first-child{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;min-width:0;width:100%}
+#revenueSummary>div:first-child>label{flex:1 1 180px;min-width:0;max-width:100%}
+#revenueSummary>div:first-child>label input{display:block;width:100%;min-width:0;max-width:100%;height:40px}
+#revenueSummary>div:first-child>button{flex:0 1 auto;min-width:0;max-width:100%;white-space:normal}
+#revenueSummary #revenueDateHint{flex:1 1 100%;min-width:0;overflow-wrap:anywhere}
+#revenueSummary .grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))!important;min-width:0}
+#revenueSummary .order-detail-field{min-width:0;overflow-wrap:anywhere}
+#revenueSummary .order-detail-field strong{overflow-wrap:anywhere}
+@media(max-width:520px){
+ #revenueSummary>div:first-child{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;padding:12px}
+ #revenueSummary>div:first-child>label,#revenueSummary>div:first-child>button{width:100%;min-width:0}
+ #revenueSummary>div:first-child>button{min-height:42px}
+ #revenueSummary>div:nth-child(2){justify-content:stretch!important}
+ #revenueSummary>div:nth-child(2)>button{width:100%!important}
+ #revenueSummary .grid{grid-template-columns:minmax(0,1fr)!important}
+}
+
 </style>
 <!-- Admin deployment trigger 2026-11-27 -->
 </head>
