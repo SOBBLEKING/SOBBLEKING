@@ -768,6 +768,81 @@ Deno.serve(async (req) => {
       return reply({success:true,data:{enabled:data.login_surcharge_enabled,amount:Number(data.login_surcharge_amount),notice:data.login_surcharge_notice}});
     }
 
+
+    if (action === "get_member_system_settings") {
+      const { data, error } = await db.from("sk_admin_settings")
+        .select("setting_value").eq("setting_key", "sobbstars_membership").maybeSingle();
+      if (error) throw error;
+      return reply({ success: true, data: data?.setting_value || {
+        enabled: true,
+        rules: { deduct_refunds: true, exclude_wallet_topups: true, lifetime_level: true },
+        tiers: [
+          { level: 1, code: "Aqua", name: "水漾", threshold: 0, benefit: "" },
+          { level: 2, code: "Bubble", name: "泡沫", threshold: null, benefit: "" },
+          { level: 3, code: "Crystal", name: "冰晶", threshold: null, benefit: "" },
+          { level: 4, code: "Starlight", name: "星耀", threshold: null, benefit: "" },
+        ],
+        badges: [
+          { id: "first_order", title: "初遇星光", english: "FIRST SPARK", metric: "orders", threshold: 1 },
+          { id: "little_treasure", title: "閃耀珍藏", english: "LITTLE TREASURE", metric: "spend", threshold: 1000 },
+          { id: "crystal_keeper", title: "水晶收藏", english: "CRYSTAL KEEPER", metric: "spend", threshold: 3000 },
+          { id: "star_guardian", title: "星辰守護者", english: "STAR GUARDIAN", metric: "spend", threshold: 5000 },
+          { id: "sweet_memory", title: "美好紀念", english: "SWEET MEMORY", metric: "orders", threshold: 5 },
+          { id: "shining_bond", title: "閃耀羈絆", english: "SHINING BOND", metric: "orders", threshold: 10 },
+          { id: "legend_collector", title: "傳說收藏家", english: "LEGEND COLLECTOR", metric: "orders", threshold: 20 },
+        ],
+      } });
+    }
+
+    if (action === "save_member_system_settings") {
+      const settings = body.settings;
+      if (!settings || typeof settings !== "object" || typeof settings.enabled !== "boolean" ||
+          !settings.rules || typeof settings.rules.deduct_refunds !== "boolean" ||
+          typeof settings.rules.exclude_wallet_topups !== "boolean" ||
+          typeof settings.rules.lifetime_level !== "boolean" ||
+          !Array.isArray(settings.tiers) || settings.tiers.length !== 4 ||
+          !Array.isArray(settings.badges) || settings.badges.length !== 7) {
+        return reply({ success: false, error: "invalid_member_system_settings" }, 400);
+      }
+      const tiers = settings.tiers.map((tier: Record<string, unknown>, index: number) => ({
+        level: index + 1,
+        code: typeof tier.code === "string" ? tier.code.trim().slice(0, 30) : "",
+        name: typeof tier.name === "string" ? tier.name.trim().slice(0, 30) : "",
+        threshold: index === 0 ? 0 : Number(tier.threshold),
+        benefit: typeof tier.benefit === "string" ? tier.benefit.trim().slice(0, 180) : "",
+      }));
+      if (tiers.some((tier: Record<string, unknown>, index: number) =>
+        !tier.code || !tier.name || (index > 0 && (!Number.isSafeInteger(tier.threshold) || Number(tier.threshold) < 1))) ||
+        !(Number(tiers[1].threshold) < Number(tiers[2].threshold) && Number(tiers[2].threshold) < Number(tiers[3].threshold))) {
+        return reply({ success: false, error: "invalid_member_tier_thresholds" }, 400);
+      }
+      const allowedBadgeIds = ["first_order", "little_treasure", "crystal_keeper", "star_guardian", "sweet_memory", "shining_bond", "legend_collector"];
+      const badges = settings.badges.map((badge: Record<string, unknown>, index: number) => ({
+        id: allowedBadgeIds[index],
+        title: typeof badge.title === "string" ? badge.title.trim().slice(0, 40) : "",
+        english: typeof badge.english === "string" ? badge.english.trim().slice(0, 50) : "",
+        metric: badge.metric === "spend" ? "spend" : badge.metric === "orders" ? "orders" : "",
+        threshold: Number(badge.threshold),
+      }));
+      if (badges.some((badge: Record<string, unknown>) => !badge.title || !badge.english ||
+          !badge.metric || !Number.isSafeInteger(badge.threshold) || Number(badge.threshold) < 1)) {
+        return reply({ success: false, error: "invalid_member_badge_settings" }, 400);
+      }
+      const config = { enabled: settings.enabled, rules: settings.rules, tiers, badges };
+      const { data, error } = await db.from("sk_admin_settings").upsert({
+        setting_key: "sobbstars_membership", setting_value: config,
+        updated_by: email, updated_at: new Date().toISOString(),
+      }, { onConflict: "setting_key" }).select("setting_value").single();
+      if (error) throw error;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "save_member_system_settings",
+        target_type: "member_settings", target_id: "sobbstars_membership",
+        details: { enabled: config.enabled, tier_count: tiers.length, badge_count: badges.length },
+      });
+      if (auditError) console.error("Member system audit log failed:", auditError.message);
+      return reply({ success: true, data: data.setting_value });
+    }
+
     if (action === "get_site_settings") {
       const { data, error } = await db.from("sk_site_settings")
         .select("accepting_orders,pause_notice,processing_mode,processing_delay_minutes,processing_time_tiers,updated_at")
