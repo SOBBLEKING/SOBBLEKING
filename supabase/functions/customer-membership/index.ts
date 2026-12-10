@@ -1,0 +1,116 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+function reply(body: Record<string, unknown>, status = 200) {
+  return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+}
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return reply({ success: false, error: "method_not_allowed" }, 405);
+  try {
+    const url = Deno.env.get("SUPABASE_URL");
+    const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!url || !key) return reply({ success: false, error: "server_not_configured" }, 500);
+    const body = await req.json().catch(() => ({}));
+    const token = typeof body.access_token === "string" ? body.access_token : "";
+    if (!token) return reply({ success: false, error: "missing_access_token" }, 400);
+
+    const lineResponse = await fetch("https://api.line.me/v2/profile", { headers: { Authorization: `Bearer ${token}` } });
+    if (!lineResponse.ok) return reply({ success: false, error: "line_authentication_failed" }, 401);
+    const profile = await lineResponse.json();
+    if (typeof profile.userId !== "string" || !profile.userId) return reply({ success: false, error: "line_user_not_found" }, 401);
+
+    const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: customer, error: customerError } = await db.from("customers").select("id").eq("line_user_id", profile.userId).maybeSingle();
+    if (customerError) throw customerError;
+    if (!customer?.id) return reply({ success: false, error: "member_record_not_found" }, 404);
+
+    const { data: configRow, error: configError } = await db.from("sk_admin_settings").select("setting_value").eq("setting_key", "sobbstars_membership").maybeSingle();
+    if (configError) throw configError;
+    const config = configRow?.setting_value || {};
+    const tiers = Array.isArray(config.tiers) ? config.tiers : [
+      { level: 1, code: "Aqua", name: "水漾", threshold: 0, benefit: "" },
+      { level: 2, code: "Bubble", name: "泡沫", threshold: 1000, benefit: "" },
+      { level: 3, code: "Crystal", name: "冰晶", threshold: 3000, benefit: "" },
+      { level: 4, code: "Starlight", name: "星耀", threshold: 5000, benefit: "" },
+    ];
+    const badges = Array.isArray(config.badges) ? config.badges : [];
+    if (config.enabled === false) return reply({ success: true, enabled: false, membership: null });
+
+    const { data: orders, error: ordersError } = await db.from("sk_orders")
+      .select("id,total_amount,payment_status,order_status,created_at")
+      .eq("customer_id", customer.id).eq("payment_status", "paid")
+      .order("created_at", { ascending: true }).limit(5000);
+    if (ordersError) throw ordersError;
+    const deductRefunds = config.rules?.deduct_refunds !== false;
+    const validOrders = (orders || []).filter((o: any) => {
+      const status = String(o.order_status || "").toLowerCase();
+      if (status === "cancelled") return false;
+      if (deductRefunds && ["refunded", "refund", "partially_refunded"].includes(status)) return false;
+      return true;
+    });
+    const now = new Date();
+    const cutoff = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
+    const rollingOrders = validOrders.filter((o: any) => new Date(o.created_at).getTime() >= cutoff.getTime());
+    const lifetimeSpend = validOrders.reduce((sum: number, o: any) => sum + Number(o.total_amount || 0), 0);
+    const rollingSpend = rollingOrders.reduce((sum: number, o: any) => sum + Number(o.total_amount || 0), 0);
+    const completedCount = validOrders.length;
+    const rollingLatest = rollingOrders.length ? rollingOrders[rollingOrders.length - 1].created_at : null;
+
+    let currentTier = tiers[0] || { level: 1, code: "Aqua", name: "水漾", threshold: 0, benefit: "" };
+    for (const tier of tiers) if (Number(tier.threshold || 0) <= rollingSpend && Number(tier.level) >= Number(currentTier.level)) currentTier = tier;
+    const expiry = Number(currentTier.level) > 1 && rollingLatest
+      ? new Date(new Date(rollingLatest).getTime() + 365 * 24 * 60 * 60 * 1000).toISOString()
+      : null;
+
+    const { data: previous, error: previousError } = await db.from("sobbstars_member_progress")
+      .select("unlocked_badges").eq("customer_id", customer.id).maybeSingle();
+    if (previousError) throw previousError;
+    const previouslyUnlocked = Array.isArray(previous?.unlocked_badges) ? previous.unlocked_badges : [];
+    const unlocked = new Set(previouslyUnlocked);
+    for (const badge of badges) {
+      const metric = badge.metric === "orders" ? completedCount : lifetimeSpend;
+      if (Number.isFinite(Number(badge.threshold)) && metric >= Number(badge.threshold)) unlocked.add(String(badge.id));
+    }
+    const unlockedBadges = [...unlocked];
+    const progress = {
+      customer_id: customer.id,
+      current_level: Number(currentTier.level || 1),
+      highest_level: Number(currentTier.level || 1),
+      level_expires_at: expiry,
+      last_qualified_at: rollingLatest,
+      unlocked_badges: unlockedBadges,
+      total_spend: Number(lifetimeSpend.toFixed(2)),
+      completed_orders: completedCount,
+      updated_at: now.toISOString(),
+    };
+    const { error: saveError } = await db.from("sobbstars_member_progress").upsert(progress, { onConflict: "customer_id" });
+    if (saveError) throw saveError;
+
+    return reply({
+      success: true,
+      enabled: true,
+      membership: {
+        level: progress.current_level,
+        code: currentTier.code || "",
+        name: currentTier.name || "",
+        benefit: currentTier.benefit || "",
+        level_expires_at: expiry,
+        retention_days: 365,
+        total_spend: progress.total_spend,
+        rolling_year_spend: Number(rollingSpend.toFixed(2)),
+        completed_orders: completedCount,
+        unlocked_badges: unlockedBadges,
+        tiers,
+        badges,
+      },
+    });
+  } catch (error) {
+    console.error("customer-membership error:", error);
+    return reply({ success: false, error: "internal_server_error" }, 500);
+  }
+});
