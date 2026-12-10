@@ -893,7 +893,7 @@ Deno.serve(async (req) => {
     if (action === "orders_by_date_range") {
       const dateFrom = typeof body.date_from === "string" ? body.date_from : "";
       const dateTo = typeof body.date_to === "string" ? body.date_to : "";
-      const validDate = (value: string) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z"));
+      const validDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value + "T00:00:00Z"));
       if ((!dateFrom && !dateTo) || (dateFrom && !validDate(dateFrom)) || (dateTo && !validDate(dateTo)) || (dateFrom && dateTo && dateFrom > dateTo)) return reply({ success: false, error: "invalid_date_range" }, 400);
       const from = dateFrom || dateTo;
       const to = dateTo || dateFrom;
