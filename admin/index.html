@@ -1342,8 +1342,8 @@ async function loadMemberSystemSettings(){
  catch(error){msg.textContent="讀取失敗："+error.message;}
 }
 function collectMemberSystemConfig(){
- const tiers=memberSystemConfig.tiers.map((tier,index)=>({level:index+1,code:$('[data-tier-code="'+index+'"]').value.trim(),name:$('[data-tier-name="'+index+'"]').value.trim(),threshold:index===0?0:Number($('[data-tier-threshold="'+index+'"]').value),benefit:$('[data-tier-benefit="'+index+'"]').value.trim()}));
- const badges=memberSystemConfig.badges.map((badge,index)=>({id:badge.id,title:$('[data-badge-title="'+index+'"]').value.trim(),english:$('[data-badge-english="'+index+'"]').value.trim(),metric:$('[data-badge-metric="'+index+'"]').value,threshold:Number($('[data-badge-threshold="'+index+'"]').value)}));
+ const tiers=memberSystemConfig.tiers.map((tier,index)=>({level:index+1,code:document.querySelector('[data-tier-code="'+index+'"]').value.trim(),name:document.querySelector('[data-tier-name="'+index+'"]').value.trim(),threshold:index===0?0:Number(document.querySelector('[data-tier-threshold="'+index+'"]').value),benefit:document.querySelector('[data-tier-benefit="'+index+'"]').value.trim()}));
+ const badges=memberSystemConfig.badges.map((badge,index)=>({id:badge.id,title:document.querySelector('[data-badge-title="'+index+'"]').value.trim(),english:document.querySelector('[data-badge-english="'+index+'"]').value.trim(),metric:document.querySelector('[data-badge-metric="'+index+'"]').value,threshold:Number(document.querySelector('[data-badge-threshold="'+index+'"]').value)}));
  if(tiers.some((x,i)=>!x.code||!x.name||!x.benefit&&false||(i>0&&(!Number.isSafeInteger(x.threshold)||x.threshold<1))))throw new Error("請完整填寫四個會員等級名稱及 LV.2–LV.4 的升級門檻。");
  if(!(tiers[0].threshold===0&&tiers[1].threshold<tiers[2].threshold&&tiers[2].threshold<tiers[3].threshold))throw new Error("升級門檻需依序遞增：LV.1 < LV.2 < LV.3 < LV.4。");
  if(badges.some(x=>!x.title||!x.english||!["orders","spend"].includes(x.metric)||!Number.isSafeInteger(x.threshold)||x.threshold<1))throw new Error("請完整填寫徽章名稱及有效解鎖門檻。");
