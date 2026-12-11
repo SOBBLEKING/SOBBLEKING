@@ -1161,12 +1161,30 @@ async function openTopupDetail(requestId){
    field("審核人員",r.reviewed_by||"—")+
    "</div></section>";
   if(r.admin_note)html+="<section class=\"order-detail-section\"><h3>04｜管理員備註</h3><div class=\"order-detail-field order-detail-note\">"+esc(r.admin_note)+"</div></section>";
+  html+="<section class=\\"order-detail-section\\"><h3>05｜會員通知編輯</h3><p style=\\"margin:0 0 10px;color:#8198ac;font-size:12px\\">依儲值申請狀態編輯通知，可複製或透過官方 LINE 傳送。</p><label style=\\"display:block;margin-bottom:9px;color:#58738d;font-size:12px;font-weight:700\\">通知狀態<select id=\\"topupNoticeStatus\\" style=\\"display:block;width:100%;margin-top:5px;padding:11px;border:1px solid #d5e5f0;border-radius:10px;background:#fff;color:#315f85\\"><option value=\\"unpaid\\">未付款</option><option value=\\"confirmed\\">已入帳</option><option value=\\"cancelled\\">已取消</option></select></label><textarea id=\\"topupNoticeText\\" rows=\\"9\\" style=\\"display:block;width:100%;min-height:190px;resize:vertical;padding:12px;border:1px solid #d5e5f0;border-radius:11px;background:#fff;color:#405d76;font:inherit;font-size:13px;line-height:1.7\\"></textarea><div style=\\"display:flex;gap:8px;flex-wrap:wrap;margin-top:10px\\"><button type=\\"button\\" id=\\"copyTopupNoticeBtn\\" class=\\"copy-value-button\\">複製通知</button><button type=\\"button\\" id=\\"sendTopupNoticeBtn\\" class=\\"payment-confirm-row-btn\\" style=\\"padding:9px 14px\\">透過官方 LINE 傳送</button></div><small id=\\"topupNoticeMessage\\" style=\\"display:block;margin-top:8px;color:#8198ac\\"></small></section>";
   if(r.is_archived)html+="<section class=\"order-detail-section\"><h3>05｜封存資訊</h3><div class=\"order-detail-grid\">"+field("封存時間",fmt(r.archived_at))+field("封存人員",r.archived_by||"—")+field("封存原因",r.archive_reason||"—")+"</div></section>";
   html+="<details class=\"order-detail-section order-admin-actions\"><summary>審核操作紀錄（"+logs.length+"）</summary><div class=\"order-detail-field\">"+(logs.length?logs.map(log=>"<div style=\"padding:9px 0;border-bottom:1px solid #edf2f7\"><strong>"+esc(log.action||"操作")+"</strong><small style=\"display:block;color:#8198ac;margin-top:4px\">"+esc(fmt(log.created_at))+"｜"+esc(log.admin_email||"管理員")+"</small><div style=\"font-size:12px;color:#71869b;margin-top:5px;white-space:pre-wrap\">"+esc(log.details?JSON.stringify(log.details):"")+"</div></div>").join(""):"目前沒有額外審核紀錄。")+"</div></details>";
   content.innerHTML=html;
   content.querySelectorAll(".copy-value-button[data-copy-value]").forEach(btn=>btn.addEventListener("click",()=>copyAdminValue(btn,btn.dataset.copyValue)));
   const copyContext=$("copyTopupMemberContext");
   if(copyContext)copyContext.addEventListener("click",()=>copyAdminValue(copyContext,"會員名稱："+memberName+"\n會員編號："+(r.member_code||"—")+"\nLINE User ID："+(r.line_user_id||"—")+"\n儲值申請編號："+(r.display_request_id||formatTopupRequestCode(r.id))+"\n申請金額："+money(r.amount)+"\n付款方式："+(r.payment_method||"—")+"\n存款銀行："+(r.payment_bank||"—")));
+
+  const noticeStatus=content.querySelector("#topupNoticeStatus"),noticeText=content.querySelector("#topupNoticeText"),noticeMessage=content.querySelector("#topupNoticeMessage");
+  const topupCode=r.display_request_id||formatTopupRequestCode(r.id);
+  const noticeTemplates={
+   unpaid:["💦 SOBBLEKING｜會員儲值尚未付款通知","","親愛的會員您好！💙","提醒您，這筆會員錢包儲值申請目前尚未完成付款。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"付款方式｜"+(r.payment_method||"—"),"存款銀行｜"+(r.payment_bank||"不適用"),"","若您已完成付款，請回覆我們協助核對；若暫時不需要儲值，也可以告知我們取消申請。","","SOBBLEKING 淚眼蜥王國"].join("\\n"),
+   confirmed:["💦 SOBBLEKING｜會員儲值已入帳通知","","親愛的會員您好！💙","您的會員錢包儲值已完成核對並成功入帳，請至官網會員中心查看最新錢包餘額。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"實際入帳｜"+money(r.received_amount??r.amount),"","感謝您的支持！💧","SOBBLEKING 淚眼蜥王國"].join("\\n"),
+   cancelled:["💦 SOBBLEKING｜會員儲值申請已取消通知","","親愛的會員您好！💙","您的會員錢包儲值申請已取消，本次申請不會進行入帳。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"","如仍有儲值需求，歡迎重新至官網提出申請。","","SOBBLEKING 淚眼蜥王國"].join("\\n")
+  };
+  if(noticeStatus){noticeStatus.value=status==="confirmed"?"confirmed":status==="cancelled"||status==="rejected"?"cancelled":"unpaid";noticeText.value=noticeTemplates[noticeStatus.value];noticeStatus.addEventListener("change",()=>{noticeText.value=noticeTemplates[noticeStatus.value];});}
+  content.querySelector("#copyTopupNoticeBtn")?.addEventListener("click",()=>copyAdminValue(content.querySelector("#copyTopupNoticeBtn"),noticeText.value));
+  content.querySelector("#sendTopupNoticeBtn")?.addEventListener("click",()=>{
+   if(!r.customer_id){noticeMessage.textContent="此申請沒有可用的會員資料，無法透過 LINE 傳送；可先複製通知後人工聯絡。";return;}
+   sendMemberLineMessage(r.customer_id,memberName,"",false,topupCode);
+   $("lineMessageTextarea").value=noticeText.value;
+   $("lineMessageStatus").textContent="已載入你編輯的儲值通知，確認內容後即可傳送。";
+   noticeMessage.textContent="已開啟 LINE 傳送視窗，請確認訊息內容後送出。";
+  });
  }catch(error){content.innerHTML="<div class=\"order-detail-field\">讀取儲值申請詳細資料失敗："+esc(error.message)+"</div>";}
 }
 
