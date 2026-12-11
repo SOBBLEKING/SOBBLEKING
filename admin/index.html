@@ -1173,7 +1173,7 @@ async function openTopupDetail(requestId){
   const topupCode=r.display_request_id||formatTopupRequestCode(r.id);
   const noticeTemplates={
    unpaid:["💦 SOBBLEKING｜會員儲值尚未付款通知","","親愛的會員您好！💙","提醒您，這筆會員錢包儲值申請目前尚未完成付款。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"付款方式｜"+(r.payment_method||"—"),"存款銀行｜"+(r.payment_bank||""),"","若您已完成付款，請回覆我們協助核對；若暫時不需要儲值，也可以告知我們取消申請。","","SOBBLEKING 淚眼蜥王國"].join("\n"),
-   confirmed:["💦 SOBBLEKING｜會員儲值已入帳通知","","親愛的會員您好！💙","您的會員錢包儲值已完成核對並成功入帳，請至官網會員中心查看最新錢包餘額。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"實際入帳｜"+money(r.received_amount??r.amount),"","感謝您的支持！💧","SOBBLEKING 淚眼蜥王國"].join("\n"),
+   confirmed:["💦 SOBBLEKING｜會員儲值已入帳通知","","親愛的會員您好！💙","您的會員錢包儲值已完成核對並成功入帳，請至官網會員中心查看最新錢包餘額。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"活動贈送｜"+money(r.bonus_amount||0),"實際入帳｜"+money(Number(r.received_amount??r.amount)+Number(r.bonus_amount||0)),"","感謝您的支持！💧","SOBBLEKING 淚眼蜥王國"].join("\n"),
    cancelled:["💦 SOBBLEKING｜會員儲值申請已取消通知","","親愛的會員您好！💙","您的會員錢包儲值申請已取消，本次申請不會進行入帳。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"","如仍有儲值需求，歡迎重新至官網提出申請。","","SOBBLEKING 淚眼蜥王國"].join("\n")
   };
   if(noticeStatus){noticeStatus.value=status==="confirmed"?"confirmed":status==="cancelled"||status==="rejected"?"cancelled":"unpaid";noticeText.value=noticeTemplates[noticeStatus.value];noticeStatus.addEventListener("change",()=>{noticeText.value=noticeTemplates[noticeStatus.value];});}
