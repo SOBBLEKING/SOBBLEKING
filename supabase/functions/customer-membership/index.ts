@@ -25,7 +25,7 @@ Deno.serve(async (req) => {
     if (typeof profile.userId !== "string" || !profile.userId) return reply({ success: false, error: "line_user_not_found" }, 401);
 
     const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: customer, error: customerError } = await db.from("customers").select("id").eq("line_user_id", profile.userId).maybeSingle();
+    const { data: customer, error: customerError } = await db.from("customers").select("id,birthday_month,birthday_day").eq("line_user_id", profile.userId).maybeSingle();
     if (customerError) throw customerError;
     if (!customer?.id) return reply({ success: false, error: "member_record_not_found" }, 404);
 
