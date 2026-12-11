@@ -268,6 +268,26 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 
 
 
+
+/* iOS Safari: center the actual date text, not only the input box */
+#revenueSummary input[type="date"],
+#revenueSummary input[type="date"]::-webkit-datetime-edit,
+#revenueSummary input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+#revenueSummary input[type="date"]::-webkit-datetime-edit-text,
+#revenueSummary input[type="date"]::-webkit-datetime-edit-month-field,
+#revenueSummary input[type="date"]::-webkit-datetime-edit-day-field,
+#revenueSummary input[type="date"]::-webkit-datetime-edit-year-field{
+ text-align:center!important;
+}
+#revenueSummary input[type="date"]::-webkit-datetime-edit-fields-wrapper{
+ display:flex!important;justify-content:center!important;align-items:center!important;
+ width:100%!important;
+}
+#revenueSummary input[type="date"]::-webkit-date-and-time-value{
+ display:flex!important;justify-content:center!important;align-items:center!important;
+ width:100%!important;text-align:center!important;margin:0 auto!important;
+}
+
 /* Revenue controls: rebuild as compact, full-width iPhone-safe fields */
 #revenueSummary{width:100%!important;max-width:100%!important;min-width:0!important;overflow:visible!important}
 #revenueSummary>div:first-child{
