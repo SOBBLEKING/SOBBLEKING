@@ -1475,18 +1475,22 @@ Deno.serve(async (req) => {
         .eq("id", requestId).maybeSingle();
       if (requestError) throw requestError;
       if (!request) return reply({ success: false, error: "topup_request_not_found" }, 404);
-      const [memberRows, auditResult] = await Promise.all([
+      const [memberRows, auditResult, bonusResult] = await Promise.all([
         attachMemberCodes(db, [request]),
         db.from("sk_admin_audit_logs").select("action,admin_email,details,created_at")
           .eq("target_type", "topup").eq("target_id", requestId)
           .order("created_at", { ascending: false }).limit(20),
+        db.from("sk_wallet_transactions").select("amount")
+          .eq("reference_id", requestId).eq("transaction_type", "topup_bonus"),
       ]);
       if (auditResult.error) throw auditResult.error;
+      if (bonusResult.error) throw bonusResult.error;
       const member = memberRows[0] || request;
+      const bonusAmount = (bonusResult.data || []).reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
       return reply({
         success: true,
         data: {
-          request: { ...member, display_request_id: formatTopupRequestCode(request.id) },
+          request: { ...member, bonus_amount: bonusAmount, display_request_id: formatTopupRequestCode(request.id) },
           audit_logs: auditResult.data || [],
         },
       });
