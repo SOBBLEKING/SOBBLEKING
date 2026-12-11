@@ -164,6 +164,9 @@ Deno.serve(async (req) => {
         tiers,
         badges,
       },
+      birthday: customer.birthday_month && customer.birthday_day
+        ? { month: Number(customer.birthday_month), day: Number(customer.birthday_day), is_set: true }
+        : { month: null, day: null, is_set: false },
     });
   } catch (error) {
     console.error("customer-membership error:", error);
