@@ -36,9 +36,9 @@ Deno.serve(async (req) => {
     if (!configRow || config.enabled !== true) return reply({ success: true, enabled: false, membership: null });
     const tiers = Array.isArray(config.tiers) ? config.tiers : [
       { level: 1, code: "Aqua", name: "水漾", threshold: 0, benefit: "" },
-      { level: 2, code: "Bubble", name: "泡沫", threshold: 1000, benefit: "" },
-      { level: 3, code: "Crystal", name: "冰晶", threshold: 3000, benefit: "" },
-      { level: 4, code: "Starlight", name: "星耀", threshold: 8000, benefit: "" },
+      { level: 2, code: "Bubble", name: "泡沫", threshold: 6000, benefit: "升級禮 NT$20 優惠券", upgrade_reward: 20, birthday_wallet_credit: 15 },
+      { level: 3, code: "Crystal", name: "冰晶", threshold: 12000, benefit: "升級禮 NT$50 優惠券", upgrade_reward: 50, birthday_wallet_credit: 25 },
+      { level: 4, code: "Starlight", name: "星耀", threshold: 36000, benefit: "升級禮 NT$100 優惠券", upgrade_reward: 100, birthday_wallet_credit: 50 },
     ];
     const badges = Array.isArray(config.badges) ? config.badges : [];
     if (config.enabled === false) return reply({ success: true, enabled: false, membership: null });
