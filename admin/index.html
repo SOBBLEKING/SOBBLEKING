@@ -1656,12 +1656,12 @@ $("orderDetailModal").addEventListener("click",event=>{if(event.target===$("orde
 
 
 const defaultMemberSystemConfig={
- enabled:true,
+ enabled:false,
  rules:{deduct_refunds:true,exclude_wallet_topups:true,lifetime_level:false},
  tiers:[
   {level:1,code:"Aqua",name:"水漾",threshold:0,benefit:""},
-  {level:2,code:"Bubble",name:"泡沫",threshold:null,benefit:""},
-  {level:3,code:"Crystal",name:"冰晶",threshold:null,benefit:""},
+  {level:2,code:"Bubble",name:"泡沫",threshold:1000,benefit:""},
+  {level:3,code:"Crystal",name:"冰晶",threshold:3000,benefit:""},
   {level:4,code:"Starlight",name:"星耀",threshold:8000,benefit:""}
  ],
  badges:[
