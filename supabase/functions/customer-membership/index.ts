@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
       { level: 1, code: "Aqua", name: "水漾", threshold: 0, benefit: "" },
       { level: 2, code: "Bubble", name: "泡沫", threshold: 1000, benefit: "" },
       { level: 3, code: "Crystal", name: "冰晶", threshold: 3000, benefit: "" },
-      { level: 4, code: "Starlight", name: "星耀", threshold: 5000, benefit: "" },
+      { level: 4, code: "Starlight", name: "星耀", threshold: 8000, benefit: "" },
     ];
     const badges = Array.isArray(config.badges) ? config.badges : [];
     if (config.enabled === false) return reply({ success: true, enabled: false, membership: null });
