@@ -1153,6 +1153,8 @@ async function openTopupDetail(requestId){
    "</div></section>";
   html+="<section class=\"order-detail-section\"><h3>03｜款項確認資訊</h3><div class=\"order-detail-grid\">"+
    field("實際收到金額",r.received_amount==null?"尚未確認":money(r.received_amount))+
+   field("活動贈送金額",status==="confirmed"?money(Number(r.bonus_amount||0)):"入帳後計算")+
+   field("錢包總入帳金額",status==="confirmed"?money(Number(r.received_amount??r.amount??0)+Number(r.bonus_amount||0)):"尚未入帳")+
    field("超額入帳金額",r.excess_amount==null?"—":money(r.excess_amount))+
    field("申請建立時間",fmt(r.created_at))+
    field("最近更新時間",fmt(r.updated_at))+
