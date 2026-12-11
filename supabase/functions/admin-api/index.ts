@@ -811,11 +811,12 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: data?.setting_value || {
         enabled: false,
         rules: { deduct_refunds: true, exclude_wallet_topups: true, lifetime_level: false },
+        birthday: { enabled: true, expiry_days: 30, once_per_year: true, collection: "month_day" },
         tiers: [
-          { level: 1, code: "Aqua", name: "水漾", threshold: 0, benefit: "" },
-          { level: 2, code: "Bubble", name: "泡沫", threshold: 1000, benefit: "" },
-          { level: 3, code: "Crystal", name: "冰晶", threshold: 3000, benefit: "" },
-          { level: 4, code: "Starlight", name: "星耀", threshold: 8000, benefit: "" },
+          { level: 1, code: "Aqua", name: "水漾", threshold: 0, benefit: "", upgrade_reward: 0, birthday_reward: 10 },
+          { level: 2, code: "Bubble", name: "泡沫", threshold: 6000, benefit: "升級禮 NT$20 優惠券", upgrade_reward: 20, birthday_reward: 15 },
+          { level: 3, code: "Crystal", name: "冰晶", threshold: 12000, benefit: "升級禮 NT$50 優惠券", upgrade_reward: 50, birthday_reward: 25 },
+          { level: 4, code: "Starlight", name: "星耀", threshold: 36000, benefit: "升級禮 NT$100 優惠券", upgrade_reward: 100, birthday_reward: 50 },
         ],
         badges: [
           { id: "first_order", title: "初遇星光", english: "FIRST SPARK", metric: "orders", threshold: 1 },
@@ -845,9 +846,13 @@ Deno.serve(async (req) => {
         name: typeof tier.name === "string" ? tier.name.trim().slice(0, 30) : "",
         threshold: index === 0 ? 0 : Number(tier.threshold),
         benefit: typeof tier.benefit === "string" ? tier.benefit.trim().slice(0, 180) : "",
+        upgrade_reward: Number(tier.upgrade_reward ?? 0),
+        birthday_reward: Number(tier.birthday_reward ?? 0),
       }));
       if (tiers.some((tier: Record<string, unknown>, index: number) =>
-        !tier.code || !tier.name || (index > 0 && (!Number.isSafeInteger(tier.threshold) || Number(tier.threshold) < 1))) ||
+        !tier.code || !tier.name || (index > 0 && (!Number.isSafeInteger(tier.threshold) || Number(tier.threshold) < 1)) ||
+        !Number.isSafeInteger(tier.upgrade_reward) || Number(tier.upgrade_reward) < 0 || Number(tier.upgrade_reward) > 10000 ||
+        !Number.isSafeInteger(tier.birthday_reward) || Number(tier.birthday_reward) < 0 || Number(tier.birthday_reward) > 10000) ||
         !(Number(tiers[1].threshold) < Number(tiers[2].threshold) && Number(tiers[2].threshold) < Number(tiers[3].threshold))) {
         return reply({ success: false, error: "invalid_member_tier_thresholds" }, 400);
       }
@@ -863,7 +868,13 @@ Deno.serve(async (req) => {
           !badge.metric || !Number.isSafeInteger(badge.threshold) || Number(badge.threshold) < 1)) {
         return reply({ success: false, error: "invalid_member_badge_settings" }, 400);
       }
-      const config = { enabled: settings.enabled, rules: { ...settings.rules, lifetime_level: false }, tiers, badges };
+      const birthday = {
+        enabled: true,
+        expiry_days: 30,
+        once_per_year: true,
+        collection: "month_day",
+      };
+      const config = { enabled: settings.enabled, rules: { ...settings.rules, lifetime_level: false }, birthday, tiers, badges };
       const { data, error } = await db.from("sk_admin_settings").upsert({
         setting_key: "sobbstars_membership", setting_value: config,
         updated_by: email, updated_at: new Date().toISOString(),
