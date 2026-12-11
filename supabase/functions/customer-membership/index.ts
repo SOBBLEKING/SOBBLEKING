@@ -29,6 +29,34 @@ Deno.serve(async (req) => {
     if (customerError) throw customerError;
     if (!customer?.id) return reply({ success: false, error: "member_record_not_found" }, 404);
 
+    // Birthday is collected as month/day only. A member can set it once;
+    // corrections are handled by an administrator to prevent annual reward abuse.
+    if (body.action === "save_birthday") {
+      const month = Number(body.birthday_month);
+      const day = Number(body.birthday_day);
+      const validDays = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      if (!Number.isInteger(month) || month < 1 || month > 12 ||
+          !Number.isInteger(day) || day < 1 || day > validDays[month - 1]) {
+        return reply({ success: false, error: "invalid_birthday" }, 400);
+      }
+      const { data: existing, error: birthdayReadError } = await db.from("customers")
+        .select("birthday_month,birthday_day").eq("id", customer.id).maybeSingle();
+      if (birthdayReadError) throw birthdayReadError;
+      if (existing?.birthday_month && existing?.birthday_day) {
+        if (Number(existing.birthday_month) === month && Number(existing.birthday_day) === day) {
+          return reply({ success: true, birthday: { month, day }, already_set: true });
+        }
+        return reply({ success: false, error: "birthday_already_set_contact_support" }, 409);
+      }
+      const { data: saved, error: birthdaySaveError } = await db.from("customers")
+        .update({ birthday_month: month, birthday_day: day, birthday_set_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .eq("id", customer.id).is("birthday_month", null)
+        .select("birthday_month,birthday_day").maybeSingle();
+      if (birthdaySaveError) throw birthdaySaveError;
+      if (!saved) return reply({ success: false, error: "birthday_already_set_contact_support" }, 409);
+      return reply({ success: true, birthday: { month: Number(saved.birthday_month), day: Number(saved.birthday_day) } });
+    }
+
     const { data: configRow, error: configError } = await db.from("sk_admin_settings").select("setting_value").eq("setting_key", "sobbstars_membership").maybeSingle();
     if (configError) throw configError;
     const config = configRow?.setting_value || {};
