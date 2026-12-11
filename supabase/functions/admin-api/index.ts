@@ -811,12 +811,12 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: data?.setting_value || {
         enabled: false,
         rules: { deduct_refunds: true, exclude_wallet_topups: true, lifetime_level: false },
-        birthday: { enabled: true, expiry_days: 30, once_per_year: true, collection: "month_day" },
+        birthday: { enabled: true, delivery: "wallet_credit", once_per_year: true, collection: "month_day" },
         tiers: [
-          { level: 1, code: "Aqua", name: "水漾", threshold: 0, benefit: "", upgrade_reward: 0, birthday_reward: 10 },
-          { level: 2, code: "Bubble", name: "泡沫", threshold: 6000, benefit: "升級禮 NT$20 優惠券", upgrade_reward: 20, birthday_reward: 15 },
-          { level: 3, code: "Crystal", name: "冰晶", threshold: 12000, benefit: "升級禮 NT$50 優惠券", upgrade_reward: 50, birthday_reward: 25 },
-          { level: 4, code: "Starlight", name: "星耀", threshold: 36000, benefit: "升級禮 NT$100 優惠券", upgrade_reward: 100, birthday_reward: 50 },
+          { level: 1, code: "Aqua", name: "水漾", threshold: 0, benefit: "", upgrade_reward: 0, birthday_wallet_credit: 10 },
+          { level: 2, code: "Bubble", name: "泡沫", threshold: 6000, benefit: "升級禮 NT$20 優惠券", upgrade_reward: 20, birthday_wallet_credit: 15 },
+          { level: 3, code: "Crystal", name: "冰晶", threshold: 12000, benefit: "升級禮 NT$50 優惠券", upgrade_reward: 50, birthday_wallet_credit: 25 },
+          { level: 4, code: "Starlight", name: "星耀", threshold: 36000, benefit: "升級禮 NT$100 優惠券", upgrade_reward: 100, birthday_wallet_credit: 50 },
         ],
         badges: [
           { id: "first_order", title: "初遇星光", english: "FIRST SPARK", metric: "orders", threshold: 1 },
@@ -847,12 +847,12 @@ Deno.serve(async (req) => {
         threshold: index === 0 ? 0 : Number(tier.threshold),
         benefit: typeof tier.benefit === "string" ? tier.benefit.trim().slice(0, 180) : "",
         upgrade_reward: Number(tier.upgrade_reward ?? 0),
-        birthday_reward: Number(tier.birthday_reward ?? 0),
+        birthday_wallet_credit: Number(tier.birthday_wallet_credit ?? 0),
       }));
       if (tiers.some((tier: Record<string, unknown>, index: number) =>
         !tier.code || !tier.name || (index > 0 && (!Number.isSafeInteger(tier.threshold) || Number(tier.threshold) < 1)) ||
         !Number.isSafeInteger(tier.upgrade_reward) || Number(tier.upgrade_reward) < 0 || Number(tier.upgrade_reward) > 10000 ||
-        !Number.isSafeInteger(tier.birthday_reward) || Number(tier.birthday_reward) < 0 || Number(tier.birthday_reward) > 10000) ||
+        !Number.isSafeInteger(tier.birthday_wallet_credit) || Number(tier.birthday_wallet_credit) < 0 || Number(tier.birthday_wallet_credit) > 10000) ||
         !(Number(tiers[1].threshold) < Number(tiers[2].threshold) && Number(tiers[2].threshold) < Number(tiers[3].threshold))) {
         return reply({ success: false, error: "invalid_member_tier_thresholds" }, 400);
       }
@@ -870,7 +870,7 @@ Deno.serve(async (req) => {
       }
       const birthday = {
         enabled: true,
-        expiry_days: 30,
+        delivery: "wallet_credit",
         once_per_year: true,
         collection: "month_day",
       };
