@@ -267,6 +267,68 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 
 
 
+
+/* Revenue controls: rebuild as compact, full-width iPhone-safe fields */
+#revenueSummary{width:100%!important;max-width:100%!important;min-width:0!important;overflow:visible!important}
+#revenueSummary>div:first-child{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:12px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ padding:16px!important;box-sizing:border-box!important;
+}
+#revenueSummary>div:first-child>label{
+ display:block!important;flex:none!important;width:100%!important;max-width:100%!important;
+ min-width:0!important;box-sizing:border-box!important;
+}
+#revenueSummary>div:first-child>label input[type=date]{
+ display:block!important;appearance:none!important;-webkit-appearance:none!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ height:52px!important;min-height:52px!important;max-height:52px!important;
+ margin:7px 0 0!important;padding:0 14px!important;
+ border:1px solid #cbdfee!important;border-radius:12px!important;
+ background:#fff!important;color:#315f85!important;
+ box-sizing:border-box!important;font:600 16px/normal -apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif!important;
+ text-align:center!important;text-align-last:center!important;
+}
+#revenueSummary>div:first-child>button{width:100%!important;max-width:100%!important;min-height:48px!important;margin:0!important}
+#revenueSummary>section{
+ display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ padding:16px!important;overflow:hidden!important;box-sizing:border-box!important;
+}
+#revenueSummary>section>div[style*="grid-template-columns"]{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:12px!important;width:100%!important;max-width:100%!important;min-width:0!important;
+}
+#revenueSummary>section>div[style*="grid-template-columns"]>label{
+ display:block!important;flex:none!important;width:100%!important;max-width:100%!important;
+ min-width:0!important;box-sizing:border-box!important;overflow:hidden!important;
+}
+#revenueSummary>section input[type=date],
+#revenueSummary>section input[type=number]{
+ display:block!important;appearance:none!important;-webkit-appearance:none!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ height:52px!important;min-height:52px!important;max-height:52px!important;
+ margin:7px 0 0!important;padding:0 14px!important;
+ border:1px solid #cbdfee!important;border-radius:12px!important;
+ background:#fff!important;color:#315f85!important;
+ box-sizing:border-box!important;font:600 16px/normal -apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif!important;
+}
+#revenueSummary>section input[type=date]{
+ text-align:center!important;text-align-last:center!important;
+}
+#revenueSummary input[type=date]::-webkit-date-and-time-value{
+ display:inline-block!important;min-height:1em!important;text-align:center!important;margin:0 auto!important;
+}
+#revenueSummary input[type=date]::-webkit-calendar-picker-indicator{
+ margin:0 0 0 8px!important;opacity:.65;
+}
+#revenueSummary>section input[type=number]{text-align:left!important}
+@media(max-width:760px){
+ #revenueSummary>div:first-child,#revenueSummary>section{padding:13px!important}
+ #revenueSummary>div:first-child>label input[type=date],
+ #revenueSummary>section input[type=date],
+ #revenueSummary>section input[type=number]{height:50px!important;min-height:50px!important;max-height:50px!important}
+}
+
 /* Final iPhone revenue layout correction */
 #revenueSummary{width:100%;max-width:100%;min-width:0;overflow:hidden;box-sizing:border-box}
 #revenueSummary>div:first-child,
