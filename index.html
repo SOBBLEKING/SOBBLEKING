@@ -2989,7 +2989,10 @@ async function loadSobbstarsMembership(accessToken){
   const data=await response.json();
   if(!response.ok||!data.success)throw new Error(data.error||"會員等級讀取失敗");
   if(data.enabled===false||!data.membership){panel.hidden=true;return;}
-  const m=data.membership,level=Number(m.level||1),code=String(m.code||"Aqua"),name=String(m.name||"水漾");
+  const m=data.membership,level=Math.min(4,Math.max(1,Number(m.level||1))),code=String(m.code||"Aqua"),name=String(m.name||"水漾");
+  // 會員卡配色：LV.1 藍、LV.2 銀、LV.3 金、LV.4 黑。
+  const memberCardElement=document.getElementById("member-card");
+  if(memberCardElement) memberCardElement.dataset.tier=String(level);
   const label="LV."+level+" "+code+"｜"+name;
   if(tierLabel)tierLabel.textContent=label.toUpperCase();
   document.getElementById("sobbstars-tier-heading").textContent=label;
@@ -3039,6 +3042,7 @@ function showMember(member,wallet,topupHistory,transactionHistory){
   const transactionCount = Array.isArray(transactionHistory) ? transactionHistory.length : 0;
   walletHistoryNote.textContent = "儲值 " + topupCount + " 筆・交易 " + transactionCount + " 筆";
   memberCard.classList.remove("is-flipped");
+  memberCard.dataset.tier="1";
   memberCard.setAttribute("aria-pressed","false");
   memberCard.hidden = false;
   document.getElementById("member-center-dashboard").hidden = false;
@@ -3333,6 +3337,9 @@ async function registerOrLoginMember({navigateToMember=false}={}){
     }catch(profileError){console.warn("LINE 頭像讀取失敗，使用預設會員圖示：",profileError);}
     currentCustomerId=result.customer_id||result.customer?.id||result.member?.customer_id||result.member?.id||result.wallet?.customer_id||null;
     showMember(memberData,result.wallet,result.topup_history,result.transaction_history);
+    // SOBBSTARS 等級資料僅在會員制度明確啟用後載入；等級同步控制會員卡配色。
+    const membershipToken=liff.getAccessToken();
+    if(membershipToken) loadSobbstarsMembership(membershipToken);
     loginSucceeded=true;
     try{syncNavMemberMenu();}catch(error){console.warn("會員導覽列更新失敗：",error);}
     // 只有使用者主動點擊登入時才導向會員中心；背景恢復登入狀態不得改變目前頁面。
@@ -3844,6 +3851,27 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
   #site-order-pause-modal .site-pause-dialog h2{font-size:20px}
   #site-order-pause-modal #site-pause-message{font-size:12.5px;line-height:1.85}
 }
+
+/* SOBBSTARS 等級會員卡配色：藍／銀／金／黑 */
+.member-card-info[data-tier="1"] .member-card-front{background:linear-gradient(135deg,#EAF8FF 0%,#B9E2F7 27%,#D8F0FC 54%,#8FC6E8 78%,#E7F6FF 100%)}
+.member-card-info[data-tier="1"] .member-card-back{background:radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.98),transparent 42%),linear-gradient(135deg,#F8FDFF 0%,#DDF1FB 48%,#B9DFF3 100%);color:#285F86}
+.member-card-info[data-tier="2"] .member-card-front{background:linear-gradient(135deg,#F8FAFC 0%,#D8DEE6 25%,#F4F6F8 52%,#AEB8C5 78%,#EEF1F5 100%)}
+.member-card-info[data-tier="2"] .member-card-back{background:linear-gradient(135deg,#F8FAFC 0%,#E5E9EF 52%,#C5CDD8 100%);color:#4C596A}
+.member-card-info[data-tier="3"] .member-card-front{background:linear-gradient(135deg,#FFF8E7 0%,#E8C978 26%,#FFF1C9 52%,#C99B43 78%,#F8E7B7 100%)}
+.member-card-info[data-tier="3"] .member-card-back{background:linear-gradient(135deg,#FFF9EC 0%,#F1DCA8 52%,#D7B66C 100%);color:#76551D}
+.member-card-info[data-tier="4"] .member-card-front{background:radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.12),transparent 38%),linear-gradient(135deg,#343A45 0%,#171B23 48%,#080B11 100%);border-color:rgba(224,203,153,.8)}
+.member-card-info[data-tier="4"] .member-card-back{background:radial-gradient(ellipse at 12% 8%,rgba(255,255,255,.1),transparent 42%),linear-gradient(135deg,#303641 0%,#171B23 52%,#090C12 100%);color:#E8D7AE;border-color:rgba(224,203,153,.72)}
+.member-card-info[data-tier="2"] .premium-card-title,.member-card-info[data-tier="2"] .premium-card-name,.member-card-info[data-tier="2"] .premium-number-value{color:#4D5D70}
+.member-card-info[data-tier="2"] .premium-brand-lockup,.member-card-info[data-tier="2"] .premium-card-type,.member-card-info[data-tier="2"] .premium-card-name-label,.member-card-info[data-tier="2"] .premium-meta-label,.member-card-info[data-tier="2"] .premium-card-date{color:#657487}
+.member-card-info[data-tier="3"] .premium-card-title,.member-card-info[data-tier="3"] .premium-card-name,.member-card-info[data-tier="3"] .premium-number-value{color:#79591F}
+.member-card-info[data-tier="3"] .premium-brand-lockup,.member-card-info[data-tier="3"] .premium-card-type,.member-card-info[data-tier="3"] .premium-card-name-label,.member-card-info[data-tier="3"] .premium-meta-label,.member-card-info[data-tier="3"] .premium-card-date{color:#92702F}
+.member-card-info[data-tier="4"] .premium-card-title,.member-card-info[data-tier="4"] .premium-card-name,.member-card-info[data-tier="4"] .premium-number-value{color:#F1DFAF;text-shadow:0 1px 0 rgba(0,0,0,.55)}
+.member-card-info[data-tier="4"] .premium-brand-lockup,.member-card-info[data-tier="4"] .premium-card-type,.member-card-info[data-tier="4"] .premium-card-name-label,.member-card-info[data-tier="4"] .premium-meta-label,.member-card-info[data-tier="4"] .premium-card-date{color:#CDBB91}
+.member-card-info[data-tier="4"] .premium-card-foot{border-top-color:rgba(225,207,164,.3)}
+.member-card-info[data-tier="4"] .premium-member-copy{background:rgba(255,255,255,.12);border-color:rgba(225,207,164,.42);color:#E8D7AE}
+.member-card-info[data-tier="4"] .premium-card-decor .decor-bubble{border-color:rgba(238,222,183,.42);background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.42),rgba(255,255,255,.08) 42%,rgba(218,190,130,.08) 76%)}
+.member-card-info[data-tier="4"] .premium-card-decor .decor-star{color:#E8D7AE;text-shadow:0 1px 8px rgba(232,215,174,.3)}
+
 </style>
 
 </body>
