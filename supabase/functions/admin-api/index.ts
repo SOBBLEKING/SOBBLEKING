@@ -728,7 +728,7 @@ Deno.serve(async (req) => {
     if (action === "save_line_revenue") {
       const revenueDate = typeof body.revenue_date === "string" ? body.revenue_date.trim() : "";
       const amount = Number(body.amount);
-      const parsedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(revenueDate) ? new Date(revenueDate + "T00:00:00.000Z") : null;
+      const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(revenueDate) ? new Date(revenueDate + "T00:00:00.000Z") : null;
       if (!parsedDate || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== revenueDate) {
         return reply({ success: false, error: "invalid_revenue_date" }, 400);
       }
