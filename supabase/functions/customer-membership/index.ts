@@ -32,6 +32,8 @@ Deno.serve(async (req) => {
     const { data: configRow, error: configError } = await db.from("sk_admin_settings").select("setting_value").eq("setting_key", "sobbstars_membership").maybeSingle();
     if (configError) throw configError;
     const config = configRow?.setting_value || {};
+    // Fail closed：沒有明確設定並啟用時，會員等級、徽章與卡面功能一律保持隱藏。
+    if (!configRow || config.enabled !== true) return reply({ success: true, enabled: false, membership: null });
     const tiers = Array.isArray(config.tiers) ? config.tiers : [
       { level: 1, code: "Aqua", name: "水漾", threshold: 0, benefit: "" },
       { level: 2, code: "Bubble", name: "泡沫", threshold: 1000, benefit: "" },
