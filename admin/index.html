@@ -1328,7 +1328,7 @@ function openMemberWallet(member){
     "異動時間｜"+adjustedAt,"",
     "如對本次餘額異動有任何疑問，歡迎透過 SOBBLEKING 官方 LINE 與我們聯繫。","",
     "感謝您對 SOBBLEKING 的支持！💧"
-   ].join("\\n");
+   ].join("\n");
    close();
    showWalletAdjustmentCopyMessage(adjustmentMessage,member.name||member.display_name||"會員");
    await loadModule("members",currentSearch||member.member_code||member.name||"");
