@@ -3090,28 +3090,34 @@ function renderCustomerOrderHistory(orders,topups){
       const code=formatTopupRequestCode(record.id);
       const status=topupStatus[String(record.status||"").toLowerCase()]||record.status||"—";
       const amount=Number(record.amount||0);
-      const currency="NT"+"$"+amount.toLocaleString("en-US");
+      const currency="NT$"+amount.toLocaleString("en-US");
       return '<details class="customer-order-card customer-order-history-card customer-topup-history-card"><summary><span class="history-order-number">'+escapeOrderLookupHtml(code)+'</span><span class="history-order-total">'+currency+'</span><span class="history-order-meta">'+escapeOrderLookupHtml(date)+'</span><span class="history-order-status">'+escapeOrderLookupHtml(status)+'</span></summary><div class="history-order-detail"><div class="customer-order-history-number"><strong>儲值申請編號</strong>'+paymentCopyMarkup(code,"儲值申請編號")+'</div><p>申請金額：<strong>'+currency+'</strong></p><p>申請狀態：<strong>'+escapeOrderLookupHtml(status)+'</strong></p><p>付款方式：'+escapeOrderLookupHtml(record.payment_method||"—")+'</p><p>存款銀行：'+escapeOrderLookupHtml(record.payment_bank||"—")+'</p></div></details>';
     }
     const items=Array.isArray(record.items)?record.items:[];
     const itemHtml=items.length
-      ? '<ul class="customer-order-items">'+items.map(item=>'<li>'+escapeOrderLookupHtml(item.product_name)+' × '+escapeOrderLookupHtml(item.quantity)+'（NT'+ "$"+Number(item.subtotal||0).toLocaleString("en-US")+'）</li>').join("")+'</ul>'
+      ? '<ul class="customer-order-items">'+items.map(item=>'<li>'+escapeOrderLookupHtml(item.product_name)+' × '+escapeOrderLookupHtml(item.quantity)+'（NT$'+Number(item.subtotal||0).toLocaleString("en-US")+'）</li>').join("")+'</ul>'
       : '<p>商品明細：—</p>';
-    return '<details class="customer-order-card customer-order-history-card"><summary><span class="history-order-number">'+escapeOrderLookupHtml(record.order_number||"—")+'</span><span class="history-order-total">NT'+ "$"+Number(record.total_amount||0).toLocaleString("en-US")+'</span><span class="history-order-meta">'+escapeOrderLookupHtml(date)+'</span><span class="history-order-status">'+escapeOrderLookupHtml(orderStatusLabel(record.order_status))+'</span></summary><div class="history-order-detail"><div class="customer-order-history-number"><strong>訂單編號</strong>'+paymentCopyMarkup(record.order_number||"—","訂單編號")+'</div><p>付款狀態：<strong>'+escapeOrderLookupHtml(paymentStatusLabel(record.payment_status))+'</strong></p><p>付款方式：'+escapeOrderLookupHtml(record.payment_method||"—")+'</p><p>訂購商品</p>'+itemHtml+historyOrderActionMarkup(record)+'</div></details>';
+    const canEditCredentials=!["completed","cancelled"].includes(String(record.order_status||"").toLowerCase());
+    const due=Number(record.external_due??record.total_amount??0);
+    const method=String(record.payment_method||"");
+    const bank=String(record.payment_bank||"");
+    let accountInfo="";
+    if(due<=0){
+      accountInfo='<p><strong>✓ 本筆訂單由會員錢包全額支付，無須另外轉帳。</strong></p>';
+    }else if(method==="無卡存款"&&paymentBankAccounts[bank]){
+      accountInfo='<p>存款帳號：<strong class="payment-account-number">'+paymentBankAccounts[bank]+'</strong></p>';
+    }else if(method==="銀行匯款"){
+      accountInfo='<p>銀行匯款｜郵局（700）</p><p>銀行代碼：700</p><p>匯款帳號：<strong class="payment-account-number">'+paymentBankAccounts["郵局（700）"]+'</strong></p>';
+    }else if(method==="LINE 好友轉帳"||method==="LINE好友轉帳"){
+      accountInfo='<p>LINE 好友轉帳｜Wei.</p><p>請在 LINE 搜尋手機號碼：<strong class="payment-account-number">0905302886</strong></p>';
+    }else{
+      accountInfo='<p class="history-payment-note">此付款方式的收款資訊請依原訂單通知或洽官方 LINE 確認。</p>';
+    }
+    const paymentPanel='<div class="history-payment-panel" id="history-payment-'+escapeOrderLookupHtml(record.id)+'" hidden><p><strong>付款資訊</strong></p><p>付款方式：'+escapeOrderLookupHtml(method||"—")+'</p><p>付款銀行：'+escapeOrderLookupHtml(bank||"—")+'</p><p>訂單總額：NT$'+Number(record.total_amount||0).toLocaleString("en-US")+'</p><p>會員錢包折抵：NT$'+Number(record.wallet_amount_used||0).toLocaleString("en-US")+'</p><p>尚需付款：NT$'+due.toLocaleString("en-US")+'</p>'+accountInfo+'<p class="history-payment-note">如已完成付款，請將交易明細及訂單編號傳送至官方 LINE。</p></div>';
+    return '<details class="customer-order-card customer-order-history-card"><summary><span class="history-order-number">'+escapeOrderLookupHtml(record.order_number||"—")+'</span><span class="history-order-total">NT$'+Number(record.total_amount||0).toLocaleString("en-US")+'</span><span class="history-order-meta">'+escapeOrderLookupHtml(date)+'</span><span class="history-order-status">'+escapeOrderLookupHtml(orderStatusLabel(record.order_status))+'</span></summary><div class="history-order-detail"><div class="customer-order-history-number"><strong>訂單編號</strong>'+paymentCopyMarkup(record.order_number||"—","訂單編號")+'</div><p>付款狀態：<strong>'+escapeOrderLookupHtml(paymentStatusLabel(record.payment_status))+'</strong></p><p>付款方式：'+escapeOrderLookupHtml(method||"—")+'</p><p>訂購商品</p>'+itemHtml+'<div class="history-order-actions"><button type="button" data-history-payment="'+escapeOrderLookupHtml(record.id)+'">重新查看付款資訊</button>'+(canEditCredentials?'<button type="button" data-history-credentials="'+escapeOrderLookupHtml(record.id)+'" data-order-number="'+escapeOrderLookupHtml(record.order_number||"")+'" data-login-method="'+escapeOrderLookupHtml(record.login_method||"PTC")+'">'+(record.credentials_submitted?"補填／修改遊戲帳密":"補填遊戲帳密")+'</button>':'')+'</div>'+paymentPanel+'</div></details>';
   }).join("");
 }
 
-function historyOrderActionMarkup(record){
- const id=escapeOrderLookupHtml(record.id||""),method=String(record.payment_method||""),bank=String(record.payment_bank||""),due=Number(record.external_due??record.total_amount??0);
- let instructions="";
- if(due<=0)instructions="<p><strong>✓ 本筆訂單由會員錢包全額支付，無須另外轉帳。</strong></p>";
- else if(method==="無卡存款"&&paymentBankAccounts[bank])instructions="<p>無卡存款｜"+escapeOrderLookupHtml(bank)+"</p><p>存款帳號："+paymentCopyMarkup(paymentBankAccounts[bank],"存款帳號")+"</p>";
- else if(method==="銀行匯款")instructions="<p>銀行匯款｜郵局（700）</p><p>銀行代碼：700</p><p>匯款帳號："+paymentCopyMarkup(paymentBankAccounts["郵局（700）"],"匯款帳號")+"</p>";
- else if(method==="LINE Pay")instructions="<p>LINE 好友轉帳｜Wei.</p><p>請在 LINE 搜尋手機號碼："+paymentCopyMarkup("0905302886","轉帳手機")+"</p>";
- const panel="<div class='history-payment-panel' id='history-payment-"+id+"' hidden><p>付款方式："+escapeOrderLookupHtml(method||"—")+"</p><p>付款銀行："+escapeOrderLookupHtml(bank||"—")+"</p><p>訂單總額：NT$"+Number(record.total_amount||0).toLocaleString("en-US")+"</p><p>會員錢包折抵：NT$"+Number(record.wallet_amount_used||0).toLocaleString("en-US")+"</p><p>尚需付款：NT$"+due.toLocaleString("en-US")+"</p>"+instructions+"<p class='history-payment-note'>如已完成付款，請將付款明細及訂單編號傳送至官方 LINE，方便客服核對。</p></div>";
- const editable=!["completed","cancelled"].includes(String(record.order_status||"").toLowerCase());
- return "<div class='history-order-actions'><button type='button' data-history-payment='"+id+"'>重新查看付款資訊</button>"+(editable?"<button type='button' data-history-credentials='"+id+"' data-order-number='"+escapeOrderLookupHtml(record.order_number||"")+"' data-login-method='"+escapeOrderLookupHtml(record.login_method||"PTC")+"'>"+(record.credentials_submitted?"補填／修改遊戲帳密":"補填遊戲帳密")+"</button>":"")+"</div>"+panel;
-}
 let activeHistoryOrderId="";
 function openHistoryCredentials(id,number,method){
  activeHistoryOrderId=id;document.getElementById("customer-history-credentials-order").textContent="訂單編號："+number;
