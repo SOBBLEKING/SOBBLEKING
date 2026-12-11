@@ -809,7 +809,7 @@ Deno.serve(async (req) => {
         .select("setting_value").eq("setting_key", "sobbstars_membership").maybeSingle();
       if (error) throw error;
       return reply({ success: true, data: data?.setting_value || {
-        enabled: true,
+        enabled: false,
         rules: { deduct_refunds: true, exclude_wallet_topups: true, lifetime_level: false },
         tiers: [
           { level: 1, code: "Aqua", name: "水漾", threshold: 0, benefit: "" },
