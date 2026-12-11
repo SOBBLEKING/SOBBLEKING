@@ -1082,6 +1082,24 @@ function openMemberDetail(member){
 }
 
 
+function showWalletAdjustmentCopyMessage(message,memberName){
+ const overlay=document.createElement("div");
+ overlay.style.cssText="position:fixed;inset:0;z-index:12050;background:rgba(20,43,65,.55);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box";
+ overlay.innerHTML='<section role="dialog" aria-modal="true" style="width:min(540px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 20px 60px #173b5a44;color:#315f85"><h2 style="margin:0 0 6px;font-size:19px">✓ 餘額調整成功</h2><p style="margin:0 0 12px;color:#71869b;font-size:13px">已完成「'+esc(memberName)+'」的錢包異動，以下通知已自動帶入實際資料，可直接複製傳送給會員。</p><textarea readonly rows="14" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #dceaf5;border-radius:12px;color:#315f85;font:14px/1.7 inherit;resize:vertical"></textarea><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:13px"><button type="button" data-wallet-message-close style="padding:11px 15px;border:1px solid #dceaf5;border-radius:10px;background:#fff;color:#52718c;font-weight:700">稍後複製</button><button type="button" data-wallet-message-copy style="padding:11px 18px;border:0;border-radius:10px;background:#5c9fc9;color:#fff;font-weight:800">複製通知訊息</button></div><p data-wallet-copy-status style="margin:9px 0 0;color:#28764d;font-size:12px"></p></section>';
+ document.body.appendChild(overlay);
+ const field=overlay.querySelector("textarea");field.value=message;
+ const close=()=>overlay.remove();
+ overlay.querySelector("[data-wallet-message-close]").addEventListener("click",close);
+ overlay.addEventListener("click",event=>{if(event.target===overlay)close();});
+ overlay.querySelector("[data-wallet-message-copy]").addEventListener("click",async event=>{
+  const button=event.currentTarget,status=overlay.querySelector("[data-wallet-copy-status]");
+  try{
+   if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(message);
+   else{field.focus();field.select();if(!document.execCommand("copy"))throw new Error("copy_failed");}
+   button.textContent="✓ 已複製";status.textContent="已複製完成，切換到 LINE 官方帳號即可貼上傳送。";
+  }catch(error){field.focus();field.select();status.textContent="自動複製未成功，訊息已選取，請長按並複製。";}
+ });
+}
 function openMemberWallet(member){
  if(!member||!member.id){alert("找不到會員資料，請重新查詢。");return;}
  document.getElementById("memberWalletAdjustModal")?.remove();
@@ -1106,8 +1124,28 @@ function openMemberWallet(member){
    const result=await adminRequest("manual_wallet_adjustment","",{customer_id:member.id,direction,amount,reason});
    if(!result||result.success!==true||!Number.isFinite(Number(result.balance_after)))throw new Error("錢包服務未回傳成功結果，請先確認交易紀錄，避免重複操作。");
    const newBalance=Number(result.balance_after);
-   alert("會員錢包調整成功！\n"+actionLabel+"金額：NT$ "+amount.toLocaleString("zh-TW")+"\n目前餘額：NT$ "+newBalance.toLocaleString("zh-TW"));
+   const oldBalance=Number.isFinite(Number(result.balance_before))?Number(result.balance_before):Number(member.wallet_balance||0);
+   const adjustedAt=new Date().toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false});
+   const adjustmentMessage=[
+    "✨SOBBLEKING💦｜會員錢包餘額異動通知","",
+    "親愛的會員您好！","",
+    "您的 SOBBLEKING 會員錢包已完成餘額調整，以下為本次異動資訊：","",
+    "【會員資訊】",
+    "會員姓名｜"+(member.name||member.display_name||"會員"),
+    "會員編號｜"+(member.member_code||"—"),"",
+    "【餘額異動明細】",
+    "異動類型｜"+(direction==="credit"?"增加餘額":"扣除餘額"),
+    "異動金額｜NT$ "+amount.toLocaleString("zh-TW"),
+    "異動前餘額｜NT$ "+oldBalance.toLocaleString("zh-TW"),
+    "異動後餘額｜NT$ "+newBalance.toLocaleString("zh-TW"),
+    "異動原因｜"+reason,
+    "異動時間｜"+adjustedAt,"",
+    "如對本次餘額異動有任何疑問，歡迎透過 SOBBLEKING 官方 LINE 與我們聯繫。","",
+    "感謝您對 SOBBLEKING 的支持！💧"
+   ].join("\\n");
    close();
+   showWalletAdjustmentCopyMessage(adjustmentMessage,member.name||member.display_name||"會員");
+   await loadModule("members",currentSearch||member.member_code||member.name||"");
    await loadModule("members",currentSearch||member.member_code||member.name||"");
   }catch(error){message.textContent="調整失敗："+error.message;submit.disabled=false;submit.textContent="確認調整";}
  });
