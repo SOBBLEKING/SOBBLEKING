@@ -60,13 +60,20 @@ Deno.serve(async (req) => {
       // Only return orders belonging to the LINE member verified above.
       const { data: orders, error: ordersError } = await admin
         .from("sk_orders")
-        .select("id,order_number,total_amount,payment_status,order_status,payment_method,created_at,paid_at,wallet_amount_used,external_due")
+        .select("id,order_number,total_amount,payment_status,order_status,payment_method,payment_bank,note,login_method,created_at,paid_at,wallet_amount_used,external_due")
         .eq("customer_id", customer.id)
         .order("created_at", { ascending: false })
         .limit(1000);
       if (ordersError) throw ordersError;
       const orderRows = orders ?? [];
       const orderIds = orderRows.map((row: any) => row.id);
+      let credentialOrderIds = new Set<string>();
+      if (orderIds.length) {
+        const { data: credentialRows, error: credentialError } = await admin
+          .from("sk_order_credentials").select("order_id").in("order_id", orderIds);
+        if (credentialError) throw credentialError;
+        credentialOrderIds = new Set((credentialRows ?? []).map((row: any) => row.order_id));
+      }
       let items: any[] = [];
       if (orderIds.length) {
         const { data, error: itemsError } = await admin
@@ -87,9 +94,10 @@ Deno.serve(async (req) => {
         });
         itemsByOrder.set(item.order_id, list);
       }
-      const safeOrders = orderRows.map(({ id, ...row }: any) => ({
+      const safeOrders = orderRows.map((row: any) => ({
         ...row,
-        items: itemsByOrder.get(id) ?? [],
+        credentials_submitted: credentialOrderIds.has(row.id),
+        items: itemsByOrder.get(row.id) ?? [],
       }));
       return respond({ success: true, orders: safeOrders, count: safeOrders.length });
     }
@@ -97,7 +105,7 @@ Deno.serve(async (req) => {
     // Match both the order number and verified LINE member. Do not disclose whether another member's order exists.
     const { data: order, error: orderError } = await admin
       .from("sk_orders")
-      .select("id,order_number,total_amount,payment_status,payment_method,order_status,created_at,paid_at,wallet_amount_used,external_due")
+      .select("id,order_number,total_amount,payment_status,payment_method,payment_bank,note,login_method,order_status,created_at,paid_at,wallet_amount_used,external_due")
       .eq("order_number", orderNumber)
       .eq("customer_id", customer.id)
       .maybeSingle();
@@ -110,8 +118,11 @@ Deno.serve(async (req) => {
       .eq("order_id", order.id);
     if (itemsError) throw itemsError;
 
+    const { data: credentialRow, error: credentialError } = await admin
+      .from("sk_order_credentials").select("order_id").eq("order_id", order.id).maybeSingle();
+    if (credentialError) throw credentialError;
     const { id: _internalId, ...safeOrder } = order;
-    return respond({ success: true, order: safeOrder, items: items ?? [] });
+    return respond({ success: true, order: { ...safeOrder, credentials_submitted: !!credentialRow }, items: items ?? [] });
   } catch (error) {
     console.error("customer-order-lookup error:", error);
     return respond({ success: false, error: "internal_server_error" }, 500);
