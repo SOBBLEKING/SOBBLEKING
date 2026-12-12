@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
     const loginMethod = typeof body.login_method === "string" ? body.login_method : "";
     const requestedSurcharge = Number(body.login_surcharge_amount ?? 0);
     const requestedWalletAmount = Number(body.wallet_amount ?? 0);
-    const allowedMethods = ["銀行匯款", "LINE Pay"];
+    const allowedMethods = ["銀行匯款", "LINE Pay", "iPASS MONEY"];
     if (!["PTC","Google","Facebook","PTC Google"].includes(loginMethod) || !Number.isSafeInteger(requestedSurcharge) || requestedSurcharge < 0) return respond({ success:false, error:"invalid_login_method_or_surcharge" },400);
     if (!Number.isSafeInteger(requestedWalletAmount) || requestedWalletAmount < 0) return respond({ success:false, error:"invalid_wallet_amount" },400);
     if (!allowedMethods.includes(paymentMethod)) {
