@@ -292,7 +292,7 @@ $("orderSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("order
 $("memberSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("memberSearchBtn").click()});
 
 $("refreshBtn").addEventListener("click",()=>{loadOverview();loadModule(currentAction,currentSearch)});
- $("statRevenue").parentElement.style.cursor="pointer";$("statRevenue").parentElement.title="點擊查看日線、週線、月線營業額";$("statRevenue").parentElement.addEventListener("click",()=>{$("revenuePanel").style.display="block";loadRevenue();$("revenuePanel").scrollIntoView({behavior:"smooth",block:"start"});});document.querySelectorAll(".revenue-period").forEach(b=>b.addEventListener("click",()=>{revenuePeriod=b.dataset.period;renderRevenue();}));$("revenueRefreshBtn").addEventListener("click",loadRevenue);
+
 async function checkForNewOrders(initial=false){
  try{
    const [orders,topups]=await Promise.all([adminRequest("orders"),adminRequest("topups")]);
