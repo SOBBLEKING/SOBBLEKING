@@ -1838,7 +1838,6 @@ html{scroll-padding-top:90px}
         <option value="國泰世華（013）">國泰世華（013）</option>
         <option value="台新銀行（812）">台新銀行（812）</option>
         <option value="郵局（700）">郵局（700）</option>
-        <option value="中國信託（822）">中國信託（822）</option>
       </select>
       <div class="wallet-topup-step-actions">
         <button type="button" class="wallet-topup-secondary" onclick="renderWalletTopupStep(1)">上一步</button>
@@ -2320,9 +2319,31 @@ function renderCart(){
 const paymentBankAccounts = {
   "國泰世華（013）":"699515276541",
   "台新銀行（812）":"28881025895864",
-  "郵局（700）":"03111570559974",
-  "中國信託（822）":"576540412394"
+  "郵局（700）":"03111570559974"
 };
+const PAYMENT_SETTINGS_URL=SUPABASE_URL+"/functions/v1/payment-method-settings";
+let paymentAvailability={taishin:true,post:true,cathay:true};
+async function loadPaymentAvailability(){
+ try{
+  const response=await fetch(PAYMENT_SETTINGS_URL,{headers:{apikey:SUPABASE_KEY}}),data=await response.json();
+  if(!response.ok||!data.success)throw new Error("settings_unavailable");
+  paymentAvailability={...paymentAvailability,...data.banks};
+  const map={"國泰世華（013）":"cathay","台新銀行（812）":"taishin","郵局（700）":"post"};
+  ["payment-bank","wallet-topup-bank"].forEach(id=>{
+   const select=document.getElementById(id);if(!select)return;const current=select.value;
+   [...select.options].forEach(option=>{const code=map[option.value];option.disabled=!!code&&!paymentAvailability[code];option.hidden=!!code&&!paymentAvailability[code];});
+   const available=[...select.options].filter(option=>!option.disabled);
+   if(available.length&&!available.some(option=>option.value===current))select.value=available[0].value;
+   if(!available.length)select.value="";
+  });
+  document.querySelectorAll('input[name="payment-method"],input[name="topup-payment-method"]').forEach(input=>{
+   if(input.value!=="無卡存款")return;input.disabled=!Object.values(paymentAvailability).some(Boolean);
+   const label=input.closest("label");if(label)label.hidden=input.disabled;
+   if(input.disabled&&input.checked){const alternative=document.querySelector('input[name="'+input.name+'"]:not([value="無卡存款"])');if(alternative)alternative.checked=true;}
+  });
+ }catch(error){console.warn("Payment availability could not be loaded:",error);}
+}
+loadPaymentAvailability();
 document.querySelectorAll('input[name="payment-method"]').forEach(input=>{
   input.addEventListener("change",()=>{
     const method=document.querySelector('input[name="payment-method"]:checked')?.value;

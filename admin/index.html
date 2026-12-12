@@ -495,17 +495,11 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
       <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="primary" id="saveLoginSurchargeBtn" type="button" style="width:auto;min-width:150px;padding:0 18px;margin:0">儲存加價設定</button></div><p id="loginSurchargeMessage" role="status" style="font-size:12px;color:var(--muted);margin:10px 0 0">關閉時不顯示提示，也不收取活動加價。</p>
     </section>
 <section class="data-panel" id="paymentSettingsPanel" hidden>
-      <div class="panel-head"><div><h2>付款設定</h2><p>集中查看目前結帳使用的付款方式與會員錢包規則。</p></div><strong style="padding:8px 12px;border-radius:20px;background:#fff2dc;color:#94651c">設定項目整理中</strong></div>
-      <div class="order-detail-grid">
-        <div class="order-detail-field"><small>LINE Pay</small><strong>目前結帳付款方式</strong><p style="margin:6px 0 0;color:var(--muted);font-size:12px">保留現有 LINE Pay 付款流程。</p></div>
-        <div class="order-detail-field"><small>銀行轉帳</small><strong>目前結帳付款方式</strong><p style="margin:6px 0 0;color:var(--muted);font-size:12px">銀行帳戶資料沿用官網目前設定。</p></div>
-        <div class="order-detail-field"><small>無卡存款</small><strong>目前結帳付款方式</strong><p style="margin:6px 0 0;color:var(--muted);font-size:12px">依後台實際入帳金額確認，不以客人填寫金額直接入帳。</p></div>
-        <div class="order-detail-field"><small>會員錢包</small><strong>可選擇結帳折抵</strong><p style="margin:6px 0 0;color:var(--muted);font-size:12px">超額款項與儲值贈送依現有錢包規則處理。</p></div>
-        <div class="order-detail-field"><small>優惠券</small><strong>每筆訂單最多使用一張</strong><p style="margin:6px 0 0;color:var(--muted);font-size:12px">沿用現有優惠券折抵規則。</p></div>
-        <div class="order-detail-field"><small>儲值優惠</small><strong>單筆儲值滿 NT$1,000 適用活動</strong><p style="margin:6px 0 0;color:var(--muted);font-size:12px">實際贈送金額以儲值活動設定為準。</p></div>
-      </div>
-      <p style="margin:14px 0 0;padding:12px 14px;border-radius:12px;background:#fff8e8;color:#87652b;font-size:12px;line-height:1.7">提醒：目前付款方式與帳戶資料尚未有獨立的後台設定 API，因此此頁先整理既有規則，不放無法真正儲存的假開關。下一階段會先確認官網付款資料來源，再接上可編輯設定。</p>
-    </section>
+<div class="panel-head"><div><h2>付款設定</h2><p>管理各銀行無卡存款的服務開放狀態；暫停只影響新申請，不影響既有訂單。</p></div><strong id="paymentSettingsStatus">讀取中…</strong></div>
+<div id="paymentBankControls" style="display:grid;gap:12px"></div>
+<div class="order-detail-field" style="margin-top:16px"><small>前台暫停公告</small><strong style="font-size:14px;line-height:1.7">此付款方式暫停使用<br>目前此付款方式暫停提供，預計下月重新開放。<br>造成不便，敬請見諒。💙</strong></div>
+<h3 style="margin:18px 0 8px;font-size:15px">最近操作紀錄</h3><div id="paymentSettingsHistory" style="display:grid;gap:8px"></div><p id="paymentSettingsMessage" role="status" style="font-size:12px;color:var(--muted);margin-top:12px">設定儲存後會同步套用於官網下單及會員儲值；既有訂單不受影響。</p>
+</section>
     
     <section class="data-panel" id="memberSystemPanel" hidden>
       <div class="panel-head"><div><h2>💧 SOBBSTARS 會員制度</h2><p>自訂會員等級、升級門檻、專屬福利與成就徽章。</p></div><strong style="padding:8px 12px;border-radius:20px;background:#eaf5fc;color:#477fae">管理員設定</strong></div>
@@ -1019,7 +1013,16 @@ function orderStatusCell(field,value,orderId){
  const optionHtml=options.map(([v,label])=>"<option value=\""+v+"\""+(value===v?" selected":"")+">"+label+"</option>").join("");
  return "<td><select class=\"order-status-select\" data-order-field=\""+field+"\" data-order-id=\""+esc(orderId)+"\" style=\"max-width:125px;padding:7px 8px;border:1px solid #cfe1ef;border-radius:8px;background:#fff;color:#315f85;font-weight:700\">"+optionHtml+"</select></td>";
 }
-async function loadModule(requestedAction,query=""){
+const PAYMENT_BANKS=[{name:"台新銀行（812）",code:"taishin"},{name:"郵局（700）",code:"post"},{name:"國泰世華（013）",code:"cathay"}];
+async function loadPaymentSettings(){
+ const box=$("paymentBankControls"),status=$("paymentSettingsStatus"),history=$("paymentSettingsHistory");if(!box)return;
+ try{const data=await adminRequest("get_payment_method_settings"),settings=data.settings||{};status.textContent="設定已連線";
+ box.innerHTML=PAYMENT_BANKS.map(b=>{const enabled=settings[b.code]?.enabled!==false;return '<div class="order-detail-field" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><small>'+esc(b.name)+'</small><strong style="font-size:14px">'+(enabled?"前台開放中":"目前暫停")+'</strong></div><button type="button" data-payment-bank-toggle="'+b.code+'" data-enabled="'+(!enabled)+'">'+(enabled?"暫停此銀行":"恢復開放")+'</button></div>';}).join("");
+ history.innerHTML=(data.history||[]).slice(0,10).map(r=>'<div class="order-detail-field"><strong style="font-size:12px">'+esc(r.details?.bank_name||r.target_id)+'｜'+(r.action==="pause_payment_bank"?"已暫停":"已恢復")+'</strong><small>'+esc(r.admin_email)+' · '+esc(fmt(r.created_at))+'</small></div>').join("")||'<p style="font-size:12px;color:var(--muted)">目前沒有操作紀錄。</p>';
+ }catch(e){status.textContent="讀取失敗";box.textContent="設定讀取失敗："+e.message;}
+}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-payment-bank-toggle]");if(!b)return;const code=b.dataset.paymentBankToggle,enabled=b.dataset.enabled==="true";if(!confirm("確定"+(enabled?"恢復開放":"暫停")+"此銀行？"))return;b.disabled=true;try{await adminRequest("update_payment_method_setting","",{bank_code:code,enabled});await loadPaymentSettings();}catch(err){alert("儲存失敗："+err.message);b.disabled=false;}});
+\nasync function loadModule(requestedAction,query=""){
  const pendingOnly=requestedAction==="pending_orders";
  const completedOnly=requestedAction==="completed_orders";
  const action=(pendingOnly||completedOnly)?"orders":requestedAction;
@@ -1742,7 +1745,7 @@ function setAdminView(action){
  const title=overview?"管理總覽":website?"網站設定":payment?"付款設定":(labels[action]||"管理後台");
  const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
- if(website){loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();}
+ if(website){loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();}\n if(payment)loadPaymentSettings();
  if(action==="wallet_transactions")markWalletNotificationsRead();
  if(overview)loadModule("orders");
  else if(!website&&!payment)loadModule(action);

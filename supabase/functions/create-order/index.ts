@@ -72,8 +72,15 @@ Deno.serve(async (req) => {
     if (!allowedMethods.includes(paymentMethod)) {
       return respond({ success: false, error: "invalid_payment_method" }, 400);
     }
-    if (paymentMethod === "無卡存款" && !["國泰世華（013）", "台新銀行（812）", "郵局（700）", "中國信託（822）"].includes(paymentBank)) {
+    if (paymentMethod === "無卡存款" && !["國泰世華（013）", "台新銀行（812）", "郵局（700）"].includes(paymentBank)) {
       return respond({ success: false, error: "invalid_payment_bank" }, 400);
+    }
+    if (paymentMethod === "無卡存款") {
+      const settingsDb = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { data: cfg, error: cfgError } = await settingsDb.from("sk_admin_settings").select("setting_value").eq("setting_key", "payment_method_operations").maybeSingle();
+      if (cfgError) throw cfgError;
+      const code = paymentBank === "台新銀行（812）" ? "taishin" : paymentBank === "郵局（700）" ? "post" : "cathay";
+      if (cfg?.setting_value?.[code]?.enabled === false) return respond({ success: false, error: "payment_method_temporarily_unavailable" }, 409);
     }
     const note = [`付款方式：${paymentMethod}`, paymentBank ? `無卡存款銀行：${paymentBank}` : "", customerNote].filter(Boolean).join("\n");
     const clientRequestId = typeof body.client_request_id === "string"

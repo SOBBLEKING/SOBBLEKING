@@ -773,6 +773,30 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: data.setting_value });
     }
 
+    if (action === "get_payment_method_settings") {
+      const { data, error } = await db.from("sk_admin_settings").select("setting_value").eq("setting_key", "payment_method_operations").maybeSingle();
+      if (error) throw error;
+      const defaults = { taishin: { enabled: true }, post: { enabled: true }, cathay: { enabled: true } };
+      const settings = { ...defaults, ...(data?.setting_value || {}) };
+      const { data: history, error: historyError } = await db.from("sk_admin_audit_logs").select("admin_email,action,target_id,details,created_at").in("action", ["pause_payment_bank", "resume_payment_bank"]).order("created_at", { ascending: false }).limit(20);
+      if (historyError) throw historyError;
+      return reply({ success: true, data: { settings, history: history || [] } });
+    }
+    if (action === "update_payment_method_setting") {
+      const bankCode = String(body.bank_code || ""), enabled = body.enabled;
+      const names: Record<string, string> = { taishin: "台新銀行（812）", post: "郵局（700）", cathay: "國泰世華（013）" };
+      if (!names[bankCode] || typeof enabled !== "boolean") return reply({ success: false, error: "invalid_payment_setting" }, 400);
+      const { data: current, error: readError } = await db.from("sk_admin_settings").select("setting_value").eq("setting_key", "payment_method_operations").maybeSingle();
+      if (readError) throw readError;
+      const settings: Record<string, any> = { taishin: { enabled: true }, post: { enabled: true }, cathay: { enabled: true }, ...(current?.setting_value || {}) };
+      settings[bankCode] = { enabled };
+      const { error } = await db.from("sk_admin_settings").upsert({ setting_key: "payment_method_operations", setting_value: settings, updated_by: email, updated_at: new Date().toISOString() }, { onConflict: "setting_key" });
+      if (error) throw error;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({ admin_email: email, action: enabled ? "resume_payment_bank" : "pause_payment_bank", target_type: "payment_method", target_id: bankCode, details: { bank_name: names[bankCode], enabled } });
+      if (auditError) console.error("Payment settings audit log failed:", auditError.message);
+      return reply({ success: true, data: { bank_code: bankCode, enabled } });
+    }
+
     if (action === "get_site_settings") {
       const { data, error } = await db.from("sk_site_settings")
         .select("accepting_orders,pause_notice,processing_mode,processing_delay_minutes,processing_time_tiers,updated_at")
