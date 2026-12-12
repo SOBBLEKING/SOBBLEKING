@@ -1587,6 +1587,35 @@ Deno.serve(async (req) => {
       })) });
     }
 
+    if (action === "wallet_transaction_detail") {
+      const transactionId = typeof body.transaction_id === "string" ? body.transaction_id : "";
+      if (!transactionId) return reply({ success: false, error: "transaction_id_required" }, 400);
+      const { data: transaction, error: transactionError } = await db.from("sk_wallet_transactions")
+        .select("id,wallet_id,customer_id,transaction_type,amount,balance_before,balance_after,reference_id,description,admin_email,created_at")
+        .eq("id", transactionId).maybeSingle();
+      if (transactionError) throw transactionError;
+      if (!transaction) return reply({ success: false, error: "wallet_transaction_not_found" }, 404);
+      const [memberRows, walletResult, bonusResult, principalResult] = await Promise.all([
+        attachMemberCodes(db, [transaction]),
+        db.from("sk_wallet_accounts").select("balance").eq("customer_id", transaction.customer_id).maybeSingle(),
+        transaction.reference_id
+          ? db.from("sk_wallet_transactions").select("amount").eq("reference_id", transaction.reference_id).eq("transaction_type", "topup_bonus")
+          : Promise.resolve({ data: [], error: null } as any),
+        transaction.reference_id && transaction.transaction_type === "topup"
+          ? db.from("sk_wallet_transactions").select("amount").eq("reference_id", transaction.reference_id).eq("transaction_type", "topup")
+          : Promise.resolve({ data: [], error: null } as any),
+      ]);
+      if (walletResult.error) throw walletResult.error;
+      if (bonusResult.error) throw bonusResult.error;
+      if (principalResult.error) throw principalResult.error;
+      const bonusAmount = (bonusResult.data || []).reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
+      const principalAmount = (principalResult.data || []).reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
+      return reply({ success: true, data: {
+        transaction: { ...(memberRows[0] || transaction), activity_bonus: bonusAmount, principal_amount: principalAmount },
+        wallet_balance: walletResult.data?.balance ?? transaction.balance_after ?? 0,
+      }});
+    }
+
     if (action === "wallet_transactions") {
       const { data, error } = await db.from("sk_wallet_transactions")
         .select("id,wallet_id,customer_id,transaction_type,amount,balance_before,balance_after,reference_id,description,admin_email,created_at")
