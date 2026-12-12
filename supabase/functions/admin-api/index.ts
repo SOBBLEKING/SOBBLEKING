@@ -1127,6 +1127,45 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: { member, orders: orders || [], transactions: transactions || [] } });
     }
 
+    if (action === "send_member_notification") {
+      const customerId = typeof body.customer_id === "string" ? body.customer_id.trim() : "";
+      const title = typeof body.title === "string" ? body.title.trim() : "";
+      const content = typeof body.body === "string" ? body.body.trim() : "";
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(customerId)) {
+        return reply({ success: false, error: "invalid_customer_id" }, 400);
+      }
+      if (!title || title.length > 100 || !content || content.length > 2000) {
+        return reply({ success: false, error: "通知標題需 1–100 字，內容需 1–2000 字。" }, 400);
+      }
+      const { data: customer, error: customerError } = await db.from("customers")
+        .select("id,member_code,name,display_name,is_archived").eq("id", customerId).maybeSingle();
+      if (customerError) throw customerError;
+      if (!customer) return reply({ success: false, error: "member_not_found" }, 404);
+      if (customer.is_archived === true) return reply({ success: false, error: "member_archived" }, 409);
+      const { data: notification, error: notificationError } = await db.from("sk_customer_notifications")
+        .insert({
+          customer_id: customerId,
+          record_type: "system",
+          record_id: null,
+          record_number: null,
+          event_type: "manual_message",
+          title,
+          body: content,
+        })
+        .select("id,title,body,created_at")
+        .single();
+      if (notificationError) throw notificationError;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email,
+        action: "send_member_notification",
+        target_type: "customer",
+        target_id: customerId,
+        details: { member_code: customer.member_code || null, title, notification_id: notification.id },
+      });
+      if (auditError) console.error("Member notification audit log failed:", auditError.message);
+      return reply({ success: true, data: { notification, member_code: customer.member_code || null } });
+    }
+
     if (action === "announcements") {
       const { data, error } = await db.from("sk_site_announcements")
         .select("id,title,content,category,is_published,is_pinned,publish_at,unpublish_at,created_at,updated_at")
