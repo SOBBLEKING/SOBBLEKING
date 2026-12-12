@@ -1522,15 +1522,22 @@ Deno.serve(async (req) => {
       const showArchived = body.show_archived === true;
       const fields = "id,customer_id,amount,payment_method,payment_bank,status,created_at,updated_at,confirmed_at,received_amount,excess_amount,admin_note,reviewed_at,reviewed_by,is_archived,archived_at,archived_by,archive_reason";
       let data: any[] = [];
-      if (isShortCode || isUuid) {
-        let searchQuery = db.from("sk_wallet_topup_requests").select(fields).eq("is_archived", showArchived);
-        searchQuery = isShortCode
-          ? searchQuery.filter("id::text", "ilike", `${normalizedCode.slice(3)}%`).limit(2)
-          : searchQuery.eq("id", query).limit(1);
-        const result = await searchQuery;
+      if (isShortCode) {
+        // UUID columns cannot be queried with ilike directly. Read a bounded set,
+        // then match the SKT display prefix against the UUID text in application code.
+        const result = await db.from("sk_wallet_topup_requests").select(fields)
+          .eq("is_archived", showArchived).order("created_at", { ascending: false }).limit(2000);
+        if (result.error) throw result.error;
+        const prefix = normalizedCode.slice(3);
+        data = (result.data || []).filter((row: any) =>
+          String(row.id || "").replace(/-/g, "").toUpperCase().startsWith(prefix)
+        ).slice(0, 2);
+        if (data.length > 1) return reply({ success: false, error: "topup_request_code_ambiguous" }, 409);
+      } else if (isUuid) {
+        const result = await db.from("sk_wallet_topup_requests").select(fields)
+          .eq("is_archived", showArchived).eq("id", query).limit(1);
         if (result.error) throw result.error;
         data = result.data || [];
-        if (data.length > 1) return reply({ success: false, error: "topup_request_code_ambiguous" }, 409);
       } else {
         const customerIds = await findMatchingCustomerIds(db, rawQuery);
         if (customerIds.length) {
