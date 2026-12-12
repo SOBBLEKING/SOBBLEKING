@@ -1098,6 +1098,68 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: matches });
     }
 
+    if (action === "announcements") {
+      const { data, error } = await db.from("sk_site_announcements")
+        .select("id,title,content,category,is_published,is_pinned,publish_at,unpublish_at,created_at,updated_at")
+        .order("is_pinned", { ascending: false })
+        .order("created_at", { ascending: false }).limit(100);
+      if (error) throw error;
+      return reply({ success: true, data: data || [] });
+    }
+
+    if (action === "save_announcement") {
+      const id = typeof body.id === "string" ? body.id.trim() : "";
+      const title = typeof body.title === "string" ? body.title.trim() : "";
+      const content = typeof body.content === "string" ? body.content.trim() : "";
+      const category = ["一般公告", "活動公告", "重要公告"].includes(body.category) ? body.category : "一般公告";
+      if (!title || title.length > 100 || !content || content.length > 5000) {
+        return reply({ success: false, error: "公告標題需 1–100 字，內容需 1–5000 字。" }, 400);
+      }
+      const publishAt = body.publish_at ? new Date(body.publish_at) : null;
+      const unpublishAt = body.unpublish_at ? new Date(body.unpublish_at) : null;
+      if ((publishAt && Number.isNaN(publishAt.getTime())) || (unpublishAt && Number.isNaN(unpublishAt.getTime())) ||
+          (publishAt && unpublishAt && unpublishAt <= publishAt)) {
+        return reply({ success: false, error: "公告發布與下架時間設定不正確。" }, 400);
+      }
+      const values = {
+        title, content, category,
+        is_published: body.is_published === true,
+        is_pinned: body.is_pinned === true,
+        publish_at: publishAt ? publishAt.toISOString() : null,
+        unpublish_at: unpublishAt ? unpublishAt.toISOString() : null,
+        updated_at: new Date().toISOString(),
+      };
+      const result = id
+        ? await db.from("sk_site_announcements").update(values).eq("id", id).select("*").maybeSingle()
+        : await db.from("sk_site_announcements").insert(values).select("*").single();
+      if (result.error) throw result.error;
+      if (!result.data) return reply({ success: false, error: "announcement_not_found" }, 404);
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: id ? "update_site_announcement" : "create_site_announcement",
+        target_type: "site_announcement", target_id: result.data.id,
+        details: { title, category, is_published: values.is_published, is_pinned: values.is_pinned },
+      });
+      if (auditError) console.error("Announcement audit log failed:", auditError.message);
+      return reply({ success: true, data: result.data });
+    }
+
+    if (action === "delete_announcement") {
+      const id = typeof body.id === "string" ? body.id.trim() : "";
+      if (!id) return reply({ success: false, error: "announcement_id_required" }, 400);
+      const { data: prior, error: readError } = await db.from("sk_site_announcements")
+        .select("id,title,category").eq("id", id).maybeSingle();
+      if (readError) throw readError;
+      if (!prior) return reply({ success: false, error: "announcement_not_found" }, 404);
+      const { error } = await db.from("sk_site_announcements").delete().eq("id", id);
+      if (error) throw error;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "delete_site_announcement", target_type: "site_announcement",
+        target_id: id, details: { title: prior.title, category: prior.category },
+      });
+      if (auditError) console.error("Announcement delete audit log failed:", auditError.message);
+      return reply({ success: true, data: { id, deleted: true } });
+    }
+
     if (action === "orders") {
       const showArchived = body.show_archived === true;
       const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
