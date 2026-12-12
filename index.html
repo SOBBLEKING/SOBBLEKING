@@ -3903,13 +3903,22 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
 
 
 <style id="checkout-notice-center-align">
-/* 下單須知：標題與內容置中 */
-#checkout-notice-card .checkout-notice-head{justify-content:center}
-#checkout-notice-card>p{text-align:center}
-#checkout-notice-modal .checkout-notice-dialog h3{margin:0 0 18px;text-align:center}
+/* 下單須知：整體視窗置中，內文維持左對齊 */
+#checkout-notice-modal{display:grid;place-items:center}
+#checkout-notice-modal .checkout-notice-dialog{
+  width:min(480px,100%);
+  margin-inline:auto;
+}
+#checkout-notice-modal .checkout-notice-dialog h3{
+  margin:0 0 18px;
+  padding:0 24px;
+  text-align:center;
+}
 #checkout-notice-modal .checkout-notice-copy,
 #checkout-notice-modal .checkout-notice-copy h4,
-#checkout-notice-modal .checkout-notice-copy p{text-align:center}
+#checkout-notice-modal .checkout-notice-copy p{
+  text-align:left;
+}
 </style>
 </body>
 </html>
