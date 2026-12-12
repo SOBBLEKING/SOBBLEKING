@@ -1553,6 +1553,8 @@ async function openOrderDetail(orderId){
    field("目前錢包餘額",walletInfo.current_balance==null?"—":money(walletInfo.current_balance))+
    "</div></section>";
   html+="<section class=\"order-detail-section\"><h3>05｜訂單狀態通知</h3><div class=\"order-notify-panel\"><p>選擇要通知客戶的訂單狀態，系統會自動帶入訊息；退款通知請在實際退款完成後再傳送。訊息可先編輯，再複製或透過官方 LINE 傳送。</p><div class=\"order-notify-buttons\"><button type=\"button\" data-order-notify=\"pending\">待確認通知</button><button type=\"button\" class=\"active\" data-order-notify=\"processing\">處理中通知</button><button type=\"button\" data-order-notify=\"completed\">完成通知</button></div><div class=\"order-notify-actions\"><button type=\"button\" class=\"line-manual-small\" data-order-notify-mode=\"manual\">人工傳送／複製</button><button type=\"button\" class=\"line-auto-small\" data-order-notify-mode=\"auto\" "+(!o.line_user_id||o.is_archived?"disabled title=\"此會員無法使用官方 LINE API 傳送\"":"")+">官方 LINE 傳送</button></div><small>人工傳送不會扣除 LINE 推播額度；官方 LINE 傳送可能計入訊息額度。</small></div></section>";
+
+  html+="<section class=\"order-detail-section\"><h3>06｜官網會員通知</h3><div class=\"order-notify-panel\"><p>直接傳送到這位會員的官網會員中心，不需要客人先私訊官方 LINE。通知會保留在會員中心，並可查看已讀狀態。</p>"+(o.customer_id&&!o.is_archived?"<div style=\"display:grid;gap:9px\"><label style=\"font-size:12px;font-weight:800;color:#477fae\" for=\"orderWebsiteNoticeTitle\">通知標題</label><input id=\"orderWebsiteNoticeTitle\" maxlength=\"100\" value=\"訂單需要確認\" style=\"width:100%;min-height:44px;padding:10px 12px;border:1px solid #cbdfee;border-radius:10px;color:#315f85;background:#fff\"><label style=\"font-size:12px;font-weight:800;color:#477fae\" for=\"orderWebsiteNoticeBody\">通知內容</label><textarea id=\"orderWebsiteNoticeBody\" maxlength=\"2000\" rows=\"4\" placeholder=\"輸入要留給客人的訊息⋯\" style=\"width:100%;min-height:110px;resize:vertical;padding:12px;border:1px solid #cbdfee;border-radius:10px;color:#315f85;background:#fff;font:14px/1.7 inherit\"></textarea><div style=\"display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap\"><small id=\"orderWebsiteNoticeStatus\" role=\"status\" style=\"color:#71869b\">通知只會送到此筆訂單所屬會員。</small><button type=\"button\" class=\"primary\" id=\"sendOrderWebsiteNoticeBtn\" style=\"width:auto;min-width:130px;padding:0 18px;margin:0\">發送官網通知</button></div></div><div id=\"orderWebsiteNoticeHistory\" style=\"display:grid;gap:8px;margin-top:14px\"><small style=\"color:#8299ac\">正在讀取通知紀錄⋯</small></div>":"<p>此訂單目前無法發送官網通知（會員資料不存在或訂單已封存）。</p>")+"</div></section>";
   html+="<section class=\\\"order-detail-section\\\"><h3>06｜訂單操作</h3><div class=\\\"order-notify-panel\\\">"+
    (String(o.login_method||"").toLowerCase().includes("facebook")&&!o.is_archived?"<p>Facebook 登入安全驗證：可直接從此處詢問會員，不必返回訂單列表。</p><div class=\\\"order-notify-actions\\\"><button type=\\\"button\\\" data-facebook-verification=\\\""+esc(o.id)+"\\\" data-facebook-mode=\\\"auto\\\" "+(!o.line_user_id?"disabled title=\\\"會員未綁定 LINE，請使用人工詢問\\\"":"title=\\\"透過官方 LINE 自動詢問\\\"")+">Facebook 驗證｜自動</button><button type=\\\"button\\\" data-facebook-verification=\\\""+esc(o.id)+"\\\" data-facebook-mode=\\\"manual\\\">Facebook 驗證｜人工</button></div>":"")+
    "<p>取消訂單可用於任何訂單狀態。取消只會變更訂單狀態，不會自動退款或變更付款／錢包紀錄。</p>"+(o.order_status==="cancelled"?"<button type=\\\"button\\\" class=\\\"danger\\\" disabled>此訂單已取消</button>":"<button type=\\\"button\\\" class=\\\"danger\\\" id=\\\"cancelOrderDetailBtn\\\">取消訂單</button>")+"</div></section>";
@@ -1573,6 +1575,33 @@ async function openOrderDetail(orderId){
   let selectedNotifyTemplate="processing";
   content.querySelectorAll("[data-order-notify]").forEach(btn=>btn.addEventListener("click",()=>{selectedNotifyTemplate=btn.dataset.orderNotify;content.querySelectorAll("[data-order-notify]").forEach(b=>b.classList.toggle("active",b===btn));}));
   const openStatusMessage=manual=>openOrderStatusMessage(o,items,selectedNotifyTemplate,manual);
+  const websiteNoticeBtn=$("sendOrderWebsiteNoticeBtn");
+  const noticeHistory=$("orderWebsiteNoticeHistory");
+  const noticeStatus=$("orderWebsiteNoticeStatus");
+  async function refreshOrderWebsiteNoticeHistory(){
+   if(!noticeHistory||!o.customer_id)return;
+   try{
+    const rows=await adminRequest("list_order_notifications","",{order_id:orderId});
+    noticeHistory.innerHTML=rows.length?rows.map(row=>"<div style=\"padding:10px 12px;border:1px solid #e1edf5;border-radius:11px;background:#fff\"><div style=\"display:flex;justify-content:space-between;align-items:center;gap:8px\"><strong style=\"font-size:12px;color:#315f85\">"+esc(row.title)+"</strong><span style=\"font-size:10px;font-weight:800;color:"+(row.is_read?"#28764d":"#b07827")+"\">"+(row.is_read?"已讀":"未讀")+"</span></div><div style=\"margin-top:5px;color:#607f98;font-size:12px;line-height:1.6;white-space:pre-wrap\">"+esc(row.body)+"</div><small style=\"display:block;margin-top:5px;color:#91a5b6;font-size:10px\">發送時間："+esc(fmt(row.created_at))+(row.read_at?"｜讀取時間："+esc(fmt(row.read_at)):"")+"</small></div>").join(""):"<small style=\"color:#8299ac\">目前尚無官網通知紀錄。</small>";
+   }catch(error){noticeHistory.innerHTML="<small style=\"color:#b35a66\">通知紀錄讀取失敗："+esc(error.message)+"</small>";}
+  }
+  if(noticeHistory&&o.customer_id)refreshOrderWebsiteNoticeHistory();
+  if(websiteNoticeBtn)websiteNoticeBtn.addEventListener("click",async()=>{
+   const title=$("orderWebsiteNoticeTitle")?.value.trim()||"";
+   const body=$("orderWebsiteNoticeBody")?.value.trim()||"";
+   if(!title||!body){if(noticeStatus)noticeStatus.textContent="請填寫通知標題與內容。";return;}
+   if(!confirm("確定將這則官網通知發送給會員 "+(o.member_code||"")+"？"))return;
+   websiteNoticeBtn.disabled=true;websiteNoticeBtn.textContent="發送中⋯";
+   if(noticeStatus)noticeStatus.textContent="正在發送官網通知⋯";
+   try{
+    await adminRequest("send_member_notification","",{customer_id:o.customer_id,order_id:orderId,title,body});
+    if(noticeStatus)noticeStatus.textContent="✓ 已送達會員中心通知匣（目前未讀）。";
+    $("orderWebsiteNoticeBody").value="";
+    await refreshOrderWebsiteNoticeHistory();
+   }catch(error){if(noticeStatus)noticeStatus.textContent="發送失敗："+error.message;}
+   finally{websiteNoticeBtn.disabled=false;websiteNoticeBtn.textContent="發送官網通知";}
+  });
+
   content.querySelectorAll("[data-order-notify-mode]").forEach(btn=>btn.addEventListener("click",()=>openStatusMessage(btn.dataset.orderNotifyMode==="manual")));
   const cancelDetailBtn=$("cancelOrderDetailBtn");
   if(cancelDetailBtn)cancelDetailBtn.addEventListener("click",async()=>{
