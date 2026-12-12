@@ -261,13 +261,13 @@ async function loadModule(action,query=""){
  currentAction=action;currentSearch=query;$("panelTitle").textContent=labels[action]||"資料列表";$("panelHint").textContent=query?"搜尋結果":"最新 50 筆資料";
 $("panelMessage").style.display="block";$("panelMessage").textContent="正在讀取資料…";$("dataTable").querySelector("thead").innerHTML="";$("dataTable").querySelector("tbody").innerHTML="";
  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
- try{const apiAction=query&&action==="orders"?"search_orders":query&&action==="members"?"search_members":action;const rows=await adminRequest(apiAction,query);const cols=columns[action]||[];$("panelMessage").style.display=rows.length?"none":"block";$("panelMessage").textContent=rows.length?"":"目前沒有資料";$("dataTable").querySelector("thead").innerHTML="<tr>"+cols.map(x=>"<th>"+esc(x[1])+"</th>").join("")+"</tr>";$("dataTable").querySelector("tbody").innerHTML=rows.map(row=>"<tr>"+cols.map(x=>{if(action==="orders"&&(x[0]==="payment_status"||x[0]==="order_status")){const isPayment=x[0]==="payment_status";const options=isPayment?[["unpaid","待付款"],["paid","已付款"],["refunded","已退款"]]:[["pending","待處理"],["processing","處理中"],["completed","已完成"],["cancelled","已取消"]];const current=String(row[x[0]]??"");return "<td><select class=\"order-status-select\" data-order-field=\""+x[0]+"\" data-order-id=\""+esc(row.id)+"\">"+options.map(o=>"<option value=\""+o[0]+"\" "+(current===o[0]?"selected":"")+">"+o[1]+"</option>").join("")+"</select></td>"}return "<td>"+esc(fmt(row[x[0]]))+"</td>"}).join("")+"</tr>").join("");if(action==="orders"){$("dataTable").querySelector("thead tr").insertAdjacentHTML("beforeend","<th>操作</th>");$("dataTable").querySelector("tbody").querySelectorAll("tr").forEach((tr,i)=>{const td=document.createElement("td");const b=document.createElement("button");b.type="button";b.className="order-action";b.dataset.orderDetail=rows[i].id;b.textContent="查看訂單";td.append(b);tr.append(td);});}}
+ try{const apiAction=query&&action==="orders"?"search_orders":query&&action==="members"?"search_members":action;const rows=await adminRequest(apiAction,query);const cols=columns[action]||[];$("panelMessage").style.display=rows.length?"none":"block";$("panelMessage").textContent=rows.length?"":"目前沒有資料";$("dataTable").querySelector("thead").innerHTML="<tr>"+cols.map(x=>"<th>"+esc(x[1])+"</th>").join("")+"</tr>";$("dataTable").querySelector("tbody").innerHTML=rows.map(row=>"<tr>"+cols.map(x=>{if(action==="orders"&&(x[0]==="payment_status"||x[0]==="order_status")){const isPayment=x[0]==="payment_status";const options=isPayment?[["unpaid","待付款"],["paid","已付款"],["refunded","已退款"]]:[["pending","待處理"],["processing","處理中"],["completed","已完成"],["cancelled","已取消"]];const current=String(row[x[0]]??"");return "<td><select class=\"order-status-select\" data-order-field=\""+x[0]+"\" data-order-id=\""+esc(row.id)+"\">"+options.map(o=>"<option value=\""+o[0]+"\" "+(current===o[0]?"selected":"")+">"+o[1]+"</option>").join("")+"</select></td>"}return "<td>"+esc(fmt(row[x[0]]))+"</td>"}).join("")+"</tr>").join("");if(action==="orders"){$("dataTable").querySelector("thead tr").insertAdjacentHTML("beforeend","<th>操作</th>");$("dataTable").querySelector("tbody").querySelectorAll("tr").forEach((tr,i)=>{const td=document.createElement("td");const b=document.createElement("button");b.type="button";b.className="order-action";b.dataset.orderDetail=rows[i].id;b.textContent="查看訂單";td.append(b);tr.append(td);});}if(action==="topups"){$("dataTable").querySelector("thead tr").insertAdjacentHTML("beforeend","<th>通知</th>");$("dataTable").querySelector("tbody").querySelectorAll("tr").forEach((tr,i)=>{const td=document.createElement("td");const b=document.createElement("button");b.type="button";b.className="order-action";b.dataset.topupNotice=rows[i].id;b.textContent="複製入帳通知";b.disabled=rows[i].status!=="confirmed"&&rows[i].status!=="completed";b.title=b.disabled?"儲值確認入帳後即可複製通知":"";td.append(b);tr.append(td);});}}
  catch(e){$("panelMessage").style.display="block";$("panelMessage").textContent="讀取失敗："+e.message}
 }
 
 document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("click",()=>loadModule(b.dataset.action)));
 $("dataTable").querySelector("tbody").addEventListener("change",async e=>{const select=e.target.closest("[data-order-field]");if(!select)return;const orderId=select.dataset.orderId,field=select.dataset.orderField,value=select.value;if(field==="payment_status"&&value==="paid"&&!confirm("請確認已實際收到這筆訂單的全部應付款項，確定要標記為已付款？")){await loadModule("orders",currentSearch);return;}if(field==="payment_status"&&value==="refunded"&&!confirm("請確認已完成退款，確定要將付款狀態改為已退款？")){await loadModule("orders",currentSearch);return;}select.disabled=true;try{await adminRequest("update_order_field","",{order_id:orderId,field,value});await loadModule("orders",currentSearch);await loadOverview();}catch(err){alert("狀態更新失敗："+err.message);await loadModule("orders",currentSearch);}});
-$("dataTable").querySelector("tbody").addEventListener("click",e=>{const b=e.target.closest("[data-order-detail]");if(b)openOrderDetail(b.dataset.orderDetail);});
+$("dataTable").querySelector("tbody").addEventListener("click",async e=>{const topup=e.target.closest("[data-topup-notice]");if(topup){await copyTopupNotice(topup.dataset.topupNotice,topup);return;}const b=e.target.closest("[data-order-detail]");if(b)openOrderDetail(b.dataset.orderDetail);});
 $("closeOrderDetail").addEventListener("click",()=>$("orderDetailModal").style.display="none");
 $("orderDetailModal").addEventListener("click",e=>{if(e.target===$("orderDetailModal"))$("orderDetailModal").style.display="none";});
 async function runSearch(action,inputId){const q=$(inputId).value.trim();if(!q){$(inputId).focus();return}await loadModule(action,q);document.querySelector(".data-panel:last-of-type")?.scrollIntoView({behavior:"smooth",block:"start"});}
@@ -346,6 +346,24 @@ $("enableNotificationsBtn").addEventListener("click",async()=>{
  if(permission!=="granted")alert("尚未允許桌面通知；管理後台內的新訂單彈出提醒仍會正常運作。");
 });
 
+async function copyTopupNotice(requestId,button){
+ const original=button?.textContent;
+ if(button){button.disabled=true;button.textContent="讀取資料…";}
+ try{
+  const data=await adminRequest("topup_detail","",{request_id:requestId});
+  const r=data.request||{};
+  if(r.status!=="confirmed"&&r.status!=="completed")throw new Error("這筆儲值尚未完成入帳，請先確認儲值。");
+  const amount=Number(r.received_amount??r.amount??0);
+  const bonus=Number(r.bonus_amount||0);
+  const credited=Number(r.actual_credit_amount||Math.max(0,amount-Number(r.excess_amount||0)));
+  const balance=Number(data.wallet_balance??r.wallet_balance??0);
+  const money=n=>"NT$"+Math.round(n).toLocaleString("zh-TW");
+  const message="🎉【SOBBLEKING｜會員加值成功通知】\\n\\n親愛的會員您好！\\n\\n您的會員錢包已成功加值，以下為本次加值明細：\\n\\n【儲值申請資訊】\\n申請編號｜"+(r.display_request_id||"—")+"\\n💰 加值金額｜"+money(amount)+"\\n🎁 活動贈送｜"+money(bonus)+"\\n💳 本次入帳｜"+money(credited+bonus)+"\\n🏦 目前錢包餘額｜"+money(balance)+"\\n\\n感謝您對 SOBBLEKING 的支持！\\n祝您使用愉快 ♡\\n\\nSOBBLEKING 敬上";
+  await navigator.clipboard.writeText(message);
+  if(button){button.textContent="✓ 已複製";setTimeout(()=>{button.textContent=original;button.disabled=false;},1800);}
+  $("panelMessage").style.display="block";$("panelMessage").textContent="已依這筆儲值的實際活動贈送及錢包資料，複製專屬入帳通知。";
+ }catch(e){alert("複製儲值通知失敗："+e.message);if(button){button.textContent=original;button.disabled=false;}}
+}
 async function copyCustomerTemplate(kind){
  const templates={
   topup:"🎉【SOBBLEKING｜會員加值成功通知】\n\n親愛的會員您好！\n\n您的會員錢包已成功加值，以下為本次加值明細：\n\n💰 加值金額：NT$＿＿＿\n🎁 活動贈送：NT$＿＿＿\n💳 本次入帳：NT$＿＿＿\n🏦 目前錢包餘額：NT$＿＿＿\n\n感謝您對 SOBBLEKING 的支持！\n祝您使用愉快 ♡\n\nSOBBLEKING 敬上",
