@@ -66,12 +66,32 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
         <div id="newOrderToast" role="status" style="display:none;position:sticky;top:12px;z-index:20;margin:14px 0;padding:16px 18px;border-radius:15px;background:#fff3d9;border:1px solid #f1d18a;color:#805719;box-shadow:0 8px 24px #0001;font-weight:700;cursor:pointer"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="logout" id="testLineBtn" type="button">💬 測試 LINE 通知</button><button class="logout" id="enableNotificationsBtn" type="button">🔔 開啟桌面通知</button></div>
     <nav class="module-nav" id="moduleNav">
-      <button data-action="orders">訂單管理</button><button data-action="topups">儲值申請</button><button data-action="members">會員管理</button><button data-action="wallet_transactions">錢包交易</button><button data-action="audit_logs">操作紀錄</button>
+      <button data-action="orders">訂單管理</button><button data-action="topups">儲值申請</button><button data-action="members">會員管理</button><button data-action="wallet_transactions">錢包交易</button><button data-action="audit_logs">操作紀錄</button><button data-action="announcements">📢 公告管理</button>
     </nav>
     <section class="data-panel">
       <div class="panel-head"><div><h2 id="panelTitle">近期訂單</h2><p id="panelHint">最新 50 筆資料</p></div><button class="logout" id="refreshBtn">重新整理</button></div>
       <div id="panelMessage" class="pending">正在讀取資料…</div>
-      <div class="table-wrap"><table id="dataTable"><thead></thead><tbody></tbody></table></div>
+      <section id="announcementManager" hidden style="margin:14px 0">
+      <form id="announcementForm" style="padding:18px;border:1px solid #dceaf5;border-radius:15px;background:#f7fbfe">
+        <div class="panel-head"><div><h2 id="announcementFormTitle">新增網站公告</h2><p>可立即發布，也可安排發布與自動下架。</p></div></div>
+        <input type="hidden" id="announcementId">
+        <div class="field"><label for="announcementTitle">公告標題（最多 100 字）</label><input id="announcementTitle" maxlength="100" required placeholder="輸入公告標題"></div>
+        <div class="field"><label for="announcementCategory">公告分類</label><select id="announcementCategory" style="width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink)"><option>一般公告</option><option>活動公告</option><option>重要公告</option></select></div>
+        <div class="field"><label for="announcementContent">公告內容（最多 5,000 字）</label><textarea id="announcementContent" maxlength="5000" required rows="6" placeholder="輸入公告內容" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);resize:vertical;line-height:1.7"></textarea></div>
+        <div class="grid" style="gap:10px">
+          <div class="field"><label for="announcementPublishAt">排程發布時間（留空＝立即）</label><input id="announcementPublishAt" type="datetime-local" style="width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink)"></div>
+          <div class="field"><label for="announcementUnpublishAt">自動下架時間（選填）</label><input id="announcementUnpublishAt" type="datetime-local" style="width:100%;height:44px;padding:0 10px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink)"></div>
+        </div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 14px;font-size:13px">
+          <label style="display:flex;align-items:center;gap:7px"><input id="announcementPublished" type="checkbox"> 啟用並發布</label>
+          <label style="display:flex;align-items:center;gap:7px"><input id="announcementPinned" type="checkbox"> 置頂公告</label>
+        </div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap"><button class="primary" id="announcementSaveBtn" type="submit" style="width:auto;min-width:130px;padding:0 22px;margin:0">儲存公告</button><button class="logout" id="announcementResetBtn" type="button">清空表單</button></div>
+        <p id="announcementFormMessage" role="status" style="margin:10px 0 0;font-size:12px;color:var(--muted)"></p>
+      </form>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 0 10px"><h3 style="margin:0;font-size:16px">公告列表</h3><span id="announcementCount" style="font-size:11px;color:var(--muted)"></span></div>
+      <div id="announcementList" style="display:grid;gap:10px"><div class="pending">正在載入公告…</div></div>
+    </section><div class="table-wrap"><table id="dataTable"><thead></thead><tbody></tbody></table></div>
     </section>
     <div id="orderDetailModal" class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="orderDetailTitle">
       <section class="detail-card">
@@ -133,11 +153,11 @@ let toastHideTimer=null;
 let lastSeenOrderId=null;
 let orderPollReady=false;
 let adminSession=null;
-const labels={orders:"訂單管理",topups:"儲值申請",members:"會員管理",wallet_transactions:"錢包交易紀錄",audit_logs:"管理員操作紀錄"};
+const labels={orders:"訂單管理",topups:"儲值申請",members:"會員管理",wallet_transactions:"錢包交易紀錄",audit_logs:"管理員操作紀錄",announcements:"網站公告管理"};
 const columns={
  orders:[["order_number","訂單編號"],["member_name","會員名稱"],["total_amount","金額"],["wallet_amount_used","會員卡扣款"],["external_due","剩餘應付"],["payment_method","付款方式"],["payment_status","付款狀態"],["order_status","訂單狀態"],["created_at","建立時間"]],
  topups:[["display_request_id","儲值申請編號"],["amount","儲值金額"],["payment_method","付款方式"],["payment_bank","銀行"],["status","狀態"],["created_at","申請時間"]],
- members:[["id","會員編號"],["name","會員名稱"],["line_user_id","LINE User ID"],["wallet_balance","錢包餘額"],["created_at","加入時間"]],
+ members:[["member_code","會員編號"],["name","會員名稱"],["line_user_id","LINE User ID"],["wallet_balance","錢包餘額"],["created_at","加入時間"]],
  wallet_transactions:[["transaction_type","類型"],["amount","金額"],["balance_before","異動前"],["balance_after","異動後"],["description","說明"],["created_at","時間"]],
  audit_logs:[["admin_email","管理員"],["action","操作"],["target_type","資料類型"],["target_id","資料編號"],["created_at","時間"]]
 };
@@ -257,17 +277,93 @@ async function openOrderDetail(orderId){
 async function loadOverview(){
  try{const d=await adminRequest("overview");$("statOrders").textContent=d.order_count+" 筆";$("statRevenue").textContent="NT$ "+Number(d.paid_revenue||0).toLocaleString("en-US");$("statMembers").textContent=d.member_count+" 位";$("statTopups").textContent=d.pending_topups+" 筆待確認";}catch(e){["statOrders","statRevenue","statMembers","statTopups"].forEach(id=>$(id).textContent="暫時無法讀取");$("panelMessage").textContent="總覽資料載入失敗："+e.message}
 }
+let editingAnnouncementId=null;
+function announcementLocalValue(value){
+ if(!value)return "";
+ const d=new Date(value);if(Number.isNaN(d.getTime()))return "";
+ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);
+}
+function resetAnnouncementForm(){
+ editingAnnouncementId=null;$("announcementForm").reset();$("announcementId").value="";
+ $("announcementFormTitle").textContent="新增網站公告";$("announcementSaveBtn").textContent="儲存公告";$("announcementFormMessage").textContent="";
+}
+function fillAnnouncementForm(row){
+ editingAnnouncementId=row.id;$("announcementId").value=row.id;$("announcementTitle").value=row.title||"";
+ $("announcementCategory").value=row.category||"一般公告";$("announcementContent").value=row.content||"";
+ $("announcementPublishAt").value=announcementLocalValue(row.publish_at);$("announcementUnpublishAt").value=announcementLocalValue(row.unpublish_at);
+ $("announcementPublished").checked=!!row.is_published;$("announcementPinned").checked=!!row.is_pinned;
+ $("announcementFormTitle").textContent="編輯網站公告";$("announcementSaveBtn").textContent="儲存修改";
+ $("announcementFormMessage").textContent="正在編輯："+row.title;$("announcementForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function renderAnnouncements(){
+ const list=$("announcementList");list.innerHTML='<div class="pending">正在載入公告…</div>';
+ try{
+  const rows=await adminRequest("announcements");$("announcementCount").textContent="共 "+rows.length+" 則公告";list._rows=rows;
+  if(!rows.length){list.innerHTML='<div class="pending">目前沒有公告，請從上方新增。</div>';return;}
+  list.innerHTML=rows.map(row=>{
+   const active=!!row.is_published&&(!row.publish_at||new Date(row.publish_at)<=new Date())&&(!row.unpublish_at||new Date(row.unpublish_at)>new Date());
+   return '<article style="padding:15px;border:1px solid #dceaf5;border-radius:14px;background:#fff"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:180px"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px"><span style="padding:3px 8px;border-radius:20px;background:#eaf4fb;color:#5c88a8;font-size:10px">'+esc(row.category)+'</span>'+(row.is_pinned?'<span style="padding:3px 8px;border-radius:20px;background:#fff1d9;color:#9a7438;font-size:10px">置頂</span>':'')+'<span style="font-size:10px;color:'+(active?'#438b70':'#9a8790')+'">'+(active?'前台顯示中':row.is_published?'排程中／已下架':'未發布')+'</span></div><strong style="display:block;color:#315f85;font-size:15px;overflow-wrap:anywhere">'+esc(row.title)+'</strong><p style="margin:6px 0;color:#71869b;font-size:12px;white-space:pre-line;overflow-wrap:anywhere">'+esc(row.content.length>140?row.content.slice(0,140)+'…':row.content)+'</p><small style="color:#91a8bc;font-size:10px">發布：'+esc(row.publish_at?new Date(row.publish_at).toLocaleString("zh-TW"):"立即")+'　下架：'+esc(row.unpublish_at?new Date(row.unpublish_at).toLocaleString("zh-TW"):"不自動下架")+'</small></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start"><button type="button" class="order-action" data-ann-edit="'+esc(row.id)+'">編輯</button><button type="button" class="order-action" data-ann-toggle="'+esc(row.id)+'">'+(row.is_published?'下架':'發布')+'</button><button type="button" class="order-action" data-ann-delete="'+esc(row.id)+'" style="color:#a34d4d">刪除</button></div></div></article>';
+  }).join("");
+ }catch(e){list.innerHTML='<div class="pending">公告讀取失敗：'+esc(e.message)+'</div>';}
+}
+$("announcementForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("announcementSaveBtn"),msg=$("announcementFormMessage");
+ const title=$("announcementTitle").value.trim(),content=$("announcementContent").value.trim();
+ const p=$("announcementPublishAt").value,u=$("announcementUnpublishAt").value;
+ if(!title||!content){msg.textContent="請填寫公告標題與內容。";return;}
+ if(p&&u&&new Date(u)<=new Date(p)){msg.textContent="下架時間必須晚於發布時間。";return;}
+ const payload={id:editingAnnouncementId||undefined,title,content,category:$("announcementCategory").value,
+  is_published:$("announcementPublished").checked,is_pinned:$("announcementPinned").checked,
+  publish_at:p?new Date(p).toISOString():null,unpublish_at:u?new Date(u).toISOString():null};
+ btn.disabled=true;msg.textContent="正在儲存…";
+ try{await adminRequest("save_announcement","",payload);resetAnnouncementForm();await renderAnnouncements();$("announcementFormMessage").textContent="公告已儲存。";}
+ catch(err){msg.textContent="儲存失敗："+err.message;}finally{btn.disabled=false;}
+});
+$("announcementResetBtn").addEventListener("click",resetAnnouncementForm);
+$("announcementList").addEventListener("click",async e=>{
+ const b=e.target.closest("button");if(!b)return;const rows=$("announcementList")._rows||[];
+ if(b.dataset.annEdit){const row=rows.find(x=>x.id===b.dataset.annEdit);if(row)fillAnnouncementForm(row);return;}
+ if(b.dataset.annToggle){const row=rows.find(x=>x.id===b.dataset.annToggle);if(!row)return;b.disabled=true;try{await adminRequest("save_announcement","",{...row,is_published:!row.is_published});await renderAnnouncements();}catch(err){alert("更新公告失敗："+err.message);b.disabled=false;}return;}
+ if(b.dataset.annDelete){const row=rows.find(x=>x.id===b.dataset.annDelete);if(!row||!confirm("確定永久刪除「"+row.title+"」？"))return;b.disabled=true;try{await adminRequest("delete_announcement","",{id:row.id});if(editingAnnouncementId===row.id)resetAnnouncementForm();await renderAnnouncements();}catch(err){alert("刪除公告失敗："+err.message);b.disabled=false;}}
+});
+async function openMemberDetail(customerId){
+ $("orderDetailModal").style.display="flex";$("orderDetailTitle").textContent="會員詳細資料";
+ $("orderDetailContent").textContent="正在查詢會員資料…";$("orderDetailActions").replaceChildren();
+ try{
+  const d=await adminRequest("member_detail","",{customer_id:customerId}),m=d.member||{},content=$("orderDetailContent");
+  content.replaceChildren();const grid=document.createElement("div");grid.className="detail-grid";
+  [["會員姓名",m.name],["會員編號",m.member_code],["LINE 顯示名稱",m.line_display_name],["LINE 綁定狀態",m.line_user_id?"已綁定":"尚未綁定"],["LINE User ID",m.line_user_id],["註冊時間",fmt(m.created_at)],["錢包餘額","NT$ "+Number(m.wallet_balance||0).toLocaleString("zh-TW")],["會員狀態",m.is_archived?"已封存":"正常"]].forEach(x=>grid.append(detailNode(x[0],x[1])));
+  content.append(grid);
+  const lineBox=document.createElement("div");lineBox.className="credential-box";const lineTitle=document.createElement("strong");lineTitle.textContent="會員聯絡辨識";lineBox.append(lineTitle);
+  if(m.line_user_id)addCredentialRow(lineBox,"LINE User ID",m.line_user_id);else{const p=document.createElement("p");p.textContent="此會員目前沒有綁定 LINE，請勿只憑同名資料判定身分。";lineBox.append(p);}
+  content.append(lineBox);
+  const orderBox=document.createElement("div");orderBox.className="credential-box";const orderTitle=document.createElement("strong");orderTitle.textContent="近期訂單（最多 20 筆）";orderBox.append(orderTitle);
+  if((d.orders||[]).length){const table=document.createElement("div");table.style.cssText="display:grid;gap:8px;margin-top:8px";
+   d.orders.forEach(o=>{const row=document.createElement("div");row.className="credential-line";const left=document.createElement("span");left.textContent=(o.order_number||o.id)+"｜"+new Date(o.created_at).toLocaleDateString("zh-TW");const right=document.createElement("strong");right.textContent="NT$"+Number(o.total_amount||0).toLocaleString("zh-TW")+" · "+(o.payment_status==="paid"?"已付款":o.payment_status==="refunded"?"已退款":"待付款");row.append(left,right);table.append(row);});orderBox.append(table);
+  }else{const p=document.createElement("p");p.textContent="目前沒有訂單紀錄。";orderBox.append(p);}content.append(orderBox);
+  const walletBox=document.createElement("div");walletBox.className="credential-box";const walletTitle=document.createElement("strong");walletTitle.textContent="近期錢包異動（最多 20 筆）";walletBox.append(walletTitle);
+  if((d.transactions||[]).length){d.transactions.forEach(t=>{const row=document.createElement("div");row.className="credential-line";const left=document.createElement("span");left.textContent=(t.description||t.transaction_type||"錢包異動")+"｜"+new Date(t.created_at).toLocaleDateString("zh-TW");const right=document.createElement("strong");right.textContent=(Number(t.amount)>=0?"+":"")+"NT$"+Number(t.amount||0).toLocaleString("zh-TW");row.append(left,right);walletBox.append(row);});}
+  else{const p=document.createElement("p");p.textContent="目前沒有錢包異動紀錄。";walletBox.append(p);}content.append(walletBox);
+  const actions=$("orderDetailActions");const copy=document.createElement("button");copy.type="button";copy.className="secondary";copy.textContent="複製會員編號";
+  copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(m.member_code||"");copy.textContent="已複製";}catch(e){alert("複製失敗，請手動選取。");}});
+  const select=document.createElement("button");select.type="button";select.textContent="選取此會員調整錢包";select.addEventListener("click",()=>{$("walletCustomerId").value=m.id;$("walletCustomerId").scrollIntoView({behavior:"smooth",block:"center"});$("orderDetailModal").style.display="none";});
+  actions.append(copy,select);
+ }catch(e){$("orderDetailContent").textContent="會員資料讀取失敗："+e.message;}
+}
 async function loadModule(action,query=""){
  currentAction=action;currentSearch=query;$("panelTitle").textContent=labels[action]||"資料列表";$("panelHint").textContent=query?"搜尋結果":"最新 50 筆資料";
-$("panelMessage").style.display="block";$("panelMessage").textContent="正在讀取資料…";$("dataTable").querySelector("thead").innerHTML="";$("dataTable").querySelector("tbody").innerHTML="";
+ const manager=$("announcementManager"),tableWrap=$("dataTable").closest(".table-wrap");
+ if(action==="announcements"){manager.hidden=false;tableWrap.style.display="none";$("panelMessage").style.display="none";document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));await renderAnnouncements();return;}
+ manager.hidden=true;tableWrap.style.display="";
+ $("panelMessage").style.display="block";$("panelMessage").textContent="正在讀取資料…";$("dataTable").querySelector("thead").innerHTML="";$("dataTable").querySelector("tbody").innerHTML="";
  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
- try{const apiAction=query&&action==="orders"?"search_orders":query&&action==="members"?"search_members":action;const rows=await adminRequest(apiAction,query);const cols=columns[action]||[];$("panelMessage").style.display=rows.length?"none":"block";$("panelMessage").textContent=rows.length?"":"目前沒有資料";$("dataTable").querySelector("thead").innerHTML="<tr>"+cols.map(x=>"<th>"+esc(x[1])+"</th>").join("")+"</tr>";$("dataTable").querySelector("tbody").innerHTML=rows.map(row=>"<tr>"+cols.map(x=>{if(action==="orders"&&(x[0]==="payment_status"||x[0]==="order_status")){const isPayment=x[0]==="payment_status";const options=isPayment?[["unpaid","待付款"],["paid","已付款"],["refunded","已退款"]]:[["pending","待處理"],["processing","處理中"],["completed","已完成"],["cancelled","已取消"]];const current=String(row[x[0]]??"");return "<td><select class=\"order-status-select\" data-order-field=\""+x[0]+"\" data-order-id=\""+esc(row.id)+"\">"+options.map(o=>"<option value=\""+o[0]+"\" "+(current===o[0]?"selected":"")+">"+o[1]+"</option>").join("")+"</select></td>"}return "<td>"+esc(fmt(row[x[0]]))+"</td>"}).join("")+"</tr>").join("");if(action==="orders"){$("dataTable").querySelector("thead tr").insertAdjacentHTML("beforeend","<th>操作</th>");$("dataTable").querySelector("tbody").querySelectorAll("tr").forEach((tr,i)=>{const td=document.createElement("td");const b=document.createElement("button");b.type="button";b.className="order-action";b.dataset.orderDetail=rows[i].id;b.textContent="查看訂單";td.append(b);tr.append(td);});}if(action==="topups"){$("dataTable").querySelector("thead tr").insertAdjacentHTML("beforeend","<th>通知</th>");$("dataTable").querySelector("tbody").querySelectorAll("tr").forEach((tr,i)=>{const td=document.createElement("td");const b=document.createElement("button");b.type="button";b.className="order-action";b.dataset.topupNotice=rows[i].id;b.textContent="複製入帳通知";b.disabled=rows[i].status!=="confirmed"&&rows[i].status!=="completed";b.title=b.disabled?"儲值確認入帳後即可複製通知":"";td.append(b);tr.append(td);});}if(action==="wallet_transactions"){$("dataTable").querySelector("thead tr").insertAdjacentHTML("beforeend","<th>通知</th>");$("dataTable").querySelector("tbody").querySelectorAll("tr").forEach((tr,i)=>{const td=document.createElement("td");const b=document.createElement("button");b.type="button";b.className="order-action";b.dataset.walletTransactionNotice=rows[i].id;b.textContent="複製異動通知";if(rows[i].transaction_type==="topup_bonus"){b.disabled=true;b.textContent="已併入儲值通知";b.title="活動贈送金額會自動併入同筆儲值的通知";}td.append(b);tr.append(td);});}}
+ try{const apiAction=query&&action==="orders"?"search_orders":query&&action==="members"?"search_members":action;const rows=await adminRequest(apiAction,query);const cols=columns[action]||[];$("panelMessage").style.display=rows.length?"none":"block";$("panelMessage").textContent=rows.length?"":"目前沒有資料";$("dataTable").querySelector("thead").innerHTML="<tr>"+cols.map(x=>"<th>"+esc(x[1])+"</th>").join("")+"</tr>";$("dataTable").querySelector("tbody").innerHTML=rows.map(row=>"<tr>"+cols.map(x=>{if(action==="orders"&&(x[0]==="payment_status"||x[0]==="order_status")){const isPayment=x[0]==="payment_status";const options=isPayment?[["unpaid","待付款"],["paid","已付款"],["refunded","已退款"]]:[["pending","待處理"],["processing","處理中"],["completed","已完成"],["cancelled","已取消"]];const current=String(row[x[0]]??"");return "<td><select class=\"order-status-select\" data-order-field=\""+x[0]+"\" data-order-id=\""+esc(row.id)+"\">"+options.map(o=>"<option value=\""+o[0]+"\" "+(current===o[0]?"selected":"")+">"+o[1]+"</option>").join("")+"</select></td>"}return "<td>"+esc(fmt(row[x[0]]))+"</td>"}).join("")+"</tr>").join("");if(action==="orders"){$("dataTable").querySelector("thead tr").insertAdjacentHTML("beforeend","<th>操作</th>");$("dataTable").querySelector("tbody").querySelectorAll("tr").forEach((tr,i)=>{const td=document.createElement("td");const b=document.createElement("button");b.type="button";b.className="order-action";b.dataset.orderDetail=rows[i].id;b.textContent="查看訂單";td.append(b);tr.append(td);});}if(action==="members"){$("dataTable").querySelector("thead tr").insertAdjacentHTML("beforeend","<th>操作</th>");$("dataTable").querySelector("tbody").querySelectorAll("tr").forEach((tr,i)=>{const td=document.createElement("td");const view=document.createElement("button");view.type="button";view.className="order-action";view.dataset.memberDetail=rows[i].id;view.textContent="查看會員";const choose=document.createElement("button");choose.type="button";choose.className="order-action";choose.dataset.memberChoose=rows[i].id;choose.textContent="選取";td.append(view,choose);tr.append(td);});}if(action==="topups"){$("dataTable").querySelector("thead tr").insertAdjacentHTML("beforeend","<th>通知</th>");$("dataTable").querySelector("tbody").querySelectorAll("tr").forEach((tr,i)=>{const td=document.createElement("td");const b=document.createElement("button");b.type="button";b.className="order-action";b.dataset.topupNotice=rows[i].id;b.textContent="複製入帳通知";b.disabled=rows[i].status!=="confirmed"&&rows[i].status!=="completed";b.title=b.disabled?"儲值確認入帳後即可複製通知":"";td.append(b);tr.append(td);});}if(action==="wallet_transactions"){$("dataTable").querySelector("thead tr").insertAdjacentHTML("beforeend","<th>通知</th>");$("dataTable").querySelector("tbody").querySelectorAll("tr").forEach((tr,i)=>{const td=document.createElement("td");const b=document.createElement("button");b.type="button";b.className="order-action";b.dataset.walletTransactionNotice=rows[i].id;b.textContent="複製異動通知";if(rows[i].transaction_type==="topup_bonus"){b.disabled=true;b.textContent="已併入儲值通知";b.title="活動贈送金額會自動併入同筆儲值的通知";}td.append(b);tr.append(td);});}}
  catch(e){$("panelMessage").style.display="block";$("panelMessage").textContent="讀取失敗："+e.message}
 }
 
 document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("click",()=>loadModule(b.dataset.action)));
 $("dataTable").querySelector("tbody").addEventListener("change",async e=>{const select=e.target.closest("[data-order-field]");if(!select)return;const orderId=select.dataset.orderId,field=select.dataset.orderField,value=select.value;if(field==="payment_status"&&value==="paid"&&!confirm("請確認已實際收到這筆訂單的全部應付款項，確定要標記為已付款？")){await loadModule("orders",currentSearch);return;}if(field==="payment_status"&&value==="refunded"&&!confirm("請確認已完成退款，確定要將付款狀態改為已退款？")){await loadModule("orders",currentSearch);return;}select.disabled=true;try{await adminRequest("update_order_field","",{order_id:orderId,field,value});await loadModule("orders",currentSearch);await loadOverview();}catch(err){alert("狀態更新失敗："+err.message);await loadModule("orders",currentSearch);}});
-$("dataTable").querySelector("tbody").addEventListener("click",async e=>{const topup=e.target.closest("[data-topup-notice]");if(topup){await copyTopupNotice(topup.dataset.topupNotice,topup);return;}const walletNotice=e.target.closest("[data-wallet-transaction-notice]");if(walletNotice){await copyWalletTransactionNotice(walletNotice.dataset.walletTransactionNotice,walletNotice);return;}const b=e.target.closest("[data-order-detail]");if(b)openOrderDetail(b.dataset.orderDetail);});
+$("dataTable").querySelector("tbody").addEventListener("click",async e=>{const topup=e.target.closest("[data-topup-notice]");if(topup){await copyTopupNotice(topup.dataset.topupNotice,topup);return;}const walletNotice=e.target.closest("[data-wallet-transaction-notice]");if(walletNotice){await copyWalletTransactionNotice(walletNotice.dataset.walletTransactionNotice,walletNotice);return;}const b=e.target.closest("[data-order-detail]");if(b)openOrderDetail(b.dataset.orderDetail);const member=e.target.closest("[data-member-detail]");if(member)openMemberDetail(member.dataset.memberDetail);const choose=e.target.closest("[data-member-choose]");if(choose){$("walletCustomerId").value=choose.dataset.memberChoose;$("walletCustomerId").scrollIntoView({behavior:"smooth",block:"center"});}});
 $("closeOrderDetail").addEventListener("click",()=>$("orderDetailModal").style.display="none");
 $("orderDetailModal").addEventListener("click",e=>{if(e.target===$("orderDetailModal"))$("orderDetailModal").style.display="none";});
 async function runSearch(action,inputId){const q=$(inputId).value.trim();if(!q){$(inputId).focus();return}await loadModule(action,q);document.querySelector(".data-panel:last-of-type")?.scrollIntoView({behavior:"smooth",block:"start"});}
