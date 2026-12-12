@@ -1467,7 +1467,7 @@ Deno.serve(async (req) => {
           "處理原因｜" + reason, "",
           "若仍需要儲值，歡迎重新提出申請。",
           "SOBBLEKING｜淚眼蜥王國",
-        ].join("\\n");
+        ].join("\n");
         customerNotification = await sendCustomerLinePush(customer?.line_user_id, message);
       } catch (notifyError) {
         console.error("Customer top-up cancellation LINE notification error:", notifyError);
