@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
     const loginMethod = typeof body.login_method === "string" ? body.login_method : "";
     const requestedSurcharge = Number(body.login_surcharge_amount ?? 0);
     const requestedWalletAmount = Number(body.wallet_amount ?? 0);
-    const allowedMethods = ["無卡存款", "銀行匯款", "LINE Pay"];
+    const allowedMethods = ["銀行匯款", "LINE Pay"];
     if (!["PTC","Google","Facebook","PTC Google"].includes(loginMethod) || !Number.isSafeInteger(requestedSurcharge) || requestedSurcharge < 0) return respond({ success:false, error:"invalid_login_method_or_surcharge" },400);
     if (!Number.isSafeInteger(requestedWalletAmount) || requestedWalletAmount < 0) return respond({ success:false, error:"invalid_wallet_amount" },400);
     if (!allowedMethods.includes(paymentMethod)) {
@@ -75,7 +75,8 @@ Deno.serve(async (req) => {
     if (paymentMethod === "無卡存款" && !["國泰世華（013）", "台新銀行（812）", "郵局（700）", "中國信託（822）"].includes(paymentBank)) {
       return respond({ success: false, error: "invalid_payment_bank" }, 400);
     }
-    const note = [`付款方式：${paymentMethod}`, paymentBank ? `無卡存款銀行：${paymentBank}` : "", customerNote].filter(Boolean).join("\n");
+    if (paymentBank !== "") return respond({ success: false, error: "unexpected_payment_bank" }, 400);
+    const note = [`付款方式：${paymentMethod}`, customerNote].filter(Boolean).join("\n");
     const clientRequestId = typeof body.client_request_id === "string"
       ? body.client_request_id
       : "";
@@ -127,7 +128,7 @@ Deno.serve(async (req) => {
       p_note: note,
       p_client_request_id: clientRequestId,
       p_payment_method: paymentMethod,
-      p_payment_bank: paymentMethod === "無卡存款" ? paymentBank : "",
+      p_payment_bank: "",
       p_use_wallet: body.use_wallet !== false,
       p_login_method: loginMethod,
       p_login_surcharge_amount: expectedSurcharge,
@@ -157,7 +158,7 @@ Deno.serve(async (req) => {
     const effectivePaymentMethod = typeof order.payment_method === "string" ? order.payment_method : paymentMethod;
     const walletAmountUsed = Number(order.wallet_amount_used ?? 0);
     const externalDue = Number(order.external_due ?? order.total_amount ?? 0);
-    const effectivePaymentBank = effectivePaymentMethod === "無卡存款" ? paymentBank : "";
+    const effectivePaymentBank = "";
 
     if (!orderId) return respond({ success: false, error: "order_id_missing" }, 500);
 
