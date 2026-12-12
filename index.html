@@ -2653,11 +2653,19 @@ async function refreshSiteOrderStatus(){
     modal.addEventListener("click",event=>{if(event.target===modal)close();},{once:true});
     document.addEventListener("keydown",function esc(event){if(event.key==="Escape"&&!modal.hidden){close();document.removeEventListener("keydown",esc);}});
    }
-   if(submit){submit.disabled=true;submit.dataset.sitePaused="true";submit.textContent="目前暫停接單";}
+   if(submit){
+    submit.dataset.sitePaused="true";
+    if(currentMemberCode==="SKM74846389"&&window.liff&&liff.isLoggedIn()){
+     submit.disabled=false;submit.dataset.testOrderAllowed="true";submit.textContent="建立測試訂單";
+    }else{
+     delete submit.dataset.testOrderAllowed;submit.disabled=true;submit.textContent="目前暫停接單";
+    }
+   }
   }else{
    banner.hidden=true;
    if(submit?.dataset.sitePaused==="true"){
     delete submit.dataset.sitePaused;
+    delete submit.dataset.testOrderAllowed;
     submit.disabled=!(window.liff&&liff.isLoggedIn())||orderWasCreated;
     submit.textContent=orderWasCreated?"訂單已建立":(submit.disabled?"請先登入 LINE 會員":"確認送出訂單");
    }
@@ -2671,7 +2679,8 @@ async function refreshSiteOrderStatus(){
 
 
 async function submitOrder(){
-  if(window.SOBBLEKING_ACCEPTING_ORDERS===false){
+  const isAuthorizedTestMode=window.SOBBLEKING_ACCEPTING_ORDERS===false&&currentMemberCode==="SKM74846389";
+  if(window.SOBBLEKING_ACCEPTING_ORDERS===false&&!isAuthorizedTestMode){
     const box=document.getElementById("checkout-result");
     if(box)box.textContent="目前暫停接單中，暫時無法建立新訂單。";
     return;
@@ -2745,6 +2754,18 @@ async function submitOrder(){
     const data = await response.json();
     if(!response.ok || !data.success) throw new Error(data.error || "訂單建立失敗，請稍後再試。");
     orderWasCreated = true;
+    if(data.is_test_order===true){
+      button.textContent="測試訂單已建立";
+      resultBox.classList.add("order-success");
+      resultBox.textContent="測試訂單已建立！這筆訂單不會扣除會員錢包、不需付款，也不會安排商品交付。你可以到後台測試訂單狀態。";
+      showCheckoutFeedback({
+        title:"測試訂單已建立！",
+        message:"這是專用測試訂單，已送入後台供你測試訂單管理流程。它不會產生實際收款、錢包扣款、出貨或客戶通知。",
+        order:"測試訂單編號："+String(data.order_number||data.order_id||"請至後台查看"),
+        actions:[{label:"知道了",kind:"primary",run:()=>closeCheckoutFeedback()}]
+      });
+      return;
+    }
     if(data.wallet_balance_after!==undefined){
       currentWalletBalance=Number(data.wallet_balance_after)||0;
       document.getElementById("member-wallet-balance").textContent="NT$"+currentWalletBalance.toLocaleString("en-US");
@@ -3111,6 +3132,7 @@ function showMember(member,wallet,topupHistory,transactionHistory){
   document.querySelector("#member .member-sub").textContent = "管理您的會員卡、訂單與錢包服務。";
   const rawMemberNo = member.member_code || member.customer_code || member.member_no || "";
   currentMemberCode = String(rawMemberNo).replace(/^SB(?=[0-9-])/, "SK");
+  refreshSiteOrderStatus();
   const menuName=document.getElementById("member-menu-name");
   const menuCode=document.getElementById("member-menu-code");
   if(menuName)menuName.textContent=member.line_display_name||"SOBBSTARS 會員";
