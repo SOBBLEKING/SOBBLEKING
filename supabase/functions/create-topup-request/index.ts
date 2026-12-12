@@ -168,41 +168,13 @@ Deno.serve(async (req) => {
     // Use one customer-facing request code everywhere; retain the UUID in the database.
     const displayRequestId = "SKT-" + String(inserted.id || "").replace(/-/g, "").slice(0, 8).toUpperCase();
 
-    // Notify the customer once after a new pending top-up request is committed.
-    // Idempotent replays return above and never send duplicate notices.
-    let customerNotification: Record<string, unknown> = { sent: false, skipped: true };
-    const customerLineToken = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
-    if (customerLineToken && customer.line_user_id) {
-      const message = [
-        "SOBBLEKING｜儲值申請已收到", "",
-        "您的儲值申請已成功送出，目前等待款項確認。", "",
-        "【儲值資訊】",
-        "申請編號｜" + displayRequestId,
-        "申請金額｜NT$ " + Number(inserted.amount || 0).toLocaleString("zh-TW"),
-        "申請狀態｜待確認", "",
-        "款項確認完成後，將為您安排錢包入帳。", "",
-        "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
-            "SOBBLEKING｜淚眼蜥王國",
-      ].join("\n");
-      try {
-        const lineResponse = await fetch("https://api.line.me/v2/bot/message/push", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + customerLineToken },
-          body: JSON.stringify({ to: customer.line_user_id, messages: [{ type: "text", text: formatCustomerNotification(message) }] }),
-        });
-        if (lineResponse.ok) customerNotification = { sent: true };
-        else {
-          const detail = (await lineResponse.text()).slice(0, 500);
-          console.error("Customer top-up pending LINE notification failed:", lineResponse.status, detail);
-          customerNotification = { sent: false, error: "LINE HTTP " + lineResponse.status };
-        }
-      } catch (notifyError) {
-        console.error("Customer top-up pending LINE notification error:", notifyError);
-        customerNotification = { sent: false, error: "notification_failed" };
-      }
-    } else {
-      customerNotification = { sent: false, error: customerLineToken ? "customer_line_user_id_missing" : "LINE_CHANNEL_ACCESS_TOKEN_missing" };
-    }
+    // Customer-facing top-up request updates stay in the website notification center.
+    // LINE messages are sent only after an administrator explicitly chooses to send them.
+    const customerNotification: Record<string, unknown> = {
+      sent: false,
+      manual_required: true,
+      reason: "automatic_customer_line_notifications_disabled",
+    };
 
     // Notify the administrator only after a new pending request is committed.
     // Notification failure must never cancel the customer's valid top-up request.
