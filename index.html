@@ -4066,5 +4066,14 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
 }
 </style>
 
+<style id="checkout-notice-text-layout-fix">
+.checkout-notice-dialog{width:min(480px,calc(100vw - 28px));margin-inline:auto;text-align:center;box-sizing:border-box}
+.checkout-notice-dialog h3{text-align:center;margin:0 42px 18px}
+.checkout-notice-copy{width:100%;max-width:390px;margin:0 auto;text-align:left;box-sizing:border-box}
+.checkout-notice-copy h4{text-align:left;margin:14px 0 4px;font-size:14px;line-height:1.5}
+.checkout-notice-copy p{text-align:left;margin:0;font-size:13px;line-height:1.85;overflow-wrap:anywhere}
+.checkout-notice-x{position:absolute!important;top:12px!important;right:12px!important;left:auto!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;width:34px!important;height:34px!important;min-width:34px!important;margin:0!important;padding:0!important;line-height:1!important;font-size:19px!important;text-align:center!important}
+@media(max-width:520px){.checkout-notice-dialog{width:calc(100vw - 28px);padding:23px 17px 18px}.checkout-notice-copy{max-width:100%}.checkout-notice-dialog h3{font-size:17px}}
+</style>
 </body>
 </html>
