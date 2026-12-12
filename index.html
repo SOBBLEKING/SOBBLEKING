@@ -3579,18 +3579,35 @@ if(memberGuideClose)memberGuideClose.addEventListener("click",closeMemberGuide);
 if(memberGuideCloseBottom)memberGuideCloseBottom.addEventListener("click",closeMemberGuide);
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&memberGuideModal&&!memberGuideModal.hidden)closeMemberGuide();});
 
-/* 下單須知閱讀確認 */
+/* 下單須知閱讀確認：使用捕獲階段處理，避免被其他結帳事件攔截 */
 (()=>{
  const modal=document.getElementById("checkout-notice-modal");
  const open=document.getElementById("checkout-notice-open");
  const done=document.getElementById("checkout-notice-done");
  const accept=document.getElementById("checkout-notice-accept");
- const next=document.getElementById("checkout-notice-next");
- const close=()=>{if(modal)modal.hidden=true;document.body.style.overflow="";};
- if(open&&modal)open.addEventListener("click",()=>{modal.hidden=false;document.body.style.overflow="hidden";});
- if(done)done.addEventListener("click",()=>{if(accept)accept.disabled=false;close();});
- if(modal)modal.querySelectorAll("[data-checkout-notice-close]").forEach(el=>el.addEventListener("click",close));
- if(accept&&next)accept.addEventListener("change",()=>{next.disabled=!accept.checked;});
+ const close=()=>{
+   if(!modal)return;
+   modal.hidden=true;
+   modal.setAttribute("hidden","");
+   modal.style.display="none";
+   document.body.style.overflow="";
+   document.documentElement.style.overflow="";
+ };
+ const show=()=>{
+   if(!modal)return;
+   modal.hidden=false;
+   modal.removeAttribute("hidden");
+   modal.style.removeProperty("display");
+   document.body.style.overflow="hidden";
+   document.documentElement.style.overflow="hidden";
+ };
+ if(open&&modal)open.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();show();},true);
+ if(done)done.addEventListener("click",e=>{
+   e.preventDefault();e.stopPropagation();
+   if(accept){accept.disabled=false;accept.checked=true;accept.dispatchEvent(new Event("change",{bubbles:true}));}
+   close();
+ },true);
+ if(modal)modal.querySelectorAll("[data-checkout-notice-close]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();close();},true));
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal&&!modal.hidden)close();});
 })();
 
@@ -3913,11 +3930,18 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
 #checkout-notice-card>p{text-align:center}
 #checkout-notice-modal[hidden]{display:none!important}
 #checkout-notice-modal:not([hidden]){
-  display:grid;
+  display:grid!important;
   place-items:center;
-  inset:76px 0 0;
+  inset:84px 0 0;
   padding:14px;
+  z-index:30010;
+  pointer-events:auto;
 }
+#checkout-notice-modal .checkout-notice-backdrop{z-index:0}
+#checkout-notice-modal .checkout-notice-dialog{z-index:1;position:relative}
+#checkout-notice-modal .checkout-notice-done,
+#checkout-notice-modal .checkout-notice-x{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation}
+#checkout-notice-modal[hidden]{display:none!important;pointer-events:none!important}
 #checkout-notice-modal .checkout-notice-dialog{
   width:min(480px,100%);
   max-height:calc(100dvh - 104px);
