@@ -66,8 +66,33 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
         <div id="newOrderToast" role="status" style="display:none;position:sticky;top:12px;z-index:20;margin:14px 0;padding:16px 18px;border-radius:15px;background:#fff3d9;border:1px solid #f1d18a;color:#805719;box-shadow:0 8px 24px #0001;font-weight:700;cursor:pointer"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="logout" id="testLineBtn" type="button">💬 測試 LINE 通知</button><button class="logout" id="enableNotificationsBtn" type="button">🔔 開啟桌面通知</button></div>
     <nav class="module-nav" id="moduleNav">
-      <button data-action="orders">訂單管理</button><button data-action="topups">儲值申請</button><button data-action="members">會員管理</button><button data-action="wallet_transactions">錢包交易</button><button data-action="audit_logs">操作紀錄</button>
+      <button data-action="orders">訂單管理</button><button data-action="topups">儲值申請</button><button data-action="members">會員管理</button><button data-action="wallet_transactions">錢包交易</button><button data-action="audit_logs">操作紀錄</button><button data-action="line_smart_ledger">💬 LINE 智慧記帳</button>
     </nav>
+    <section class="ledger-panel" id="lineSmartLedger" style="display:none">
+      <div class="ledger-hero"><div><span class="ledger-kicker">SOBBLEKING · PRIVATE ADMIN TOOL</span><h2>💬 LINE 智慧記帳</h2><p>貼上客人與你的對話，先辨識商品與金額，再由你核對。</p></div><span class="ledger-shield">🔒 僅管理員可見</span></div>
+      <div class="ledger-safety"><strong>不連接官方 LINE</strong><span>不讀取聊天室、不自動回覆、不會建立官網訂單。這裡只處理你手動貼上的對話。</span></div>
+      <div class="ledger-grid">
+        <section class="ledger-card"><div class="ledger-card-head"><div><h3>① 貼上 LINE 對話</h3><p>可以貼上多則訊息，保留商品名稱、數量及客人談好的金額。</p></div><span>STEP 01</span></div>
+          <label class="ledger-label" for="lineLedgerCustomer">客人稱呼（選填）</label><input id="lineLedgerCustomer" class="ledger-input" maxlength="80" placeholder="例如：小美／LINE 顯示名稱">
+          <label class="ledger-label" for="lineLedgerTranscript">對話內容</label><textarea id="lineLedgerTranscript" class="ledger-textarea" rows="8" placeholder="例如：
+你好，我要寶可幣 5600 一組
+再加月卡 Go Pass
+總共多少？
+好，那就這樣，等等轉帳給你"></textarea>
+          <div class="ledger-actions"><button class="ledger-primary" id="lineLedgerParse" type="button">✨ 辨識商品與金額</button><button class="ledger-ghost" id="lineLedgerClear" type="button">清空</button></div>
+          <p class="ledger-hint" id="lineLedgerStatus" aria-live="polite">目前是預覽版：先依照官網商品目錄比對名稱與價格，不會自行猜測未確認的商品。</p>
+        </section>
+        <section class="ledger-card"><div class="ledger-card-head"><div><h3>② 核對記帳內容</h3><p>商品價格以後台商品目錄為準；辨識不到的項目會提醒你手動確認。</p></div><span>STEP 02</span></div>
+          <div id="lineLedgerEmpty" class="ledger-empty"><span>🫧</span><strong>等待貼上對話</strong><small>辨識完成後，商品明細會顯示在這裡。</small></div>
+          <div id="lineLedgerResult" hidden><div class="ledger-customer"><small>客人</small><strong id="lineLedgerCustomerPreview">未填寫</strong></div><div id="lineLedgerItems" class="ledger-items"></div>
+            <div class="ledger-total"><span>商品目錄試算總額</span><strong id="lineLedgerTotal">NT$ 0</strong></div><div class="ledger-note" id="lineLedgerUnmatched" hidden></div>
+            <label class="ledger-label" for="lineLedgerPayment">收款狀態（僅供核對）</label><select id="lineLedgerPayment" class="ledger-input"><option value="pending">尚未確認收款</option><option value="paid">已確認實際收款</option></select>
+            <label class="ledger-label" for="lineLedgerReceived">實際收到金額（NT$）</label><input id="lineLedgerReceived" class="ledger-input" type="number" min="0" step="1" placeholder="請以實際入帳金額為準">
+            <button class="ledger-disabled" type="button" disabled title="正式草稿儲存與營業額串接尚未啟用">正式登記功能開發中</button><p class="ledger-hint">這是介面預覽，現在不會寫入營業額或產生正式紀錄。</p>
+          </div>
+        </section>
+      </div><div class="ledger-footer">SOBBLEKING · LINE MANUAL LEDGER PREVIEW</div>
+    </section>
     <section class="data-panel">
       <div class="panel-head"><div><h2 id="panelTitle">近期訂單</h2><p id="panelHint">最新 50 筆資料</p></div><button class="logout" id="refreshBtn">重新整理</button></div>
       <div id="panelMessage" class="pending">正在讀取資料…</div>
@@ -265,7 +290,17 @@ $("panelMessage").style.display="block";$("panelMessage").textContent="正在讀
  catch(e){$("panelMessage").style.display="block";$("panelMessage").textContent="讀取失敗："+e.message}
 }
 
-document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("click",()=>loadModule(b.dataset.action)));
+document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("click",()=>{
+  if(b.dataset.action==="line_smart_ledger"){
+    document.querySelectorAll("#moduleNav button").forEach(x=>x.classList.toggle("active",x===b));
+    $("lineSmartLedger").style.display="block";
+    document.querySelector("#moduleNav").nextElementSibling.style.display="none";
+    return;
+  }
+  $("lineSmartLedger").style.display="none";
+  document.querySelector("#moduleNav").nextElementSibling.style.display="block";
+  loadModule(b.dataset.action);
+}));
 $("dataTable").querySelector("tbody").addEventListener("change",async e=>{const select=e.target.closest("[data-order-field]");if(!select)return;const orderId=select.dataset.orderId,field=select.dataset.orderField,value=select.value;if(field==="payment_status"&&value==="paid"&&!confirm("請確認已實際收到這筆訂單的全部應付款項，確定要標記為已付款？")){await loadModule("orders",currentSearch);return;}if(field==="payment_status"&&value==="refunded"&&!confirm("請確認已完成退款，確定要將付款狀態改為已退款？")){await loadModule("orders",currentSearch);return;}select.disabled=true;try{await adminRequest("update_order_field","",{order_id:orderId,field,value});await loadModule("orders",currentSearch);await loadOverview();}catch(err){alert("狀態更新失敗："+err.message);await loadModule("orders",currentSearch);}});
 $("dataTable").querySelector("tbody").addEventListener("click",async e=>{const topup=e.target.closest("[data-topup-notice]");if(topup){await copyTopupNotice(topup.dataset.topupNotice,topup);return;}const b=e.target.closest("[data-order-detail]");if(b)openOrderDetail(b.dataset.orderDetail);});
 $("closeOrderDetail").addEventListener("click",()=>$("orderDetailModal").style.display="none");
@@ -384,5 +419,53 @@ $("copyServiceTemplate").addEventListener("click",()=>copyCustomerTemplate("serv
 $("logoutBtn").addEventListener("click",async()=>{if(orderPollTimer)clearInterval(orderPollTimer);await client.auth.signOut();$("dashboard").style.display="none";$("authView").style.display="grid";$("password").value="";message("已安全登出。")});
 client.auth.getSession().then(({data})=>{if(data.session)authorize(data.session)});
 </script>
+<style id="line-smart-ledger-preview-style">
+.ledger-panel{margin:16px 0 24px;color:#315f85}.ledger-hero{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:23px 25px;border:1px solid #fff;border-radius:21px;background:linear-gradient(120deg,#e1f1fb,#f8fcff 65%,#e7f4fc);box-shadow:0 12px 30px #315f8510}.ledger-kicker{font-size:9px;font-weight:900;letter-spacing:2px;color:#83a9c4}.ledger-hero h2{margin:7px 0 5px;font-size:23px}.ledger-hero p{margin:0;color:#7896ad;font-size:12px}.ledger-shield{padding:8px 11px;border:1px solid #dceaf5;border-radius:30px;background:#ffffffb8;color:#6387a3;font-size:11px;font-weight:800;white-space:nowrap}.ledger-safety{display:flex;gap:10px;align-items:center;margin:12px 0;padding:12px 15px;border:1px solid #d9eaf5;border-radius:13px;background:#f4faff;color:#67869e;font-size:12px;line-height:1.6}.ledger-safety strong{color:#477fae;white-space:nowrap}.ledger-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.ledger-card{min-width:0;padding:20px;border:1px solid #e1edf5;border-radius:18px;background:#fff;box-shadow:0 8px 25px #315f8509}.ledger-card-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:17px}.ledger-card-head h3{margin:0 0 5px;font-size:16px}.ledger-card-head p{margin:0;color:#8aa0b2;font-size:11px;line-height:1.6}.ledger-card-head>span{color:#a5bac9;font-size:9px;font-weight:900;letter-spacing:1.2px;white-space:nowrap}.ledger-label{display:block;margin:13px 0 7px;color:#6c8ba4;font-size:11px;font-weight:800}.ledger-input,.ledger-textarea{box-sizing:border-box;width:100%;min-width:0;border:1px solid #dceaf4;border-radius:11px;background:#fbfdff;color:#315f85;font:inherit;font-size:13px;outline:none}.ledger-input{height:43px;padding:0 12px}.ledger-textarea{min-height:175px;padding:12px;line-height:1.7;resize:vertical}.ledger-input:focus,.ledger-textarea:focus{border-color:#83b6d8;box-shadow:0 0 0 3px #83b6d81c}.ledger-actions{display:flex;gap:8px;margin-top:12px}.ledger-primary,.ledger-ghost,.ledger-disabled{min-height:42px;padding:10px 15px;border:0;border-radius:11px;font:inherit;font-size:12px;font-weight:850;cursor:pointer}.ledger-primary{flex:1;background:linear-gradient(120deg,#477fae,#83b8df);color:white}.ledger-ghost{border:1px solid #dceaf4;background:#fff;color:#6e8ca4}.ledger-hint{margin:11px 0 0;color:#91a8b9;font-size:10px;line-height:1.7}.ledger-empty{min-height:225px;display:grid;align-content:center;justify-items:center;gap:7px;border:1px dashed #d7e7f1;border-radius:15px;background:#f9fcfe;color:#89a5ba;text-align:center}.ledger-empty>span{font-size:30px}.ledger-empty strong{font-size:13px;color:#668ba8}.ledger-empty small{font-size:10px}.ledger-customer{display:flex;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:11px;background:#f3f9fd}.ledger-customer small{color:#91a8b9}.ledger-customer strong{font-size:12px}.ledger-items{display:grid;gap:8px;margin:12px 0}.ledger-item{display:flex;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid #e7f0f6;border-radius:11px;font-size:12px}.ledger-item span{min-width:0;overflow-wrap:anywhere}.ledger-item strong{white-space:nowrap}.ledger-total{display:flex;justify-content:space-between;align-items:center;margin:12px 0;padding:15px;border-radius:13px;background:linear-gradient(120deg,#edf7fd,#f8fcff)}.ledger-total span{font-size:11px;color:#7896ad}.ledger-total strong{font-size:21px;color:#477fae}.ledger-note{margin:10px 0;padding:10px 12px;border:1px solid #f0dfb7;border-radius:11px;background:#fffaf0;color:#98783e;font-size:11px;line-height:1.6}.ledger-disabled{width:100%;margin-top:14px;background:#e9f1f7;color:#91a5b6;cursor:not-allowed}.ledger-footer{padding:20px 0 3px;text-align:center;color:#aec1ce;font-size:8px;font-weight:900;letter-spacing:2px}
+@media(max-width:700px){.ledger-grid{grid-template-columns:1fr}.ledger-hero{align-items:flex-start;padding:19px}.ledger-hero h2{font-size:20px}.ledger-shield{font-size:9px}.ledger-card{padding:16px}.ledger-empty{min-height:145px}.ledger-safety{align-items:flex-start;flex-direction:column;gap:3px}}
+</style>
+<script id="line-smart-ledger-preview-script">
+(function(){
+ const transcript=$("lineLedgerTranscript"),parse=$("lineLedgerParse"),clear=$("lineLedgerClear");
+ if(!transcript||!parse)return;
+ function money(v){return "NT$ "+Number(v||0).toLocaleString("zh-TW")}
+ function normalize(v){return String(v||"").toLocaleLowerCase().replace(/[\\s　]/g,"").replace(/[，,。.!！?？]/g,"")}
+ async function parseLedger(){
+   const raw=transcript.value.trim();if(!raw){$("lineLedgerStatus").textContent="請先貼上 LINE 對話內容。";transcript.focus();return}
+   parse.disabled=true;parse.textContent="讀取商品目錄…";
+   try{
+     const rows=await adminRequest("products");
+     const catalog=(rows||[]).filter(p=>p.is_active&&p.name);
+     const normalized=normalize(raw),found=[];
+     for(const product of catalog){
+       const name=normalize(product.name);
+       if(name&&normalized.includes(name)){
+         const pos=raw.indexOf(product.name),afterText=pos>=0?raw.slice(pos+product.name.length,pos+product.name.length+18):"";
+         const beforeText=pos>=0?raw.slice(Math.max(0,pos-18),pos):"";
+         const after=/^[\\s　]*[x×＊*]?[\\s　]*(\\d+)/i.exec(afterText);
+         const before=/(\\d+)[\\s　]*[x×＊*][\\s　]*$/i.exec(beforeText);
+         const qty=Math.max(1,Math.min(999,Number(after?.[1]||before?.[1]||1)));
+         found.push({id:product.id,name:product.name,price:Number(product.price||0),qty});
+       }
+     }
+     const unique=found.filter((p,i)=>found.findIndex(x=>x.id===p.id)===i);
+     $("lineLedgerEmpty").hidden=true;$("lineLedgerResult").hidden=false;
+     $("lineLedgerCustomerPreview").textContent=$("lineLedgerCustomer").value.trim()||"未填寫";
+     const host=$("lineLedgerItems");host.replaceChildren();
+     unique.forEach(p=>{const row=document.createElement("div");row.className="ledger-item";const name=document.createElement("span");name.textContent=p.name+" × "+p.qty;const price=document.createElement("strong");price.textContent=money(p.price*p.qty);row.append(name,price);host.append(row)});
+     const total=unique.reduce((sum,p)=>sum+p.price*p.qty,0);
+     $("lineLedgerTotal").textContent=money(total);$("lineLedgerReceived").value="";
+     const note=$("lineLedgerUnmatched");
+     if(!unique.length){note.hidden=false;note.textContent="目前沒有比對到商品目錄中的完整商品名稱。請確認對話內容，避免系統自行猜測商品。"}
+     else note.hidden=true;
+     $("lineLedgerStatus").textContent="已完成商品目錄比對（預覽）；請逐項核對，這不是 AI 最終辨識結果。";
+   }catch(e){$("lineLedgerStatus").textContent="讀取商品目錄失敗："+e.message}
+   finally{parse.disabled=false;parse.textContent="✨ 辨識商品與金額"}
+ }
+ parse.addEventListener("click",parseLedger);
+ clear.addEventListener("click",()=>{transcript.value="";$("lineLedgerCustomer").value="";$("lineLedgerResult").hidden=true;$("lineLedgerEmpty").hidden=false;$("lineLedgerStatus").textContent="已清空。貼上新的 LINE 對話即可。"});
+ $("lineLedgerCustomer").addEventListener("input",()=>{$("lineLedgerCustomerPreview").textContent=$("lineLedgerCustomer").value.trim()||"未填寫"});
+})();
+</script>
+
 </body>
 </html>
