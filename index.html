@@ -1686,7 +1686,7 @@ html{scroll-padding-top:90px}
     <div id="checkout-summary" class="checkout-summary"></div>
     <div class="checkout-field" id="checkout-login-field"><span>遊戲登入方式</span><div class="payment-methods" role="radiogroup" aria-label="遊戲登入方式"><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC" checked><span>PTC</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Google"><span>Google</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Facebook"><span>Facebook</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC Google"><span>PTC Google</span></label></div><p id="login-surcharge-notice" hidden style="margin:9px 0 0;padding:10px 12px;border:1px solid #d5e8f5;border-radius:11px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7"></p><p id="google-verification-notice" hidden style="width:100%;box-sizing:border-box;white-space:normal;word-break:normal;overflow-wrap:anywhere;text-align:left;margin:9px 0 0;padding:10px 12px;border:1px solid #d5e8f5;border-radius:11px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7">💡 <strong style="display:block;margin-bottom:5px;color:#315f85">登入驗證小提醒</strong><span>使用 Google 或 Facebook 登入時，訂單處理過程中可能需要配合帳號安全驗證。當訂單開始處理時，客服會透過官方 LINE 主動聯繫您，詢問目前是否方便進行驗證。請留意官方 LINE 訊息，並在方便時配合操作，以利訂單順利完成。</span></p></div>
     <div class="checkout-grand-total"><span>訂單總額</span><span id="checkout-total">NT$0</span></div>
-      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="backToCart()">返回購物車</button><button type="button" class="checkout-step-primary" id="checkout-notice-next" onclick="advanceCheckoutStep(2)" disabled>下一步</button></div>
+      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="backToCart()">返回購物車</button><button type="button" class="checkout-step-primary" id="checkout-notice-next" onclick="advanceCheckoutStep(2)">下一步</button></div>
     </div>
     <div id="checkout-step-2" class="checkout-step-panel" hidden>    <div id="wallet-checkout-summary" class="checkout-hint" style="margin-top:10px;padding:13px 15px;border:1px solid #cfe1ee;border-radius:13px;background:#f2f9fd;line-height:1.8">
       <div id="wallet-checkout-balance">會員錢包餘額：登入後讀取</div>
@@ -2770,6 +2770,7 @@ function setCheckoutStep(step){
   window.SOBBLEKING_CHECKOUT_STEP=target;
 }
 function advanceCheckoutStep(step){
+  if(step===2){const noticeAccepted=document.getElementById("checkout-notice-accept");if(!noticeAccepted?.checked){alert("請先閱讀並確認「下單須知」，才能繼續下單喔！");const noticeModal=document.getElementById("checkout-notice-modal");if(noticeModal){noticeModal.hidden=false;document.body.style.overflow="hidden";}return;}}
   if(step>=2&&!(window.liff&&liff.isLoggedIn())){alert("請先使用 LINE 登入會員，再繼續結帳。");document.getElementById("checkout-line-login-button")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
   if(step===5&&!savedPaymentDetails?.data?.order_id){alert("請先完成訂單建立，再填寫遊戲資料。");return;}
   setCheckoutStep(step);
