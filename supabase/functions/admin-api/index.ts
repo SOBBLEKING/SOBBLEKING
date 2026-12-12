@@ -1189,6 +1189,21 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: { id, deleted: true } });
     }
 
+    if (action === "today_completed_orders") {
+      // Completion is recorded by updated_at when an order's status changes to completed.
+      const taipeiNow = new Date(Date.now() + 8 * 60 * 60 * 1000);
+      const todayTaipei = taipeiNow.toISOString().slice(0, 10);
+      const startIso = new Date(Date.parse(todayTaipei + "T00:00:00+08:00")).toISOString();
+      const endIso = new Date(Date.parse(todayTaipei + "T00:00:00+08:00") + 86400000).toISOString();
+      const { data, error } = await db.from("sk_orders")
+        .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
+        .eq("is_archived", false).eq("order_status", "completed")
+        .gte("updated_at", startIso).lt("updated_at", endIso)
+        .order("updated_at", { ascending: false }).order("id", { ascending: false }).limit(1000);
+      if (error) throw error;
+      return reply({ success: true, data: await attachMemberCodes(db, data || []) });
+    }
+
     if (action === "orders") {
       const showArchived = body.show_archived === true;
       const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
