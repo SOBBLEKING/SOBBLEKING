@@ -304,7 +304,7 @@ details p{color:#687F95;font-size:13px;margin-top:12px}
 .checkout-back{border:1px solid #cfe1ee;border-radius:25px;padding:11px 22px;background:#fff;color:#477FAF;font-weight:700;cursor:pointer}
 .checkout-submit:disabled{opacity:.45;cursor:not-allowed}
 
-.payment-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.payment-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}
 .payment-method-option{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;padding:13px 5px;border:1px solid #cfe1ee;border-radius:13px;background:#fff;color:#477FAF;font-weight:750;cursor:pointer;white-space:nowrap;font-size:clamp(11px,3.1vw,14px);overflow:hidden}
 .payment-method-option input{flex:0 0 auto;width:14px;height:14px;margin:0}
 .payment-bank-select{width:100%;min-height:48px;padding:10px 38px 10px 14px;border:1px solid #cfe1ee;border-radius:12px;background-color:#fff;color:#315F85;font:inherit;line-height:1.5;appearance:auto;box-shadow:0 2px 8px rgba(49,95,133,.06)}
@@ -348,7 +348,7 @@ body{text-wrap:pretty}
 .credentials-submit:disabled{opacity:.55;cursor:wait}
 .credentials-status{font-size:12px;color:#477FAF;margin-top:10px;white-space:pre-line}
 
-@media(max-width:600px){.payment-methods{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.payment-method-option{justify-content:center;padding:12px 4px}.payment-modal-card{padding:24px 18px}}
+@media(max-width:600px){.payment-methods{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.payment-method-option{justify-content:center;padding:12px 4px}.payment-modal-card{padding:24px 18px}}
 
 #checkout[hidden]{display:none}
 
@@ -1024,7 +1024,7 @@ header{width:100%;min-width:0;gap:12px;padding-left:max(16px,env(safe-area-inset
 </style>
 <style>
 /* 會員儲值付款方式：放大文字並避免窄螢幕裁切 */
-.payment-methods{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.payment-methods{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .payment-method-option{font-size:15px!important;line-height:1.35;min-height:62px;padding:11px 5px;gap:5px;white-space:normal;overflow:visible;flex-wrap:wrap;text-overflow:clip}
 .payment-method-option input{flex:0 0 14px;width:14px;height:14px}
 .payment-method-option span{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:inherit;line-height:1.35}
@@ -1446,7 +1446,7 @@ html{scroll-padding-top:90px}
   <div class="steps">
     <div class="step"><div class="step-number">01</div><h3>選擇商品</h3><p>挑選需要的皮幣、通行證或活動商品，確認品項與數量後加入購物車。</p></div>
     <div class="step"><div class="step-number">02</div><h3>LINE 會員登入</h3><p>使用 LINE 登入 SOBBSTARS 會員，系統會辨識你的會員資料與錢包餘額。</p></div>
-    <div class="step"><div class="step-number">03</div><h3>確認訂單與付款</h3><p>核對商品及總金額。系統會優先使用會員錢包餘額，不足的部分再選擇無卡存款、銀行匯款或 LINE 好友轉帳。</p></div>
+    <div class="step"><div class="step-number">03</div><h3>確認訂單與付款</h3><p>核對商品及總金額。系統會優先使用會員錢包餘額，不足的部分再選擇 LINE Pay 轉帳或銀行匯款。</p></div>
     <div class="step"><div class="step-number">04</div><h3>填寫遊戲資料</h3><p>建立訂單後，依畫面提示填寫遊戲名稱、登入方式、登入帳號及密碼，請務必確認資料正確。</p></div>
     <div class="step"><div class="step-number">05</div><h3>等待付款確認與處理</h3><p>外部付款須由管理員核對收款；會員錢包全額付款則依訂單狀態確認。資料與付款確認完成後，客服會開始處理代儲。</p></div>
     <div class="step"><div class="step-number">06</div><h3>完成訂單</h3><p>請留意會員訂單狀態及官方 LINE 客服訊息；如需協助，請提供訂單編號查詢。</p></div>
@@ -1639,7 +1639,7 @@ html{scroll-padding-top:90px}
       <button type="button" class="faq-category-button active" data-faq-category="全部問題">全部問題</button><button type="button" class="faq-category-button" data-faq-category="購買與下單">購買與下單</button><button type="button" class="faq-category-button" data-faq-category="付款與收款">付款與收款</button><button type="button" class="faq-category-button" data-faq-category="遊戲資料與商品交付">遊戲資料與商品交付</button><button type="button" class="faq-category-button" data-faq-category="訂單查詢">訂單查詢</button><button type="button" class="faq-category-button" data-faq-category="會員與會員卡">會員與會員卡</button><button type="button" class="faq-category-button" data-faq-category="會員錢包與儲值">會員錢包與儲值</button><button type="button" class="faq-category-button" data-faq-category="退款與客服">退款與客服</button>
     </div>
     
-    <div id="faq-groups"><div class="faq-group" data-faq-group="購買與下單"><h3>購買與下單</h3><details class="faq-item" data-faq-search="要如何購買商品？ 請至 SOBBLEKING 官方網站選擇需要的商品，加入購物車並依照頁面指示完成下單及付款流程。"><summary>要如何購買商品？</summary><div class="faq-answer"><p>請至 SOBBLEKING 官方網站選擇需要的商品，加入購物車並依照頁面指示完成下單及付款流程。</p></div></details><details class="faq-item" data-faq-search="下單後可以修改或取消訂單嗎？ 如需修改或取消訂單，請務必先聯絡官方客服，由客服確認訂單目前狀態後協助處理。所有訂單皆須經客服確認，恕無法自行保證取消成功。"><summary>下單後可以修改或取消訂單嗎？</summary><div class="faq-answer"><p>如需修改或取消訂單，請務必先聯絡官方客服，由客服確認訂單目前狀態後協助處理。所有訂單皆須經客服確認，恕無法自行保證取消成功。</p></div></details><details class="faq-item" data-faq-search="商品價格會變動嗎？ 商品價格以官方網站當下顯示為準。如遇遊戲活動、官方價格調整或其他特殊情況，商品價格可能有所變動。"><summary>商品價格會變動嗎？</summary><div class="faq-answer"><p>商品價格以官方網站當下顯示為準。如遇遊戲活動、官方價格調整或其他特殊情況，商品價格可能有所變動。</p></div></details><details class="faq-item" data-faq-search="網站暫停接單時還能下單嗎？ 若網站顯示暫停接單，代表目前暫時無法接受新訂單，請留意官方公告及網站營業狀態。"><summary>網站暫停接單時還能下單嗎？</summary><div class="faq-answer"><p>若網站顯示暫停接單，代表目前暫時無法接受新訂單，請留意官方公告及網站營業狀態。</p></div></details></div><div class="faq-group" data-faq-group="付款與收款"><h3>付款與收款</h3><details class="faq-item" data-faq-search="目前提供哪些付款方式？ 實際付款方式以結帳頁面顯示為準，請依照選擇的付款方式完成付款。"><summary>目前提供哪些付款方式？</summary><div class="faq-answer"><p>實際付款方式以結帳頁面顯示為準，請依照選擇的付款方式完成付款。</p></div></details><details class="faq-item" data-faq-search="付款後需要提供什麼資料嗎？ 部分付款方式可能需要提供付款資訊或交易證明，以利客服核對款項。"><summary>付款後需要提供什麼資料嗎？</summary><div class="faq-answer"><p>部分付款方式可能需要提供付款資訊或交易證明，以利客服核對款項。</p></div></details><details class="faq-item" data-faq-search="付款完成後，為什麼訂單還沒有更新？ 付款後仍需等待客服核對實際收款紀錄，確認完成後才會更新訂單付款狀態。"><summary>付款完成後，為什麼訂單還沒有更新？</summary><div class="faq-answer"><p>付款後仍需等待客服核對實際收款紀錄，確認完成後才會更新訂單付款狀態。</p></div></details><details class="faq-item" data-faq-search="ATM 轉帳金額無法剛好支付怎麼辦？ 若使用無卡存款付款，因 ATM 無法存入零錢而產生的差額，將依網站規定處理；經客服確認實際入帳後，再進行會員錢包調整。"><summary>ATM 轉帳金額無法剛好支付怎麼辦？</summary><div class="faq-answer"><p>若使用無卡存款付款，因 ATM 無法存入零錢而產生的差額，將依網站規定處理；經客服確認實際入帳後，再進行會員錢包調整。</p></div></details></div><div class="faq-group" data-faq-group="遊戲資料與商品交付"><h3>遊戲資料與商品交付</h3><details class="faq-item" data-faq-search="為什麼需要提供遊戲帳號資料？ 部分商品需要透過遊戲帳號進行交付，因此需要取得必要的帳號登入資料，以便完成相關作業。"><summary>為什麼需要提供遊戲帳號資料？</summary><div class="faq-answer"><p>部分商品需要透過遊戲帳號進行交付，因此需要取得必要的帳號登入資料，以便完成相關作業。</p></div></details><details class="faq-item" data-faq-search="要在哪裡提供遊戲帳號資料？ 請依照下單後的頁面提示提供所需資料。若忘記填寫，可以聯絡官方客服補交。"><summary>要在哪裡提供遊戲帳號資料？</summary><div class="faq-answer"><p>請依照下單後的頁面提示提供所需資料。若忘記填寫，可以聯絡官方客服補交。</p></div></details><details class="faq-item" data-faq-search="支援哪些遊戲登入方式？ 實際支援的登入方式及相關費用，請以商品頁面或結帳頁面顯示為準。"><summary>支援哪些遊戲登入方式？</summary><div class="faq-answer"><p>實際支援的登入方式及相關費用，請以商品頁面或結帳頁面顯示為準。</p></div></details><details class="faq-item" data-faq-search="下單後多久可以完成交付？ 交付時間會依照目前訂單數量及處理情況安排。若遇到活動期間或訂單量較大，可能需要較長的等待時間，敬請耐心等候。"><summary>下單後多久可以完成交付？</summary><div class="faq-answer"><p>交付時間會依照目前訂單數量及處理情況安排。若遇到活動期間或訂單量較大，可能需要較長的等待時間，敬請耐心等候。</p></div></details><details class="faq-item" data-faq-search="交付期間可以登入遊戲嗎？ 為避免影響交付作業，建議依照客服提供的操作提醒配合處理。如有登入需求，請先聯絡客服確認。"><summary>交付期間可以登入遊戲嗎？</summary><div class="faq-answer"><p>為避免影響交付作業，建議依照客服提供的操作提醒配合處理。如有登入需求，請先聯絡客服確認。</p></div></details><details class="faq-item" data-faq-search="如果提供的遊戲資料錯誤怎麼辦？ 請盡快聯絡官方客服，並提供訂單編號，以便確認資料並協助處理。"><summary>如果提供的遊戲資料錯誤怎麼辦？</summary><div class="faq-answer"><p>請盡快聯絡官方客服，並提供訂單編號，以便確認資料並協助處理。</p></div></details><details class="faq-item" data-faq-search="完成交付後需要注意什麼？ 交付完成後，建議立即修改遊戲帳號密碼，並確認帳號安全設定，以保障自身帳號安全。"><summary>完成交付後需要注意什麼？</summary><div class="faq-answer"><p>交付完成後，建議立即修改遊戲帳號密碼，並確認帳號安全設定，以保障自身帳號安全。</p></div></details></div><div class="faq-group" data-faq-group="訂單查詢"><h3>訂單查詢</h3><details class="faq-item" data-faq-search="如何查詢我的訂單？ 請使用原本綁定的 LINE 會員帳號登入官方網站，進入會員中心即可查看訂單紀錄及目前處理狀態。"><summary>如何查詢我的訂單？</summary><div class="faq-answer"><p>請使用原本綁定的 LINE 會員帳號登入官方網站，進入會員中心即可查看訂單紀錄及目前處理狀態。</p></div></details><details class="faq-item" data-faq-search="訂單狀態代表什麼意思？ 待確認：訂單已收到，等待客服確認。處理中：訂單已確認，正在安排商品交付。已完成：商品交付作業已完成。已拒絕：訂單未能受理，請聯絡客服了解原因。已退款：退款作業已完成。"><summary>訂單狀態代表什麼意思？</summary><div class="faq-answer"><p>待確認：訂單已收到，等待客服確認。處理中：訂單已確認，正在安排商品交付。已完成：商品交付作業已完成。已拒絕：訂單未能受理，請聯絡客服了解原因。已退款：退款作業已完成。</p></div></details><details class="faq-item" data-faq-search="已經付款，訂單卻還顯示待確認？ 付款後需要經過客服核對，請稍候等待更新。若長時間未更新，請提供訂單編號聯絡客服。"><summary>已經付款，訂單卻還顯示待確認？</summary><div class="faq-answer"><p>付款後需要經過客服核對，請稍候等待更新。若長時間未更新，請提供訂單編號聯絡客服。</p></div></details><details class="faq-item" data-faq-search="找不到訂單紀錄怎麼辦？ 請先確認是否使用原本的 LINE 會員帳號登入。若仍無法找到，請聯絡客服並提供訂單編號或相關付款資訊。"><summary>找不到訂單紀錄怎麼辦？</summary><div class="faq-answer"><p>請先確認是否使用原本的 LINE 會員帳號登入。若仍無法找到，請聯絡客服並提供訂單編號或相關付款資訊。</p></div></details></div><div class="faq-group" data-faq-group="會員與會員卡"><h3>會員與會員卡</h3><details class="faq-item" data-faq-search="如何加入 SOBBLEKING 會員？ 進入官方網站會員中心，依照頁面指示使用 LINE 帳號登入，即可使用會員相關功能。"><summary>如何加入 SOBBLEKING 會員？</summary><div class="faq-answer"><p>進入官方網站會員中心，依照頁面指示使用 LINE 帳號登入，即可使用會員相關功能。</p></div></details><details class="faq-item" data-faq-search="會員編號在哪裡查看？ 登入會員中心後，即可查看個人會員資料及專屬會員編號。"><summary>會員編號在哪裡查看？</summary><div class="faq-answer"><p>登入會員中心後，即可查看個人會員資料及專屬會員編號。</p></div></details><details class="faq-item" data-faq-search="會員卡有什麼用途？ 會員卡可用於查看會員資訊及會員錢包餘額，實際提供的會員功能以網站目前開放項目為準。"><summary>會員卡有什麼用途？</summary><div class="faq-answer"><p>會員卡可用於查看會員資訊及會員錢包餘額，實際提供的會員功能以網站目前開放項目為準。</p></div></details><details class="faq-item" data-faq-search="更換 LINE 帳號後，會員資料會保留嗎？ 會員資料與原本綁定的 LINE 帳號有關。如需更換或處理帳號綁定問題，請聯絡官方客服協助確認。"><summary>更換 LINE 帳號後，會員資料會保留嗎？</summary><div class="faq-answer"><p>會員資料與原本綁定的 LINE 帳號有關。如需更換或處理帳號綁定問題，請聯絡官方客服協助確認。</p></div></details></div><div class="faq-group" data-faq-group="會員錢包與儲值"><h3>會員錢包與儲值</h3><details class="faq-item" data-faq-search="會員錢包是什麼？ 會員錢包是 SOBBLEKING 提供的會員餘額功能，可用於查看已入帳的儲值金額及相關交易紀錄。"><summary>會員錢包是什麼？</summary><div class="faq-answer"><p>會員錢包是 SOBBLEKING 提供的會員餘額功能，可用於查看已入帳的儲值金額及相關交易紀錄。</p></div></details><details class="faq-item" data-faq-search="如何申請會員錢包儲值？ 請進入會員中心，使用會員儲值功能提交申請，並依照頁面指示完成付款。"><summary>如何申請會員錢包儲值？</summary><div class="faq-answer"><p>請進入會員中心，使用會員儲值功能提交申請，並依照頁面指示完成付款。</p></div></details><details class="faq-item" data-faq-search="儲值後多久會入帳？ 儲值申請需經客服核對實際收款紀錄，確認款項入帳後才會更新會員錢包餘額。"><summary>儲值後多久會入帳？</summary><div class="faq-answer"><p>儲值申請需經客服核對實際收款紀錄，確認款項入帳後才會更新會員錢包餘額。</p></div></details><details class="faq-item" data-faq-search="為什麼已經顯示儲值完成，餘額卻沒有更新？ 請先重新整理會員中心查看餘額。若仍有異常，請提供儲值申請編號聯絡客服協助確認。"><summary>為什麼已經顯示儲值完成，餘額卻沒有更新？</summary><div class="faq-answer"><p>請先重新整理會員中心查看餘額。若仍有異常，請提供儲值申請編號聯絡客服協助確認。</p></div></details><details class="faq-item" data-faq-search="會員錢包可以用來付款嗎？ 結帳時可自行選擇是否使用會員錢包，也能自由輸入折抵金額；剩餘差額再選擇其他付款方式補足。"><summary>會員錢包可以用來付款嗎？</summary><div class="faq-answer"><p>結帳時可自行選擇是否使用會員錢包，也能自由輸入折抵金額；剩餘差額再選擇其他付款方式補足。</p></div></details></div><div class="faq-group" data-faq-group="退款與客服"><h3>退款與客服</h3><details class="faq-item" data-faq-search="訂單可以申請退款嗎？ 退款申請將依照訂單付款狀態、商品交付進度及實際情況進行審核，是否符合退款條件及退款方式，請以客服確認結果為準。"><summary>訂單可以申請退款嗎？</summary><div class="faq-answer"><p>退款申請將依照訂單付款狀態、商品交付進度及實際情況進行審核，是否符合退款條件及退款方式，請以客服確認結果為準。</p></div></details><details class="faq-item" data-faq-search="已經付款但還沒交付，可以取消嗎？ 請先聯絡官方客服，由客服確認訂單狀態及實際情況後，協助評估後續處理方式。"><summary>已經付款但還沒交付，可以取消嗎？</summary><div class="faq-answer"><p>請先聯絡官方客服，由客服確認訂單狀態及實際情況後，協助評估後續處理方式。</p></div></details><details class="faq-item" data-faq-search="商品交付失敗怎麼辦？ 若遇到交付異常，請保留相關資訊並提供訂單編號聯絡客服，我們將協助確認問題及後續處理方式。"><summary>商品交付失敗怎麼辦？</summary><div class="faq-answer"><p>若遇到交付異常，請保留相關資訊並提供訂單編號聯絡客服，我們將協助確認問題及後續處理方式。</p></div></details><details class="faq-item" data-faq-search="客服服務時間是什麼時候？ 客服營業時間：平日 09:30－23:00；假日 10:30－23:00。"><summary>客服服務時間是什麼時候？</summary><div class="faq-answer"><p>🕘 客服營業時間：平日 09:30－23:00；假日 10:30－23:00。</p></div></details><details class="faq-item" data-faq-search="非客服時間可以下單嗎？ 若網站正常開放接單，仍可依照頁面流程提交訂單；但訂單確認及交付作業可能需要等候客服服務時間處理。"><summary>非客服時間可以下單嗎？</summary><div class="faq-answer"><p>若網站正常開放接單，仍可依照頁面流程提交訂單；但訂單確認及交付作業可能需要等候客服服務時間處理。</p></div></details><details class="faq-item" data-faq-search="有問題要如何聯絡客服？ 請透過 SOBBLEKING 官方 LINE 聯絡客服，並盡可能提供訂單編號或會員編號，以便我們快速確認問題。"><summary>有問題要如何聯絡客服？</summary><div class="faq-answer"><p>請透過 SOBBLEKING 官方 LINE 聯絡客服，並盡可能提供訂單編號或會員編號，以便我們快速確認問題。</p></div></details></div></div>
+    <div id="faq-groups"><div class="faq-group" data-faq-group="購買與下單"><h3>購買與下單</h3><details class="faq-item" data-faq-search="要如何購買商品？ 請至 SOBBLEKING 官方網站選擇需要的商品，加入購物車並依照頁面指示完成下單及付款流程。"><summary>要如何購買商品？</summary><div class="faq-answer"><p>請至 SOBBLEKING 官方網站選擇需要的商品，加入購物車並依照頁面指示完成下單及付款流程。</p></div></details><details class="faq-item" data-faq-search="下單後可以修改或取消訂單嗎？ 如需修改或取消訂單，請務必先聯絡官方客服，由客服確認訂單目前狀態後協助處理。所有訂單皆須經客服確認，恕無法自行保證取消成功。"><summary>下單後可以修改或取消訂單嗎？</summary><div class="faq-answer"><p>如需修改或取消訂單，請務必先聯絡官方客服，由客服確認訂單目前狀態後協助處理。所有訂單皆須經客服確認，恕無法自行保證取消成功。</p></div></details><details class="faq-item" data-faq-search="商品價格會變動嗎？ 商品價格以官方網站當下顯示為準。如遇遊戲活動、官方價格調整或其他特殊情況，商品價格可能有所變動。"><summary>商品價格會變動嗎？</summary><div class="faq-answer"><p>商品價格以官方網站當下顯示為準。如遇遊戲活動、官方價格調整或其他特殊情況，商品價格可能有所變動。</p></div></details><details class="faq-item" data-faq-search="網站暫停接單時還能下單嗎？ 若網站顯示暫停接單，代表目前暫時無法接受新訂單，請留意官方公告及網站營業狀態。"><summary>網站暫停接單時還能下單嗎？</summary><div class="faq-answer"><p>若網站顯示暫停接單，代表目前暫時無法接受新訂單，請留意官方公告及網站營業狀態。</p></div></details></div><div class="faq-group" data-faq-group="付款與收款"><h3>付款與收款</h3><details class="faq-item" data-faq-search="目前提供哪些付款方式？ 實際付款方式以結帳頁面顯示為準，請依照選擇的付款方式完成付款。"><summary>目前提供哪些付款方式？</summary><div class="faq-answer"><p>實際付款方式以結帳頁面顯示為準，請依照選擇的付款方式完成付款。</p></div></details><details class="faq-item" data-faq-search="付款後需要提供什麼資料嗎？ 部分付款方式可能需要提供付款資訊或交易證明，以利客服核對款項。"><summary>付款後需要提供什麼資料嗎？</summary><div class="faq-answer"><p>部分付款方式可能需要提供付款資訊或交易證明，以利客服核對款項。</p></div></details><details class="faq-item" data-faq-search="付款完成後，為什麼訂單還沒有更新？ 付款後仍需等待客服核對實際收款紀錄，確認完成後才會更新訂單付款狀態。"><summary>付款完成後，為什麼訂單還沒有更新？</summary><div class="faq-answer"><p>付款後仍需等待客服核對實際收款紀錄，確認完成後才會更新訂單付款狀態。</p></div></details></div><div class="faq-group" data-faq-group="遊戲資料與商品交付"><h3>遊戲資料與商品交付</h3><details class="faq-item" data-faq-search="為什麼需要提供遊戲帳號資料？ 部分商品需要透過遊戲帳號進行交付，因此需要取得必要的帳號登入資料，以便完成相關作業。"><summary>為什麼需要提供遊戲帳號資料？</summary><div class="faq-answer"><p>部分商品需要透過遊戲帳號進行交付，因此需要取得必要的帳號登入資料，以便完成相關作業。</p></div></details><details class="faq-item" data-faq-search="要在哪裡提供遊戲帳號資料？ 請依照下單後的頁面提示提供所需資料。若忘記填寫，可以聯絡官方客服補交。"><summary>要在哪裡提供遊戲帳號資料？</summary><div class="faq-answer"><p>請依照下單後的頁面提示提供所需資料。若忘記填寫，可以聯絡官方客服補交。</p></div></details><details class="faq-item" data-faq-search="支援哪些遊戲登入方式？ 實際支援的登入方式及相關費用，請以商品頁面或結帳頁面顯示為準。"><summary>支援哪些遊戲登入方式？</summary><div class="faq-answer"><p>實際支援的登入方式及相關費用，請以商品頁面或結帳頁面顯示為準。</p></div></details><details class="faq-item" data-faq-search="下單後多久可以完成交付？ 交付時間會依照目前訂單數量及處理情況安排。若遇到活動期間或訂單量較大，可能需要較長的等待時間，敬請耐心等候。"><summary>下單後多久可以完成交付？</summary><div class="faq-answer"><p>交付時間會依照目前訂單數量及處理情況安排。若遇到活動期間或訂單量較大，可能需要較長的等待時間，敬請耐心等候。</p></div></details><details class="faq-item" data-faq-search="交付期間可以登入遊戲嗎？ 為避免影響交付作業，建議依照客服提供的操作提醒配合處理。如有登入需求，請先聯絡客服確認。"><summary>交付期間可以登入遊戲嗎？</summary><div class="faq-answer"><p>為避免影響交付作業，建議依照客服提供的操作提醒配合處理。如有登入需求，請先聯絡客服確認。</p></div></details><details class="faq-item" data-faq-search="如果提供的遊戲資料錯誤怎麼辦？ 請盡快聯絡官方客服，並提供訂單編號，以便確認資料並協助處理。"><summary>如果提供的遊戲資料錯誤怎麼辦？</summary><div class="faq-answer"><p>請盡快聯絡官方客服，並提供訂單編號，以便確認資料並協助處理。</p></div></details><details class="faq-item" data-faq-search="完成交付後需要注意什麼？ 交付完成後，建議立即修改遊戲帳號密碼，並確認帳號安全設定，以保障自身帳號安全。"><summary>完成交付後需要注意什麼？</summary><div class="faq-answer"><p>交付完成後，建議立即修改遊戲帳號密碼，並確認帳號安全設定，以保障自身帳號安全。</p></div></details></div><div class="faq-group" data-faq-group="訂單查詢"><h3>訂單查詢</h3><details class="faq-item" data-faq-search="如何查詢我的訂單？ 請使用原本綁定的 LINE 會員帳號登入官方網站，進入會員中心即可查看訂單紀錄及目前處理狀態。"><summary>如何查詢我的訂單？</summary><div class="faq-answer"><p>請使用原本綁定的 LINE 會員帳號登入官方網站，進入會員中心即可查看訂單紀錄及目前處理狀態。</p></div></details><details class="faq-item" data-faq-search="訂單狀態代表什麼意思？ 待確認：訂單已收到，等待客服確認。處理中：訂單已確認，正在安排商品交付。已完成：商品交付作業已完成。已拒絕：訂單未能受理，請聯絡客服了解原因。已退款：退款作業已完成。"><summary>訂單狀態代表什麼意思？</summary><div class="faq-answer"><p>待確認：訂單已收到，等待客服確認。處理中：訂單已確認，正在安排商品交付。已完成：商品交付作業已完成。已拒絕：訂單未能受理，請聯絡客服了解原因。已退款：退款作業已完成。</p></div></details><details class="faq-item" data-faq-search="已經付款，訂單卻還顯示待確認？ 付款後需要經過客服核對，請稍候等待更新。若長時間未更新，請提供訂單編號聯絡客服。"><summary>已經付款，訂單卻還顯示待確認？</summary><div class="faq-answer"><p>付款後需要經過客服核對，請稍候等待更新。若長時間未更新，請提供訂單編號聯絡客服。</p></div></details><details class="faq-item" data-faq-search="找不到訂單紀錄怎麼辦？ 請先確認是否使用原本的 LINE 會員帳號登入。若仍無法找到，請聯絡客服並提供訂單編號或相關付款資訊。"><summary>找不到訂單紀錄怎麼辦？</summary><div class="faq-answer"><p>請先確認是否使用原本的 LINE 會員帳號登入。若仍無法找到，請聯絡客服並提供訂單編號或相關付款資訊。</p></div></details></div><div class="faq-group" data-faq-group="會員與會員卡"><h3>會員與會員卡</h3><details class="faq-item" data-faq-search="如何加入 SOBBLEKING 會員？ 進入官方網站會員中心，依照頁面指示使用 LINE 帳號登入，即可使用會員相關功能。"><summary>如何加入 SOBBLEKING 會員？</summary><div class="faq-answer"><p>進入官方網站會員中心，依照頁面指示使用 LINE 帳號登入，即可使用會員相關功能。</p></div></details><details class="faq-item" data-faq-search="會員編號在哪裡查看？ 登入會員中心後，即可查看個人會員資料及專屬會員編號。"><summary>會員編號在哪裡查看？</summary><div class="faq-answer"><p>登入會員中心後，即可查看個人會員資料及專屬會員編號。</p></div></details><details class="faq-item" data-faq-search="會員卡有什麼用途？ 會員卡可用於查看會員資訊及會員錢包餘額，實際提供的會員功能以網站目前開放項目為準。"><summary>會員卡有什麼用途？</summary><div class="faq-answer"><p>會員卡可用於查看會員資訊及會員錢包餘額，實際提供的會員功能以網站目前開放項目為準。</p></div></details><details class="faq-item" data-faq-search="更換 LINE 帳號後，會員資料會保留嗎？ 會員資料與原本綁定的 LINE 帳號有關。如需更換或處理帳號綁定問題，請聯絡官方客服協助確認。"><summary>更換 LINE 帳號後，會員資料會保留嗎？</summary><div class="faq-answer"><p>會員資料與原本綁定的 LINE 帳號有關。如需更換或處理帳號綁定問題，請聯絡官方客服協助確認。</p></div></details></div><div class="faq-group" data-faq-group="會員錢包與儲值"><h3>會員錢包與儲值</h3><details class="faq-item" data-faq-search="會員錢包是什麼？ 會員錢包是 SOBBLEKING 提供的會員餘額功能，可用於查看已入帳的儲值金額及相關交易紀錄。"><summary>會員錢包是什麼？</summary><div class="faq-answer"><p>會員錢包是 SOBBLEKING 提供的會員餘額功能，可用於查看已入帳的儲值金額及相關交易紀錄。</p></div></details><details class="faq-item" data-faq-search="如何申請會員錢包儲值？ 請進入會員中心，使用會員儲值功能提交申請，並依照頁面指示完成付款。"><summary>如何申請會員錢包儲值？</summary><div class="faq-answer"><p>請進入會員中心，使用會員儲值功能提交申請，並依照頁面指示完成付款。</p></div></details><details class="faq-item" data-faq-search="儲值後多久會入帳？ 儲值申請需經客服核對實際收款紀錄，確認款項入帳後才會更新會員錢包餘額。"><summary>儲值後多久會入帳？</summary><div class="faq-answer"><p>儲值申請需經客服核對實際收款紀錄，確認款項入帳後才會更新會員錢包餘額。</p></div></details><details class="faq-item" data-faq-search="為什麼已經顯示儲值完成，餘額卻沒有更新？ 請先重新整理會員中心查看餘額。若仍有異常，請提供儲值申請編號聯絡客服協助確認。"><summary>為什麼已經顯示儲值完成，餘額卻沒有更新？</summary><div class="faq-answer"><p>請先重新整理會員中心查看餘額。若仍有異常，請提供儲值申請編號聯絡客服協助確認。</p></div></details><details class="faq-item" data-faq-search="會員錢包可以用來付款嗎？ 結帳時可自行選擇是否使用會員錢包，也能自由輸入折抵金額；剩餘差額再選擇其他付款方式補足。"><summary>會員錢包可以用來付款嗎？</summary><div class="faq-answer"><p>結帳時可自行選擇是否使用會員錢包，也能自由輸入折抵金額；剩餘差額再選擇其他付款方式補足。</p></div></details></div><div class="faq-group" data-faq-group="退款與客服"><h3>退款與客服</h3><details class="faq-item" data-faq-search="訂單可以申請退款嗎？ 退款申請將依照訂單付款狀態、商品交付進度及實際情況進行審核，是否符合退款條件及退款方式，請以客服確認結果為準。"><summary>訂單可以申請退款嗎？</summary><div class="faq-answer"><p>退款申請將依照訂單付款狀態、商品交付進度及實際情況進行審核，是否符合退款條件及退款方式，請以客服確認結果為準。</p></div></details><details class="faq-item" data-faq-search="已經付款但還沒交付，可以取消嗎？ 請先聯絡官方客服，由客服確認訂單狀態及實際情況後，協助評估後續處理方式。"><summary>已經付款但還沒交付，可以取消嗎？</summary><div class="faq-answer"><p>請先聯絡官方客服，由客服確認訂單狀態及實際情況後，協助評估後續處理方式。</p></div></details><details class="faq-item" data-faq-search="商品交付失敗怎麼辦？ 若遇到交付異常，請保留相關資訊並提供訂單編號聯絡客服，我們將協助確認問題及後續處理方式。"><summary>商品交付失敗怎麼辦？</summary><div class="faq-answer"><p>若遇到交付異常，請保留相關資訊並提供訂單編號聯絡客服，我們將協助確認問題及後續處理方式。</p></div></details><details class="faq-item" data-faq-search="客服服務時間是什麼時候？ 客服營業時間：平日 09:30－23:00；假日 10:30－23:00。"><summary>客服服務時間是什麼時候？</summary><div class="faq-answer"><p>🕘 客服營業時間：平日 09:30－23:00；假日 10:30－23:00。</p></div></details><details class="faq-item" data-faq-search="非客服時間可以下單嗎？ 若網站正常開放接單，仍可依照頁面流程提交訂單；但訂單確認及交付作業可能需要等候客服服務時間處理。"><summary>非客服時間可以下單嗎？</summary><div class="faq-answer"><p>若網站正常開放接單，仍可依照頁面流程提交訂單；但訂單確認及交付作業可能需要等候客服服務時間處理。</p></div></details><details class="faq-item" data-faq-search="有問題要如何聯絡客服？ 請透過 SOBBLEKING 官方 LINE 聯絡客服，並盡可能提供訂單編號或會員編號，以便我們快速確認問題。"><summary>有問題要如何聯絡客服？</summary><div class="faq-answer"><p>請透過 SOBBLEKING 官方 LINE 聯絡客服，並盡可能提供訂單編號或會員編號，以便我們快速確認問題。</p></div></details></div></div>
     <div id="faq-empty" class="faq-empty" hidden>找不到符合的問題，請換個關鍵字，或直接聯絡客服。</div>
     <div class="faq-contact-panel"><div><small>STILL NEED HELP?</small><h3>還有其他問題嗎？</h3><p>提供訂單編號或會員編號，客服能更快協助確認。</p></div><a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener">聯絡官方 LINE</a></div>
   </div>
@@ -1736,15 +1736,9 @@ html{scroll-padding-top:90px}
     <div class="checkout-field" id="checkout-payment-field">
       <span>選擇付款方式</span>
       <div class="payment-methods">
-        <label class="payment-method-option"><input type="radio" name="payment-method" value="無卡存款" checked><span>無卡存款</span></label>
-        <label class="payment-method-option"><input type="radio" name="payment-method" value="銀行匯款"><span>銀行匯款</span></label>
-        <label class="payment-method-option"><input type="radio" name="payment-method" value="LINE Pay"><span>LINE 好友轉帳</span></label>
+        <label class="payment-method-option"><input type="radio" name="payment-method" value="銀行匯款" checked><span>銀行匯款</span></label>
+        <label class="payment-method-option"><input type="radio" name="payment-method" value="LINE Pay"><span>LINE Pay 轉帳</span></label>
       </div>
-      <select id="payment-bank" class="checkout-field payment-bank-select visible" aria-label="選擇無卡存款銀行">
-        <option value="國泰世華（013）">國泰世華（013）</option>
-        <option value="台新銀行（812）">台新銀行（812）</option>
-        <option value="郵局（700）">郵局（700）</option>
-      </select>
     </div>
     <label class="checkout-field">訂單備註（選填）
       <textarea id="checkout-note" placeholder="如有需要補充的訂單資訊，請填寫於此"></textarea>
@@ -1830,16 +1824,9 @@ html{scroll-padding-top:90px}
       <h4>② 選擇付款方式</h4>
       <p class="wallet-topup-step-desc">請選擇實際要使用的付款方式。</p>
       <div class="payment-methods" role="radiogroup" aria-label="儲值付款方式">
-        <label class="payment-method-option"><input type="radio" name="topup-payment-method" value="無卡存款">無卡存款</label>
         <label class="payment-method-option"><input type="radio" name="topup-payment-method" value="銀行匯款">銀行匯款</label>
-        <label class="payment-method-option"><input type="radio" name="topup-payment-method" value="LINE Pay">LINE 好友轉帳</label>
+        <label class="payment-method-option"><input type="radio" name="topup-payment-method" value="LINE Pay">LINE Pay 轉帳</label>
       </div>
-      <select id="wallet-topup-bank" class="payment-bank-select" aria-label="選擇無卡存款銀行">
-        <option value="國泰世華（013）">國泰世華（013）</option>
-        <option value="台新銀行（812）">台新銀行（812）</option>
-        <option value="郵局（700）">郵局（700）</option>
-        <option value="中國信託（822）">中國信託（822）</option>
-      </select>
       <div class="wallet-topup-step-actions">
         <button type="button" class="wallet-topup-secondary" onclick="renderWalletTopupStep(1)">上一步</button>
         <button type="button" class="wallet-topup-primary" onclick="nextWalletTopupStep(3)">下一步</button>
@@ -1851,7 +1838,6 @@ html{scroll-padding-top:90px}
       <div class="wallet-topup-confirm-card">
         <p>儲值金額 <strong id="wallet-topup-confirm-amount">NT$ —</strong></p>
         <p>付款方式 <strong id="wallet-topup-confirm-method">尚未選擇</strong></p>
-        <p id="wallet-topup-confirm-bank-row" hidden>存款銀行 <strong id="wallet-topup-confirm-bank"></strong></p>
         <p id="wallet-topup-confirm-promo-row" hidden>活動贈額 <strong id="wallet-topup-confirm-promo"></strong></p>
       </div>
       <div class="notification-choice-card"><strong class="notification-choice-title">🔔 儲值申請通知提醒</strong><p class="notification-email-hint">申請成立後可在會員中心通知中心查看；儲值確認及後續申請狀態也會同步透過官方 LINE 通知。</p><div style="display:block;width:100%;max-width:none;box-sizing:border-box;margin-top:12px;padding:11px 12px;border-radius:11px;background:#eaf5fc;color:#456783;font-size:12px;line-height:1.7;white-space:normal;overflow-wrap:anywhere">💙 請先加入 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener" style="font-weight:850;text-decoration:underline;color:#315f85">SOBBLEKING 官方 LINE</a>，避免漏接重要進度。</div></div>
@@ -1882,7 +1868,7 @@ html{scroll-padding-top:90px}
         <p><strong>已確認</strong>：客服已確認收款並完成錢包入帳。</p>
         <p><strong>已拒絕</strong>：申請未通過；如已付款，請聯絡客服協助查詢。</p>
       </div>
-      <p class="wallet-topup-notice">申請紀錄可在會員中心的歷史訂單查詢，輸入 SKT 開頭的申請編號即可查看。無卡存款若實際存入金額高於申請金額，客服核對後會將超額部分一併存入錢包。</p>
+      <p class="wallet-topup-notice">申請紀錄可在會員中心的歷史訂單查詢，輸入 SKT 開頭的申請編號即可查看。客服核對實際收款後，才會將款項存入錢包。</p>
       <div class="payment-modal-actions wallet-topup-final-actions">
         <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener noreferrer">聯絡官方 LINE 客服</a>
         <button type="button" onclick="closeWalletTopupModal()">完成</button>
@@ -2323,13 +2309,6 @@ const paymentBankAccounts = {
   "郵局（700）":"03111570559974",
   "中國信託（822）":"576540412394"
 };
-document.querySelectorAll('input[name="payment-method"]').forEach(input=>{
-  input.addEventListener("change",()=>{
-    const method=document.querySelector('input[name="payment-method"]:checked')?.value;
-    const bank=document.getElementById("payment-bank");
-    bank.classList.toggle("visible",method==="無卡存款");
-  });
-});
 function decoratePaymentInfo(container){
   if(!container)return;
   container.querySelectorAll(".payment-account-number").forEach(node=>{
@@ -2368,8 +2347,7 @@ document.addEventListener("click",event=>{
 });
 function getSelectedPayment(){
   const method=document.querySelector('input[name="payment-method"]:checked')?.value || "";
-  const bank=method==="無卡存款" ? document.getElementById("payment-bank").value : "";
-  return {method,bank};
+  return {method,bank:""};
 }
 function showCheckoutFeedback({title,message,order,icon="✓",actions,emphasizeMessage=false}){
   const overlay=document.getElementById("checkout-feedback-overlay");if(!overlay)return;
@@ -2415,7 +2393,6 @@ function showPaymentModal(data,payment){
   document.getElementById("payment-order-info").innerHTML="<strong>訂單編號：</strong>"+paymentCopyMarkup(data.order_number||"—","訂單編號")+"<br><strong>訂單總額：</strong>"+amount+"<br><strong>會員卡扣款：</strong>NT$"+walletUsed.toLocaleString("en-US")+"<br><strong>剩餘應付：</strong>NT$"+externalDue.toLocaleString("en-US")+(data.verification_code?"<br><strong>驗證碼：</strong>"+escapeOrderLookupHtml(data.verification_code):"");
   let info="";
   if(externalDue<=0)info="<strong>✓ 會員卡餘額付款成功</strong><br>本筆訂單已由會員卡餘額全額支付，無須另外轉帳。";
-  else if(payment.method==="無卡存款")info="<strong>無卡存款｜"+escapeOrderLookupHtml(payment.bank)+"</strong><br>請使用 ATM 選擇無卡存款，輸入以下帳號：<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts[payment.bank]||"").replace(/[,，\\s]/g,"")+"</strong>";
   else if(payment.method==="銀行匯款")info="<strong>銀行匯款｜郵局（700）</strong><br>銀行代碼：700<br>匯款帳號：<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts["郵局（700）"]||"").replace(/[,，\\s]/g,"")+"</strong>";
   else info="<strong>LINE 好友轉帳</strong><br>LINE 名稱：<strong>Wei.</strong><br>請在 LINE 搜尋手機號碼：<br><strong class=\"payment-account-number\">0905302886</strong><br>找到帳號後加入好友，再依畫面指示完成轉帳。";
   const paymentInfo=document.getElementById("payment-method-info");paymentInfo.innerHTML=info;decoratePaymentInfo(paymentInfo);
@@ -2553,9 +2530,6 @@ function nextWalletTopupStep(step){
     const promo=walletTopupCampaigns.find(c=>amount>=Number(c.min_amount)&&(!c.starts_at||Date.now()>=new Date(c.starts_at).getTime())&&(!c.ends_at||Date.now()<=new Date(c.ends_at).getTime()));
     document.getElementById("wallet-topup-confirm-amount").textContent="NT$"+amount.toLocaleString("zh-TW");
     document.getElementById("wallet-topup-confirm-method").textContent=method;
-    const bankRow=document.getElementById("wallet-topup-confirm-bank-row");
-    bankRow.hidden=method!=="無卡存款";
-    document.getElementById("wallet-topup-confirm-bank").textContent=method==="無卡存款"?document.getElementById("wallet-topup-bank").value:"";
     document.getElementById("wallet-topup-confirm-promo-row").hidden=!promo;
     document.getElementById("wallet-topup-confirm-promo").textContent=promo?"贈送 NT$"+Number(promo.bonus_amount).toLocaleString("zh-TW"):"";
     errorBox.textContent="";
@@ -2568,7 +2542,6 @@ function openWalletTopupModal(){
   document.getElementById("wallet-topup-title").textContent="會員錢包儲值";
   document.getElementById("wallet-topup-amount").value="";
   document.querySelectorAll('input[name="topup-payment-method"]').forEach(input=>input.checked=false);
-  document.getElementById("wallet-topup-bank").classList.remove("visible");
   document.getElementById("wallet-topup-error").textContent="";
   document.getElementById("wallet-topup-submit").disabled=false;
   document.getElementById("wallet-topup-submit").textContent="確認並建立申請";
@@ -2578,18 +2551,12 @@ function openWalletTopupModal(){
 }
 function closeWalletTopupModal(){document.getElementById("wallet-topup-modal").hidden=true;}
 document.getElementById("wallet-topup-amount").addEventListener("input",renderWalletTopupPromo);
-document.querySelectorAll('input[name="topup-payment-method"]').forEach(input=>{
-  input.addEventListener("change",()=>{
-    const method=document.querySelector('input[name="topup-payment-method"]:checked')?.value||"";
-    document.getElementById("wallet-topup-bank").classList.toggle("visible",method==="無卡存款");
-  });
-});
 async function submitWalletTopup(){
   const errorBox=document.getElementById("wallet-topup-error");
   const button=document.getElementById("wallet-topup-submit");
   const amount=Number(document.getElementById("wallet-topup-amount").value);
   const method=document.querySelector('input[name="topup-payment-method"]:checked')?.value||"";
-  const bank=method==="無卡存款"?document.getElementById("wallet-topup-bank").value:"";
+  const bank="";
   if(!Number.isSafeInteger(amount)||amount<500||amount%500!==0){errorBox.textContent="請輸入至少 NT$500，且為 NT$500 的整數倍。";return;}
   if(!method){errorBox.textContent="請先選擇付款方式。";return;}
   if(!window.liff||!liff.isLoggedIn()){errorBox.textContent="LINE 登入已失效，請重新登入後再試。";return;}
@@ -2602,9 +2569,7 @@ async function submitWalletTopup(){
     const data=await response.json();
     if(!response.ok||!data.success)throw new Error(data.error||"儲值申請建立失敗，請稍後再試。");
     let info="";
-    if(method==="無卡存款"){
-      info="<strong>無卡存款｜"+bank+"</strong><br>請使用 ATM 選擇無卡存款<br>輸入以下帳號<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts[bank]).replace(/[,，\s]/g,"")+"</strong>";
-    }else if(method==="銀行匯款"){
+    if(method==="銀行匯款"){
       info="<strong>銀行匯款｜郵局（700）</strong><br>銀行代碼 700<br>匯款帳號<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts["郵局（700）"]).replace(/[,，\s]/g,"")+"</strong>";
     }else{
       info="<strong>LINE 好友轉帳</strong><br>LINE 名稱：<strong>Wei.</strong><br>請在 LINE 搜尋手機號碼<br><strong class=\"payment-account-number\">0905302886</strong><br>找到帳號後加入好友，再依畫面指示完成轉帳。";
@@ -2613,7 +2578,7 @@ async function submitWalletTopup(){
     document.getElementById("wallet-topup-payment-info").innerHTML=
       "<div class=\"topup-request-id-row\"><strong>儲值申請編號：</strong><span class=\"topup-request-id-value\">"+escapeOrderLookupHtml(requestCode)+"</span><button id=\"copyWalletTopupRequestId\" class=\"wallet-history-copy topup-copy-large\" type=\"button\" title=\"複製儲值申請編號\" aria-label=\"複製儲值申請編號\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3\"/></svg></button></div>"+
       "<strong>儲值金額：</strong>NT$"+Number(data.amount).toLocaleString("en-US")+
-      "<br><strong>申請狀態：</strong>待管理員確認收款<br><small>款項核對完成後才會入帳；無卡存款若有超額，確認後會一併存入錢包。</small><br><br>"+info;
+      "<br><strong>申請狀態：</strong>待管理員確認收款<br><small>款項核對完成後才會入帳。</small><br><br>"+info;
     decoratePaymentInfo(document.getElementById("wallet-topup-payment-info"));
     const copyButton=document.getElementById("copyWalletTopupRequestId");
     copyButton.addEventListener("click",()=>copyWalletTopupId(requestCode,copyButton));
@@ -2758,8 +2723,8 @@ async function submitOrder(){
         access_token:accessToken,
         items,
         note:document.getElementById("checkout-note").value,
-        payment_method:estimatedExternalDue>0 ? payment.method : "無卡存款",
-        payment_bank:estimatedExternalDue>0 ? payment.bank : "國泰世華（013）",
+        payment_method:payment.method,
+        payment_bank:"",
         use_wallet:useWallet,
         wallet_amount:walletAmount,
         login_method:loginMethod,
@@ -2779,7 +2744,7 @@ async function submitOrder(){
     button.textContent = "訂單已建立";
     resultBox.classList.add("order-success");
     resultBox.textContent = Number(data.external_due||0)<=0 ? "訂單已建立，會員錢包已全額付款。" : Number(data.wallet_amount_used||0)>0 ? "訂單已建立，會員錢包已依選擇金額折抵，請支付剩餘差額。" : "訂單已建立，未使用會員錢包，請依所選方式完成付款。";
-    const finalPayment={method:data.payment_method||payment.method,bank:data.payment_method==="無卡存款"?payment.bank:""};
+    const finalPayment={method:data.payment_method||payment.method,bank:""};
     showPaymentModal(data,finalPayment);
     showCheckoutFeedback({
       title:"訂單已成功建立！",
