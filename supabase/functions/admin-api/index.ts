@@ -87,92 +87,15 @@ function formatTopupRequestCode(value: unknown) {
   return "SKT-" + (compact.length >= 8 ? compact.slice(0, 8) : compact);
 }
 
-async function sendCustomerLinePush(lineUserId: string | null | undefined, message: string, preserveFormatting = false) {
-  if (!lineUserId) return { sent: false, error: "customer_line_user_id_missing" };
-  const token = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
-  if (!token) return { sent: false, error: "LINE_CHANNEL_ACCESS_TOKEN_missing" };
-  const response = await fetch("https://api.line.me/v2/bot/message/push", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-    body: JSON.stringify({ to: lineUserId, messages: [{ type: "text", text: formatCustomerNotification(message, preserveFormatting) }] }),
-  });
-  if (!response.ok) {
-    const detail = (await response.text()).slice(0, 500);
-    console.error("Customer LINE notification failed:", response.status, detail);
-    return { sent: false, error: "LINE HTTP " + response.status };
-  }
-  return { sent: true };
+async function sendCustomerLinePush(_lineUserId: string | null | undefined, _message: string, _preserveFormatting = false) {
+  // Customer order/top-up status changes are website-notification only.
+  // LINE delivery is available only through an explicit admin action.
+  return { sent: false, manual_required: true, reason: "automatic_customer_line_notifications_disabled" };
 }
 
-async function sendTopupLineNotification(db: any, queueId: string) {
-  const { data: item, error: readError } = await db.from("sk_line_notification_queue")
-    .select("*").eq("id", queueId).maybeSingle();
-  if (readError) throw readError;
-  if (!item) throw new Error("notification_queue_item_not_found");
-  if (item.status === "sent") return { sent: true, already_sent: true };
-  const token = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
-  if (!token) {
-    await db.from("sk_line_notification_queue").update({
-      status: "failed", attempts: Number(item.attempts || 0) + 1,
-      last_error: "LINE_CHANNEL_ACCESS_TOKEN_missing",
-      next_retry_at: new Date(Date.now() + 60_000).toISOString(),
-      updated_at: new Date().toISOString(),
-    }).eq("id", queueId);
-    return { sent: false, error: "LINE_CHANNEL_ACCESS_TOKEN_missing" };
-  }
-  if (!item.line_user_id) {
-    await db.from("sk_line_notification_queue").update({
-      status: "failed", attempts: Number(item.attempts || 0) + 1,
-      last_error: "customer_line_user_id_missing", next_retry_at: null,
-      updated_at: new Date().toISOString(),
-    }).eq("id", queueId);
-    return { sent: false, error: "customer_line_user_id_missing" };
-  }
-  const { data: transactions, error: transactionError } = await db.from("sk_wallet_transactions")
-    .select("transaction_type,amount").eq("reference_id", item.request_id)
-    .in("transaction_type", ["topup", "topup_bonus"]);
-  if (transactionError) throw transactionError;
-  const bonusAmount = (transactions || []).filter((row: any) => row.transaction_type === "topup_bonus")
-    .reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
-  const actualCreditAmount = (transactions || []).filter((row: any) => row.transaction_type === "topup")
-    .reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
-  const money = (n: unknown) => "NT$ " + Number(n || 0).toLocaleString("zh-TW");
-  const message = [
-    "💦 SOBBLEKING｜會員儲值已入帳通知", "",
-    "親愛的會員您好！💙",
-    "您的會員錢包儲值已完成核對並成功入帳，請至官網會員中心查看最新錢包餘額。", "",
-    "【儲值申請資訊】",
-    "申請編號｜" + formatTopupRequestCode(item.request_id),
-    "申請金額｜" + money(item.requested_amount),
-    "活動贈送｜" + money(bonusAmount),
-    "實際入帳｜" + money(actualCreditAmount || Number(item.wallet_credit || 0) - bonusAmount), "",
-    "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
-            "SOBBLEKING｜淚眼蜥王國",
-  ].join("\n");
-  const response = await fetch("https://api.line.me/v2/bot/message/push", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-    body: JSON.stringify({ to: item.line_user_id, messages: [{ type: "text", text: formatCustomerNotification(message) }] }),
-  });
-  const attempts = Number(item.attempts || 0) + 1;
-  if (response.ok) {
-    const { error } = await db.from("sk_line_notification_queue").update({
-      status: "sent", attempts, last_error: null, sent_at: new Date().toISOString(),
-      next_retry_at: null, updated_at: new Date().toISOString(),
-    }).eq("id", queueId).neq("status", "sent");
-    if (error) throw error;
-    return { sent: true };
-  }
-  const raw = (await response.text()).slice(0, 1000);
-  const monthlyLimitReached = response.status === 429 && raw.includes("You have reached your monthly limit");
-  const retryMinutes = [1, 5, 15, 60, 360][Math.min(attempts - 1, 4)];
-  await db.from("sk_line_notification_queue").update({
-    status: "failed", attempts, last_error: "LINE HTTP " + response.status + ": " + raw,
-    // A monthly quota failure cannot be fixed by retrying. Keep the event recorded without retrying until the next billing period.
-    next_retry_at: monthlyLimitReached || attempts >= 5 ? null : new Date(Date.now() + retryMinutes * 60_000).toISOString(),
-    updated_at: new Date().toISOString(),
-  }).eq("id", queueId).neq("status", "sent");
-  return { sent: false, error: monthlyLimitReached ? "LINE monthly message limit reached; retry disabled" : "LINE HTTP " + response.status, attempts };
+async function sendTopupLineNotification(_db: any, _queueId: string) {
+  // Legacy queue retained for audit compatibility; never auto-send customer LINE messages.
+  return { sent: false, manual_required: true, reason: "automatic_customer_line_notifications_disabled" };
 }
 
 async function decryptOrderCredentials(encryptedPayload: string, ivBase64: string, keyHex: string) {
@@ -1127,12 +1050,33 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: { member, orders: orders || [], transactions: transactions || [] } });
     }
 
+    if (action === "list_order_notifications") {
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
+        return reply({ success: false, error: "invalid_order_id" }, 400);
+      }
+      const { data: order, error: orderError } = await db.from("sk_orders")
+        .select("id,customer_id").eq("id", orderId).maybeSingle();
+      if (orderError) throw orderError;
+      if (!order) return reply({ success: false, error: "order_not_found" }, 404);
+      const { data: notifications, error } = await db.from("sk_customer_notifications")
+        .select("id,title,body,event_type,is_read,created_at,read_at")
+        .eq("customer_id", order.customer_id).eq("record_type", "order").eq("record_id", orderId)
+        .order("created_at", { ascending: false }).limit(20);
+      if (error) throw error;
+      return reply({ success: true, data: notifications || [] });
+    }
+
     if (action === "send_member_notification") {
       const customerId = typeof body.customer_id === "string" ? body.customer_id.trim() : "";
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
       const title = typeof body.title === "string" ? body.title.trim() : "";
       const content = typeof body.body === "string" ? body.body.trim() : "";
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(customerId)) {
         return reply({ success: false, error: "invalid_customer_id" }, 400);
+      }
+      if (orderId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
+        return reply({ success: false, error: "invalid_order_id" }, 400);
       }
       if (!title || title.length > 100 || !content || content.length > 2000) {
         return reply({ success: false, error: "通知標題需 1–100 字，內容需 1–2000 字。" }, 400);
@@ -1142,25 +1086,36 @@ Deno.serve(async (req) => {
       if (customerError) throw customerError;
       if (!customer) return reply({ success: false, error: "member_not_found" }, 404);
       if (customer.is_archived === true) return reply({ success: false, error: "member_archived" }, 409);
+      let order: any = null;
+      if (orderId) {
+        const { data, error } = await db.from("sk_orders")
+          .select("id,customer_id,order_number,is_archived").eq("id", orderId).maybeSingle();
+        if (error) throw error;
+        if (!data || String(data.customer_id) !== customerId) {
+          return reply({ success: false, error: "order_customer_mismatch" }, 409);
+        }
+        if (data.is_archived === true) return reply({ success: false, error: "order_archived" }, 409);
+        order = data;
+      }
       const { data: notification, error: notificationError } = await db.from("sk_customer_notifications")
         .insert({
           customer_id: customerId,
-          record_type: "system",
-          record_id: null,
-          record_number: null,
+          record_type: order ? "order" : "system",
+          record_id: order?.id || null,
+          record_number: order?.order_number || null,
           event_type: "manual_message",
           title,
           body: content,
         })
-        .select("id,title,body,created_at")
+        .select("id,title,body,created_at,is_read,record_type,record_id,record_number")
         .single();
       if (notificationError) throw notificationError;
       const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
         admin_email: email,
         action: "send_member_notification",
-        target_type: "customer",
-        target_id: customerId,
-        details: { member_code: customer.member_code || null, title, notification_id: notification.id },
+        target_type: order ? "order" : "customer",
+        target_id: order?.id || customerId,
+        details: { member_code: customer.member_code || null, title, notification_id: notification.id, order_number: order?.order_number || null },
       });
       if (auditError) console.error("Member notification audit log failed:", auditError.message);
       return reply({ success: true, data: { notification, member_code: customer.member_code || null } });
@@ -1514,36 +1469,11 @@ Deno.serve(async (req) => {
         const known = error.message || "topup_confirmation_failed";
         return reply({ success: false, error: known }, 409);
       }
-      let notification: Record<string, unknown> = { sent: false, error: "notification_queue_item_not_found" };
-      try {
-        // Build the notification queue only after the wallet RPC confirms the credit.
-        const { data: request, error: requestError } = await db.from("sk_wallet_topup_requests")
-          .select("id,customer_id,amount").eq("id", requestId).maybeSingle();
-        if (requestError) throw requestError;
-        if (!request) throw new Error("topup_request_not_found_after_confirmation");
-        const { data: customer, error: customerError } = await db.from("customers")
-          .select("line_user_id").eq("id", request.customer_id).maybeSingle();
-        if (customerError) throw customerError;
-        const { error: enqueueError } = await db.from("sk_line_notification_queue").upsert({
-          request_id: requestId,
-          line_user_id: customer?.line_user_id ?? null,
-          requested_amount: Number(data?.requested_amount ?? request.amount ?? 0),
-          wallet_credit: Number(data?.wallet_credit ?? 0),
-          balance_after: Number(data?.balance_after ?? 0),
-          status: "pending",
-          attempts: 0,
-          next_retry_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        }, { onConflict: "request_id", ignoreDuplicates: true });
-        if (enqueueError) throw enqueueError;
-        const { data: queued, error: queueError } = await db.from("sk_line_notification_queue")
-          .select("id,status").eq("request_id", requestId).maybeSingle();
-        if (queueError) throw queueError;
-        if (queued?.id) notification = await sendTopupLineNotification(db, queued.id);
-      } catch (notifyError) {
-        console.error("Top-up LINE notification failed after wallet credit:", notifyError);
-        notification = { sent: false, error: String(notifyError) };
-      }
+      const notification = {
+        sent: false,
+        manual_required: true,
+        reason: "automatic_customer_line_notifications_disabled",
+      };
       return reply({ success: true, data, notification });
     }
 
