@@ -1861,7 +1861,7 @@ function exportCurrentModuleToExcel(){
    daily.set(day,item);
   });
   const dailyRows=[["日期","官網已付款","官網退款","官網淨營業額","總營業額","官網訂單筆數"]];
-  [...daily.entries()].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([day,item])=>{
+  [...daily.entries()].sort((a,b)=>b[0].localeCompare(a[0])).forEach(([day,item])=>{
    const net=item.paid-item.refunded;
    dailyRows.push([day,item.paid,item.refunded,net,net,item.count]);
   });
