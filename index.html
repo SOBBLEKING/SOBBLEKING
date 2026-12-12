@@ -1706,6 +1706,13 @@ html{scroll-padding-top:90px}
         <button type="button" class="checkout-notice-done" id="checkout-notice-done">我已閱讀，返回確認</button>
       </div>
     </div>
+    <script>
+      // Move the modal to body to escape checkout section stacking contexts.
+      (function(){
+        const modal=document.getElementById("checkout-notice-modal");
+        if(modal && modal.parentElement!==document.body) document.body.appendChild(modal);
+      })();
+    </script>
     <div id="checkout-member-state" class="checkout-hint">會員登入狀態確認中⋯</div>
     <button id="checkout-line-login-button" class="checkout-line-login" type="button" onclick="startCheckoutLineLogin()" hidden><span class="checkout-line-login-mark" aria-hidden="true">LINE</span>使用 LINE 登入會員</button>
     <div id="checkout-member-number-row" class="checkout-member-number" hidden><span>會員編號</span><strong id="checkout-member-number"></strong><span id="checkout-member-copy-status" class="checkout-member-copy-status" aria-live="polite"></span><button type="button" class="checkout-member-copy" onclick="copyCheckoutMemberNumber()" aria-label="複製會員編號" title="複製會員編號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div>
@@ -4010,12 +4017,16 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
 #checkout-notice-modal:not([hidden]){
   display:grid!important;
   place-items:center;
-  inset:84px 0 0;
+  position:fixed!important;
+  inset:0!important;
+  width:100vw;
+  height:100dvh;
   padding:14px;
-  z-index:30010;
+  z-index:2147483647!important;
   pointer-events:auto;
+  isolation:isolate;
 }
-#checkout-notice-modal .checkout-notice-backdrop{z-index:0}
+#checkout-notice-modal .checkout-notice-backdrop{position:absolute;inset:0;z-index:0;background:rgba(24,49,70,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 #checkout-notice-modal .checkout-notice-dialog{z-index:1;position:relative}
 #checkout-notice-modal .checkout-notice-done,
 #checkout-notice-modal .checkout-notice-x{position:relative;z-index:2;pointer-events:auto;touch-action:manipulation}
