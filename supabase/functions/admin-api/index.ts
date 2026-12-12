@@ -1435,6 +1435,47 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: results });
     }
 
+    if (action === "cancel_wallet_topup") {
+      const requestId = typeof body.request_id === "string" ? body.request_id : "";
+      const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+      if (!requestId || !reason) return reply({ success: false, error: "cancellation_reason_required" }, 400);
+      const now = new Date().toISOString();
+      const { data: request, error: cancelError } = await db.from("sk_wallet_topup_requests")
+        .update({ status: "cancelled", admin_note: reason, updated_at: now })
+        .eq("id", requestId).eq("status", "pending")
+        .select("id,customer_id,amount,status").maybeSingle();
+      if (cancelError) throw cancelError;
+      if (!request) return reply({ success: false, error: "topup_not_pending_or_already_processed" }, 409);
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "cancel_wallet_topup", target_type: "topup_request", target_id: requestId,
+        details: { request_code: formatTopupRequestCode(requestId), amount: request.amount, previous_status: "pending", status: "cancelled", reason },
+      });
+      if (auditError) console.error("Top-up cancellation audit log failed:", auditError.message);
+      let customerNotification: Record<string, unknown> | null = null;
+      try {
+        const { data: customer, error: customerError } = request.customer_id
+          ? await db.from("customers").select("line_user_id").eq("id", request.customer_id).maybeSingle()
+          : { data: null, error: null };
+        if (customerError) throw customerError;
+        const message = [
+          "💦 SOBBLEKING｜儲值申請取消通知", "",
+          "您好，您的會員錢包儲值申請已取消。", "",
+          "【儲值申請資訊】",
+          "申請編號｜" + formatTopupRequestCode(request.id),
+          "申請金額｜NT$ " + Number(request.amount || 0).toLocaleString("zh-TW"),
+          "申請狀態｜已取消",
+          "處理原因｜" + reason, "",
+          "若仍需要儲值，歡迎重新提出申請。",
+          "SOBBLEKING｜淚眼蜥王國",
+        ].join("\\n");
+        customerNotification = await sendCustomerLinePush(customer?.line_user_id, message);
+      } catch (notifyError) {
+        console.error("Customer top-up cancellation LINE notification error:", notifyError);
+        customerNotification = { sent: false, error: "notification_failed" };
+      }
+      return reply({ success: true, data: request, customer_notification: customerNotification });
+    }
+
     if (action === "reject_wallet_topup") {
       const requestId = typeof body.request_id === "string" ? body.request_id : "";
       const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
