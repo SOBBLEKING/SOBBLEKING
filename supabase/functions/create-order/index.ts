@@ -72,9 +72,6 @@ Deno.serve(async (req) => {
     if (!allowedMethods.includes(paymentMethod)) {
       return respond({ success: false, error: "invalid_payment_method" }, 400);
     }
-    if (paymentMethod === "無卡存款" && !["國泰世華（013）", "台新銀行（812）", "郵局（700）", "中國信託（822）"].includes(paymentBank)) {
-      return respond({ success: false, error: "invalid_payment_bank" }, 400);
-    }
     if (paymentBank !== "") return respond({ success: false, error: "unexpected_payment_bank" }, 400);
     const note = [`付款方式：${paymentMethod}`, customerNote].filter(Boolean).join("\n");
     const clientRequestId = typeof body.client_request_id === "string"
