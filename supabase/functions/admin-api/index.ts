@@ -784,11 +784,11 @@ Deno.serve(async (req) => {
     }
     if (action === "update_payment_method_setting") {
       const bankCode = String(body.bank_code || ""), enabled = body.enabled;
-      const names = { taishin: "台新銀行（812）", post: "郵局（700）", cathay: "國泰世華（013）" };
+      const names: Record<string, string> = { taishin: "台新銀行（812）", post: "郵局（700）", cathay: "國泰世華（013）" };
       if (!names[bankCode] || typeof enabled !== "boolean") return reply({ success: false, error: "invalid_payment_setting" }, 400);
       const { data: current, error: readError } = await db.from("sk_admin_settings").select("setting_value").eq("setting_key", "payment_method_operations").maybeSingle();
       if (readError) throw readError;
-      const settings = { taishin: { enabled: true }, post: { enabled: true }, cathay: { enabled: true }, ...(current?.setting_value || {}) };
+      const settings: Record<string, any> = { taishin: { enabled: true }, post: { enabled: true }, cathay: { enabled: true }, ...(current?.setting_value || {}) };
       settings[bankCode] = { enabled };
       const { error } = await db.from("sk_admin_settings").upsert({ setting_key: "payment_method_operations", setting_value: settings, updated_by: email, updated_at: new Date().toISOString() }, { onConflict: "setting_key" });
       if (error) throw error;
