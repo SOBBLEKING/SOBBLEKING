@@ -1738,6 +1738,7 @@ html{scroll-padding-top:90px}
       <div class="payment-methods">
         <label class="payment-method-option"><input type="radio" name="payment-method" value="銀行匯款" checked><span>銀行匯款</span></label>
         <label class="payment-method-option"><input type="radio" name="payment-method" value="LINE Pay"><span>LINE Pay 轉帳</span></label>
+        <label class="payment-method-option"><input type="radio" name="payment-method" value="iPASS MONEY"><span>iPASS MONEY 轉帳</span></label>
       </div>
     </div>
     <label class="checkout-field">訂單備註（選填）
@@ -1826,6 +1827,7 @@ html{scroll-padding-top:90px}
       <div class="payment-methods" role="radiogroup" aria-label="儲值付款方式">
         <label class="payment-method-option"><input type="radio" name="topup-payment-method" value="銀行匯款">銀行匯款</label>
         <label class="payment-method-option"><input type="radio" name="topup-payment-method" value="LINE Pay">LINE Pay 轉帳</label>
+        <label class="payment-method-option"><input type="radio" name="topup-payment-method" value="iPASS MONEY">iPASS MONEY 轉帳</label>
       </div>
       <div class="wallet-topup-step-actions">
         <button type="button" class="wallet-topup-secondary" onclick="renderWalletTopupStep(1)">上一步</button>
@@ -2307,7 +2309,8 @@ const paymentBankAccounts = {
   "國泰世華（013）":"699515276541",
   "台新銀行（812）":"28881025895864",
   "郵局（700）":"03111570559974",
-  "中國信託（822）":"576540412394"
+  "中國信託（822）":"576540412394",
+  "iPASS MONEY":"3912556674761"
 };
 function decoratePaymentInfo(container){
   if(!container)return;
@@ -2393,6 +2396,7 @@ function showPaymentModal(data,payment){
   document.getElementById("payment-order-info").innerHTML="<strong>訂單編號：</strong>"+paymentCopyMarkup(data.order_number||"—","訂單編號")+"<br><strong>訂單總額：</strong>"+amount+"<br><strong>會員卡扣款：</strong>NT$"+walletUsed.toLocaleString("en-US")+"<br><strong>剩餘應付：</strong>NT$"+externalDue.toLocaleString("en-US")+(data.verification_code?"<br><strong>驗證碼：</strong>"+escapeOrderLookupHtml(data.verification_code):"");
   let info="";
   if(externalDue<=0)info="<strong>✓ 會員卡餘額付款成功</strong><br>本筆訂單已由會員卡餘額全額支付，無須另外轉帳。";
+  else if(payment.method==="iPASS MONEY")info="<strong>iPASS MONEY 轉帳</strong><br>轉帳帳號：<br><strong class=\\\"payment-account-number\\\">"+String(paymentBankAccounts["iPASS MONEY"]||"").replace(/[,，\\\\s]/g,"")+"</strong>";
   else if(payment.method==="銀行匯款")info="<strong>銀行匯款｜郵局（700）</strong><br>銀行代碼：700<br>匯款帳號：<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts["郵局（700）"]||"").replace(/[,，\\s]/g,"")+"</strong>";
   else info="<strong>LINE Pay 轉帳</strong><br>LINE 名稱：<strong>Wei.</strong><br>請在 LINE 搜尋手機號碼：<br><strong class=\"payment-account-number\">0905302886</strong><br>找到帳號後加入好友，再依畫面指示完成轉帳。";
   const paymentInfo=document.getElementById("payment-method-info");paymentInfo.innerHTML=info;decoratePaymentInfo(paymentInfo);
@@ -2569,7 +2573,9 @@ async function submitWalletTopup(){
     const data=await response.json();
     if(!response.ok||!data.success)throw new Error(data.error||"儲值申請建立失敗，請稍後再試。");
     let info="";
-    if(method==="銀行匯款"){
+    if(method==="iPASS MONEY"){
+      info="<strong>iPASS MONEY 轉帳</strong><br>轉帳帳號<br><strong class=\\\"payment-account-number\\\">"+String(paymentBankAccounts["iPASS MONEY"]||"").replace(/[,，\\\\s]/g,"")+"</strong>";
+    }else if(method==="銀行匯款"){
       info="<strong>銀行匯款｜郵局（700）</strong><br>銀行代碼 700<br>匯款帳號<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts["郵局（700）"]).replace(/[,，\s]/g,"")+"</strong>";
     }else{
       info="<strong>LINE Pay 轉帳</strong><br>LINE 名稱：<strong>Wei.</strong><br>請在 LINE 搜尋手機號碼<br><strong class=\"payment-account-number\">0905302886</strong><br>找到帳號後加入好友，再依畫面指示完成轉帳。";
