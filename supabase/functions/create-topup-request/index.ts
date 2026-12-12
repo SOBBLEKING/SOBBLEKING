@@ -46,8 +46,7 @@ function formatCustomerNotification(message: string) {
   return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
-const allowedBanks = ["國泰世華（013）", "台新銀行（812）", "郵局（700）", "中國信託（822）"];
-const allowedMethods = ["無卡存款", "銀行匯款", "LINE Pay"];
+const allowedMethods = ["銀行匯款", "LINE Pay"];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -106,10 +105,7 @@ Deno.serve(async (req) => {
       return respond({ success: false, error: "invalid_topup_amount" }, 400);
     }
     if (!allowedMethods.includes(paymentMethod)) return respond({ success: false, error: "invalid_payment_method" }, 400);
-    if (paymentMethod === "無卡存款" && !allowedBanks.includes(paymentBank)) {
-      return respond({ success: false, error: "invalid_payment_bank" }, 400);
-    }
-    if (paymentMethod !== "無卡存款" && paymentBank !== "") {
+    if (paymentBank !== "") {
       return respond({ success: false, error: "unexpected_payment_bank" }, 400);
     }
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clientRequestId)) {
@@ -139,7 +135,7 @@ Deno.serve(async (req) => {
         customer_id: customer.id,
         amount,
         payment_method: paymentMethod,
-        payment_bank: paymentMethod === "無卡存款" ? paymentBank : "",
+        payment_bank: "",
         client_request_id: clientRequestId,
       })
       .select("id,amount,status,created_at")
@@ -154,7 +150,7 @@ Deno.serve(async (req) => {
         .maybeSingle();
       if (existingError) throw existingError;
       if (!existing || Number(existing.amount) !== amount || existing.payment_method !== paymentMethod ||
-          (existing.payment_bank || "") !== (paymentMethod === "無卡存款" ? paymentBank : "")) {
+          (existing.payment_bank || "") !== "") {
         return respond({ success: false, error: "request_id_conflict" }, 409);
       }
       const displayRequestId = "SKT-" + String(existing.id || "").replace(/-/g, "").slice(0, 8).toUpperCase();
@@ -191,7 +187,6 @@ Deno.serve(async (req) => {
         "會員名稱：" + memberName,
         "申請金額：" + money(inserted.amount),
         "付款方式：" + paymentMethod,
-        ...(paymentMethod === "無卡存款" ? ["存款銀行：" + paymentBank] : []),
         "申請時間：" + new Date(inserted.created_at).toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }),
         "申請單號：" + displayRequestId,
         "目前狀態：待管理員確認",
@@ -243,7 +238,6 @@ Deno.serve(async (req) => {
         ["會員名稱", memberName],
         ["申請金額", money(inserted.amount)],
         ["付款方式", paymentMethod],
-        ...(paymentMethod === "無卡存款" ? [["存款銀行", paymentBank]] : []),
         ["申請時間", createdAt],
         ["申請單號", displayRequestId],
         ["目前狀態", "待管理員確認"],
