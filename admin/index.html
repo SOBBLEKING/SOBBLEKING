@@ -1845,11 +1845,62 @@ function exportCurrentModuleToExcel(){
  if(typeof XLSX==="undefined"){alert("Excel 元件載入失敗，請重新整理後再試。");return;}
  const action=currentModuleAction, rows=currentModuleRows||[];
  if(!rows.length){alert("目前沒有可匯出的資料。");return;}
- const definitions=(columns[action]||[]).filter(([key])=>!/_action$/.test(key)&&!["unpaid_notice","topup_actions","archive_action","product_action","wallet_action","member_action"].includes(key));
- const data=rows.map(row=>{const item={};definitions.forEach(([key,label])=>{let value=row[key];if(key==="id"&&action==="topups")value=formatTopupRequestCode(row.display_request_id||row.id);if(typeof value==="boolean")value=value?"是":"否";if(value===null||value===undefined)value="";item[label]=value;});return item;});
- const sheet=XLSX.utils.json_to_sheet(data);
- sheet["!cols"]=definitions.map(([key,label])=>({wch:Math.max(14,Math.min(30,label.length*2+4))}));
- const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,sheet,(labels[action]||"資料").slice(0,31));
+ const book=XLSX.utils.book_new();
+ if(action==="revenue"){
+  const money=value=>Number(value||0);
+  const dateTime=value=>{if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false});};
+  const statusText=(value,map)=>map[value]||value||"";
+  const daily=new Map();
+  rows.forEach(row=>{
+   const day=getTaipeiDateKey(row.paid_at);
+   if(!day)return;
+   const item=daily.get(day)||{paid:0,refunded:0,count:0};
+   if(row.payment_status==="paid")item.paid+=money(row.total_amount);
+   else if(row.payment_status==="refunded")item.refunded+=money(row.total_amount);
+   item.count+=1;
+   daily.set(day,item);
+  });
+  const dailyRows=[["日期","官網已付款","官網退款","官網淨營業額","總營業額","官網訂單筆數"]];
+  [...daily.entries()].sort((a,b)=>a[0].localeCompare(b[0])).forEach(([day,item])=>{
+   const net=item.paid-item.refunded;
+   dailyRows.push([day,item.paid,item.refunded,net,net,item.count]);
+  });
+  const detailHeaders=["訂單編號","會員姓名","會員編號","訂單建立日期","付款日期","商品明細","商品件數","商品小計","訂單總額","實際收款","付款方式","付款銀行","付款狀態","訂單處理狀態","最後更新日期","錢包折抵","外部應付金額","優惠折扣","登入方式","登入加價","超額收款","訂單備註"];
+  const detailRows=rows.map(row=>{
+   const items=Array.isArray(row.items)?row.items:[];
+   const itemNames=items.map(item=>(item.product_name||"商品")+(Number(item.quantity||0)>1?" × "+Number(item.quantity):"")).join("、");
+   const itemCount=items.reduce((sum,item)=>sum+Number(item.quantity||0),0);
+   const itemSubtotal=items.reduce((sum,item)=>sum+money(item.subtotal),0);
+   return [
+    row.order_number||"",row.member_name||"",row.member_code||"",dateTime(row.created_at),dateTime(row.paid_at),itemNames,itemCount,itemSubtotal,
+    money(row.total_amount),row.received_amount==null?"":money(row.received_amount),row.payment_method||"",row.payment_bank||"",
+    statusText(row.payment_status,{paid:"已付款",refunded:"已退款",unpaid:"未付款",failed:"付款失敗"}),
+    statusText(row.order_status,{pending:"待處理",processing:"處理中",completed:"已完成",cancelled:"已取消"}),
+    dateTime(row.updated_at),money(row.wallet_amount_used),money(row.external_due),
+    row.discount_amount??row.coupon_discount_amount??row.discount_total??"",row.login_method||"",money(row.login_surcharge_amount),money(row.excess_amount),row.note||""
+   ];
+  });
+  const paidTotal=rows.filter(row=>row.payment_status==="paid").reduce((sum,row)=>sum+money(row.total_amount),0);
+  const refundTotal=rows.filter(row=>row.payment_status==="refunded").reduce((sum,row)=>sum+money(row.total_amount),0);
+  const netTotal=paidTotal-refundTotal;
+  const statsRows=[["統計項目","金額／筆數"],["官網已付款訂單金額",paidTotal],["官網已退款金額",refundTotal],["官網淨營業額",netTotal],["總營業額",netTotal],["匯出官網訂單筆數",rows.length]];
+  const aoa=[...dailyRows,[],detailHeaders,...detailRows,[],...statsRows];
+  const sheet=XLSX.utils.aoa_to_sheet(aoa);
+  const detailStart=dailyRows.length+2;
+  const detailEnd=detailStart+detailRows.length;
+  sheet["!autofilter"]={ref:"A"+detailStart+":V"+detailEnd};
+  sheet["!cols"]=[
+   {wch:20},{wch:18},{wch:18},{wch:22},{wch:22},{wch:42},{wch:12},{wch:14},{wch:14},{wch:14},{wch:16},
+   {wch:14},{wch:14},{wch:16},{wch:22},{wch:14},{wch:16},{wch:14},{wch:16},{wch:14},{wch:14},{wch:36}
+  ];
+  XLSX.utils.book_append_sheet(book,sheet,"營業額報表");
+ }else{
+  const definitions=(columns[action]||[]).filter(([key])=>!/_action$/.test(key)&&!["unpaid_notice","topup_actions","archive_action","product_action","wallet_action","member_action"].includes(key));
+  const data=rows.map(row=>{const item={};definitions.forEach(([key,label])=>{let value=row[key];if(key==="id"&&action==="topups")value=formatTopupRequestCode(row.display_request_id||row.id);if(typeof value==="boolean")value=value?"是":"否";if(value===null||value===undefined)value="";item[label]=value;});return item;});
+  const sheet=XLSX.utils.json_to_sheet(data);
+  sheet["!cols"]=definitions.map(([key,label])=>({wch:Math.max(14,Math.min(30,label.length*2+4))}));
+  XLSX.utils.book_append_sheet(book,sheet,(labels[action]||"資料").slice(0,31));
+ }
  const now=new Date(),stamp=now.toLocaleDateString("sv-SE",{timeZone:"Asia/Taipei"}).replace(/-/g,"");
  XLSX.writeFile(book,"SOBBLEKING_"+(labels[action]||action)+"_"+stamp+".xlsx");
 }
