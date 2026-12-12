@@ -1001,6 +1001,23 @@ body.faq-page-mode .site-icon-nav .nav-member-fallback{width:100%;height:100%;di
 .site-icon-nav .nav-icon:focus-visible{outline:3px solid rgba(120,181,226,.4);outline-offset:3px}
 header{width:100%;min-width:0;gap:12px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}.logo{flex:0 1 auto;min-width:0}.site-icon-nav{flex:0 0 auto;min-width:0;gap:9px;padding:3px 4px 3px 0}.site-icon-nav .nav-cart{margin-right:2px}.site-icon-nav .nav-cart #cart-count{top:-2px;right:-2px}@media(max-width:520px){header{padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));gap:8px}.logo{font-size:16px;letter-spacing:1px}.site-icon-nav{gap:6px;padding-right:3px}.site-icon-nav .nav-icon{width:36px;height:36px;flex-basis:36px}.site-icon-nav .nav-member{width:auto;min-width:100px;height:36px;flex-basis:auto;padding:0 9px;gap:6px}.site-icon-nav .nav-member-avatar-wrap{width:25px;height:25px;flex-basis:25px}.site-icon-nav .nav-member-label{font-size:11px}.site-icon-nav .nav-icon svg{width:18px;height:18px}}@media(max-width:360px){.logo{font-size:14px;letter-spacing:.5px}.site-icon-nav{gap:5px}.site-icon-nav .nav-icon{width:34px;height:34px;flex-basis:34px}}
 
+
+.checkout-notice-card{margin:0 0 15px;padding:14px 15px;border:1px solid #cfe1ee;border-radius:14px;background:#f5faff;color:#315f85}
+.checkout-notice-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.checkout-notice-head strong{font-size:14px}.checkout-notice-head span{padding:3px 9px;border-radius:20px;background:#e3f1fb;color:#477fae;font-size:10px;font-weight:800}
+.checkout-notice-card>p{margin:5px 0 10px;color:#71869b;font-size:12px}
+.checkout-notice-open{width:100%;padding:9px 12px;border:1px solid #c5ddeb;border-radius:10px;background:#fff;color:#477fae;font-size:13px;font-weight:800}
+.checkout-notice-accept{display:flex;align-items:flex-start;gap:8px;margin-top:12px;color:#58738d;font-size:12px;line-height:1.6;white-space:normal;cursor:pointer}
+.checkout-notice-accept input{width:17px;height:17px;flex:0 0 17px;margin:1px 0 0;accent-color:#477faf}
+.checkout-notice-modal[hidden]{display:none}.checkout-notice-modal{position:fixed;inset:0;z-index:30010;display:grid;place-items:center;padding:18px}
+.checkout-notice-backdrop{position:absolute;inset:0;background:rgba(24,49,70,.62);backdrop-filter:blur(4px)}
+.checkout-notice-dialog{position:relative;width:min(480px,100%);max-height:86dvh;overflow:auto;padding:25px 20px 20px;border:1px solid #d7e7f2;border-radius:20px;background:#f7fbfe;box-shadow:0 22px 65px #173b5a44;color:#58738d}
+.checkout-notice-dialog h3{margin:0 32px 18px 0;color:#315f85;font-size:19px}
+.checkout-notice-x{position:absolute;top:12px;right:12px;width:32px;height:32px;border:1px solid #d7e7f2;border-radius:50%;background:#fff;color:#527b99;font-size:21px}
+.checkout-notice-copy h4{margin:14px 0 3px;color:#315f85;font-size:14px}.checkout-notice-copy p{margin:0;color:#58738d;font-size:13px;line-height:1.8}
+.checkout-notice-done{width:100%;margin-top:22px;padding:12px;border:0;border-radius:24px;background:linear-gradient(135deg,#477faf,#78b5e2);color:#fff;font-size:14px;font-weight:800}
+.checkout-notice-next:disabled{opacity:.48;cursor:not-allowed}
+@media(max-width:520px){.checkout-notice-dialog{padding:23px 17px 18px}.checkout-notice-dialog h3{font-size:17px}}
 </style>
 <style id="sobbleking-policy-style">
 .policy-modal[hidden]{display:none}.policy-modal{position:fixed;inset:0;z-index:30000;display:grid;place-items:center;padding:18px}.policy-modal-backdrop{position:absolute;inset:0;background:rgba(24,49,70,.62);backdrop-filter:blur(5px)}.policy-modal-card{position:relative;z-index:1;width:min(920px,100%);max-height:88vh;overflow:auto;background:#f7fbfe;border:1px solid #d7e7f2;border-radius:22px;box-shadow:0 24px 80px #173b5a55}.policy-modal-card .policy-section{max-width:1000px;margin:auto;padding:30px 5% 38px}.policy-modal-close{position:sticky;top:10px;float:right;margin:10px 12px 0 0;z-index:2;border:1px solid #d7e7f2;background:#fff;border-radius:50%;width:36px;height:36px;font-size:24px;color:#315f85;cursor:pointer}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-list{max-width:900px;margin:auto}.policy-list details{background:rgba(255,255,255,.9);border:1px solid #d7e7f2;border-radius:16px;padding:18px 20px;margin:12px 0}.policy-list summary{font-size:15px;color:#315F85}.policy-copy{padding-top:12px;color:#5c748b;font-size:13px;line-height:1.95}.policy-copy p{margin:8px 0}.policy-copy ul{padding-left:21px;margin:7px 0}.policy-contact{padding:15px 17px;border-radius:14px;background:#f0f8fd;border:1px solid #d7e7f2;margin-top:14px}.policy-footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 18px;margin:12px 0}.policy-footer-links a{color:#477FAF;text-decoration:underline;text-underline-offset:3px;font-size:12px}
@@ -1642,13 +1659,34 @@ html{scroll-padding-top:90px}
   <div class="checkout-area">
         <div id="checkout-wait-estimate" class="checkout-wait-estimate" role="status">正在更新預計處理時間⋯</div>
     <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 確認下單</span><i></i><span data-checkout-progress="4">4. 完成付款</span><i></i><span data-checkout-progress="5">5. 遊戲資料</span></div>
-    <div id="checkout-step-1" class="checkout-step-panel"><div id="checkout-member-state" class="checkout-hint">會員登入狀態確認中⋯</div>
+    <div id="checkout-step-1" class="checkout-step-panel">
+    <div class="checkout-notice-card" id="checkout-notice-card">
+      <div class="checkout-notice-head"><strong>📋 下單須知</strong><span>必讀</span></div>
+      <p>為確保訂單順利處理，請先閱讀下單須知。</p>
+      <button type="button" id="checkout-notice-open" class="checkout-notice-open">查看完整下單須知</button>
+      <label class="checkout-notice-accept"><input type="checkbox" id="checkout-notice-accept" disabled> 我已閱讀並了解下單須知，同意依照相關規則下單。</label>
+    </div>
+    <div class="checkout-notice-modal" id="checkout-notice-modal" hidden>
+      <div class="checkout-notice-backdrop" data-checkout-notice-close></div>
+      <div class="checkout-notice-dialog" role="dialog" aria-modal="true" aria-labelledby="checkout-notice-title">
+        <button type="button" class="checkout-notice-x" data-checkout-notice-close aria-label="關閉">×</button>
+        <h3 id="checkout-notice-title">💧 SOBBLEKING 下單須知</h3>
+        <div class="checkout-notice-copy">
+          <h4>1. 遊戲帳號</h4><p>每個遊戲帳號請分別建立一筆訂單，避免帳號資料混淆。</p>
+          <h4>2. 合併付款</h4><p>多筆訂單可以合併付款，不需要逐筆支付。</p>
+          <h4>3. 付款回報</h4><p>合併付款完成後，請提供付款成功截圖及所有訂單編號，以便客服核對款項。</p>
+          <h4>4. 訂單處理</h4><p>訂單依照成立順序處理，請確認填寫資料正確。</p>
+        </div>
+        <button type="button" class="checkout-notice-done" id="checkout-notice-done">我已閱讀，返回確認</button>
+      </div>
+    </div>
+    <div id="checkout-member-state" class="checkout-hint">會員登入狀態確認中⋯</div>
     <button id="checkout-line-login-button" class="checkout-line-login" type="button" onclick="startCheckoutLineLogin()" hidden><span class="checkout-line-login-mark" aria-hidden="true">LINE</span>使用 LINE 登入會員</button>
     <div id="checkout-member-number-row" class="checkout-member-number" hidden><span>會員編號</span><strong id="checkout-member-number"></strong><span id="checkout-member-copy-status" class="checkout-member-copy-status" aria-live="polite"></span><button type="button" class="checkout-member-copy" onclick="copyCheckoutMemberNumber()" aria-label="複製會員編號" title="複製會員編號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div>
     <div id="checkout-summary" class="checkout-summary"></div>
     <div class="checkout-field" id="checkout-login-field"><span>遊戲登入方式</span><div class="payment-methods" role="radiogroup" aria-label="遊戲登入方式"><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC" checked><span>PTC</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Google"><span>Google</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Facebook"><span>Facebook</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC Google"><span>PTC Google</span></label></div><p id="login-surcharge-notice" hidden style="margin:9px 0 0;padding:10px 12px;border:1px solid #d5e8f5;border-radius:11px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7"></p><p id="google-verification-notice" hidden style="width:100%;box-sizing:border-box;white-space:normal;word-break:normal;overflow-wrap:anywhere;text-align:left;margin:9px 0 0;padding:10px 12px;border:1px solid #d5e8f5;border-radius:11px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7">💡 <strong style="display:block;margin-bottom:5px;color:#315f85">登入驗證小提醒</strong><span>使用 Google 或 Facebook 登入時，訂單處理過程中可能需要配合帳號安全驗證。當訂單開始處理時，客服會透過官方 LINE 主動聯繫您，詢問目前是否方便進行驗證。請留意官方 LINE 訊息，並在方便時配合操作，以利訂單順利完成。</span></p></div>
     <div class="checkout-grand-total"><span>訂單總額</span><span id="checkout-total">NT$0</span></div>
-      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="backToCart()">返回購物車</button><button type="button" class="checkout-step-primary" onclick="advanceCheckoutStep(2)">下一步</button></div>
+      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="backToCart()">返回購物車</button><button type="button" class="checkout-step-primary" id="checkout-notice-next" onclick="advanceCheckoutStep(2)" disabled>下一步</button></div>
     </div>
     <div id="checkout-step-2" class="checkout-step-panel" hidden>    <div id="wallet-checkout-summary" class="checkout-hint" style="margin-top:10px;padding:13px 15px;border:1px solid #cfe1ee;border-radius:13px;background:#f2f9fd;line-height:1.8">
       <div id="wallet-checkout-balance">會員錢包餘額：登入後讀取</div>
@@ -3538,6 +3576,21 @@ if(memberGuideOpen&&memberGuideModal){
 if(memberGuideClose)memberGuideClose.addEventListener("click",closeMemberGuide);
 if(memberGuideCloseBottom)memberGuideCloseBottom.addEventListener("click",closeMemberGuide);
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&memberGuideModal&&!memberGuideModal.hidden)closeMemberGuide();});
+
+/* 下單須知閱讀確認 */
+(()=>{
+ const modal=document.getElementById("checkout-notice-modal");
+ const open=document.getElementById("checkout-notice-open");
+ const done=document.getElementById("checkout-notice-done");
+ const accept=document.getElementById("checkout-notice-accept");
+ const next=document.getElementById("checkout-notice-next");
+ const close=()=>{if(modal)modal.hidden=true;document.body.style.overflow="";};
+ if(open&&modal)open.addEventListener("click",()=>{modal.hidden=false;document.body.style.overflow="hidden";});
+ if(done)done.addEventListener("click",close);
+ if(modal)modal.querySelectorAll("[data-checkout-notice-close]").forEach(el=>el.addEventListener("click",close));
+ if(accept&&next)accept.addEventListener("change",()=>{next.disabled=!accept.checked;});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal&&!modal.hidden)close();});
+})();
 
 /* 購物車下單流程說明視窗 */
 const checkoutFlowModal=document.getElementById("checkout-flow-modal");
