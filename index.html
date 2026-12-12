@@ -2576,7 +2576,7 @@ async function submitWalletTopup(){
     if(method==="iPASS MONEY"){
       info="<strong>付款資訊</strong><br><strong>iPASS MONEY 轉帳</strong><br>銀行代碼：391<br>匯款帳號：<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts["iPASS MONEY"]||"").replace(/[,，\\s]/g,"")+"</strong>";
     }else if(method==="iPASS MONEY"){
-      accountInfo='<p><strong>付款資訊</strong></p><p>iPASS MONEY 轉帳</p><p>銀行代碼：391</p><p>匯款帳號：</p><p>'+paymentCopyMarkup(paymentBankAccounts["iPASS MONEY"],"匯款帳號")+"</p>";
+      accountInfo='<p><strong>付款資訊</strong></p><p>iPASS MONEY 轉帳</p><p>銀行代碼：391</p><p>匯款帳號：</p><p>'+paymentCopyMarkup(paymentBankAccounts["iPASS MONEY"],"匯款帳號")+'</p>';
     }else if(method==="銀行匯款"){
        info="<strong>付款資訊</strong><br><strong>銀行匯款｜郵局（700）</strong><br>銀行代碼：700<br>匯款帳號：<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts["郵局（700）"]).replace(/[,，\\s]/g,"")+"</strong>";
     }else{
