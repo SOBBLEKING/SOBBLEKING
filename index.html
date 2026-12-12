@@ -3586,7 +3586,7 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&memberGuide
  const next=document.getElementById("checkout-notice-next");
  const close=()=>{if(modal)modal.hidden=true;document.body.style.overflow="";};
  if(open&&modal)open.addEventListener("click",()=>{modal.hidden=false;document.body.style.overflow="hidden";});
- if(done)done.addEventListener("click",close);
+ if(done)done.addEventListener("click",()=>{if(accept)accept.disabled=false;close();});
  if(modal)modal.querySelectorAll("[data-checkout-notice-close]").forEach(el=>el.addEventListener("click",close));
  if(accept&&next)accept.addEventListener("change",()=>{next.disabled=!accept.checked;});
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&modal&&!modal.hidden)close();});
