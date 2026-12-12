@@ -4088,3 +4088,34 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
 </style>
 </body>
 </html>
+
+
+<style id="checkout-notice-equal-side-spacing-fix">
+/* 下單須知左右留白統一：覆蓋先前不對稱的標題 margin */
+#checkout-notice-modal .checkout-notice-dialog{
+  box-sizing:border-box!important;
+  padding-left:20px!important;
+  padding-right:20px!important;
+}
+#checkout-notice-modal .checkout-notice-dialog h3{
+  margin:0 0 18px!important;
+  padding:0!important;
+  text-align:center!important;
+}
+#checkout-notice-modal .checkout-notice-copy{
+  width:100%!important;
+  max-width:390px!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  box-sizing:border-box!important;
+}
+@media(max-width:520px){
+  #checkout-notice-modal .checkout-notice-dialog{
+    padding-left:17px!important;
+    padding-right:17px!important;
+  }
+  #checkout-notice-modal .checkout-notice-copy{
+    max-width:100%!important;
+  }
+}
+</style>
