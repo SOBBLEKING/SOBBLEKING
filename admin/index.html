@@ -1884,16 +1884,22 @@ function exportCurrentModuleToExcel(){
   const refundTotal=rows.filter(row=>row.payment_status==="refunded").reduce((sum,row)=>sum+money(row.total_amount),0);
   const netTotal=paidTotal-refundTotal;
   const statsRows=[["統計項目","金額／筆數"],["官網已付款訂單金額",paidTotal],["官網已退款金額",refundTotal],["官網淨營業額",netTotal],["總營業額",netTotal],["匯出官網訂單筆數",rows.length]];
-  const aoa=[...dailyRows,[],detailHeaders,...detailRows,[],...statsRows];
-  const sheet=XLSX.utils.aoa_to_sheet(aoa);
-  const detailStart=dailyRows.length+2;
-  const detailEnd=detailStart+detailRows.length;
-  sheet["!autofilter"]={ref:"A"+detailStart+":V"+detailEnd};
-  sheet["!cols"]=[
+  const dailySheet=XLSX.utils.aoa_to_sheet(dailyRows);
+  dailySheet["!cols"]=[{wch:16},{wch:18},{wch:18},{wch:20},{wch:18},{wch:18}];
+  XLSX.utils.book_append_sheet(book,dailySheet,"每日營業額");
+
+  const detailSheet=XLSX.utils.aoa_to_sheet([detailHeaders,...detailRows]);
+  detailSheet["!autofilter"]={ref:"A1:V"+Math.max(1,detailRows.length+1)};
+  detailSheet["!freeze"]={xSplit:0,ySplit:1,topLeftCell:"A2",activePane:"bottomLeft",state:"frozen"};
+  detailSheet["!cols"]=[
    {wch:20},{wch:18},{wch:18},{wch:22},{wch:22},{wch:42},{wch:12},{wch:14},{wch:14},{wch:14},{wch:16},
    {wch:14},{wch:14},{wch:16},{wch:22},{wch:14},{wch:16},{wch:14},{wch:16},{wch:14},{wch:14},{wch:36}
   ];
-  XLSX.utils.book_append_sheet(book,sheet,"營業額報表");
+  XLSX.utils.book_append_sheet(book,detailSheet,"訂單明細");
+
+  const statsSheet=XLSX.utils.aoa_to_sheet(statsRows);
+  statsSheet["!cols"]=[{wch:30},{wch:20}];
+  XLSX.utils.book_append_sheet(book,statsSheet,"統計總覽");
  }else{
   const definitions=(columns[action]||[]).filter(([key])=>!/_action$/.test(key)&&!["unpaid_notice","topup_actions","archive_action","product_action","wallet_action","member_action"].includes(key));
   const data=rows.map(row=>{const item={};definitions.forEach(([key,label])=>{let value=row[key];if(key==="id"&&action==="topups")value=formatTopupRequestCode(row.display_request_id||row.id);if(typeof value==="boolean")value=value?"是":"否";if(value===null||value===undefined)value="";item[label]=value;});return item;});
