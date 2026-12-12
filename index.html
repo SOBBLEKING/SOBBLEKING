@@ -4033,5 +4033,38 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
 #checkout-notice-modal .checkout-notice-copy h4,
 #checkout-notice-modal .checkout-notice-copy p{text-align:left}
 </style>
+
+<style id="checkout-notice-close-button-position-fix">
+/* 下單須知關閉按鈕：固定右上角，叉叉以圓圈中心精準置中 */
+#checkout-notice-modal .checkout-notice-dialog{position:relative}
+#checkout-notice-modal .checkout-notice-x{
+  position:absolute!important;
+  top:12px!important;
+  right:12px!important;
+  bottom:auto!important;
+  left:auto!important;
+  display:grid!important;
+  place-items:center!important;
+  box-sizing:border-box!important;
+  width:34px!important;
+  height:34px!important;
+  min-width:34px!important;
+  min-height:34px!important;
+  margin:0!important;
+  padding:0!important;
+  border-radius:50%!important;
+  line-height:1!important;
+  font-size:19px!important;
+  text-align:center!important;
+  transform:none!important;
+}
+@media(max-width:520px){
+  #checkout-notice-modal .checkout-notice-x{
+    top:11px!important;
+    right:11px!important;
+  }
+}
+</style>
+
 </body>
 </html>
