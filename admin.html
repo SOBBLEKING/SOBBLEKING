@@ -100,6 +100,19 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
         <div class="detail-actions" id="orderDetailActions"></div>
       </section>
     </div>
+    <div id="memberNotificationComposeModal" class="detail-modal" role="dialog" aria-modal="true" aria-labelledby="memberNotificationComposeTitle">
+      <section class="detail-card">
+        <div class="detail-head"><h2 id="memberNotificationComposeTitle">發送官網通知</h2><button class="logout" type="button" id="closeMemberNotificationCompose">關閉</button></div>
+        <p id="memberNotificationTarget" style="margin:10px 0 16px;color:var(--muted);font-size:13px"></p>
+        <form id="memberNotificationComposeForm">
+          <div class="field"><label for="memberNotificationTitle">通知標題（最多 100 字）</label><input id="memberNotificationTitle" maxlength="100" required placeholder="輸入通知標題"></div>
+          <div class="field"><label for="memberNotificationBody">通知內容（最多 2,000 字）</label><textarea id="memberNotificationBody" maxlength="2000" rows="6" required placeholder="輸入要通知會員的內容" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fbfdff;color:var(--ink);resize:vertical;line-height:1.7"></textarea></div>
+          <p style="font-size:11px;color:var(--muted);margin:0 0 12px">通知會出現在該會員官網的通知中心，不會透過 LINE 發送。</p>
+          <button class="primary" id="memberNotificationSendBtn" type="submit">確認發送通知</button>
+          <p id="memberNotificationComposeMessage" role="status" style="margin:10px 0 0;font-size:12px;color:var(--muted)"></p>
+        </form>
+      </section>
+    </div>
   </main>
 </div>
 <script>
@@ -348,9 +361,41 @@ async function openMemberDetail(customerId){
   const actions=$("orderDetailActions");const copy=document.createElement("button");copy.type="button";copy.className="secondary";copy.textContent="複製會員編號";
   copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(m.member_code||"");copy.textContent="已複製";}catch(e){alert("複製失敗，請手動選取。");}});
   const select=document.createElement("button");select.type="button";select.textContent="選取此會員調整錢包";select.addEventListener("click",()=>{$("walletCustomerId").value=m.id;$("walletCustomerId").scrollIntoView({behavior:"smooth",block:"center"});$("orderDetailModal").style.display="none";});
-  actions.append(copy,select);
+  const notify=document.createElement("button");notify.type="button";notify.className="secondary";notify.textContent="發送官網通知";notify.addEventListener("click",()=>openMemberNotificationComposer(m));
+  actions.append(copy,select,notify);
  }catch(e){$("orderDetailContent").textContent="會員資料讀取失敗："+e.message;}
 }
+let notificationTargetMember=null;
+function openMemberNotificationComposer(member){
+ notificationTargetMember=member;
+ $("memberNotificationTarget").textContent="通知對象："+(member.name||"未命名會員")+"｜"+(member.member_code||"無會員編號");
+ $("memberNotificationTitle").value="";
+ $("memberNotificationBody").value="";
+ $("memberNotificationComposeMessage").textContent="";
+ $("memberNotificationSendBtn").disabled=false;
+ $("memberNotificationComposeModal").style.display="flex";
+ $("memberNotificationTitle").focus();
+}
+function closeMemberNotificationComposer(){
+ $("memberNotificationComposeModal").style.display="none";
+ notificationTargetMember=null;
+}
+$("closeMemberNotificationCompose").addEventListener("click",closeMemberNotificationComposer);
+$("memberNotificationComposeModal").addEventListener("click",e=>{if(e.target===$("memberNotificationComposeModal"))closeMemberNotificationComposer();});
+$("memberNotificationComposeForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const title=$("memberNotificationTitle").value.trim(),body=$("memberNotificationBody").value.trim(),btn=$("memberNotificationSendBtn"),msg=$("memberNotificationComposeMessage");
+ if(!notificationTargetMember?.id){msg.textContent="找不到通知對象，請重新選取會員。";return;}
+ if(!title||!body){msg.textContent="請填寫通知標題與內容。";return;}
+ btn.disabled=true;msg.textContent="正在發送…";
+ try{
+  await adminRequest("send_member_notification","",{customer_id:notificationTargetMember.id,title,body});
+  msg.textContent="官網通知已成功送出。";
+  btn.textContent="已發送";
+  setTimeout(()=>{if($("memberNotificationComposeModal").style.display==="flex")closeMemberNotificationComposer();},900);
+ }catch(err){msg.textContent="發送失敗："+err.message;btn.disabled=false;}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("memberNotificationComposeModal").style.display==="flex")closeMemberNotificationComposer();});
 async function loadModule(action,query=""){
  currentAction=action;currentSearch=query;$("panelTitle").textContent=labels[action]||"資料列表";$("panelHint").textContent=query?"搜尋結果":"最新 50 筆資料";
  const manager=$("announcementManager"),tableWrap=$("dataTable").closest(".table-wrap");
