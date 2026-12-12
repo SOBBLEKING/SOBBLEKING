@@ -128,17 +128,24 @@ async function sendTopupLineNotification(db: any, queueId: string) {
     }).eq("id", queueId);
     return { sent: false, error: "customer_line_user_id_missing" };
   }
+  const { data: transactions, error: transactionError } = await db.from("sk_wallet_transactions")
+    .select("transaction_type,amount").eq("reference_id", item.request_id)
+    .in("transaction_type", ["topup", "topup_bonus"]);
+  if (transactionError) throw transactionError;
+  const bonusAmount = (transactions || []).filter((row: any) => row.transaction_type === "topup_bonus")
+    .reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
+  const actualCreditAmount = (transactions || []).filter((row: any) => row.transaction_type === "topup")
+    .reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
   const money = (n: unknown) => "NT$ " + Number(n || 0).toLocaleString("zh-TW");
   const message = [
-    "SOBBLEKING｜錢包儲值成功", "",
-    "您的會員錢包已完成入帳！", "",
-    "【儲值資訊】",
+    "💦 SOBBLEKING｜會員儲值已入帳通知", "",
+    "親愛的會員您好！💙",
+    "您的會員錢包儲值已完成核對並成功入帳，請至官網會員中心查看最新錢包餘額。", "",
+    "【儲值申請資訊】",
     "申請編號｜" + formatTopupRequestCode(item.request_id),
     "申請金額｜" + money(item.requested_amount),
-    "本次入帳｜" + money(item.wallet_credit),
-    "目前餘額｜" + money(item.balance_after),
-    "儲值狀態｜已入帳", "",
-    "款項已存入會員錢包，可於下次消費時使用。", "",
+    "活動贈送｜" + money(bonusAmount),
+    "實際入帳｜" + money(actualCreditAmount || Number(item.wallet_credit || 0) - bonusAmount), "",
     "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
             "SOBBLEKING｜淚眼蜥王國",
   ].join("\n");
@@ -1561,22 +1568,35 @@ Deno.serve(async (req) => {
         .eq("id", requestId).maybeSingle();
       if (requestError) throw requestError;
       if (!request) return reply({ success: false, error: "topup_request_not_found" }, 404);
-      const [memberRows, auditResult, bonusResult] = await Promise.all([
+      const [memberRows, auditResult, bonusResult, creditResult] = await Promise.all([
         attachMemberCodes(db, [request]),
         db.from("sk_admin_audit_logs").select("action,admin_email,details,created_at")
-          .eq("target_type", "topup").eq("target_id", requestId)
+          .eq("target_type", "wallet_topup").eq("target_id", requestId)
           .order("created_at", { ascending: false }).limit(20),
         db.from("sk_wallet_transactions").select("amount")
           .eq("reference_id", requestId).eq("transaction_type", "topup_bonus"),
+        db.from("sk_wallet_transactions").select("amount")
+          .eq("reference_id", requestId).eq("transaction_type", "topup"),
       ]);
       if (auditResult.error) throw auditResult.error;
       if (bonusResult.error) throw bonusResult.error;
+      if (creditResult.error) throw creditResult.error;
       const member = memberRows[0] || request;
-      const bonusAmount = (bonusResult.data || []).reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
+      const loggedBonus = (auditResult.data || []).find((row: any) =>
+        row.action === "confirm_wallet_topup" && Number(row.details?.bonus_amount || 0) > 0
+      )?.details?.bonus_amount;
+      const bonusFromTransactions = (bonusResult.data || []).reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
+      const bonusAmount = bonusFromTransactions || Number(loggedBonus || 0);
+      const actualCreditAmount = (creditResult.data || []).reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
       return reply({
         success: true,
         data: {
-          request: { ...member, bonus_amount: bonusAmount, display_request_id: formatTopupRequestCode(request.id) },
+          request: {
+            ...member,
+            bonus_amount: bonusAmount,
+            actual_credit_amount: actualCreditAmount || Math.max(0, Number(request.received_amount ?? request.amount ?? 0) - Number(request.excess_amount || 0)),
+            display_request_id: formatTopupRequestCode(request.id),
+          },
           audit_logs: auditResult.data || [],
         },
       });
