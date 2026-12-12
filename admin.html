@@ -428,7 +428,7 @@ client.auth.getSession().then(({data})=>{if(data.session)authorize(data.session)
  const transcript=$("lineLedgerTranscript"),parse=$("lineLedgerParse"),clear=$("lineLedgerClear");
  if(!transcript||!parse)return;
  function money(v){return "NT$ "+Number(v||0).toLocaleString("zh-TW")}
- function normalize(v){return String(v||"").toLocaleLowerCase().replace(/[\\s　]/g,"").replace(/[，,。.!！?？]/g,"")}
+ function normalize(v){return String(v||"").toLocaleLowerCase().replace(/[\s　]/g,"").replace(/[，,。.!！?？]/g,"")}
  async function parseLedger(){
    const raw=transcript.value.trim();if(!raw){$("lineLedgerStatus").textContent="請先貼上 LINE 對話內容。";transcript.focus();return}
    parse.disabled=true;parse.textContent="讀取商品目錄…";
@@ -441,8 +441,8 @@ client.auth.getSession().then(({data})=>{if(data.session)authorize(data.session)
        if(name&&normalized.includes(name)){
          const pos=raw.indexOf(product.name),afterText=pos>=0?raw.slice(pos+product.name.length,pos+product.name.length+18):"";
          const beforeText=pos>=0?raw.slice(Math.max(0,pos-18),pos):"";
-         const after=/^[\\s　]*[x×＊*]?[\\s　]*(\\d+)/i.exec(afterText);
-         const before=/(\\d+)[\\s　]*[x×＊*][\\s　]*$/i.exec(beforeText);
+         const after=/^[\s　]*[x×＊*]?[\s　]*(\d+)/i.exec(afterText);
+         const before=/(\d+)[\s　]*[x×＊*][\s　]*$/i.exec(beforeText);
          const qty=Math.max(1,Math.min(999,Number(after?.[1]||before?.[1]||1)));
          found.push({id:product.id,name:product.name,price:Number(product.price||0),qty});
        }
