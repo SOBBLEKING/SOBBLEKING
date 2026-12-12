@@ -723,41 +723,6 @@ Deno.serve(async (req) => {
       return reply({ success: true, data, customer_notification: customerNotification });
     }
 
-    if (action === "line_revenue_history") {
-      const { data, error } = await db.from("sk_manual_line_revenue")
-        .select("revenue_date,amount,updated_at,updated_by")
-        .order("revenue_date", { ascending: false })
-        .limit(5000);
-      if (error) throw error;
-      return reply({ success: true, data: data || [] });
-    }
-
-    if (action === "save_line_revenue") {
-      const revenueDate = typeof body.revenue_date === "string" ? body.revenue_date.trim() : "";
-      const amount = Number(body.amount);
-      const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(revenueDate) ? new Date(revenueDate + "T00:00:00.000Z") : null;
-      if (!parsedDate || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== revenueDate) {
-        return reply({ success: false, error: "invalid_revenue_date" }, 400);
-      }
-      if (!Number.isSafeInteger(amount) || amount < 0) {
-        return reply({ success: false, error: "invalid_revenue_amount" }, 400);
-      }
-      const { data, error } = await db.from("sk_manual_line_revenue")
-        .upsert({ revenue_date: revenueDate, amount, updated_by: email, updated_at: new Date().toISOString() }, { onConflict: "revenue_date" })
-        .select("revenue_date,amount,updated_at,updated_by")
-        .single();
-      if (error) throw error;
-      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
-        admin_email: email,
-        action: "update_manual_line_revenue",
-        target_type: "daily_revenue",
-        target_id: revenueDate,
-        details: { amount },
-      });
-      if (auditError) console.error("Manual LINE revenue audit log failed:", auditError.message);
-      return reply({ success: true, data });
-    }
-
     if (action === "revenue_history") {
       const { data: orders, error } = await db.from("sk_orders")
         .select("id,order_number,customer_id,total_amount,received_amount,wallet_amount_used,external_due,excess_amount,payment_method,payment_bank,payment_status,order_status,login_method,login_surcharge_amount,paid_at,created_at,updated_at,note")
@@ -1045,23 +1010,20 @@ Deno.serve(async (req) => {
       const todayTaipei = taipeiNow.toISOString().slice(0, 10);
       const todayStart = new Date(Date.parse(todayTaipei + "T00:00:00+08:00")).toISOString();
       const tomorrowStart = new Date(Date.parse(todayTaipei + "T00:00:00+08:00") + 86400000).toISOString();
-      const [orders, paid, members, topups, wallet, lineRevenue] = await Promise.all([
+      const [orders, paid, members, topups, wallet] = await Promise.all([
         db.from("sk_orders").select("id", { count: "exact", head: true }).eq("order_status", "completed").gte("created_at", todayStart).lt("created_at", tomorrowStart),
         db.from("sk_orders").select("total_amount,payment_status,paid_at").in("payment_status", ["paid", "refunded"]).gte("paid_at", todayStart).lt("paid_at", tomorrowStart),
         db.from("customers").select("id", { count: "exact", head: true }),
         db.from("sk_wallet_topup_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
         db.from("sk_wallet_accounts").select("balance"),
-        db.from("sk_manual_line_revenue").select("amount").eq("revenue_date", todayTaipei).maybeSingle(),
       ]);
-      for (const x of [orders, paid, members, topups, wallet, lineRevenue]) if (x.error) throw x.error;
+      for (const x of [orders, paid, members, topups, wallet]) if (x.error) throw x.error;
       const paidRevenue = (paid.data || []).filter((row: any) => row.payment_status === "paid").reduce((sum: number, row: any) => sum + Number(row.total_amount || 0), 0);
       const refundedRevenue = (paid.data || []).filter((row: any) => row.payment_status === "refunded").reduce((sum: number, row: any) => sum + Number(row.total_amount || 0), 0);
       const websiteRevenue = paidRevenue - refundedRevenue;
-      const lineRevenueToday = Number(lineRevenue.data?.amount || 0);
-      const revenue = websiteRevenue + lineRevenueToday;
       const walletTotal = (wallet.data || []).reduce((sum: number, row: any) => sum + Number(row.balance || 0), 0);
       return reply({ success: true, data: {
-        order_count: orders.count || 0, paid_revenue: revenue, website_paid_revenue: websiteRevenue, line_revenue: lineRevenueToday, paid_revenue_gross: paidRevenue, refunded_revenue: refundedRevenue,
+        order_count: orders.count || 0, paid_revenue: websiteRevenue, website_paid_revenue: websiteRevenue, paid_revenue_gross: paidRevenue, refunded_revenue: refundedRevenue,
         member_count: members.count || 0, pending_topups: topups.count || 0,
         wallet_total: walletTotal,
       }});
