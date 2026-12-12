@@ -2395,7 +2395,7 @@ function showPaymentModal(data,payment){
   let info="";
   if(externalDue<=0)info="<strong>✓ 會員卡餘額付款成功</strong><br>本筆訂單已由會員卡餘額全額支付，無須另外轉帳。";
   else if(payment.method==="iPASS MONEY")info="<strong>iPASS MONEY 轉帳</strong><br>銀行代碼：391<br>轉帳帳號：<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts["iPASS MONEY"]||"").replace(/[,，\\s]/g,"")+"</strong>";
-  else if(payment.method==="銀行匯款")info="<strong>銀行匯款｜郵局（700）</strong><br>銀行代碼：700<br>匯款帳號：<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts["郵局（700）"]||"").replace(/[,，\\s]/g,"")+"</strong>";
+  else if(payment.method==="銀行匯款")info="<strong>付款資訊</strong><br><strong>銀行匯款｜郵局（700）</strong><br>銀行代碼：700<br>匯款帳號：<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts["郵局（700）"]||"").replace(/[,，\\s]/g,"")+"</strong>";
   else info="<strong>LINE Pay 轉帳</strong><br>LINE 名稱：<strong>Wei.</strong><br>請在 LINE 搜尋手機號碼：<br><strong class=\"payment-account-number\">0905302886</strong><br>找到帳號後加入好友，再依畫面指示完成轉帳。";
   const paymentInfo=document.getElementById("payment-method-info");paymentInfo.innerHTML=info;decoratePaymentInfo(paymentInfo);
   const items=products.filter(p=>(cart[p.id]||0)>0).map(p=>({name:p.name,quantity:cart[p.id],subtotal:p.price*cart[p.id]}));
@@ -3201,7 +3201,7 @@ function renderCustomerOrderHistory(orders,topups){
     }else if(method==="無卡存款"&&paymentBankAccounts[bank]){
       accountInfo='<p>存款帳號：<strong class="payment-account-number">'+paymentBankAccounts[bank]+'</strong></p>';
     }else if(method==="銀行匯款"){
-      accountInfo='<p>銀行匯款｜郵局（700）</p><p>銀行代碼：700</p><p>匯款帳號：<strong class="payment-account-number">'+paymentBankAccounts["郵局（700）"]+'</strong></p>';
+      accountInfo='<p><strong>付款資訊</strong></p><p>銀行匯款｜郵局（700）</p><p>銀行代碼：700</p><p>匯款帳號：</p><p><strong class="payment-account-number">'+paymentBankAccounts["郵局（700）"]+'</strong></p>';
     }else if(method==="LINE 好友轉帳"||method==="LINE好友轉帳"){
       accountInfo='<p>LINE 好友轉帳｜Wei.</p><p>請在 LINE 搜尋手機號碼：<strong class="payment-account-number">0905302886</strong></p>';
     }else{
