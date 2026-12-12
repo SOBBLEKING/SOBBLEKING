@@ -1375,12 +1375,23 @@ Deno.serve(async (req) => {
         .eq("id", requestId).maybeSingle();
       if (error) throw error;
       if (!data) return reply({ success: false, error: "topup_request_not_found" }, 404);
-      const { data: wallet, error: walletError } = await db.from("sk_wallet_accounts")
-        .select("balance").eq("customer_id", data.customer_id).maybeSingle();
-      if (walletError) throw walletError;
-      const [topupWithMember] = await attachMemberCodes(db, [data]);
+      const [walletResult, memberRows, bonusResult, creditResult] = await Promise.all([
+        db.from("sk_wallet_accounts").select("balance").eq("customer_id", data.customer_id).maybeSingle(),
+        attachMemberCodes(db, [data]),
+        db.from("sk_wallet_transactions").select("amount").eq("reference_id", requestId).eq("transaction_type", "topup_bonus"),
+        db.from("sk_wallet_transactions").select("amount").eq("reference_id", requestId).eq("transaction_type", "topup"),
+      ]);
+      if (walletResult.error) throw walletResult.error;
+      if (bonusResult.error) throw bonusResult.error;
+      if (creditResult.error) throw creditResult.error;
+      const bonusAmount = (bonusResult.data || []).reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
+      const actualCreditAmount = (creditResult.data || []).reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
+      const [topupWithMember] = memberRows;
       const displayRequestId = formatTopupRequestCode(data.id);
-      return reply({ success: true, data: { topup: { ...topupWithMember, display_request_id: displayRequestId }, wallet_balance: wallet?.balance ?? 0 } });
+      return reply({ success: true, data: {
+        topup: { ...topupWithMember, bonus_amount: bonusAmount, actual_credit_amount: actualCreditAmount || Math.max(0, Number(data.received_amount ?? data.amount ?? 0) - Number(data.excess_amount || 0)), display_request_id: displayRequestId },
+        wallet_balance: walletResult.data?.balance ?? 0
+      } });
     }
 
     if (action === "confirm_wallet_topup") {
