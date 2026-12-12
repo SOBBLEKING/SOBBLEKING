@@ -1738,7 +1738,6 @@ html{scroll-padding-top:90px}
       <div class="payment-methods">
         <label class="payment-method-option"><input type="radio" name="payment-method" value="銀行匯款" checked><span>銀行匯款</span></label>
         <label class="payment-method-option"><input type="radio" name="payment-method" value="LINE Pay"><span>LINE Pay 轉帳</span></label>
-        <label class="payment-method-option"><input type="radio" name="payment-method" value="iPASS MONEY"><span>iPASS MONEY 轉帳</span></label>
       </div>
     </div>
     <label class="checkout-field">訂單備註（選填）
@@ -1827,7 +1826,6 @@ html{scroll-padding-top:90px}
       <div class="payment-methods" role="radiogroup" aria-label="儲值付款方式">
         <label class="payment-method-option"><input type="radio" name="topup-payment-method" value="銀行匯款">銀行匯款</label>
         <label class="payment-method-option"><input type="radio" name="topup-payment-method" value="LINE Pay">LINE Pay 轉帳</label>
-        <label class="payment-method-option"><input type="radio" name="topup-payment-method" value="iPASS MONEY">iPASS MONEY 轉帳</label>
       </div>
       <div class="wallet-topup-step-actions">
         <button type="button" class="wallet-topup-secondary" onclick="renderWalletTopupStep(1)">上一步</button>
@@ -4091,7 +4089,7 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
 }
 
 /* 三種付款方式固定同一行，三欄平均分配（結帳與儲值共用） */
-.payment-methods{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;width:100%}
+.payment-methods{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;width:100%}
 .payment-method-option{width:100%;min-width:0;box-sizing:border-box;justify-content:center;gap:3px;padding:10px 2px;font-size:clamp(7.5px,2.25vw,11px);}
 .payment-method-option input{width:11px;height:11px;flex:0 0 11px}
 .payment-method-option span{min-width:0;white-space:nowrap;font-size:inherit}
