@@ -2574,7 +2574,7 @@ async function submitWalletTopup(){
     if(!response.ok||!data.success)throw new Error(data.error||"儲值申請建立失敗，請稍後再試。");
     let info="";
     if(method==="iPASS MONEY"){
-      info="<strong>iPASS MONEY 轉帳</strong><br>銀行代碼：391<br>轉帳帳號<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts["iPASS MONEY"]||"").replace(/[,，\\s]/g,"")+"</strong>";
+      info="<strong>iPASS MONEY 轉帳</strong><br>銀行代碼：391<br>轉帳帳號：<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts["iPASS MONEY"]||"").replace(/[,，\\s]/g,"")+"</strong>";
     }else if(method==="銀行匯款"){
       info="<strong>銀行匯款｜郵局（700）</strong><br>銀行代碼 700<br>匯款帳號<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts["郵局（700）"]).replace(/[,，\s]/g,"")+"</strong>";
     }else{
@@ -4089,4 +4089,11 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     max-width:100%!important;
   }
 }
+
+/* 三種付款方式固定同一行，三欄平均分配（結帳與儲值共用） */
+.payment-methods{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;width:100%}
+.payment-method-option{width:100%;min-width:0;box-sizing:border-box;justify-content:center;gap:3px;padding:10px 2px;font-size:clamp(7.5px,2.25vw,11px);}
+.payment-method-option input{width:11px;height:11px;flex:0 0 11px}
+.payment-method-option span{min-width:0;white-space:nowrap;font-size:inherit}
+@media(max-width:360px){.payment-methods{gap:4px!important}.payment-method-option{gap:2px;padding:9px 1px;font-size:7px}.payment-method-option input{width:10px;height:10px;flex-basis:10px}}
 </style>
