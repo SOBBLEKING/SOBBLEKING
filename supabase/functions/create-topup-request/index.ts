@@ -46,7 +46,7 @@ function formatCustomerNotification(message: string) {
   return lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
 }
 
-const allowedMethods = ["銀行匯款", "LINE Pay"];
+const allowedMethods = ["銀行匯款", "LINE Pay", "iPASS MONEY"];
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
