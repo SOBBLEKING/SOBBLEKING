@@ -351,7 +351,7 @@ async function copyTopupNotice(requestId,button){
  if(button){button.disabled=true;button.textContent="讀取資料…";}
  try{
   const data=await adminRequest("topup_detail","",{request_id:requestId});
-  const r=data.request||{};
+  const r=data.topup||data.request||{};
   if(r.status!=="confirmed"&&r.status!=="completed")throw new Error("這筆儲值尚未完成入帳，請先確認儲值。");
   const amount=Number(r.received_amount??r.amount??0);
   const bonus=Number(r.bonus_amount||0);
