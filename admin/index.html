@@ -1135,7 +1135,7 @@ if(action==="topups") document.querySelectorAll("[data-topup-archive-action]").f
   if(topup.status!=="pending"){alert("只有待確認的儲值申請可以取消。");await loadModule(currentAction,currentSearch);return;}
   const reason=prompt("請填寫取消原因（必填，將保留在管理員操作紀錄）：");
   if(!reason||!reason.trim())return;
-  if(!confirm("確定取消這筆儲值申請？\\n\\n申請編號："+formatTopupRequestCode(topup.display_request_id||topup.id)+"\\n金額：NT$ "+Number(topup.amount||0).toLocaleString("zh-TW")+"\\n\\n取消後不會增加會員錢包餘額，申請紀錄仍會保留。\\n取消原因："+reason.trim()))return;
+  if(!confirm("確定取消這筆儲值申請？\n\n申請編號："+formatTopupRequestCode(topup.display_request_id||topup.id)+"\n金額：NT$ "+Number(topup.amount||0).toLocaleString("zh-TW")+"\n\n取消後不會增加會員錢包餘額，申請紀錄仍會保留。\n取消原因："+reason.trim()))return;
   btn.disabled=true;btn.textContent="取消中…";
   try{await adminRequest("cancel_wallet_topup","",{request_id:topup.id,reason:reason.trim()});alert("儲值申請已取消。");await loadOverview();await loadModule(currentAction,currentSearch);}
   catch(error){alert("取消儲值申請失敗："+error.message);btn.disabled=false;btn.textContent="取消申請";}
