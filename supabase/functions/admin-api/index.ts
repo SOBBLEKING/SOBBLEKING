@@ -1764,6 +1764,10 @@ Deno.serve(async (req) => {
       return reply({ success: true, data });
     }
 
+    // Backward compatibility for an older deployed admin page.
+    // LINE revenue was removed; return an empty list so stale clients do not show a 400 error.
+    if (action === "line_revenue_history") return reply({ success: true, data: [] });
+
     return reply({ success: false, error: "unknown_action" }, 400);
   } catch (error) {
     console.error("admin-api error:", error);
