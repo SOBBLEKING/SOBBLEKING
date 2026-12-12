@@ -1392,6 +1392,24 @@ html{scroll-padding-top:90px}
   </div>
   <div id="site-announcement-list" style="display:grid;gap:9px"></div>
 </section>
+<dialog id="site-announcement-dialog" aria-labelledby="site-announcement-dialog-title" style="width:min(520px,calc(100% - 28px));max-width:520px;padding:0;border:1px solid #dceaf5;border-radius:20px;background:#f8fcff;color:#315f85;box-shadow:0 20px 60px rgba(35,76,105,.22)">
+  <div style="padding:18px 18px 16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px">
+      <span style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#6c9ab7">SOBBLEKING ANNOUNCEMENT</span>
+      <button type="button" id="site-announcement-dialog-close" aria-label="關閉公告" style="width:34px;height:34px;border:0;border-radius:50%;background:#e7f3fa;color:#477b9b;font-size:22px;line-height:1">×</button>
+    </div>
+    <div id="site-announcement-dialog-category" style="display:inline-block;padding:4px 9px;border-radius:20px;background:#e5f2fa;color:#5d8aaa;font-size:11px;font-weight:700"></div>
+    <h2 id="site-announcement-dialog-title" style="margin:10px 0 8px;font-size:18px;line-height:1.5"></h2>
+    <p id="site-announcement-dialog-content" style="margin:0;color:#607f98;font-size:14px;line-height:1.9;white-space:pre-line;overflow-wrap:anywhere"></p>
+    <small id="site-announcement-dialog-date" style="display:block;margin-top:14px;color:#9ab0c1;font-size:11px"></small>
+  </div>
+</dialog>
+<style>
+#site-announcement-dialog::backdrop{background:rgba(28,57,77,.42);backdrop-filter:blur(3px)}
+#site-announcement-list .site-announcement-card{width:100%;text-align:left;cursor:pointer;transition:border-color .18s,transform .18s}
+#site-announcement-list .site-announcement-card:focus-visible{outline:3px solid #9acbe5;outline-offset:2px}
+#site-announcement-list .site-announcement-card:hover{border-color:#b8d9eb!important;transform:translateY(-1px)}
+</style>
 <div id="site-order-pause-banner" role="status" hidden>目前暫停接受新訂單</div>
 <div id="site-order-pause-modal" hidden role="dialog" aria-modal="true" aria-labelledby="site-pause-title" aria-describedby="site-pause-message">
   <div class="site-pause-dialog">
@@ -1956,6 +1974,7 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 async function loadSiteAnnouncements(){
  const section=document.getElementById("site-announcements"),list=document.getElementById("site-announcement-list");
+ const dialog=document.getElementById("site-announcement-dialog");
  if(!section||!list)return;
  try{
   const {data,error}=await supabaseClient.from("sk_site_announcements")
@@ -1969,26 +1988,41 @@ async function loadSiteAnnouncements(){
   if(!rows.length){section.hidden=true;return;}
   list.replaceChildren();
   rows.forEach(row=>{
-   const card=document.createElement("article");
-   card.style.cssText="padding:12px 14px;border:1px solid #e2edf5;border-radius:13px;background:rgba(255,255,255,.88)";
+   const card=document.createElement("button");
+   card.type="button";card.className="site-announcement-card";
+   card.style.cssText="display:block;padding:12px 14px;border:1px solid #e2edf5;border-radius:13px;background:rgba(255,255,255,.92);font:inherit";
    const meta=document.createElement("div");
    meta.style.cssText="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:5px";
    const tag=document.createElement("span");
    tag.textContent=row.category||"一般公告";
    tag.style.cssText="padding:3px 8px;border-radius:20px;background:#e8f4fb;color:#5d8aaa;font-size:10px;font-weight:700";
    meta.append(tag);
-   if(row.is_pinned){const pin=document.createElement("span");pin.textContent="置頂";pin.style.cssText="font-size:10px;color:#9b7a43";meta.append(pin);}
+   if(row.is_pinned){const pin=document.createElement("span");pin.textContent="📌 置頂";pin.style.cssText="font-size:10px;color:#9b7a43";meta.append(pin);}
    const title=document.createElement("strong");title.textContent=row.title||"網站公告";
    title.style.cssText="display:block;color:#315f85;font-size:14px;line-height:1.55;overflow-wrap:anywhere";
    const body=document.createElement("p");body.textContent=row.content||"";
-   body.style.cssText="margin:5px 0 0;color:#607f98;font-size:12px;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere";
+   body.style.cssText="margin:5px 0 0;color:#607f98;font-size:12px;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden";
    const date=document.createElement("small");date.textContent=row.publish_at?new Date(row.publish_at).toLocaleDateString("zh-TW"):new Date(row.created_at).toLocaleDateString("zh-TW");
    date.style.cssText="display:block;margin-top:7px;color:#9ab0c1;font-size:10px";
-   card.append(meta,title,body,date);list.append(card);
+   const hint=document.createElement("span");hint.textContent="點擊查看完整公告　›";
+   hint.style.cssText="display:block;margin-top:5px;color:#78a4bf;font-size:10px";
+   card.append(meta,title,body,date,hint);
+   card.addEventListener("click",()=>{
+    if(!dialog)return;
+    document.getElementById("site-announcement-dialog-category").textContent=row.category||"一般公告";
+    document.getElementById("site-announcement-dialog-title").textContent=row.title||"網站公告";
+    document.getElementById("site-announcement-dialog-content").textContent=row.content||"";
+    document.getElementById("site-announcement-dialog-date").textContent="公告日期｜"+(row.publish_at?new Date(row.publish_at).toLocaleDateString("zh-TW"):new Date(row.created_at).toLocaleDateString("zh-TW"));
+    dialog.showModal();
+   });
+   list.append(card);
   });
   section.hidden=false;
  }catch(error){console.warn("Site announcements unavailable:",error);section.hidden=true;}
 }
+const announcementDialog=document.getElementById("site-announcement-dialog");
+document.getElementById("site-announcement-dialog-close")?.addEventListener("click",()=>announcementDialog?.close());
+announcementDialog?.addEventListener("click",event=>{if(event.target===announcementDialog)announcementDialog.close();});
 loadSiteAnnouncements();
 
 /* LINE LIFF 會員設定 */
