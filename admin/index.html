@@ -401,6 +401,41 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 .topup-unpaid-notice-btn:focus-visible{outline:3px solid #83b8df;outline-offset:2px}
 @media(max-width:700px){.topup-unpaid-notice-btn{min-height:40px;font-size:12px}}
 
+
+/* Center the displayed date value inside the date field (keep labels unchanged) */
+#revenueDateFrom,
+#revenueDateTo{
+  text-align:center!important;
+  text-align-last:center!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
+#revenueDateFrom::-webkit-datetime-edit,
+#revenueDateTo::-webkit-datetime-edit{
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  width:100%!important;
+  text-align:center!important;
+}
+#revenueDateFrom::-webkit-datetime-edit-fields-wrapper,
+#revenueDateTo::-webkit-datetime-edit-fields-wrapper{
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  width:100%!important;
+  margin:0 auto!important;
+}
+#revenueDateFrom::-webkit-date-and-time-value,
+#revenueDateTo::-webkit-date-and-time-value{
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  width:100%!important;
+  margin:0 auto!important;
+  text-align:center!important;
+}
+
 </style>
 <!-- Admin deployment trigger 2026-11-27 -->
 </head>
