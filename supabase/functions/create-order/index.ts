@@ -76,7 +76,8 @@ Deno.serve(async (req) => {
       return respond({ success: false, error: "invalid_payment_bank" }, 400);
     }
     if (paymentMethod === "無卡存款") {
-      const { data: cfg, error: cfgError } = await admin.from("sk_admin_settings").select("setting_value").eq("setting_key", "payment_method_operations").maybeSingle();
+      const settingsDb = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { data: cfg, error: cfgError } = await settingsDb.from("sk_admin_settings").select("setting_value").eq("setting_key", "payment_method_operations").maybeSingle();
       if (cfgError) throw cfgError;
       const code = paymentBank === "台新銀行（812）" ? "taishin" : paymentBank === "郵局（700）" ? "post" : "cathay";
       if (cfg?.setting_value?.[code]?.enabled === false) return respond({ success: false, error: "payment_method_temporarily_unavailable" }, 409);
