@@ -294,11 +294,11 @@ document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("cl
   if(b.dataset.action==="line_smart_ledger"){
     document.querySelectorAll("#moduleNav button").forEach(x=>x.classList.toggle("active",x===b));
     $("lineSmartLedger").style.display="block";
-    document.querySelector("#moduleNav").nextElementSibling.style.display="none";
+    document.querySelector("#moduleNav ~ section.data-panel").style.display="none";
     return;
   }
   $("lineSmartLedger").style.display="none";
-  document.querySelector("#moduleNav").nextElementSibling.style.display="block";
+  document.querySelector("#moduleNav ~ section.data-panel").style.display="block";
   loadModule(b.dataset.action);
 }));
 $("dataTable").querySelector("tbody").addEventListener("change",async e=>{const select=e.target.closest("[data-order-field]");if(!select)return;const orderId=select.dataset.orderId,field=select.dataset.orderField,value=select.value;if(field==="payment_status"&&value==="paid"&&!confirm("請確認已實際收到這筆訂單的全部應付款項，確定要標記為已付款？")){await loadModule("orders",currentSearch);return;}if(field==="payment_status"&&value==="refunded"&&!confirm("請確認已完成退款，確定要將付款狀態改為已退款？")){await loadModule("orders",currentSearch);return;}select.disabled=true;try{await adminRequest("update_order_field","",{order_id:orderId,field,value});await loadModule("orders",currentSearch);await loadOverview();}catch(err){alert("狀態更新失敗："+err.message);await loadModule("orders",currentSearch);}});
