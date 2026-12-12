@@ -25,18 +25,48 @@ Deno.serve(async (req) => {
     if (typeof profile.userId !== "string" || !profile.userId) return reply({ success: false, error: "line_user_not_found" }, 401);
 
     const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-    const { data: customer, error: customerError } = await db.from("customers").select("id").eq("line_user_id", profile.userId).maybeSingle();
+    const { data: customer, error: customerError } = await db.from("customers").select("id,birthday_month,birthday_day").eq("line_user_id", profile.userId).maybeSingle();
     if (customerError) throw customerError;
     if (!customer?.id) return reply({ success: false, error: "member_record_not_found" }, 404);
+
+    // Birthday is collected as month/day only. A member can set it once;
+    // corrections are handled by an administrator to prevent annual reward abuse.
+    if (body.action === "save_birthday") {
+      const month = Number(body.birthday_month);
+      const day = Number(body.birthday_day);
+      const validDays = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      if (!Number.isInteger(month) || month < 1 || month > 12 ||
+          !Number.isInteger(day) || day < 1 || day > validDays[month - 1]) {
+        return reply({ success: false, error: "invalid_birthday" }, 400);
+      }
+      const { data: existing, error: birthdayReadError } = await db.from("customers")
+        .select("birthday_month,birthday_day").eq("id", customer.id).maybeSingle();
+      if (birthdayReadError) throw birthdayReadError;
+      if (existing?.birthday_month && existing?.birthday_day) {
+        if (Number(existing.birthday_month) === month && Number(existing.birthday_day) === day) {
+          return reply({ success: true, birthday: { month, day }, already_set: true });
+        }
+        return reply({ success: false, error: "birthday_already_set_contact_support" }, 409);
+      }
+      const { data: saved, error: birthdaySaveError } = await db.from("customers")
+        .update({ birthday_month: month, birthday_day: day, birthday_set_at: new Date().toISOString(), updated_at: new Date().toISOString() })
+        .eq("id", customer.id).is("birthday_month", null)
+        .select("birthday_month,birthday_day").maybeSingle();
+      if (birthdaySaveError) throw birthdaySaveError;
+      if (!saved) return reply({ success: false, error: "birthday_already_set_contact_support" }, 409);
+      return reply({ success: true, birthday: { month: Number(saved.birthday_month), day: Number(saved.birthday_day) } });
+    }
 
     const { data: configRow, error: configError } = await db.from("sk_admin_settings").select("setting_value").eq("setting_key", "sobbstars_membership").maybeSingle();
     if (configError) throw configError;
     const config = configRow?.setting_value || {};
+    // Fail closed：沒有明確設定並啟用時，會員等級、徽章與卡面功能一律保持隱藏。
+    if (!configRow || config.enabled !== true) return reply({ success: true, enabled: false, membership: null });
     const tiers = Array.isArray(config.tiers) ? config.tiers : [
       { level: 1, code: "Aqua", name: "水漾", threshold: 0, benefit: "" },
-      { level: 2, code: "Bubble", name: "泡沫", threshold: 1000, benefit: "" },
-      { level: 3, code: "Crystal", name: "冰晶", threshold: 3000, benefit: "" },
-      { level: 4, code: "Starlight", name: "星耀", threshold: 5000, benefit: "" },
+      { level: 2, code: "Bubble", name: "泡沫", threshold: 6000, benefit: "升級禮 NT$20 優惠券", upgrade_reward: 20, birthday_wallet_credit: 15 },
+      { level: 3, code: "Crystal", name: "冰晶", threshold: 12000, benefit: "升級禮 NT$50 優惠券", upgrade_reward: 50, birthday_wallet_credit: 25 },
+      { level: 4, code: "Starlight", name: "星耀", threshold: 36000, benefit: "升級禮 NT$100 優惠券", upgrade_reward: 100, birthday_wallet_credit: 50 },
     ];
     const badges = Array.isArray(config.badges) ? config.badges : [];
     if (config.enabled === false) return reply({ success: true, enabled: false, membership: null });
@@ -134,6 +164,9 @@ Deno.serve(async (req) => {
         tiers,
         badges,
       },
+      birthday: customer.birthday_month && customer.birthday_day
+        ? { month: Number(customer.birthday_month), day: Number(customer.birthday_day), is_set: true }
+        : { month: null, day: null, is_set: false },
     });
   } catch (error) {
     console.error("customer-membership error:", error);
