@@ -1098,6 +1098,35 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: matches });
     }
 
+    if (action === "member_detail") {
+      const customerId = typeof body.customer_id === "string" ? body.customer_id.trim() : "";
+      if (!customerId) return reply({ success: false, error: "customer_id_required" }, 400);
+      const [{ data: customer, error: customerError }, { data: wallet, error: walletError }, { data: orders, error: ordersError }, { data: transactions, error: transactionsError }] = await Promise.all([
+        db.from("customers").select("*").eq("id", customerId).maybeSingle(),
+        db.from("sk_wallet_accounts").select("balance").eq("customer_id", customerId).maybeSingle(),
+        db.from("sk_orders").select("id,order_number,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,created_at,paid_at")
+          .eq("customer_id", customerId).order("created_at", { ascending: false }).limit(20),
+        db.from("sk_wallet_transactions").select("id,transaction_type,amount,balance_before,balance_after,description,created_at")
+          .eq("customer_id", customerId).order("created_at", { ascending: false }).limit(20),
+      ]);
+      if (customerError) throw customerError;
+      if (walletError) throw walletError;
+      if (ordersError) throw ordersError;
+      if (transactionsError) throw transactionsError;
+      if (!customer) return reply({ success: false, error: "member_not_found" }, 404);
+      const member = {
+        id: customer.id,
+        member_code: getFrontendMemberCode(customer) || null,
+        name: customer.name ?? customer.display_name ?? customer.line_display_name ?? customer.customer_name ?? "未命名會員",
+        line_display_name: customer.line_display_name ?? null,
+        line_user_id: customer.line_user_id ?? null,
+        created_at: customer.created_at ?? null,
+        is_archived: customer.is_archived === true,
+        wallet_balance: Number(wallet?.balance || 0),
+      };
+      return reply({ success: true, data: { member, orders: orders || [], transactions: transactions || [] } });
+    }
+
     if (action === "announcements") {
       const { data, error } = await db.from("sk_site_announcements")
         .select("id,title,content,category,is_published,is_pinned,publish_at,unpublish_at,created_at,updated_at")
