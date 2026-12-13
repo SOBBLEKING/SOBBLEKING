@@ -1403,17 +1403,18 @@ html{scroll-padding-top:90px}
 <style>
 #site-announcement-dialog::backdrop{background:rgba(28,57,77,.42);backdrop-filter:blur(3px)}
 #site-announcements[hidden]{display:none}
-#site-announcements:not([hidden]){display:flex;align-items:center;justify-content:center;width:max-content;max-width:92%;margin:14px auto 0;padding:0;border:0;background:transparent;box-shadow:none;box-sizing:border-box}
+#site-announcements:not([hidden]){display:flex;align-items:center;justify-content:center;width:max-content;max-width:92%;margin:18px auto 0;padding:0;border:0;background:transparent;box-shadow:none;box-sizing:border-box}
 #site-announcement-list{display:flex;align-items:center;justify-content:center;width:100%}
-#site-announcement-list .site-announcement-card{display:flex!important;align-items:center;gap:8px;width:auto!important;max-width:100%;padding:9px 16px!important;border:1px solid rgba(91,151,190,.58)!important;border-radius:999px!important;background:rgba(213,235,250,.97)!important;color:#315f85;text-align:center;cursor:pointer;box-shadow:0 6px 19px rgba(49,95,133,.14),inset 0 1px 0 rgba(255,255,255,.9);backdrop-filter:blur(12px);font:inherit;box-sizing:border-box}
-#site-announcement-list .site-announcement-card:focus-visible{outline:3px solid #9acbe5;outline-offset:2px}
-#site-announcement-list .site-announcement-card:hover{border-color:#78afd2!important;box-shadow:0 7px 21px rgba(49,95,133,.17),inset 0 1px 0 rgba(255,255,255,.95)}
+#site-announcement-list .site-announcement-card{display:flex!important;align-items:center;gap:8px;width:auto!important;max-width:100%;padding:9px 16px!important;border:1px solid rgba(213,133,133,.42)!important;border-radius:999px!important;background:rgba(255,248,248,.94)!important;color:#a66e73;text-align:center;cursor:pointer;box-shadow:0 5px 16px rgba(155,91,91,.07),inset 0 1px 0 rgba(255,255,255,.96);backdrop-filter:blur(12px);font:inherit;box-sizing:border-box}
+#site-announcement-list .site-announcement-card:before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#d69b9b;box-shadow:0 0 0 4px rgba(214,155,155,.12)}
+#site-announcement-list .site-announcement-card:focus-visible{outline:3px solid rgba(214,155,155,.28);outline-offset:2px}
+#site-announcement-list .site-announcement-card:hover{border-color:rgba(201,126,126,.58)!important;box-shadow:0 6px 18px rgba(155,91,91,.1),inset 0 1px 0 rgba(255,255,255,.98)}
 #site-announcement-list .site-announcement-card>div{display:none!important}
-#site-announcement-list .site-announcement-card strong{display:inline!important;color:#315f85!important;font-size:12px!important;font-weight:800!important;line-height:1.5!important;white-space:normal}
+#site-announcement-list .site-announcement-card strong{display:inline!important;color:#a66e73!important;font-size:12px!important;font-weight:800!important;line-height:1.5!important;white-space:normal}
 #site-announcement-list .site-announcement-card p,#site-announcement-list .site-announcement-card small{display:none!important}
-#site-announcement-list .site-announcement-card>span{display:inline!important;margin:0!important;color:#78a4bf!important;font-size:10px!important;white-space:nowrap}
+#site-announcement-list .site-announcement-card>span{display:inline!important;margin:0!important;color:#c28f92!important;font-size:10px!important;white-space:nowrap}
 #site-announcement-dialog{inset:0;max-width:calc(100vw - 32px)}
-@media(max-width:600px){#site-announcements:not([hidden]){width:max-content;max-width:92%;margin:10px auto 0!important}#site-announcement-list .site-announcement-card{padding:8px 14px!important}#site-announcement-dialog{width:calc(100vw - 32px)!important;max-height:76dvh!important;border-radius:16px!important}#site-announcement-dialog h2{font-size:16px!important}#site-announcement-dialog-content{font-size:13px!important;line-height:1.6!important}}
+@media(max-width:600px){#site-announcements:not([hidden]){width:max-content;max-width:92%;margin:14px auto 0!important}#site-announcement-list .site-announcement-card{padding:8px 14px!important}#site-announcement-dialog{width:calc(100vw - 32px)!important;max-height:76dvh!important;border-radius:16px!important}#site-announcement-dialog h2{font-size:16px!important}#site-announcement-dialog-content{font-size:13px!important;line-height:1.6!important}}
 </style>
 <div id="site-order-pause-banner" role="status" hidden>目前暫停接受新訂單</div>
 <div id="site-order-pause-modal" hidden role="dialog" aria-modal="true" aria-labelledby="site-pause-title" aria-describedby="site-pause-message">
