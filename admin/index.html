@@ -17,6 +17,7 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
 @media(max-width:600px){.shell{padding:18px}.auth-card{padding:27px 22px}.grid{grid-template-columns:1fr}.dash-head h1{font-size:22px}.top{margin-bottom:15px}}
 #statsGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#statsGrid .tile{min-height:112px;padding:18px}#statsGrid .tile h3{font-size:14px;font-weight:750}#statsGrid .tile p{font-size:19px;font-weight:850;color:#315f85;margin-top:7px}@media(max-width:700px){#statsGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#statsGrid .tile{padding:14px;min-height:112px}#statsGrid .tile p{font-size:17px}}
 
+.work-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.work-shortcuts button{min-width:0;min-height:46px;border:1px solid #cfe0ee;border-radius:11px;background:#f3f8fc;color:#315f85;font-weight:800;cursor:pointer;padding:8px 6px}.work-shortcuts button:hover{background:#e8f2fa;border-color:#9fc1dc}@media(max-width:700px){.work-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .module-nav{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}.module-nav button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 15px;color:var(--ink);font-weight:700;cursor:pointer}.module-nav button.active{background:#477fae;color:#fff;border-color:#477fae}.data-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-top:16px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.panel-head h2{font-size:18px;margin:0}.panel-head p{font-size:12px;color:var(--muted);margin:5px 0}.table-wrap{overflow:auto}
 @media(max-width:700px){
  #dataTable{min-width:0!important;width:100%;border-collapse:separate;border-spacing:0 12px;font-size:13px}
@@ -467,7 +468,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
   </main>
   <main id="dashboard" class="dashboard">
     <aside id="adminSidebar" aria-label="後台功能選單"><div class="side-title">SOBBLEKING MENU</div><nav class="module-nav" id="moduleNav">
-      <div class="nav-group"><div class="nav-group-title">工作總覽</div><button data-action="overview">營運總覽</button></div>
+      <div class="nav-group"><div class="nav-group-title">工作總覽</div><button data-action="overview">工作總覽</button></div><div class="nav-group"><div class="nav-group-title">營運總覽</div><button data-action="operations_overview">營運數據總覽</button></div>
       <div class="nav-group"><div class="nav-group-title">主要功能</div><button data-action="orders">訂單管理</button><button data-action="completed_orders">已完成訂單</button><button data-action="pending_orders" id="pendingOrdersNavBtn">待處理訂單 <span id="pendingOrdersCount" class="nav-count">0</span></button><button data-action="topups">儲值管理</button><button data-action="members">會員管理</button></div>
       <div class="nav-group"><div class="nav-group-title">營運管理</div><button data-action="revenue">營業額報表</button><button data-action="topup_campaigns">儲值活動</button><button data-action="wallet_transactions">會員餘額異動 <span id="walletTransactionsCount" class="nav-count" hidden>0</span></button><button data-action="products">商品管理</button></div>
       <div class="nav-group"><div class="nav-group-title">系統設定</div><button data-action="member_settings">SOBBSTARS 會員制度</button><button data-action="payment_settings">付款設定</button><button data-action="website_settings">網站設定</button><button data-action="announcements">公告管理</button><button data-action="audit_logs">管理員紀錄</button></div>
@@ -476,6 +477,15 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
     <div class="dash-head"><button id="adminMenuBtn" type="button" aria-label="開啟功能選單" aria-expanded="false">☰</button><div><h1>管理總覽</h1><p id="adminEmail"></p></div><button class="logout" id="logoutBtn">登出</button></div>
 <section class="data-panel" id="quickSearchPanel" style="margin-top:0;margin-bottom:18px;border:2px solid #79acd1;background:#fff">
       <div class="panel-head"><div><h2 style="font-size:20px">🔎 快速查詢</h2><p>輸入同一組關鍵字，再選擇要查詢的資料類型</p></div></div>
+      <div style="margin:4px 0 12px">
+        <h3 style="font-size:15px;margin:0 0 9px;color:var(--ink)">常用功能快速鍵</h3>
+        <div class="work-shortcuts">
+          <button type="button" data-quick-action="topups">💳 儲值管理</button>
+          <button type="button" data-quick-action="revenue">💰 營業額</button>
+          <button type="button" data-quick-action="members">👤 會員管理</button>
+          <button type="button" data-quick-action="orders">🧾 訂單管理</button>
+        </div>
+      </div>
       <input id="quickSearchInput" type="search" maxlength="120" placeholder="訂單編號、儲值申請編號、會員名稱／編號或 LINE User ID" style="display:block;width:100%;box-sizing:border-box;height:50px;font-size:15px;border:1px solid var(--line);border-radius:11px;padding:0 14px;color:var(--ink)">
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px">
         <button class="primary" id="quickSearchOrdersBtn" type="button" style="min-width:0;padding:0 8px;margin:0;height:46px">🧾 訂單</button>
@@ -675,6 +685,9 @@ $("forgotPasswordBtn").addEventListener("click", async()=>{
 async function authorize(session){if(!session){message("登入未建立有效工作階段，請重新登入；若持續發生，請告訴我。",true);return false}adminSession=session;message("登入成功，正在確認管理員授權…");if(!session.user?.email){message("登入工作階段缺少 Email，無法驗證管理員身份。",true);return false}let result;try{result=await client.from("sk_admin_emails").select("email").eq("email",session.user.email.toLowerCase()).eq("is_active",true).maybeSingle()}catch(e){message("已登入，但讀取管理員授權時發生錯誤："+(e.message||String(e)),true);return false}const {data,error}=result;if(error){message("已登入，但無法讀取管理員授權資料："+error.message,true);return false}if(!data){await client.auth.signOut();adminSession=null;$("authView").style.display="grid";$("dashboard").style.display="none";message("此 Email 尚未獲授權，無法進入管理後台。",true);return false}$("authView").style.display="none";$("dashboard").style.display="block";$("adminEmail").textContent=session.user.email;resetAdminIdleTimer();loadOverview();loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();loadModule("orders");startOrderPolling();startWalletPolling();return true}
 $("authForm").addEventListener("submit",async e=>{e.preventDefault();const email=$("email").value.trim().toLowerCase(),password=$("password").value;$("submitBtn").disabled=true;message("正在連線驗證，請稍候…");try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;let session=data.session;if(!session){const current=await client.auth.getSession();session=current.data?.session}if(!session){message("登入請求完成，但 Supabase 沒有回傳有效登入狀態。請稍後再試。",true);return}await authorize(session)}catch(err){message("登入失敗，請確認帳號密碼是否正確，或使用忘記密碼功能。",true)}finally{$("submitBtn").disabled=false}});
 
+document.querySelectorAll("[data-quick-action]").forEach(button=>button.addEventListener("click",()=>{
+ setAdminView(button.dataset.quickAction);
+}));
 document.querySelectorAll("#statsGrid [data-stat-action]").forEach(tile=>{
  const openTarget=()=>{loadModule(tile.dataset.statAction);$("dataTable").closest(".data-panel")?.scrollIntoView({behavior:"smooth",block:"start"});};
  tile.addEventListener("click",openTarget);
@@ -1188,9 +1201,9 @@ function orderStatusCell(field,value,orderId){
 
 async function loadModule(requestedAction,query=""){
  const announcementManager=$("announcementManager"),announcementTable=$("dataTable").closest(".table-wrap");
- if(requestedAction==="overview"){
-  currentAction="overview";currentSearch="";
-  $("panelTitle").textContent="營運總覽";$("panelHint").textContent="今日與本月營運數據";
+ if(requestedAction==="operations_overview"){
+  currentAction="operations_overview";currentSearch="";
+  $("panelTitle").textContent="營運數據總覽";$("panelHint").textContent="今日與本月營運數據";
   $("campaignEditor").hidden=true;$("productEditor").hidden=true;$("revenueSummary").hidden=true;
   announcementManager.hidden=true;announcementTable.style.display="none";
   $("dataTable").closest(".data-panel").hidden=true;
@@ -1900,18 +1913,20 @@ $("saveMemberSystemBtn").addEventListener("click",async()=>{
 });
 
 function setAdminView(action){
- const overview=action==="overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings";
+ const overview=action==="overview",operationsOverview=action==="operations_overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings";
  const show=(id,value)=>{const el=$(id);if(el)el.hidden=!value;};
- show("quickSearchPanel",overview);show("welcomePanel",overview);show("statsGrid",overview);show("newOrderToast",overview);
+ show("quickSearchPanel",overview);show("welcomePanel",overview);show("newOrderToast",overview);
+ show("operationsOverviewPanel",operationsOverview);
  show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
- show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("moduleDataPanel",!website&&!payment&&!memberSettings);
- const title=overview?"管理總覽":website?"網站設定":payment?"付款設定":(labels[action]||"管理後台");
+ show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("moduleDataPanel",!overview&&!operationsOverview&&!website&&!payment&&!memberSettings);
+ const title=overview?"工作總覽":operationsOverview?"營運總覽":website?"網站設定":payment?"付款設定":(labels[action]||"管理後台");
  const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
  if(website){loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();}
  if(action==="wallet_transactions")markWalletNotificationsRead();
  if(overview)loadModule("orders");
- else if(!website&&!payment)loadModule(action);
+ else if(operationsOverview)loadModule("operations_overview");
+ else if(!website&&!payment&&!memberSettings)loadModule(action);
 }
 document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("click",()=>{setAdminView(b.dataset.action);closeAdminMenu();}));
 const adminMenuBtn=document.getElementById("adminMenuBtn");
