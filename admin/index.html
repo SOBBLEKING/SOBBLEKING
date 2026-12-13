@@ -628,7 +628,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
         <article class="order-detail-field"><small>平均客單價</small><strong id="revenueAverageOrder">NT$ 0</strong></article>
         <article class="order-detail-field"><small>額外收款／溢收</small><strong id="revenueExtraTotal">NT$ 0</strong></article>
       </div>
-      <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="logout" id="exportRevenueCsvBtn" type="button">匯出 Excel 報表</button></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="logout" id="exportRevenueCsvBtn" type="button">匯出 Excel 可開啟報表</button></div>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:14px">
         <section class="order-detail-field"><strong>營收趨勢（近 14 天）</strong><div id="revenueTrendChart" style="min-height:150px;margin-top:12px"></div></section>
         <section class="order-detail-field"><strong>付款方式分析</strong><div id="revenuePaymentBreakdown" style="margin-top:12px"></div></section>
@@ -1248,7 +1248,7 @@ function renderRevenueAnalytics(rows){
  const btn=$("exportRevenueCsvBtn");
  if(btn&&!btn.dataset.bound){btn.dataset.bound="1";btn.addEventListener("click",()=>{
   const header=["付款日期","訂單編號","會員","付款方式","付款狀態","訂單金額","額外收款","商品明細"];
-  const data=rows.map(r=>[getTaipeiDateKey(r.paid_at),r.order_number,r.member_name,r.payment_method,r.payment_status,r.total_amount,r.excess_amount,(r.items||[]).map(x=>x.product_name+" x"+x.quantity).join("、")]);
+  const data=(currentRevenueRows||[]).map(r=>[getTaipeiDateKey(r.paid_at),r.order_number,r.member_name,r.payment_method,r.payment_status,r.total_amount,r.excess_amount,(r.items||[]).map(x=>x.product_name+" x"+x.quantity).join("、")]);
   const csv="\\uFEFF"+[header,...data].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
   const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const link=document.createElement("a");link.href=url;link.download="SOBBLEKING_營業額報表.csv";link.click();URL.revokeObjectURL(url);
  });}
