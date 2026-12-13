@@ -66,7 +66,7 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
         <div id="newOrderToast" role="status" style="display:none;position:sticky;top:12px;z-index:20;margin:14px 0;padding:16px 18px;border-radius:15px;background:#fff3d9;border:1px solid #f1d18a;color:#805719;box-shadow:0 8px 24px #0001;font-weight:700;cursor:pointer"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="logout" id="testLineBtn" type="button">💬 測試 LINE 通知</button><button class="logout" id="enableNotificationsBtn" type="button">🔔 開啟桌面通知</button></div>
     <nav class="module-nav" id="moduleNav">
-      <button data-action="orders">訂單管理</button><button data-action="today_completed_orders">📋 今日已完成訂單</button><button data-action="topups">儲值申請</button><button data-action="members">會員管理</button><button data-action="wallet_transactions">錢包交易</button><button data-action="audit_logs">操作紀錄</button><button data-action="announcements">📢 公告管理</button>
+      <button data-action="orders">訂單管理</button><button data-action="today_completed_orders">📋 已完成訂單</button><button data-action="topups">儲值申請</button><button data-action="members">會員管理</button><button data-action="wallet_transactions">錢包交易</button><button data-action="audit_logs">操作紀錄</button><button data-action="announcements">📢 公告管理</button>
     </nav>
     <section class="data-panel">
       <div class="panel-head"><div><h2 id="panelTitle">近期訂單</h2><p id="panelHint">最新 50 筆資料</p></div><button class="logout" id="refreshBtn">重新整理</button></div>
@@ -180,7 +180,7 @@ let toastHideTimer=null;
 let lastSeenOrderId=null;
 let orderPollReady=false;
 let adminSession=null;
-const labels={today_completed_orders:"今日已完成訂單",orders:"訂單管理",topups:"儲值申請",members:"會員管理",wallet_transactions:"錢包交易紀錄",audit_logs:"管理員操作紀錄",announcements:"網站公告管理"};
+const labels={today_completed_orders:"已完成訂單",orders:"訂單管理",topups:"儲值申請",members:"會員管理",wallet_transactions:"錢包交易紀錄",audit_logs:"管理員操作紀錄",announcements:"網站公告管理"};
 const columns={
  today_completed_orders:[["order_number","訂單編號"],["member_name","會員名稱"],["total_amount","金額"],["payment_method","付款方式"],["payment_status","付款狀態"],["order_status","訂單狀態"],["updated_at","完成時間"]],
  orders:[["order_number","訂單編號"],["member_name","會員名稱"],["total_amount","金額"],["wallet_amount_used","會員卡扣款"],["external_due","剩餘應付"],["payment_method","付款方式"],["payment_status","付款狀態"],["order_status","訂單狀態"],["created_at","建立時間"]],
