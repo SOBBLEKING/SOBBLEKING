@@ -17,7 +17,7 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
 @media(max-width:600px){.shell{padding:18px}.auth-card{padding:27px 22px}.grid{grid-template-columns:1fr}.dash-head h1{font-size:22px}.top{margin-bottom:15px}}
 #statsGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#statsGrid .tile{min-height:112px;padding:18px}#statsGrid .tile h3{font-size:14px;font-weight:750}#statsGrid .tile p{font-size:19px;font-weight:850;color:#315f85;margin-top:7px}@media(max-width:700px){#statsGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#statsGrid .tile{padding:14px;min-height:112px}#statsGrid .tile p{font-size:17px}}
 
-.work-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.work-shortcuts button{min-width:0;min-height:46px;border:1px solid #cfe0ee;border-radius:11px;background:#f3f8fc;color:#315f85;font-weight:800;cursor:pointer;padding:8px 6px}.work-shortcuts button:hover{background:#e8f2fa;border-color:#9fc1dc}@media(max-width:700px){.work-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.work-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 18px}.work-overview-grid .tile{appearance:none;width:100%;aspect-ratio:1/1;min-height:0;padding:clamp(14px,3vw,24px);display:flex;flex-direction:column;justify-content:center;text-align:left;color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s}.work-overview-grid .tile:active{transform:translateY(1px);background:#f7fbfe}.work-overview-grid .tile .ico{font-size:clamp(23px,4vw,30px)}.work-overview-grid .tile h3{font-size:clamp(14px,2.2vw,18px);overflow-wrap:anywhere}.work-overview-grid .tile p{font-size:clamp(12px,1.8vw,15px);font-weight:800;color:#315f85;overflow-wrap:anywhere}@media(max-width:700px){.work-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .module-nav{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}.module-nav button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 15px;color:var(--ink);font-weight:700;cursor:pointer}.module-nav button.active{background:#477fae;color:#fff;border-color:#477fae}.data-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-top:16px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.panel-head h2{font-size:18px;margin:0}.panel-head p{font-size:12px;color:var(--muted);margin:5px 0}.table-wrap{overflow:auto}
 @media(max-width:700px){
  #dataTable{min-width:0!important;width:100%;border-collapse:separate;border-spacing:0 12px;font-size:13px}
@@ -475,17 +475,25 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
     </nav></aside><div id="adminSidebarBackdrop"></div>
 
     <div class="dash-head"><button id="adminMenuBtn" type="button" aria-label="開啟功能選單" aria-expanded="false">☰</button><div><h1>管理總覽</h1><p id="adminEmail"></p></div><button class="logout" id="logoutBtn">登出</button></div>
+    <section id="workQuickAccess" style="margin:0 0 18px" aria-label="工作總覽">
+      <div class="panel-head" style="margin-bottom:10px"><div><h2>工作總覽</h2><p>今日完成訂單、營業額及待確認儲值</p></div></div>
+      <div class="work-overview-grid">
+        <button class="tile" type="button" data-quick-action="completed_orders">
+          <div class="ico">📋</div><h3>已完成訂單</h3><p id="workTodayCompletedCount">載入中…</p>
+        </button>
+        <button class="tile" type="button" data-quick-action="revenue">
+          <div class="ico">💰</div><h3>營業額</h3><p id="workTodayRevenue">載入中…</p>
+        </button>
+        <button class="tile" type="button" data-quick-action="members">
+          <div class="ico">👥</div><h3>會員管理</h3><p>點擊進入會員管理</p>
+        </button>
+        <button class="tile" type="button" data-quick-action="topups">
+          <div class="ico">💳</div><h3>待確認儲值申請</h3><p id="workPendingTopups">載入中…</p>
+        </button>
+      </div>
+    </section>
 <section class="data-panel" id="quickSearchPanel" style="margin-top:0;margin-bottom:18px;border:2px solid #79acd1;background:#fff">
       <div class="panel-head"><div><h2 style="font-size:20px">🔎 快速查詢</h2><p>輸入同一組關鍵字，再選擇要查詢的資料類型</p></div></div>
-      <div style="margin:4px 0 12px">
-        <h3 style="font-size:15px;margin:0 0 9px;color:var(--ink)">常用功能快速鍵</h3>
-        <div class="work-shortcuts">
-          <button type="button" data-quick-action="topups">💳 儲值管理</button>
-          <button type="button" data-quick-action="revenue">💰 營業額</button>
-          <button type="button" data-quick-action="members">👤 會員管理</button>
-          <button type="button" data-quick-action="orders">🧾 訂單管理</button>
-        </div>
-      </div>
       <input id="quickSearchInput" type="search" maxlength="120" placeholder="訂單編號、儲值申請編號、會員名稱／編號或 LINE User ID" style="display:block;width:100%;box-sizing:border-box;height:50px;font-size:15px;border:1px solid var(--line);border-radius:11px;padding:0 14px;color:var(--ink)">
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px">
         <button class="primary" id="quickSearchOrdersBtn" type="button" style="min-width:0;padding:0 8px;margin:0;height:46px">🧾 訂單</button>
@@ -1150,7 +1158,7 @@ function getTaipeiDateKey(value){
 $("refreshOverviewBtn")?.addEventListener("click",loadOverview);
 
 async function loadOverview(){
- const ids=["statOrders","statRevenue","statMonthlyRevenue","statNewMembers","statPendingOrders","statPendingRefunds"];
+ const ids=["statOrders","statRevenue","statMonthlyRevenue","statNewMembers","statPendingOrders","statPendingRefunds","workTodayCompletedCount","workTodayRevenue","workPendingTopups"];
  try{
   const d=await adminRequest("overview");
   $("statOrders").textContent=Number(d.today_order_count||0).toLocaleString("zh-TW")+" 筆";
@@ -1159,6 +1167,9 @@ async function loadOverview(){
   $("statNewMembers").textContent=Number(d.new_member_count||0).toLocaleString("zh-TW")+" 人";
   $("statPendingOrders").textContent=Number(d.pending_order_count||0).toLocaleString("zh-TW")+" 筆";
   $("statPendingRefunds").textContent=Number(d.pending_refund_count||0).toLocaleString("zh-TW")+" 筆";
+  $("workTodayCompletedCount").textContent=Number(d.today_completed_order_count||0).toLocaleString("zh-TW")+" 筆";
+  $("workTodayRevenue").textContent="NT$ "+Number(d.today_revenue||0).toLocaleString("zh-TW");
+  $("workPendingTopups").textContent=Number(d.pending_topups||0).toLocaleString("zh-TW")+" 筆";
   // 舊版營業額頁面仍沿用此欄位，維持相容。
   $("statRevenue").title="已扣除退款";
  }catch(e){ids.forEach(id=>$(id).textContent="暫時無法讀取");console.error("營運總覽載入失敗",e)}
@@ -1917,7 +1928,7 @@ $("saveMemberSystemBtn").addEventListener("click",async()=>{
 function setAdminView(action){
  const overview=action==="overview",operationsOverview=action==="operations_overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings";
  const show=(id,value)=>{const el=$(id);if(el)el.hidden=!value;};
- show("quickSearchPanel",overview);show("welcomePanel",overview);show("newOrderToast",overview);
+ show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);show("newOrderToast",overview);
  show("operationsOverviewPanel",operationsOverview);
  show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
  show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("moduleDataPanel",!overview&&!operationsOverview&&!website&&!payment&&!memberSettings);
