@@ -492,7 +492,7 @@ Deno.serve(async (req) => {
       const field = ["payment_status","order_status","customer_status"].includes(String(body.field)) ? String(body.field) : "";
       const value = typeof body.value === "string" ? body.value : "";
       if (!orderId || !field) return reply({ success: false, error: "invalid_order_update_input" }, 400);
-      const { data: order, error: orderError } = await db.from("sk_orders").select("id,order_number,payment_status,order_status").eq("id", orderId).maybeSingle();
+      const { data: order, error: orderError } = await db.from("sk_orders").select("id,order_number,payment_status,order_status,customer_status").eq("id", orderId).maybeSingle();
       if (orderError) throw orderError;
       if (!order) return reply({ success: false, error: "order_not_found" }, 404);
       const allowed = field === "payment_status" ? ["unpaid", "paid", "refunded"] : field === "order_status" ? ["pending", "processing", "completed", "cancelled"] : ["created","waiting_payment","paid_confirmed","processing","completed","cancelled","refunded"];
@@ -619,7 +619,7 @@ Deno.serve(async (req) => {
       let customerNotification: Record<string, unknown> | null = null;
       try {
         const { data: confirmedOrder, error: confirmedOrderError } = await db.from("sk_orders")
-          .select("id,order_number,customer_id,order_status").eq("id", orderId).maybeSingle();
+          .select("id,order_number,customer_id,order_status,customer_status").eq("id", orderId).maybeSingle();
         if (confirmedOrderError) throw confirmedOrderError;
         if (!confirmedOrder) throw new Error("confirmed_order_not_found");
         const [{ data: items, error: itemsError }, { data: customer, error: customerError }] = await Promise.all([
@@ -645,6 +645,19 @@ Deno.serve(async (req) => {
           "謝謝您的支持與耐心等候💦", "",
           "SOBBLEKING 淚眼蜥王國",
         ].join("\n");
+        const { data: existingSiteNotice, error: existingNoticeError } = await db.from("sk_customer_notifications")
+          .select("id").eq("record_type", "order").eq("record_id", orderId)
+          .eq("event_type", "order_status_update").eq("title", "已確認付款").limit(1).maybeSingle();
+        if (existingNoticeError) throw existingNoticeError;
+        if (!existingSiteNotice) {
+          const { error: siteNoticeError } = await db.from("sk_customer_notifications").insert({
+            customer_id: confirmedOrder.customer_id, record_type: "order", record_id: orderId,
+            record_number: confirmedOrder.order_number, event_type: "order_status_update",
+            title: "已確認付款",
+            body: "已確認收到您的款項，感謝您的支持！",
+          });
+          if (siteNoticeError) throw siteNoticeError;
+        }
         customerNotification = await sendCustomerLinePush(customer?.line_user_id, message, true);
       } catch (notifyError) {
         console.error("Customer payment-confirmed LINE notification error:", notifyError);
@@ -1153,8 +1166,6 @@ Deno.serve(async (req) => {
         paid_confirmed: "已確認付款",
         processing: "處理中",
         completed: "已完成",
-        cancelled: "已取消",
-        refunded: "已退款",
       };
       if (!orderId || !presets[status] || !title || !content) return reply({ success: false, error: "invalid_order_status_notification" }, 400);
       const { data: order, error: orderError } = await db.from("sk_orders")
@@ -1167,8 +1178,6 @@ Deno.serve(async (req) => {
       const update: Record<string, unknown> = { customer_status: status, updated_at: new Date().toISOString() };
       if (status === "processing") update.order_status = "processing";
       if (status === "completed") update.order_status = "completed";
-      if (status === "cancelled") update.order_status = "cancelled";
-      if (status === "created" || status === "waiting_payment" || status === "paid_confirmed") update.order_status = status === "paid_confirmed" ? "pending" : "pending";
       const { data: updated, error: updateError } = await db.from("sk_orders").update(update)
         .eq("id", orderId).eq("customer_status", order.customer_status)
         .select("id,order_number,customer_id,customer_status,order_status,updated_at").maybeSingle();
