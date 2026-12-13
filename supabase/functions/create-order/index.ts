@@ -159,6 +159,20 @@ Deno.serve(async (req) => {
 
     if (!orderId) return respond({ success: false, error: "order_id_missing" }, 500);
 
+    // Website notification for a newly created order; LINE remains manual-only to preserve OA quota.
+    if (order.reused !== true) {
+      const { error: createdNoticeError } = await admin.from("sk_customer_notifications").insert({
+        customer_id: customer.id,
+        record_type: "order",
+        record_id: orderId,
+        record_number: String(order.order_number || ""),
+        event_type: "order_status_update",
+        title: "已建立訂單",
+        body: "您的訂單已成功建立，請確認訂單資訊及付款方式。",
+      });
+      if (createdNoticeError) console.error("Order-created website notification failed:", createdNoticeError.message);
+    }
+
     // Customer order-created LINE notices are manual-only to preserve the OA monthly push quota.
     // The order detail page provides an explicit, administrator-triggered send action.
     const customerNotification: Record<string, unknown> = {
