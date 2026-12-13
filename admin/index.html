@@ -513,6 +513,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
       <div class="panel-head"><div><h2>營運數據總覽</h2><p>依台灣時間統計，數據來自實際訂單與會員資料</p></div><button class="logout" id="refreshOverviewBtn" type="button">更新數據</button></div>
       <section class="grid" id="statsGrid">
         <article class="tile" role="button" tabindex="0" data-stat-action="orders" aria-label="查看今日訂單"><div class="ico">🧾</div><h3>今日訂單數</h3><p id="statOrders">載入中…</p></article>
+        <article class="tile" role="button" tabindex="0" data-stat-action="orders" aria-label="查看本月訂單"><div class="ico">🗓️</div><h3>本月訂單數</h3><p id="statMonthOrders">載入中…</p></article>
         <article class="tile" role="button" tabindex="0" data-stat-action="revenue" aria-label="查看今日營業額"><div class="ico">💰</div><h3>今日營業額</h3><p id="statRevenue">載入中…</p></article>
         <article class="tile" role="button" tabindex="0" data-stat-action="revenue" aria-label="查看本月營業額"><div class="ico">📈</div><h3>本月累積營業額</h3><p id="statMonthlyRevenue">載入中…</p></article>
         <article class="tile" role="button" tabindex="0" data-stat-action="members" aria-label="查看每日新增會員"><div class="ico">👥</div><h3>每日新增會員</h3><p id="statNewMembers">載入中…</p></article>
@@ -1158,10 +1159,11 @@ function getTaipeiDateKey(value){
 $("refreshOverviewBtn")?.addEventListener("click",loadOverview);
 
 async function loadOverview(){
- const ids=["statOrders","statRevenue","statMonthlyRevenue","statNewMembers","statPendingOrders","statPendingRefunds","workTodayCompletedCount","workTodayRevenue","workPendingTopups"];
+ const ids=["statOrders","statMonthOrders","statRevenue","statMonthlyRevenue","statNewMembers","statPendingOrders","statPendingRefunds","workTodayCompletedCount","workTodayRevenue","workPendingTopups"];
  try{
   const d=await adminRequest("overview");
   $("statOrders").textContent=Number(d.today_order_count||0).toLocaleString("zh-TW")+" 筆";
+  $("statMonthOrders").textContent=Number(d.month_order_count||0).toLocaleString("zh-TW")+" 筆";
   $("statRevenue").textContent="NT$ "+Number(d.today_revenue||0).toLocaleString("zh-TW");
   $("statMonthlyRevenue").textContent="NT$ "+Number(d.month_revenue||0).toLocaleString("zh-TW");
   $("statNewMembers").textContent=Number(d.new_member_count||0).toLocaleString("zh-TW")+" 人";
