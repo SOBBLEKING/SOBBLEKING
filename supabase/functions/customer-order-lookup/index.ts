@@ -60,7 +60,7 @@ Deno.serve(async (req) => {
       // Only return orders belonging to the LINE member verified above.
       const { data: orders, error: ordersError } = await admin
         .from("sk_orders")
-        .select("id,order_number,total_amount,payment_status,order_status,payment_method,payment_bank,note,login_method,created_at,paid_at,wallet_amount_used,external_due")
+        .select("id,order_number,total_amount,payment_status,order_status,customer_status,payment_method,payment_bank,note,login_method,created_at,paid_at,wallet_amount_used,external_due")
         .eq("customer_id", customer.id)
         .order("created_at", { ascending: false })
         .limit(1000);
