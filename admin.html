@@ -14,6 +14,7 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
 .dashboard{display:none}.dash-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:25px 0}.dash-head h1{font-size:27px;margin:0}.dash-head p{color:var(--muted);font-size:13px;margin:5px 0}.logout{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 15px;color:var(--ink);cursor:pointer}.welcome{background:linear-gradient(120deg,#477fae,#83b8df);color:#fff;padding:25px;border-radius:20px;box-shadow:var(--shadow);margin-bottom:20px}.welcome h2{margin:0 0 5px;font-size:20px}.welcome p{margin:0;font-size:13px;opacity:.9}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}#quickSearchPanel{display:block!important}#quickSearchPanel input{font-size:16px!important}.tile{background:#ffffffdf;border:1px solid #fff;border-radius:18px;padding:22px;min-height:125px;box-shadow:0 8px 25px #315f850b}.tile .ico{font-size:22px}.tile h3{margin:10px 0 4px;font-size:16px}.tile p{margin:0;color:var(--muted);font-size:12px}.pending{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;color:var(--muted);font-size:13px;line-height:1.7}
 @media(max-width:600px){.shell{padding:18px}.auth-card{padding:27px 22px}.grid{grid-template-columns:1fr}.dash-head h1{font-size:22px}.top{margin-bottom:15px}}
 
+.quick-access-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.quick-access-grid button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:58px;padding:12px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);font-weight:800;cursor:pointer;box-shadow:0 5px 18px #315f850a}.quick-access-grid button span{font-size:19px}.quick-access-grid button:active{background:#edf6fc}@media(max-width:600px){.quick-access-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .module-nav{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}.module-nav button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 15px;color:var(--ink);font-weight:700;cursor:pointer}.module-nav button.active{background:#477fae;color:#fff;border-color:#477fae}.data-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-top:16px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.panel-head h2{font-size:18px;margin:0}.panel-head p{font-size:12px;color:var(--muted);margin:5px 0}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #edf2f7;white-space:nowrap}th{color:#7890a5;background:#f7fbfe;font-size:12px}td{color:#456783}.pending{margin-top:12px}.module-nav button:disabled{opacity:.5}
 .order-action{border:1px solid #cfe1ef;background:#f4f9fd;color:#315f85;border-radius:9px;padding:7px 10px;font-weight:700;cursor:pointer}.detail-modal{position:fixed;inset:0;z-index:1000;background:#17324d88;display:none;align-items:center;justify-content:center;padding:16px}.detail-card{width:min(100%,680px);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:22px;box-shadow:0 20px 60px #0003}.detail-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.detail-head h2{margin:0;font-size:20px}.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}.detail-item{background:#f6fafe;border:1px solid #e4eef6;border-radius:11px;padding:11px;min-width:0}.detail-item small{display:block;color:#7890a5;margin-bottom:5px}.detail-item strong{overflow-wrap:anywhere}.credential-box{border:1px solid #dceaf5;border-radius:13px;padding:14px;margin-top:12px}.credential-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #edf2f7}.credential-line:last-child{border-bottom:0}.credential-line span{overflow-wrap:anywhere;min-width:0}.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.detail-actions button{border:0;border-radius:10px;padding:11px 14px;background:#477fae;color:#fff;font-weight:800;cursor:pointer}.detail-actions button.secondary{background:#edf5fb;color:#315f85}@media(max-width:520px){.detail-grid{grid-template-columns:1fr}.detail-card{padding:16px}}
 </style>
@@ -57,12 +58,27 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
       </article>
     </section>
     <section class="welcome"><h2>歡迎回來，管理員</h2><p>SOBBLEKING 管理中心已登入。以下管理模組將逐步啟用。</p></section>
+    <section id="workQuickAccess" style="margin:0 0 20px">
+      <div class="panel-head" style="margin-bottom:10px"><div><h2 style="font-size:18px">工作總覽</h2><p>快速進入常用管理功能</p></div></div>
+      <div class="quick-access-grid">
+        <button type="button" data-quick-action="topups"><span>💳</span>儲值管理</button>
+        <button type="button" data-quick-action="revenue"><span>📈</span>營業額</button>
+        <button type="button" data-quick-action="members"><span>👥</span>會員管理</button>
+        <button type="button" data-quick-action="orders"><span>🧾</span>訂單管理</button>
+      </div>
+    </section>
     <section class="grid" id="statsGrid">
       <article class="tile"><div class="ico">🧾</div><h3>訂單總數</h3><p id="statOrders">載入中…</p></article>
       <article class="tile"><div class="ico">💰</div><h3>已收款營業額</h3><p id="statRevenue">載入中…</p></article>
       <article class="tile"><div class="ico">👥</div><h3>會員人數</h3><p id="statMembers">載入中…</p></article>
       <article class="tile"><div class="ico">💳</div><h3>待處理儲值</h3><p id="statTopups">載入中…</p></article>
     </section>
+        <section class="data-panel" id="revenuePanel" style="display:none">
+<div class="panel-head"><div><h2>📈 營業額統計</h2><p id="revenueSummary">依已確認收款日期計算</p></div><button class="logout" id="revenueRefreshBtn" type="button">更新資料</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px"><button class="order-action revenue-period active" data-period="day" type="button">日線圖</button><button class="order-action revenue-period" data-period="week" type="button">週線圖</button><button class="order-action revenue-period" data-period="month" type="button">月線圖</button></div>
+<div id="revenueChart" style="min-height:220px;overflow:hidden"></div><div id="revenueTable" class="table-wrap" style="margin-top:14px"></div>
+</section>
+<div id="newOrderToast" role="status" style="display:none;position:sticky;top:12px;z-index:20;margin:14px 0;padding:16px 18px;border-radius:15px;background:#fff3d9;border:1px solid #f1d18a;color:#805719;box-shadow:0 8px 24px #0001;font-weight:700;cursor:pointer"></div>
         <div id="newOrderToast" role="status" style="display:none;position:sticky;top:12px;z-index:20;margin:14px 0;padding:16px 18px;border-radius:15px;background:#fff3d9;border:1px solid #f1d18a;color:#805719;box-shadow:0 8px 24px #0001;font-weight:700;cursor:pointer"></div>
     <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="logout" id="testLineBtn" type="button">💬 測試 LINE 通知</button><button class="logout" id="enableNotificationsBtn" type="button">🔔 開啟桌面通知</button></div>
     <nav class="module-nav" id="moduleNav">
@@ -316,6 +332,12 @@ async function openOrderDetail(orderId){
     actions.append(copyOrder);
   }catch(e){$("orderDetailContent").textContent="讀取訂單失敗："+e.message;}
 }
+let revenueRows=[];let revenuePeriod="day";
+function revenueBucket(date,period){const d=new Date(date);if(period==="day")return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(period==="month")return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");const s=new Date(d.getFullYear(),d.getMonth(),d.getDate());s.setDate(s.getDate()-((s.getDay()+6)%7));return s.getFullYear()+"-"+String(s.getMonth()+1).padStart(2,"0")+"-"+String(s.getDate()).padStart(2,"0");}
+function revenueLabel(k,p){return p==="day"?k.slice(5):p==="month"?k:k+" 起";}
+function renderRevenue(){const m=new Map();revenueRows.forEach(r=>{const k=revenueBucket(r.paid_at,revenuePeriod);m.set(k,(m.get(k)||0)+Number(r.total_amount||0));});const pts=Array.from(m.entries()).sort((a,b)=>a[0].localeCompare(b[0]));const total=pts.reduce((s,p)=>s+p[1],0);$("revenueSummary").textContent="近一年已收款營業額 NT$ "+total.toLocaleString("en-US")+"｜"+revenueRows.length+" 筆已付款訂單";document.querySelectorAll(".revenue-period").forEach(b=>b.classList.toggle("active",b.dataset.period===revenuePeriod));if(!pts.length){$("revenueChart").innerHTML="<p class='pending'>近一年尚無已確認收款的訂單資料。</p>";$("revenueTable").innerHTML="";return;}const show=pts.slice(-(revenuePeriod==="day"?30:revenuePeriod==="week"?26:12));const max=Math.max(1,...show.map(p=>p[1])),W=760,H=240,L=55,R=12,T=18,B=45,PW=W-L-R,PH=H-T-B,gap=show.length>18?3:8,bw=Math.max(4,(PW-gap*(show.length-1))/show.length);let svg="<svg viewBox='0 0 "+W+" "+H+"' role='img' aria-label='營業額長條圖'><line x1='"+L+"' y1='"+(T+PH)+"' x2='"+(W-R)+"' y2='"+(T+PH)+"' stroke='#dceaf5'/>";show.forEach((p,i)=>{const h=p[1]/max*PH,x=L+i*(bw+gap),y=T+PH-h;svg+="<rect x='"+x.toFixed(1)+"' y='"+y.toFixed(1)+"' width='"+bw.toFixed(1)+"' height='"+Math.max(1,h).toFixed(1)+"' rx='4' fill='#6da8d2'><title>"+esc(revenueLabel(p[0],revenuePeriod))+"：NT$ "+p[1].toLocaleString("en-US")+"</title></rect>";if(show.length<=12||i%Math.ceil(show.length/8)===0)svg+="<text x='"+(x+bw/2).toFixed(1)+"' y='"+(H-16)+"' text-anchor='middle' font-size='10' fill='#71869b'>"+esc(revenueLabel(p[0],revenuePeriod))+"</text>";});svg+="</svg><p style='font-size:12px;color:var(--muted)'>顯示最近 "+show.length+" 個區間，將游標移至長條可查看金額。</p>";$("revenueChart").innerHTML=svg;const rows=show.slice().reverse().map(p=>"<tr><td>"+esc(revenueLabel(p[0],revenuePeriod))+"</td><td>NT$ "+p[1].toLocaleString("en-US")+"</td></tr>").join("");$("revenueTable").innerHTML="<table class='revenue-table'><thead><tr><th>日期／區間</th><th>營業額</th></tr></thead><tbody>"+rows+"</tbody></table>";}
+async function loadRevenue(){$("revenueChart").innerHTML="<p class='pending'>正在更新營業額資料…</p>";try{revenueRows=await adminRequest("revenue_history");renderRevenue();}catch(e){$("revenueChart").textContent="營業額讀取失敗："+e.message;}}
+
 async function loadOverview(){
  try{const d=await adminRequest("overview");$("statOrders").textContent=d.order_count+" 筆";$("statRevenue").textContent="NT$ "+Number(d.paid_revenue||0).toLocaleString("en-US");$("statMembers").textContent=d.member_count+" 位";$("statTopups").textContent=d.pending_topups+" 筆待確認";}catch(e){["statOrders","statRevenue","statMembers","statTopups"].forEach(id=>$(id).textContent="暫時無法讀取");$("panelMessage").textContent="總覽資料載入失敗："+e.message}
 }
@@ -489,6 +511,20 @@ async function loadModule(action,query=""){
 }
 
 document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("click",()=>loadModule(b.dataset.action)));
+document.querySelectorAll("[data-quick-action]").forEach(b=>b.addEventListener("click",()=>{
+ const action=b.dataset.quickAction;
+ $("revenuePanel").style.display="none";
+ if(action==="revenue"){
+   $("revenuePanel").style.display="block";
+   loadRevenue();
+   $("revenuePanel").scrollIntoView({behavior:"smooth",block:"start"});
+ }else{
+   loadModule(action);
+   document.querySelector(".data-panel:last-of-type")?.scrollIntoView({behavior:"smooth",block:"start"});
+ }
+}));
+document.querySelectorAll(".revenue-period").forEach(b=>b.addEventListener("click",()=>{revenuePeriod=b.dataset.period;renderRevenue();}));
+$("revenueRefreshBtn").addEventListener("click",loadRevenue);
 $("dataTable").querySelector("tbody").addEventListener("change",async e=>{const select=e.target.closest("[data-order-field]");if(!select)return;const orderId=select.dataset.orderId,field=select.dataset.orderField,value=select.value;if(field==="payment_status"&&value==="paid"&&!confirm("請確認已實際收到這筆訂單的全部應付款項，確定要標記為已付款？")){await loadModule("orders",currentSearch);return;}if(field==="payment_status"&&value==="refunded"&&!confirm("請確認已完成退款，確定要將付款狀態改為已退款？")){await loadModule("orders",currentSearch);return;}select.disabled=true;try{await adminRequest("update_order_field","",{order_id:orderId,field,value});await loadModule("orders",currentSearch);await loadOverview();}catch(err){alert("狀態更新失敗："+err.message);await loadModule("orders",currentSearch);}});
 $("dataTable").querySelector("tbody").addEventListener("click",async e=>{const topup=e.target.closest("[data-topup-notice]");if(topup){await copyTopupNotice(topup.dataset.topupNotice,topup);return;}const walletNotice=e.target.closest("[data-wallet-transaction-notice]");if(walletNotice){await copyWalletTransactionNotice(walletNotice.dataset.walletTransactionNotice,walletNotice);return;}const statusNotice=e.target.closest("[data-order-status-notice]");if(statusNotice){openOrderStatusComposer(statusNotice.dataset.orderStatusNotice,statusNotice.dataset.orderNumber,statusNotice.dataset.customerStatus);return;}const b=e.target.closest("[data-order-detail]");if(b)openOrderDetail(b.dataset.orderDetail);const member=e.target.closest("[data-member-detail]");if(member)openMemberDetail(member.dataset.memberDetail);const choose=e.target.closest("[data-member-choose]");if(choose){$("walletCustomerId").value=choose.dataset.memberChoose;$("walletCustomerId").scrollIntoView({behavior:"smooth",block:"center"});}});
 $("closeOrderDetail").addEventListener("click",()=>$("orderDetailModal").style.display="none");
