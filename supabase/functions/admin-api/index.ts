@@ -958,8 +958,8 @@ Deno.serve(async (req) => {
       const tomorrowStart = new Date(Date.parse(todayTaipei + "T00:00:00+08:00") + 86400000).toISOString();
       const monthStart = new Date(Date.parse(monthTaipei + "T00:00:00+08:00")).toISOString();
       const [todayOrders, monthOrders, todayCompletedOrders, todayPaid, monthPaid, newMembers, pendingOrders, pendingRefunds, todayManual, monthManual, members, topups, wallet] = await Promise.all([
-        db.from("sk_orders").select("id", { count: "exact", head: true }).gte("created_at", todayStart).lt("created_at", tomorrowStart).eq("is_test_order", false),
-        db.from("sk_orders").select("id", { count: "exact", head: true }).gte("created_at", monthStart).lt("created_at", tomorrowStart).eq("is_test_order", false),
+        db.from("sk_orders").select("id", { count: "exact", head: true }).gte("created_at", todayStart).lt("created_at", tomorrowStart).eq("is_test_order", false).eq("is_archived", false),
+        db.from("sk_orders").select("id", { count: "exact", head: true }).gte("created_at", monthStart).lt("created_at", tomorrowStart).eq("is_test_order", false).eq("is_archived", false),
         db.from("sk_orders").select("id", { count: "exact", head: true }).eq("order_status", "completed").eq("is_archived", false).eq("is_test_order", false).gte("updated_at", todayStart).lt("updated_at", tomorrowStart),
         db.from("sk_orders").select("total_amount,payment_status").in("payment_status", ["paid", "refunded"]).gte("paid_at", todayStart).lt("paid_at", tomorrowStart).eq("is_test_order", false),
         db.from("sk_orders").select("total_amount,payment_status").in("payment_status", ["paid", "refunded"]).gte("paid_at", monthStart).lt("paid_at", tomorrowStart).eq("is_test_order", false),
