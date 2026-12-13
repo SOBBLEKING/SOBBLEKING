@@ -1147,6 +1147,8 @@ function getTaipeiDateKey(value){
  const part=type=>parts.find(x=>x.type===type)?.value||"";
  return part("year")+"-"+part("month")+"-"+part("day");
 }
+$("refreshOverviewBtn")?.addEventListener("click",loadOverview);
+
 async function loadOverview(){
  const ids=["statOrders","statRevenue","statMonthlyRevenue","statNewMembers","statPendingOrders","statPendingRefunds"];
  try{
@@ -1208,7 +1210,7 @@ async function loadModule(requestedAction,query=""){
   announcementManager.hidden=true;announcementTable.style.display="none";
   $("dataTable").closest(".data-panel").hidden=true;
   $("operationsOverviewPanel").hidden=false;
-  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action==="overview"));
+  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action==="operations_overview"));
   await loadOverview();return;
  }
  $("dataTable").closest(".data-panel").hidden=false;
@@ -1924,7 +1926,7 @@ function setAdminView(action){
  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
  if(website){loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();}
  if(action==="wallet_transactions")markWalletNotificationsRead();
- if(overview)loadModule("orders");
+ if(overview){loadModule("orders");document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action==="overview"));}
  else if(operationsOverview)loadModule("operations_overview");
  else if(!website&&!payment&&!memberSettings)loadModule(action);
 }
