@@ -938,24 +938,38 @@ Deno.serve(async (req) => {
     if (action === "overview") {
       const taipeiNow = new Date(Date.now() + 8 * 60 * 60 * 1000);
       const todayTaipei = taipeiNow.toISOString().slice(0, 10);
+      const monthTaipei = todayTaipei.slice(0, 7) + "-01";
       const todayStart = new Date(Date.parse(todayTaipei + "T00:00:00+08:00")).toISOString();
       const tomorrowStart = new Date(Date.parse(todayTaipei + "T00:00:00+08:00") + 86400000).toISOString();
-      const [orders, paid, members, topups, wallet] = await Promise.all([
-        db.from("sk_orders").select("id", { count: "exact", head: true }).eq("order_status", "completed").gte("created_at", todayStart).lt("created_at", tomorrowStart),
-        db.from("sk_orders").select("total_amount,payment_status,paid_at").in("payment_status", ["paid", "refunded"]).gte("paid_at", todayStart).lt("paid_at", tomorrowStart),
-        db.from("customers").select("id", { count: "exact", head: true }),
+      const monthStart = new Date(Date.parse(monthTaipei + "T00:00:00+08:00")).toISOString();
+      const [todayOrders, todayPaid, monthPaid, newMembers, pendingOrders, pendingRefunds, todayManual, monthManual, members, topups, wallet] = await Promise.all([
+        db.from("sk_orders").select("id", { count: "exact", head: true }).gte("created_at", todayStart).lt("created_at", tomorrowStart).eq("is_test_order", false),
+        db.from("sk_orders").select("total_amount,payment_status").in("payment_status", ["paid", "refunded"]).gte("paid_at", todayStart).lt("paid_at", tomorrowStart).eq("is_test_order", false),
+        db.from("sk_orders").select("total_amount,payment_status").in("payment_status", ["paid", "refunded"]).gte("paid_at", monthStart).lt("paid_at", tomorrowStart).eq("is_test_order", false),
+        db.from("customers").select("id", { count: "exact", head: true }).gte("created_at", todayStart).lt("created_at", tomorrowStart).eq("is_archived", false),
+        db.from("sk_orders").select("id", { count: "exact", head: true }).not("order_status", "in", "(completed,cancelled)").eq("is_archived", false).eq("is_test_order", false),
+        db.from("sk_orders").select("id").or("payment_status.in.(refund_pending,refund_requested,refunding,pending_refund),order_status.in.(refund_pending,refund_requested,refunding,pending_refund)").eq("is_archived", false).eq("is_test_order", false),
+        db.from("sk_manual_line_revenue").select("amount").eq("revenue_date", todayTaipei),
+        db.from("sk_manual_line_revenue").select("amount").gte("revenue_date", monthTaipei).lte("revenue_date", todayTaipei),
+        db.from("customers").select("id", { count: "exact", head: true }).eq("is_archived", false),
         db.from("sk_wallet_topup_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
         db.from("sk_wallet_accounts").select("balance"),
       ]);
-      for (const x of [orders, paid, members, topups, wallet]) if (x.error) throw x.error;
-      const paidRevenue = (paid.data || []).filter((row: any) => row.payment_status === "paid").reduce((sum: number, row: any) => sum + Number(row.total_amount || 0), 0);
-      const refundedRevenue = (paid.data || []).filter((row: any) => row.payment_status === "refunded").reduce((sum: number, row: any) => sum + Number(row.total_amount || 0), 0);
-      const websiteRevenue = paidRevenue - refundedRevenue;
+      for (const x of [todayOrders, todayPaid, monthPaid, newMembers, pendingOrders, pendingRefunds, todayManual, monthManual, members, topups, wallet]) if (x.error) throw x.error;
+      const netPaid = (rows: any[]) => (rows || []).reduce((sum: number, row: any) => sum + (row.payment_status === "paid" ? 1 : -1) * Number(row.total_amount || 0), 0);
+      const todayRevenue = netPaid(todayPaid.data || []) + (todayManual.data || []).reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
+      const monthRevenue = netPaid(monthPaid.data || []) + (monthManual.data || []).reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
       const walletTotal = (wallet.data || []).reduce((sum: number, row: any) => sum + Number(row.balance || 0), 0);
       return reply({ success: true, data: {
-        order_count: orders.count || 0, paid_revenue: websiteRevenue, website_paid_revenue: websiteRevenue, paid_revenue_gross: paidRevenue, refunded_revenue: refundedRevenue,
-        member_count: members.count || 0, pending_topups: topups.count || 0,
-        wallet_total: walletTotal,
+        today_order_count: todayOrders.count || 0,
+        today_revenue: todayRevenue,
+        month_revenue: monthRevenue,
+        new_member_count: newMembers.count || 0,
+        pending_order_count: pendingOrders.count || 0,
+        pending_refund_count: new Set((pendingRefunds.data || []).map((row: any) => row.id)).size,
+        // Legacy fields retained for existing admin widgets.
+        order_count: todayOrders.count || 0, paid_revenue: todayRevenue, website_paid_revenue: todayRevenue,
+        member_count: members.count || 0, pending_topups: topups.count || 0, wallet_total: walletTotal,
       }});
     }
 
