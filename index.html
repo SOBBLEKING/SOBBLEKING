@@ -4130,3 +4130,9 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
 .payment-method-option span{min-width:0;white-space:nowrap;font-size:inherit}
 @media(max-width:360px){.payment-methods{gap:4px!important}.payment-method-option{gap:2px;padding:9px 1px;font-size:7px}.payment-method-option input{width:10px;height:10px;flex-basis:10px}}
 </style>
+
+
+<style id="checkout-payment-methods-one-row-fix">
+/* 結帳頁三種付款方式固定同一行，三欄等寬；不影響遊戲登入與會員儲值版面 */
+#checkout-payment-field .payment-methods{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+</style>
