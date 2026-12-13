@@ -2000,13 +2000,7 @@ async function loadSiteAnnouncements(){
    if(row.is_pinned){const pin=document.createElement("span");pin.textContent="置頂";pin.style.cssText="font-size:10px;color:#9b7a43";meta.append(pin);}
    const title=document.createElement("strong");title.textContent=row.title||"網站公告";
    title.style.cssText="display:block;color:#315f85;font-size:14px;line-height:1.55;overflow-wrap:anywhere";
-   const body=document.createElement("p");body.textContent=row.content||"";
-   body.style.cssText="margin:5px 0 0;color:#607f98;font-size:12px;line-height:1.75;white-space:pre-line;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden";
-   const date=document.createElement("small");date.textContent=row.publish_at?new Date(row.publish_at).toLocaleDateString("zh-TW"):new Date(row.created_at).toLocaleDateString("zh-TW");
-   date.style.cssText="display:block;margin-top:7px;color:#9ab0c1;font-size:10px";
-   const hint=document.createElement("span");hint.textContent="點擊查看完整公告　›";
-   hint.style.cssText="display:block;margin-top:5px;color:#78a4bf;font-size:10px";
-   card.append(meta,title,body,date,hint);
+   card.append(title);
    card.addEventListener("click",()=>{
     if(!dialog)return;
     document.getElementById("site-announcement-dialog-category").textContent=row.category||"一般公告";
