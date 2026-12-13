@@ -1173,8 +1173,14 @@ Deno.serve(async (req) => {
         .eq("id", orderId).maybeSingle();
       if (orderError) throw orderError;
       if (!order || order.is_archived) return reply({ success: false, error: "order_not_found_or_archived" }, 404);
-      if (status === "paid_confirmed" && order.payment_status !== "paid") return reply({ success: false, error: "payment_must_be_confirmed_first" }, 409);
+      if (["paid_confirmed","processing","completed"].includes(status) && order.payment_status !== "paid") return reply({ success: false, error: "payment_must_be_confirmed_first" }, 409);
       if (status === "waiting_payment" && order.payment_status !== "unpaid") return reply({ success: false, error: "order_is_not_waiting_for_payment" }, 409);
+      const { data: duplicateNotice, error: duplicateNoticeError } = await db.from("sk_customer_notifications")
+        .select("id,title,body,created_at,is_read,record_type,record_id,record_number")
+        .eq("record_type", "order").eq("record_id", orderId).eq("event_type", "order_status_update")
+        .eq("title", title).eq("body", content).limit(1).maybeSingle();
+      if (duplicateNoticeError) throw duplicateNoticeError;
+      if (duplicateNotice) return reply({ success: true, data: { duplicate: true, notification: duplicateNotice } });
       const update: Record<string, unknown> = { customer_status: status, updated_at: new Date().toISOString() };
       if (status === "processing") update.order_status = "processing";
       if (status === "completed") update.order_status = "completed";
