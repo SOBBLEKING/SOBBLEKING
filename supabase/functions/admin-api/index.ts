@@ -366,7 +366,7 @@ Deno.serve(async (req) => {
       if (!orderId) return reply({ success: false, error: "order_id_required" }, 400);
       const encryptionKeyHex = Deno.env.get("ORDER_CREDENTIALS_ENCRYPTION_KEY") || "";
       const { data: order, error: orderError } = await db.from("sk_orders")
-        .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_method,payment_status,order_status,note,created_at,paid_at,received_amount,excess_amount,excess_wallet_credited,login_method,login_surcharge_amount,is_archived,archived_at,archived_by,archive_reason")
+        .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_method,payment_status,order_status,customer_status,note,created_at,paid_at,received_amount,excess_amount,excess_wallet_credited,login_method,login_surcharge_amount,is_archived,archived_at,archived_by,archive_reason")
         .eq("id", orderId).maybeSingle();
       if (orderError) throw orderError;
       if (!order) return reply({ success: false, error: "order_not_found" }, 404);
