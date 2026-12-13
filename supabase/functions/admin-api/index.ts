@@ -1183,6 +1183,24 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: { id, deleted: true } });
     }
 
+    if (action === "completed_orders_by_date") {
+      const dateFrom = typeof body.date_from === "string" ? body.date_from : "";
+      const dateTo = typeof body.date_to === "string" ? body.date_to : "";
+      const validDate = (value: string) => !value || /^\\d{4}-\\d{2}-\\d{2}$/.test(value);
+      if (!validDate(dateFrom) || !validDate(dateTo) || (dateFrom && dateTo && dateFrom > dateTo)) {
+        return reply({ success: false, error: "invalid_date_range" }, 400);
+      }
+      let request = db.from("sk_orders")
+        .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
+        .eq("is_archived", false).eq("order_status", "completed");
+      if (dateFrom) request = request.gte("updated_at", new Date(Date.parse(dateFrom + "T00:00:00+08:00")).toISOString());
+      if (dateTo) request = request.lt("updated_at", new Date(Date.parse(dateTo + "T00:00:00+08:00") + 86400000).toISOString());
+      const { data, error } = await request
+        .order("updated_at", { ascending: false }).order("id", { ascending: false }).limit(1000);
+      if (error) throw error;
+      return reply({ success: true, data: await attachMemberCodes(db, data || []) });
+    }
+
     if (action === "today_completed_orders") {
       // Completion is recorded by updated_at when an order's status changes to completed.
       const taipeiNow = new Date(Date.now() + 8 * 60 * 60 * 1000);
