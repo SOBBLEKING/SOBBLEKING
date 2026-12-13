@@ -17,7 +17,7 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
 @media(max-width:600px){.shell{padding:18px}.auth-card{padding:27px 22px}.grid{grid-template-columns:1fr}.dash-head h1{font-size:22px}.top{margin-bottom:15px}}
 #statsGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#statsGrid .tile{min-height:112px;padding:18px}#statsGrid .tile h3{font-size:14px;font-weight:750}#statsGrid .tile p{font-size:19px;font-weight:850;color:#315f85;margin-top:7px}@media(max-width:700px){#statsGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#statsGrid .tile{padding:14px;min-height:112px}#statsGrid .tile p{font-size:17px}}
 
-.work-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 18px}.work-overview-grid .tile{appearance:none;width:100%;aspect-ratio:1/1;min-height:0;padding:clamp(14px,3vw,24px);display:flex;flex-direction:column;justify-content:center;text-align:left;color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s}.work-overview-grid .tile:active{transform:translateY(1px);background:#f7fbfe}.work-overview-grid .tile .ico{font-size:clamp(23px,4vw,30px)}.work-overview-grid .tile h3{font-size:clamp(14px,2.2vw,18px);overflow-wrap:anywhere}.work-overview-grid .tile p{font-size:clamp(12px,1.8vw,15px);font-weight:800;color:#315f85;overflow-wrap:anywhere}@media(max-width:700px){.work-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.work-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 18px}.work-overview-grid .tile{appearance:none;width:100%;aspect-ratio:1.5/1;min-height:112px;padding:12px clamp(12px,2vw,18px);display:flex;flex-direction:column;justify-content:center;text-align:left;color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s}.work-overview-grid .tile:active{transform:translateY(1px);background:#f7fbfe}.work-overview-grid .tile .ico{font-size:clamp(19px,3vw,24px)}.work-overview-grid .tile h3{font-size:clamp(13px,1.9vw,16px);margin:6px 0 3px;overflow-wrap:anywhere}.work-overview-grid .tile p{font-size:clamp(11px,1.5vw,13px);font-weight:800;color:#315f85;overflow-wrap:anywhere}@media(max-width:700px){.work-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.work-overview-grid .tile{aspect-ratio:1.35/1;min-height:96px;padding:10px}.work-overview-grid .tile .ico{font-size:20px}.work-overview-grid .tile h3{font-size:13px;margin:5px 0 2px}.work-overview-grid .tile p{font-size:11px}}
 .module-nav{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}.module-nav button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 15px;color:var(--ink);font-weight:700;cursor:pointer}.module-nav button.active{background:#477fae;color:#fff;border-color:#477fae}.data-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-top:16px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.panel-head h2{font-size:18px;margin:0}.panel-head p{font-size:12px;color:var(--muted);margin:5px 0}.table-wrap{overflow:auto}
 @media(max-width:700px){
  #dataTable{min-width:0!important;width:100%;border-collapse:separate;border-spacing:0 12px;font-size:13px}
@@ -475,6 +475,22 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
     </nav></aside><div id="adminSidebarBackdrop"></div>
 
     <div class="dash-head"><button id="adminMenuBtn" type="button" aria-label="開啟功能選單" aria-expanded="false">☰</button><div><h1>管理總覽</h1><p id="adminEmail"></p></div><button class="logout" id="logoutBtn">登出</button></div>
+    <section class="data-panel" id="quickSearchPanel" style="margin-top:0;margin-bottom:18px;border:2px solid #79acd1;background:#fff">
+      <div class="panel-head"><div><h2 style="font-size:20px">🔎 快速查詢</h2><p>輸入同一組關鍵字，再選擇要查詢的資料類型</p></div></div>
+      <input id="quickSearchInput" type="search" maxlength="120" placeholder="訂單編號、儲值申請編號、會員名稱／編號或 LINE User ID" style="display:block;width:100%;box-sizing:border-box;height:50px;font-size:15px;border:1px solid var(--line);border-radius:11px;padding:0 14px;color:var(--ink)">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px">
+        <button class="primary" id="quickSearchOrdersBtn" type="button" style="min-width:0;padding:0 8px;margin:0;height:46px">🧾 訂單</button>
+        <button class="primary" id="quickSearchTopupsBtn" type="button" style="min-width:0;padding:0 8px;margin:0;height:46px">💳 儲值</button>
+        <button class="primary" id="quickSearchMembersBtn" type="button" style="min-width:0;padding:0 8px;margin:0;height:46px">👤 會員</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px">
+        <button class="logout" id="toggleArchivedOrdersBtn" type="button" style="width:100%;min-width:0;padding:0 6px;height:42px">封存訂單</button>
+        <button class="logout" id="toggleArchivedMembersBtn" type="button" style="width:100%;min-width:0;padding:0 6px;height:42px">封存會員</button>
+        <button class="logout" id="toggleArchivedTopupsBtn" type="button" style="grid-column:1/-1;width:100%;min-width:0;padding:0 6px;height:42px">封存儲值</button>
+      </div>
+      <button class="primary" id="quickWalletAdjustBtn" type="button" style="width:100%;margin-top:10px;background:linear-gradient(120deg,#315f85,#568fbd)">💰 查詢會員並直接調整餘額</button>
+      <p style="font-size:11px;color:var(--muted);margin:7px 2px 0">同一個搜尋欄即可查詢訂單、儲值申請或會員；調整餘額功能也會保留。封存資料仍可從各管理列表切換查看。</p>
+    </section>
     <section id="workQuickAccess" style="margin:0 0 18px" aria-label="工作總覽">
       <div class="panel-head" style="margin-bottom:10px"><div><h2>工作總覽</h2><p>今日完成訂單、營業額及待確認儲值</p></div></div>
       <div class="work-overview-grid">
@@ -491,22 +507,6 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
           <div class="ico">💳</div><h3>待確認儲值申請</h3><p id="workPendingTopups">載入中…</p>
         </button>
       </div>
-    </section>
-<section class="data-panel" id="quickSearchPanel" style="margin-top:0;margin-bottom:18px;border:2px solid #79acd1;background:#fff">
-      <div class="panel-head"><div><h2 style="font-size:20px">🔎 快速查詢</h2><p>輸入同一組關鍵字，再選擇要查詢的資料類型</p></div></div>
-      <input id="quickSearchInput" type="search" maxlength="120" placeholder="訂單編號、儲值申請編號、會員名稱／編號或 LINE User ID" style="display:block;width:100%;box-sizing:border-box;height:50px;font-size:15px;border:1px solid var(--line);border-radius:11px;padding:0 14px;color:var(--ink)">
-      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px">
-        <button class="primary" id="quickSearchOrdersBtn" type="button" style="min-width:0;padding:0 8px;margin:0;height:46px">🧾 訂單</button>
-        <button class="primary" id="quickSearchTopupsBtn" type="button" style="min-width:0;padding:0 8px;margin:0;height:46px">💳 儲值</button>
-        <button class="primary" id="quickSearchMembersBtn" type="button" style="min-width:0;padding:0 8px;margin:0;height:46px">👤 會員</button>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px">
-        <button class="logout" id="toggleArchivedOrdersBtn" type="button" style="width:100%;min-width:0;padding:0 6px;height:42px">封存訂單</button>
-        <button class="logout" id="toggleArchivedMembersBtn" type="button" style="width:100%;min-width:0;padding:0 6px;height:42px">封存會員</button>
-        <button class="logout" id="toggleArchivedTopupsBtn" type="button" style="grid-column:1/-1;width:100%;min-width:0;padding:0 6px;height:42px">封存儲值</button>
-      </div>
-      <button class="primary" id="quickWalletAdjustBtn" type="button" style="width:100%;margin-top:10px;background:linear-gradient(120deg,#315f85,#568fbd)">💰 查詢會員並直接調整餘額</button>
-      <p style="font-size:11px;color:var(--muted);margin:7px 2px 0">同一個搜尋欄即可查詢訂單、儲值申請或會員；調整餘額功能也會保留。封存資料仍可從各管理列表切換查看。</p>
     </section>
     <section class="welcome" id="welcomePanel"><h2>歡迎回來，wei</h2><p>SOBBLEKING 管理中心已登入。以下管理模組將逐步啟用。</p></section>
     <section class="data-panel" id="operationsOverviewPanel" style="margin-top:0;margin-bottom:18px" aria-label="營運數據總覽">
