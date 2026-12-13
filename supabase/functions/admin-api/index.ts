@@ -489,13 +489,13 @@ Deno.serve(async (req) => {
 
     if (action === "update_order_field") {
       const orderId = typeof body.order_id === "string" ? body.order_id : "";
-      const field = body.field === "payment_status" || body.field === "order_status" ? body.field : "";
+      const field = ["payment_status","order_status","customer_status"].includes(String(body.field)) ? String(body.field) : "";
       const value = typeof body.value === "string" ? body.value : "";
       if (!orderId || !field) return reply({ success: false, error: "invalid_order_update_input" }, 400);
       const { data: order, error: orderError } = await db.from("sk_orders").select("id,order_number,payment_status,order_status").eq("id", orderId).maybeSingle();
       if (orderError) throw orderError;
       if (!order) return reply({ success: false, error: "order_not_found" }, 404);
-      const allowed = field === "payment_status" ? ["unpaid", "paid", "refunded"] : ["pending", "processing", "completed", "cancelled"];
+      const allowed = field === "payment_status" ? ["unpaid", "paid", "refunded"] : field === "order_status" ? ["pending", "processing", "completed", "cancelled"] : ["created","waiting_payment","paid_confirmed","processing","completed","cancelled","refunded"];
       if (!allowed.includes(value)) return reply({ success: false, error: "unsupported_order_status" }, 400);
       if (field === "payment_status") {
         if (value === "paid") return reply({ success: false, error: "use_payment_confirmation_with_received_amount" }, 409);
@@ -508,7 +508,14 @@ Deno.serve(async (req) => {
       if (field === "order_status" && value === "cancelled" && !cancellationReason) return reply({ success: false, error: "order_cancellation_reason_required" }, 400);
       const now = new Date().toISOString();
       const update: Record<string, unknown> = { [field]: value, updated_at: now };
-      if (field === "payment_status" && value === "paid") { update.paid_at = now; if (order.order_status === "pending") update.order_status = "processing"; }
+      if (field === "customer_status") {
+        if (value === "processing") update.order_status = "processing";
+        else if (value === "completed") update.order_status = "completed";
+        else if (value === "cancelled") update.order_status = "cancelled";
+        else if (value === "created" || value === "waiting_payment") update.order_status = "pending";
+      }
+      if (field === "payment_status" && value === "paid") { update.paid_at = now; if (order.order_status === "pending") update.order_status = "processing"; update.customer_status = "paid_confirmed"; }
+      if (field === "payment_status" && value === "refunded") update.customer_status = "refunded";
       const { data: updated, error: updateError } = await db.from("sk_orders").update(update).eq("id", orderId).eq(field, order[field]).select("id,order_number,payment_status,order_status,paid_at,updated_at").maybeSingle();
       if (updateError) throw updateError;
       if (!updated) return reply({ success: false, error: "order_status_changed_retry" }, 409);
@@ -961,7 +968,7 @@ Deno.serve(async (req) => {
       const to = dateTo || dateFrom;
       const startIso = new Date(Date.parse(from + "T00:00:00+08:00")).toISOString();
       const endIso = new Date(Date.parse(to + "T00:00:00+08:00") + 86400000).toISOString();
-      const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason").eq("is_archived", false).gte("created_at", startIso).lt("created_at", endIso).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1000);
+      const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason").eq("is_archived", false).gte("created_at", startIso).lt("created_at", endIso).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1000);
       if (error) throw error;
       return reply({ success: true, data: await attachMemberCodes(db, data || []) });
     }
@@ -973,12 +980,12 @@ Deno.serve(async (req) => {
       const customerIds = await findMatchingCustomerIds(db, query);
       const [numberResult, memberResult] = await Promise.all([
         db.from("sk_orders")
-          .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,payment_bank,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
+          .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,payment_bank,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
           .eq("is_archived", showArchived).ilike("order_number", `%${query}%`)
           .order("created_at", { ascending: false }).limit(100),
         customerIds.length
           ? db.from("sk_orders")
-              .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,payment_method,payment_bank,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
+              .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,payment_bank,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
               .eq("is_archived", showArchived).in("customer_id", customerIds)
               .order("created_at", { ascending: false }).limit(100)
           : Promise.resolve({ data: [], error: null }),
@@ -1121,6 +1128,62 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: { notification, member_code: customer.member_code || null } });
     }
 
+    if (action === "send_order_status_notification") {
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
+      const status = typeof body.customer_status === "string" ? body.customer_status : "";
+      const title = typeof body.title === "string" ? body.title.trim().slice(0, 100) : "";
+      const content = typeof body.body === "string" ? body.body.trim().slice(0, 2000) : "";
+      const presets: Record<string, string> = {
+        created: "已建立訂單",
+        waiting_payment: "等待付款",
+        paid_confirmed: "已確認付款",
+        processing: "處理中",
+        completed: "已完成",
+        cancelled: "已取消",
+        refunded: "已退款",
+      };
+      if (!orderId || !presets[status] || !title || !content) return reply({ success: false, error: "invalid_order_status_notification" }, 400);
+      const { data: order, error: orderError } = await db.from("sk_orders")
+        .select("id,order_number,customer_id,is_archived,payment_status,customer_status")
+        .eq("id", orderId).maybeSingle();
+      if (orderError) throw orderError;
+      if (!order || order.is_archived) return reply({ success: false, error: "order_not_found_or_archived" }, 404);
+      if (status === "paid_confirmed" && order.payment_status !== "paid") return reply({ success: false, error: "payment_must_be_confirmed_first" }, 409);
+      if (status === "waiting_payment" && order.payment_status !== "unpaid") return reply({ success: false, error: "order_is_not_waiting_for_payment" }, 409);
+      const update: Record<string, unknown> = { customer_status: status, updated_at: new Date().toISOString() };
+      if (status === "processing") update.order_status = "processing";
+      if (status === "completed") update.order_status = "completed";
+      if (status === "cancelled") update.order_status = "cancelled";
+      if (status === "created" || status === "waiting_payment" || status === "paid_confirmed") update.order_status = status === "paid_confirmed" ? "pending" : "pending";
+      const { data: updated, error: updateError } = await db.from("sk_orders").update(update)
+        .eq("id", orderId).eq("customer_status", order.customer_status)
+        .select("id,order_number,customer_id,customer_status,order_status,updated_at").maybeSingle();
+      if (updateError) throw updateError;
+      if (!updated) return reply({ success: false, error: "order_status_changed_retry" }, 409);
+      const { data: notification, error: notificationError } = await db.from("sk_customer_notifications")
+        .insert({
+          customer_id: order.customer_id,
+          record_type: "order",
+          record_id: order.id,
+          record_number: order.order_number,
+          event_type: "order_status_update",
+          title,
+          body: content,
+        })
+        .select("id,title,body,created_at,is_read,record_type,record_id,record_number")
+        .single();
+      if (notificationError) throw notificationError;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email,
+        action: "send_order_status_notification",
+        target_type: "order",
+        target_id: orderId,
+        details: { order_number: order.order_number, previous_status: order.customer_status, customer_status: status, notification_id: notification.id, title },
+      });
+      if (auditError) console.error("Order status notification audit log failed:", auditError.message);
+      return reply({ success: true, data: { order: updated, notification } });
+    }
+
     if (action === "announcements") {
       const { data, error } = await db.from("sk_site_announcements")
         .select("id,title,content,category,is_published,is_pinned,publish_at,unpublish_at,created_at,updated_at")
@@ -1191,7 +1254,7 @@ Deno.serve(async (req) => {
         return reply({ success: false, error: "invalid_date_range" }, 400);
       }
       let request = db.from("sk_orders")
-        .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
+        .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
         .eq("is_archived", false).eq("order_status", "completed");
       if (dateFrom) request = request.gte("updated_at", new Date(Date.parse(dateFrom + "T00:00:00+08:00")).toISOString());
       if (dateTo) request = request.lt("updated_at", new Date(Date.parse(dateTo + "T00:00:00+08:00") + 86400000).toISOString());
@@ -1208,7 +1271,7 @@ Deno.serve(async (req) => {
       const startIso = new Date(Date.parse(todayTaipei + "T00:00:00+08:00")).toISOString();
       const endIso = new Date(Date.parse(todayTaipei + "T00:00:00+08:00") + 86400000).toISOString();
       const { data, error } = await db.from("sk_orders")
-        .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
+        .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
         .eq("is_archived", false).eq("order_status", "completed")
         .gte("updated_at", startIso).lt("updated_at", endIso)
         .order("updated_at", { ascending: false }).order("id", { ascending: false }).limit(1000);
@@ -1218,7 +1281,7 @@ Deno.serve(async (req) => {
 
     if (action === "orders") {
       const showArchived = body.show_archived === true;
-      const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
+      const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
         .eq("is_archived", showArchived).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(100);
       if (error) throw error;
       return reply({ success: true, data: await attachMemberCodes(db, data || []) });
