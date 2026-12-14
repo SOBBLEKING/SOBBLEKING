@@ -1862,6 +1862,31 @@ Deno.serve(async (req) => {
       return reply({ success: true, data });
     }
 
+    if (action === "delete_product_category") {
+      const categoryId = typeof body.category_id === "string" ? body.category_id : "";
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(categoryId)) {
+        return reply({ success: false, error: "invalid_category_id" }, 400);
+      }
+      const { data: category, error: categoryError } = await db.from("sk_product_categories")
+        .select("id,name").eq("id", categoryId).maybeSingle();
+      if (categoryError) throw categoryError;
+      if (!category) return reply({ success: false, error: "product_category_not_found" }, 404);
+      const { data: linkedProducts, error: productsError } = await db.from("products")
+        .select("id").eq("category", category.name).limit(1);
+      if (productsError) throw productsError;
+      if (linkedProducts?.length) {
+        return reply({ success: false, error: "category_in_use_by_products" }, 409);
+      }
+      const { error: deleteError } = await db.from("sk_product_categories").delete().eq("id", categoryId);
+      if (deleteError) throw deleteError;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "delete_product_category", target_type: "product_category",
+        target_id: categoryId, details: { name: category.name },
+      });
+      if (auditError) console.error("Product category delete audit log failed:", auditError.message);
+      return reply({ success: true, data: { id: categoryId, name: category.name } });
+    }
+
     if (action === "reorder_product_categories") {
       const categoryIds = Array.isArray(body.category_ids) ? body.category_ids : [];
       if (!categoryIds.length || categoryIds.length > 100 ||
