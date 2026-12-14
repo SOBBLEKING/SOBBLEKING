@@ -1484,7 +1484,23 @@ if(action==="orders") document.querySelectorAll(".order-link[data-order-id]").fo
   const renderCategoryTags=()=>{
    if(categoryOptions){categoryOptions.innerHTML="";categoryRows.forEach(item=>{const option=document.createElement("option");option.value=item.name;categoryOptions.appendChild(option);});}
    const manager=$("productCategoryManager");
-   if(manager)manager.innerHTML=categoryRows.map((item,index)=>'<div style="display:flex;align-items:center;gap:5px;padding:6px 8px;background:#fff;border:1px solid #d4e4f1;border-radius:10px"><strong style="font-size:13px;color:#315f85">'+esc(item.name)+'</strong><button type="button" data-category-move="left" data-category-id="'+esc(item.id)+'" '+(index===0?'disabled':'')+' aria-label="分類往左移" style="border:1px solid #d7e5ef;border-radius:7px;background:#f5faff;color:#477da5;padding:4px 8px">←</button><button type="button" data-category-move="right" data-category-id="'+esc(item.id)+'" '+(index===categoryRows.length-1?'disabled':'')+' aria-label="分類往右移" style="border:1px solid #d7e5ef;border-radius:7px;background:#f5faff;color:#477da5;padding:4px 8px">→</button></div>').join("")||'<span style="font-size:12px;color:var(--muted)">目前還沒有分類標籤。</span>';
+   if(manager)manager.innerHTML=categoryRows.map((item,index)=>'<div style="display:flex;align-items:center;gap:5px;padding:6px 8px;background:#fff;border:1px solid #d4e4f1;border-radius:10px"><strong style="font-size:13px;color:#315f85">'+esc(item.name)+'</strong><button type="button" data-category-move="left" data-category-id="'+esc(item.id)+'" '+(index===0?'disabled':'')+' aria-label="分類往左移" style="border:1px solid #d7e5ef;border-radius:7px;background:#f5faff;color:#477da5;padding:4px 8px">←</button><button type="button" data-category-move="right" data-category-id="'+esc(item.id)+'" '+(index===categoryRows.length-1?'disabled':'')+' aria-label="分類往右移" style="border:1px solid #d7e5ef;border-radius:7px;background:#f5faff;color:#477da5;padding:4px 8px">→</button><button type="button" data-category-delete="'+esc(item.id)+'" aria-label="刪除分類" style="border:1px solid #f0d1d1;border-radius:7px;background:#fff7f7;color:#b45b5b;padding:4px 8px">刪除</button></div>').join("")||'<span style="font-size:12px;color:var(--muted)">目前還沒有分類標籤。</span>';
+   manager?.querySelectorAll("[data-category-delete]").forEach(btn=>btn.addEventListener("click",async()=>{
+     const item=categoryRows.find(row=>row.id===btn.dataset.categoryDelete);if(!item)return;
+     if(!confirm('確定要刪除分類「'+item.name+'」嗎？若仍有商品使用此分類，系統會阻止刪除。'))return;
+     manager.querySelectorAll("button").forEach(control=>control.disabled=true);
+     const msg=$("productCategoryMessage");msg.textContent="正在刪除分類…";
+     try{
+      await adminRequest("delete_product_category","",{category_id:item.id});
+      categoryRows=await adminRequest("product_categories");renderCategoryTags();
+      msg.textContent="✓ 已刪除分類「"+item.name+"」。";
+      if($("productCategory").value===item.name)$("productCategory").value="其他商品";
+     }catch(error){
+      const message=error.message==="category_in_use_by_products"?"此分類仍有商品使用中，請先將相關商品改到其他分類，再刪除此標籤。":error.message==="product_category_not_found"?"找不到此分類，請重新整理後再試。":error.message;
+      msg.textContent="刪除失敗："+message;
+      categoryRows=await adminRequest("product_categories");renderCategoryTags();
+     }
+    }));
    manager?.querySelectorAll("[data-category-move]").forEach(btn=>btn.addEventListener("click",async()=>{
     const from=categoryRows.findIndex(item=>item.id===btn.dataset.categoryId),to=from+(btn.dataset.categoryMove==="left"?-1:1);
     if(from<0||to<0||to>=categoryRows.length)return;
