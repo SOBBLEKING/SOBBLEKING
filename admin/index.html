@@ -1239,7 +1239,7 @@ function revenueDateKey(date){return date.getUTCFullYear()+"-"+String(date.getUT
 function renderRevenueTrend(days){
  const money=n=>"NT$ "+Math.round(Number(n)||0).toLocaleString("zh-TW");
  const keys=[...days.keys()].sort();
- const latest=keys.length?new Date(keys[keys.length-1]+"T00:00:00Z"):new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Taipei"}));
+ const latest=keys.length?new Date(keys[keys.length-1]+"T00:00:00Z"):new Date(getTaipeiDateKey(new Date())+"T00:00:00Z");
  const buckets=new Map();
  let count=14,title="近 14 天";
  if(revenueTrendPeriod==="day"){
