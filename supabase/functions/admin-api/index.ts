@@ -670,6 +670,8 @@ Deno.serve(async (req) => {
       const { data: orders, error } = await db.from("sk_orders")
         .select("id,order_number,customer_id,total_amount,received_amount,wallet_amount_used,external_due,excess_amount,payment_method,payment_bank,payment_status,order_status,login_method,login_surcharge_amount,paid_at,created_at,updated_at,note")
         .in("payment_status", ["paid", "refunded"])
+        .eq("is_test_order", false)
+        .eq("is_archived", false)
         .order("paid_at", { ascending: false, nullsFirst: false })
         .order("created_at", { ascending: false })
         .limit(5000);
@@ -955,8 +957,9 @@ Deno.serve(async (req) => {
       const todayStart = new Date(Date.parse(todayTaipei + "T00:00:00+08:00")).toISOString();
       const tomorrowStart = new Date(Date.parse(todayTaipei + "T00:00:00+08:00") + 86400000).toISOString();
       const monthStart = new Date(Date.parse(monthTaipei + "T00:00:00+08:00")).toISOString();
-      const [todayOrders, todayCompletedOrders, todayPaid, monthPaid, newMembers, pendingOrders, pendingRefunds, todayManual, monthManual, members, topups, wallet] = await Promise.all([
-        db.from("sk_orders").select("id", { count: "exact", head: true }).gte("created_at", todayStart).lt("created_at", tomorrowStart).eq("is_test_order", false),
+      const [todayOrders, monthOrders, todayCompletedOrders, todayPaid, monthPaid, newMembers, pendingOrders, pendingRefunds, todayManual, monthManual, members, topups, wallet] = await Promise.all([
+        db.from("sk_orders").select("id", { count: "exact", head: true }).gte("created_at", todayStart).lt("created_at", tomorrowStart).eq("is_test_order", false).eq("is_archived", false),
+        db.from("sk_orders").select("id", { count: "exact", head: true }).gte("created_at", monthStart).lt("created_at", tomorrowStart).eq("is_test_order", false).eq("is_archived", false),
         db.from("sk_orders").select("id", { count: "exact", head: true }).eq("order_status", "completed").eq("is_archived", false).eq("is_test_order", false).gte("updated_at", todayStart).lt("updated_at", tomorrowStart),
         db.from("sk_orders").select("total_amount,payment_status").in("payment_status", ["paid", "refunded"]).gte("paid_at", todayStart).lt("paid_at", tomorrowStart).eq("is_test_order", false),
         db.from("sk_orders").select("total_amount,payment_status").in("payment_status", ["paid", "refunded"]).gte("paid_at", monthStart).lt("paid_at", tomorrowStart).eq("is_test_order", false),
@@ -969,13 +972,14 @@ Deno.serve(async (req) => {
         db.from("sk_wallet_topup_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
         db.from("sk_wallet_accounts").select("balance"),
       ]);
-      for (const x of [todayOrders, todayCompletedOrders, todayPaid, monthPaid, newMembers, pendingOrders, pendingRefunds, todayManual, monthManual, members, topups, wallet]) if (x.error) throw x.error;
+      for (const x of [todayOrders, monthOrders, todayCompletedOrders, todayPaid, monthPaid, newMembers, pendingOrders, pendingRefunds, todayManual, monthManual, members, topups, wallet]) if (x.error) throw x.error;
       const netPaid = (rows: any[]) => (rows || []).reduce((sum: number, row: any) => sum + (row.payment_status === "paid" ? 1 : -1) * Number(row.total_amount || 0), 0);
       const todayRevenue = netPaid(todayPaid.data || []) + (todayManual.data || []).reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
       const monthRevenue = netPaid(monthPaid.data || []) + (monthManual.data || []).reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
       const walletTotal = (wallet.data || []).reduce((sum: number, row: any) => sum + Number(row.balance || 0), 0);
       return reply({ success: true, data: {
         today_order_count: todayOrders.count || 0,
+        month_order_count: monthOrders.count || 0,
         today_completed_order_count: todayCompletedOrders.count || 0,
         today_revenue: todayRevenue,
         month_revenue: monthRevenue,
