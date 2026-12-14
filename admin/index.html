@@ -501,7 +501,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
           <div class="ico">💰</div><h3>營業額</h3><p id="workTodayRevenue">載入中…</p>
         </button>
         <button class="tile" type="button" data-quick-action="members">
-          <div class="ico">👥</div><h3>會員管理</h3><p>點擊進入會員管理</p>
+          <div class="ico">👥</div><h3>會員管理</h3><p id="workMemberCount">載入中…</p>
         </button>
         <button class="tile" type="button" data-quick-action="topups">
           <div class="ico">💳</div><h3>待確認儲值申請</h3><p id="workPendingTopups">載入中…</p>
@@ -1173,7 +1173,19 @@ $("refreshOverviewBtn")?.addEventListener("click",loadOverview);
 async function loadOverview(){
  const ids=["statOrders","statMonthOrders","statRevenue","statMonthlyRevenue","statNewMembers","statPendingOrders","statPendingRefunds","workTodayCompletedCount","workTodayRevenue","workPendingTopups"];
  try{
-  const d=await adminRequest("overview");
+  const [d,membersResult]=await Promise.all([
+   adminRequest("overview"),
+   adminRequest("members").then(rows=>({ok:true,rows})).catch(error=>({ok:false,error}))
+  ]);
+  const memberCountEl=$("workMemberCount");
+  if(memberCountEl){
+   if(membersResult.ok&&Array.isArray(membersResult.rows)){
+    memberCountEl.textContent=membersResult.rows.length.toLocaleString("zh-TW")+" 位會員";
+   }else{
+    memberCountEl.textContent="暫時無法讀取";
+    console.warn("工作總覽會員人數載入失敗",membersResult.error);
+   }
+  }
   $("statOrders").textContent=Number(d.today_order_count||0).toLocaleString("zh-TW")+" 筆";
   $("statMonthOrders").textContent=Number(d.month_order_count||0).toLocaleString("zh-TW")+" 筆";
   $("statRevenue").textContent="NT$ "+Number(d.today_revenue||0).toLocaleString("zh-TW");
