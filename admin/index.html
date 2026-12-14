@@ -2225,13 +2225,13 @@ document.addEventListener("visibilitychange",syncDesktopNotificationState);
 $("logoutBtn").addEventListener("click",async()=>{if(idleLogoutTimer)clearTimeout(idleLogoutTimer);idleLogoutTimer=null;adminSession=null;if(orderPollTimer)clearInterval(orderPollTimer);await client.auth.signOut();$("dashboard").style.display="none";$("authView").style.display="grid";$("password").value="";message("已安全登出。")});
 client.auth.getSession().then(({data})=>{if(data.session)authorize(data.session)});
 
-function exportCurrentModuleToExcel(){
+async function exportCurrentModuleToExcel(){
   if(typeof XLSX==="undefined"){alert("Excel 元件載入失敗，請重新整理後再試。");return;}
   const action=currentModuleAction;let rows=[...(currentModuleRows||[])];
   if(action==="orders"){
    const from=$("orderExcelDateFrom")?.value||"",to=$("orderExcelDateTo")?.value||"";
    if(from&&to&&from>to){alert("開始日期不能晚於結束日期。");return;}
-   if(from||to)rows=rows.filter(row=>{const key=getTaipeiDateKey(row.created_at);return !!key&&(!from||key>=from)&&(!to||key<=to);});
+   if(from||to){try{rows=await adminRequest("orders_by_date_range","",{date_from:from||to,date_to:to||from});}catch(error){alert("依日期讀取訂單失敗："+error.message);return;}}
   }
   if(!rows.length){alert(action==="orders"?"所選日期範圍內沒有訂單可匯出。":"目前沒有可匯出的資料。");return;}
   const book=XLSX.utils.book_new();
