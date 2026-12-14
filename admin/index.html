@@ -445,11 +445,11 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 #revenueSummary .revenue-date-value.is-empty{color:#9aa8b5}
 #revenueSummary .revenue-date-control input[type=date]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
 
-/* Revenue overview: eight clear quick-action buttons, with the trend chart kept first. */
-#revenueQuickButtons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
-#revenueQuickButtons button{min-width:0;min-height:66px;padding:10px 8px;border:1px solid #d5e7f4;border-radius:13px;background:linear-gradient(145deg,#fff,#f2f8fd);color:#315f85;font-size:14px;font-weight:800;line-height:1.4;cursor:pointer;box-shadow:0 5px 14px rgba(49,95,133,.06)}
+/* Operations overview: ten clickable tiles matching the Work Overview cards. */
+#revenueQuickButtons{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0 16px}
+#revenueQuickButtons button{min-width:0;min-height:76px;padding:12px 8px;border:1px solid #d5e7f4;border-radius:14px;background:linear-gradient(145deg,#fff,#f2f8fd);color:#315f85;font-size:14px;font-weight:800;line-height:1.4;cursor:pointer;box-shadow:0 5px 14px rgba(49,95,133,.06)}
 #revenueQuickButtons button:active{background:#eaf4fc;transform:translateY(1px)}
-@media(max-width:700px){#revenueQuickButtons{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#revenueQuickButtons button{min-height:58px;font-size:13px;padding:9px 6px}}
+@media(max-width:700px){#revenueQuickButtons{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#revenueQuickButtons button{min-height:64px;font-size:13px;padding:9px 6px}}
 </style>
 <!-- Admin deployment trigger 2026-11-27 -->
 </head>
@@ -517,7 +517,20 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
     <section class="welcome" id="welcomePanel"><h2>歡迎回來，wei</h2><p>SOBBLEKING 管理中心已登入。以下管理模組將逐步啟用。</p></section>
     <section class="data-panel" id="operationsOverviewPanel" style="margin-top:0;margin-bottom:18px" aria-label="營運數據總覽">
       <div class="panel-head"><div><h2>營運數據總覽</h2><p>依台灣時間統計，數據來自實際訂單與會員資料</p></div><button class="logout" id="refreshOverviewBtn" type="button">更新數據</button></div>
-      <section class="grid" id="statsGrid">
+<section class="order-detail-field" style="margin:0 0 14px;padding:16px;background:#fff;border:1px solid #d6e6f2;border-radius:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong id="revenueTrendTitle">營收趨勢（近 14 天）</strong><div id="revenueTrendControls" style="display:flex;gap:5px"><button type="button" data-revenue-period="day" class="revenue-period-btn active" style="border:1px solid #cfe1ef;border-radius:8px;padding:6px 10px;background:#477fae;color:#fff;font-size:12px;font-weight:800;cursor:pointer">日</button><button type="button" data-revenue-period="week" class="revenue-period-btn" style="border:1px solid #cfe1ef;border-radius:8px;padding:6px 10px;background:#fff;color:#477fae;font-size:12px;font-weight:800;cursor:pointer">週</button><button type="button" data-revenue-period="month" class="revenue-period-btn" style="border:1px solid #cfe1ef;border-radius:8px;padding:6px 10px;background:#fff;color:#477fae;font-size:12px;font-weight:800;cursor:pointer">月</button></div></div><div id="revenueTrendChart" style="min-height:190px;margin-top:12px"></div></section>
+      <nav id="revenueQuickButtons" aria-label="營業額總覽快速功能">
+        <button class="tile" type="button" data-revenue-jump="revenueDateFilterPanel">📅 日期區間查詢</button>
+        <button class="tile" type="button" data-revenue-jump="revenueKpiGrid">📊 營收統計</button>
+        <button class="tile" type="button" data-revenue-jump="revenueMonthComparePanel">📈 本月與上月比較</button>
+        <button class="tile" type="button" data-revenue-jump="revenueExportPanel">📤 匯出營業額報表</button>
+        <button class="tile" type="button" data-revenue-jump="revenueTodayOrderCount">🧾 今日訂單數</button>
+        <button class="tile" type="button" data-revenue-jump="revenueMonthOrderCount">📆 本月訂單數</button>
+        <button class="tile" type="button" data-revenue-jump="revenueTodayPaidTotal">💰 今日營業額</button>
+        <button class="tile" type="button" data-revenue-jump="revenueMonthPaidTotal">💵 本月營業額</button>
+        <button class="tile" type="button" data-revenue-jump="revenueDailyGrowthPanel">📈 每日營收成長率</button>
+        <button class="tile" type="button" data-revenue-jump="revenueMemberRankingPanel">👑 會員消費排行</button>
+      </nav>
+            <section class="grid" id="statsGrid" hidden>
         <article class="tile" role="button" tabindex="0" data-stat-action="orders" aria-label="查看今日訂單"><div class="ico">🧾</div><h3>今日訂單數</h3><p id="statOrders">載入中…</p></article>
         <article class="tile" role="button" tabindex="0" data-stat-action="orders" aria-label="查看本月訂單"><div class="ico">🗓️</div><h3>本月訂單數</h3><p id="statMonthOrders">載入中…</p></article>
         <article class="tile" role="button" tabindex="0" data-stat-action="revenue" aria-label="查看今日營業額"><div class="ico">💰</div><h3>今日營業額</h3><p id="statRevenue">載入中…</p></article>
@@ -619,19 +632,8 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 <div id="announcementList" style="display:grid;gap:10px"><div class="pending">正在載入公告…</div></div>
 </section>
       <div id="campaignEditor" hidden style="margin:0 0 18px;padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff"><h3 style="margin:0 0 12px">儲值活動設定</h3><input id="campaignId" type="hidden"><div class="order-detail-grid"><label class="order-detail-field"><small>活動名稱</small><input id="campaignName" maxlength="100" placeholder="例如：冬季儲值回饋" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>最低儲值金額（500 的倍數）</small><input id="campaignMin" type="number" min="500" step="500" value="500" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>額外贈送金額</small><input id="campaignBonus" type="number" min="0" step="1" value="0" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>開始時間（選填）</small><input id="campaignStarts" type="datetime-local" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>結束時間（選填）</small><input id="campaignEnds" type="datetime-local" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field" style="display:flex;align-items:center;gap:8px"><input id="campaignActive" type="checkbox" checked>立即啟用</label></div><div style="display:flex;gap:10px;margin-top:12px"><button class="primary" id="saveCampaignBtn" type="button" style="width:auto;padding:0 20px">儲存活動</button><button class="logout" id="resetCampaignBtn" type="button">新增／清空</button></div><p id="campaignFormMessage" style="margin:10px 0 0;color:var(--muted);font-size:12px"></p></div><div id="productEditor" hidden style="margin:0 0 18px;padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px"><h3 style="margin:0">商品資料設定</h3><button id="productInfoManageBtn" class="logout" type="button" style="padding:8px 12px;color:#397eae;border-color:#cfe3f2">ⓘ 商品資訊管理</button></div><section style="margin:0 0 16px;padding:14px;border:1px solid #d7e6f2;border-radius:14px;background:#f7fbff"><div><strong>商品分類標籤管理</strong><p style="margin:4px 0 0;color:var(--muted);font-size:12px">查看已有分類，使用左右箭頭調整官網顯示順序，或新增分類標籤。</p></div><div id="productCategoryManager" style="display:flex;flex-wrap:wrap;gap:8px;margin:12px 0"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="newProductCategory" maxlength="40" placeholder="輸入新分類標籤" style="flex:1;min-width:140px;padding:10px;border:1px solid var(--line);border-radius:9px"><button class="primary" id="addProductCategoryBtn" type="button" style="width:auto;padding:0 16px;margin:0">新增標籤</button></div><p id="productCategoryMessage" style="margin:8px 0 0;color:var(--muted);font-size:12px"></p></section><p style="margin:0 0 12px;color:var(--muted);font-size:12px">在下方商品列表使用 ↑ ↓ 調整順序，變更會自動儲存；客人只會看到你設定的順序。</p><input id="productId" type="hidden"><div class="order-detail-grid"><label class="order-detail-field"><small>商品名稱</small><input id="productName" maxlength="120" placeholder="輸入商品名稱" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>售價（NT$，整數）</small><input id="productPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="輸入售價" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>商品小標／說明</small><input id="productSubtitle" maxlength="80" placeholder="例如：皮幣儲值、限時優惠" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"></label><label class="order-detail-field"><small>商品分類（可選擇或輸入新分類）</small><input id="productCategory" list="productCategoryOptions" maxlength="40" value="其他商品" placeholder="例如：皮幣、通行證、活動商品" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px"><datalist id="productCategoryOptions"></datalist></label><div class="order-detail-field" style="grid-column:1/-1"><small style="display:block;margin-bottom:7px">商品圖片（JPG／PNG／WebP，最大 5MB）</small><input id="productImageFile" type="file" accept="image/jpeg,image/png,image/webp" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff"><input id="productImageUrl" type="hidden"><div style="display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap"><img id="productImagePreview" alt="商品圖片預覽" hidden style="width:112px;height:112px;object-fit:cover;border-radius:12px;border:1px solid #d7e6f2;background:#f5faff"><button id="removeProductImageBtn" type="button" class="logout" style="display:none">移除圖片</button></div></div><div class="order-detail-field" style="grid-column:1/-1"><small style="display:block;margin-bottom:7px">商品詳細資訊（前台 ⓘ 按鈕內容）</small><textarea id="productInfoContent" maxlength="5000" rows="5" placeholder="輸入商品內容、購買須知或注意事項；可分段換行。" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);resize:vertical;line-height:1.7"></textarea><p style="margin:6px 0 0;color:var(--muted);font-size:12px">填寫並儲存後，前台商品旁會顯示藍色資訊圓圈；留空時不顯示按鈕。</p></div><label class="order-detail-field" style="display:flex;align-items:center;gap:8px"><input id="productActive" type="checkbox" checked>立即上架</label></div><div style="display:flex;gap:10px;margin-top:12px"><button class="primary" id="saveProductBtn" type="button" style="width:auto;padding:0 20px">儲存商品</button><button class="logout" id="resetProductBtn" type="button">新增／清空</button></div><p id="productFormMessage" style="margin:10px 0 0;color:var(--muted);font-size:12px"></p></section>
-      <section class="order-detail-field" style="margin:0 0 14px;padding:16px;background:#fff;border:1px solid #d6e6f2;border-radius:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong id="revenueTrendTitle">營收趨勢（近 14 天）</strong><div id="revenueTrendControls" style="display:flex;gap:5px"><button type="button" data-revenue-period="day" class="revenue-period-btn active" style="border:1px solid #cfe1ef;border-radius:8px;padding:6px 10px;background:#477fae;color:#fff;font-size:12px;font-weight:800;cursor:pointer">日</button><button type="button" data-revenue-period="week" class="revenue-period-btn" style="border:1px solid #cfe1ef;border-radius:8px;padding:6px 10px;background:#fff;color:#477fae;font-size:12px;font-weight:800;cursor:pointer">週</button><button type="button" data-revenue-period="month" class="revenue-period-btn" style="border:1px solid #cfe1ef;border-radius:8px;padding:6px 10px;background:#fff;color:#477fae;font-size:12px;font-weight:800;cursor:pointer">月</button></div></div><div id="revenueTrendChart" style="min-height:190px;margin-top:12px"></div></section>
-      <nav id="revenueQuickButtons" aria-label="營業額總覽快速功能">
-        <button type="button" data-revenue-jump="revenueDateFilterPanel">📅 日期區間查詢</button>
-        <button type="button" data-revenue-jump="revenueKpiGrid">📊 營收統計</button>
-        <button type="button" data-revenue-jump="revenueMonthComparePanel">📈 本月與上月比較</button>
-        <button type="button" data-revenue-jump="revenueExportPanel">📤 匯出營業額報表</button>
-        <button type="button" data-revenue-jump="revenueTodayOrderCount">🧾 今日訂單數</button>
-        <button type="button" data-revenue-jump="revenueMonthOrderCount">📆 本月訂單數</button>
-        <button type="button" data-revenue-jump="revenueTodayPaidTotal">💰 今日營業額</button>
-        <button type="button" data-revenue-jump="revenueMonthPaidTotal">💵 本月營業額</button>
-        <button type="button" data-revenue-jump="revenueDailyGrowthPanel">📈 每日營收成長率</button>
-        <button type="button" data-revenue-jump="revenueMemberRankingPanel">👑 會員消費排行</button>
-      </nav>
+      
+      
       <div id="revenueDateFilterPanel" style="display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:0 0 14px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:14px">
         <label style="display:grid;gap:5px;text-align:center;font-size:12px;color:var(--muted);font-weight:700">開始日期<span class="revenue-date-control"><span class="revenue-date-value" id="revenueDateFromDisplay">選擇日期</span><input id="revenueDateFrom" type="date" aria-label="開始日期"></span></label>
         <label style="display:grid;gap:5px;text-align:center;font-size:12px;color:var(--muted);font-weight:700">結束日期<span class="revenue-date-control"><span class="revenue-date-value" id="revenueDateToDisplay">選擇日期</span><input id="revenueDateTo" type="date" aria-label="結束日期"></span></label>
@@ -1199,6 +1201,45 @@ function getTaipeiDateKey(value){
 }
 $("refreshOverviewBtn")?.addEventListener("click",loadOverview);
 
+async function loadOperationsRevenue(){
+ try{
+  const rows=await adminRequest("revenue_history");
+  currentRevenueRows=Array.isArray(rows)?rows:[];
+  const paid=currentRevenueRows.filter(r=>r.payment_status==="paid");
+  const refunded=currentRevenueRows.filter(r=>r.payment_status==="refunded");
+  const paidTotal=paid.reduce((sum,r)=>sum+Number(r.total_amount||0),0);
+  const refundTotal=refunded.reduce((sum,r)=>sum+Number(r.total_amount||0),0);
+  const todayKey=getTaipeiDateKey(new Date());
+  const todayPaid=paid.filter(r=>getTaipeiDateKey(r.paid_at)===todayKey).reduce((sum,r)=>sum+Number(r.total_amount||0),0);
+  $("revenuePaidTotal").textContent="NT$ "+paidTotal.toLocaleString("zh-TW");
+  $("revenueRefundTotal").textContent="NT$ "+refundTotal.toLocaleString("zh-TW");
+  $("revenueNetTotal").textContent="NT$ "+(paidTotal-refundTotal).toLocaleString("zh-TW");
+  $("revenueTodayPaidTotal").textContent="NT$ "+todayPaid.toLocaleString("zh-TW");
+  const daily=new Map();
+  currentRevenueRows.forEach(r=>{const key=dateKey(r.paid_at);if(!key)return;const item=daily.get(key)||{paid:0,refunded:0,count:0};if(r.payment_status==="paid")item.paid+=Number(r.total_amount||0);else if(r.payment_status==="refunded")item.refunded+=Number(r.total_amount||0);item.count++;daily.set(key,item);});
+  const entries=[...daily.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+  const growthRows=entries.map(([day,v,index],i)=>{const previous=i>0?entries[i-1][1].paid-entries[i-1][1].refunded:null;const net=v.paid-v.refunded;const growth=previous===null||previous===0?null:(net-previous)/Math.abs(previous)*100;return {day,v,net,growth};});
+  const body=$("dailyRevenueTable")?.querySelector("tbody");
+  if(body)body.innerHTML=growthRows.length?growthRows.slice().reverse().map(({day,v,net,growth})=>"<tr><td>"+day+"</td><td>NT$ "+v.paid.toLocaleString("zh-TW")+"</td><td>NT$ "+v.refunded.toLocaleString("zh-TW")+"</td><td>NT$ "+net.toLocaleString("zh-TW")+"</td><td style='color:"+(growth===null?"#8299ad":growth>=0?"#438b70":"#b66a6a")+";font-weight:800'>"+(growth===null?"—":(growth>=0?"+":"")+growth.toFixed(1)+"%")+"</td><td>"+v.count+" 筆</td></tr>").join(""):"<tr><td colspan='6' style='text-align:center;color:#8299ad'>目前沒有每日營業額資料</td></tr>";
+  const growthEl=$("revenueDailyGrowthSummary");
+  if(growthEl)growthEl.innerHTML=growthRows.length?growthRows.slice(-7).reverse().map(({day,net,growth})=>"<div style='display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #edf2f6'><span>"+day+"</span><span style='font-weight:850;color:"+(growth===null?"#8299ad":growth>=0?"#438b70":"#b66a6a")+"'>"+(growth===null?"無前日基準":(growth>=0?"+":"")+growth.toFixed(1)+"%")+"｜NT$ "+net.toLocaleString("zh-TW")+"</span></div>").join(""):"<span style='color:#8299ad'>目前沒有每日營收資料</span>";
+  renderRevenueAnalytics(currentRevenueRows);
+  await loadRevenueOrderCounts();
+ }catch(error){
+  console.error("營運總覽營收資料載入失敗",error);
+  ["revenuePaidTotal","revenueRefundTotal","revenueNetTotal","revenueTodayPaidTotal"].forEach(id=>{const el=$(id);if(el)el.textContent="暫時無法讀取";});
+  const chart=$("revenueTrendChart");if(chart)chart.textContent="營收資料暫時無法讀取";
+ }
+}
+function mountOperationsRevenueTools(){
+ const panel=$("operationsOverviewPanel");
+ const chart=$("revenueTrendChart")?.closest("section.order-detail-field");
+ const nav=$("revenueQuickButtons");
+ const stats=$("statsGrid");
+ if(panel&&chart&&chart.parentElement!==panel)panel.insertBefore(chart,stats||null);
+ if(panel&&nav&&nav.parentElement!==panel)panel.insertBefore(nav,stats||null);
+ if(stats)stats.hidden=true;
+}
 async function loadOverview(){
  const ids=["statOrders","statMonthOrders","statRevenue","statMonthlyRevenue","statNewMembers","statPendingOrders","statPendingRefunds","workTodayCompletedCount","workTodayRevenue","workPendingTopups"];
  try{
@@ -1215,6 +1256,7 @@ async function loadOverview(){
     console.warn("工作總覽會員人數載入失敗",membersResult.error);
    }
   }
+  await loadOperationsRevenue();
   $("statOrders").textContent=Number(d.today_order_count||0).toLocaleString("zh-TW")+" 筆";
   $("statMonthOrders").textContent=Number(d.month_order_count||0).toLocaleString("zh-TW")+" 筆";
   $("statRevenue").textContent="NT$ "+Number(d.today_revenue||0).toLocaleString("zh-TW");
@@ -1355,8 +1397,12 @@ function renderRevenueAnalytics(rows){
  if(btn&&!btn.dataset.bound){btn.dataset.bound="1";btn.addEventListener("click",()=>{
   const header=["付款日期","訂單編號","會員","付款方式","付款狀態","訂單金額","額外收款","商品明細"];
   const data=(currentRevenueRows||[]).map(r=>[getTaipeiDateKey(r.paid_at),r.order_number,r.member_name,r.payment_method,r.payment_status,r.total_amount,r.excess_amount,(r.items||[]).map(x=>x.product_name+" x"+x.quantity).join("、")]);
-  const csv="\\uFEFF"+[header,...data].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
-  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const link=document.createElement("a");link.href=url;link.download="SOBBLEKING_營業額報表.csv";link.click();URL.revokeObjectURL(url);
+  if(!window.XLSX){alert("Excel 匯出元件尚未載入，請稍後再試。");return;}
+  const sheet=XLSX.utils.aoa_to_sheet([header,...data]);
+  sheet["!cols"]=[{wch:14},{wch:22},{wch:18},{wch:16},{wch:14},{wch:14},{wch:14},{wch:48}];
+  const workbook=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook,sheet,"營業額報表");
+  XLSX.writeFile(workbook,"SOBBLEKING_營業額報表.xlsx");
  });}
 }
 async function loadModule(requestedAction,query=""){
@@ -1368,6 +1414,7 @@ async function loadModule(requestedAction,query=""){
   announcementManager.hidden=true;announcementTable.style.display="none";
   $("dataTable").closest(".data-panel").hidden=true;
   $("operationsOverviewPanel").hidden=false;
+  mountOperationsRevenueTools();
   document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action==="operations_overview"));
   await loadOverview();return;
  }
@@ -2162,7 +2209,7 @@ $("quickSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("quick
 
 $("refreshBtn").addEventListener("click",()=>{loadOverview();loadModule(currentAction,currentSearch)});
 $("refreshOverviewBtn").addEventListener("click",loadOverview);
-document.querySelectorAll("[data-revenue-jump]").forEach(button=>button.addEventListener("click",()=>{const target=$(button.dataset.revenueJump);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});target.style.transition="box-shadow .2s";target.style.boxShadow="0 0 0 3px #b8d8ee";setTimeout(()=>{target.style.boxShadow="";},1100);}}));
+document.querySelectorAll("[data-revenue-jump]").forEach(button=>button.addEventListener("click",async()=>{const targetId=button.dataset.revenueJump;if(currentAction==="operations_overview"){await loadModule("revenue");}const target=$(targetId);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});target.style.transition="box-shadow .2s";target.style.boxShadow="0 0 0 3px #b8d8ee";setTimeout(()=>{target.style.boxShadow="";},1100);}}));
 function syncRevenueDateDisplay(id){const input=$(id),display=$(id+"Display");if(!input||!display)return;const value=input.value;display.textContent=value?value.replace(/-/g," / "):"選擇日期";display.classList.toggle("is-empty",!value);}
  ["revenueDateFrom","revenueDateTo"].forEach(id=>{const input=$(id);if(input){input.addEventListener("input",()=>syncRevenueDateDisplay(id));input.addEventListener("change",()=>syncRevenueDateDisplay(id));syncRevenueDateDisplay(id);}});
  $("applyRevenueDateBtn").addEventListener("click",()=>{const from=$("revenueDateFrom").value,to=$("revenueDateTo").value;if(from&&to&&from>to){alert("開始日期不可晚於結束日期。");return;}loadModule("revenue");});
