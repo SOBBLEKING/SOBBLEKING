@@ -632,7 +632,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="logout" id="exportRevenueCsvBtn" type="button">匯出 Excel 可開啟報表</button></div>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:14px">
-        <section class="order-detail-field"><strong>營收趨勢（近 14 天）</strong><div id="revenueTrendChart" style="min-height:150px;margin-top:12px"></div></section>
+        <section class="order-detail-field"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><strong id="revenueTrendTitle">營收趨勢（近 14 天）</strong><div id="revenueTrendControls" style="display:flex;gap:5px"><button type="button" data-revenue-period="day" class="revenue-period-btn active" style="border:1px solid #cfe1ef;border-radius:8px;padding:6px 10px;background:#477fae;color:#fff;font-size:12px;font-weight:800;cursor:pointer">日</button><button type="button" data-revenue-period="week" class="revenue-period-btn" style="border:1px solid #cfe1ef;border-radius:8px;padding:6px 10px;background:#fff;color:#477fae;font-size:12px;font-weight:800;cursor:pointer">週</button><button type="button" data-revenue-period="month" class="revenue-period-btn" style="border:1px solid #cfe1ef;border-radius:8px;padding:6px 10px;background:#fff;color:#477fae;font-size:12px;font-weight:800;cursor:pointer">月</button></div></div><div id="revenueTrendChart" style="min-height:150px;margin-top:12px"></div></section>
         <section class="order-detail-field"><strong>付款方式分析</strong><div id="revenuePaymentBreakdown" style="margin-top:12px"></div></section>
         <section class="order-detail-field"><strong>熱銷商品 TOP 5</strong><div id="revenueProductRanking" style="margin-top:12px"></div></section>
         <section class="order-detail-field"><strong>本月與上月比較</strong><div id="revenueMonthCompare" style="margin-top:12px"></div></section>
@@ -1234,6 +1234,36 @@ async function loadRevenueOrderCounts(){
   $("revenueMonthOrderCount").textContent="暫時無法讀取";
  }
 }
+let revenueTrendPeriod="day";
+function revenueDateKey(date){return date.getUTCFullYear()+"-"+String(date.getUTCMonth()+1).padStart(2,"0")+"-"+String(date.getUTCDate()).padStart(2,"0");}
+function renderRevenueTrend(days){
+ const money=n=>"NT$ "+Math.round(Number(n)||0).toLocaleString("zh-TW");
+ const keys=[...days.keys()].sort();
+ const latest=keys.length?new Date(keys[keys.length-1]+"T00:00:00Z"):new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Taipei"}));
+ const buckets=new Map();
+ let count=14,title="近 14 天";
+ if(revenueTrendPeriod==="day"){
+  count=14;title="近 14 天";
+  for(let i=count-1;i>=0;i--){const d=new Date(Date.UTC(latest.getUTCFullYear(),latest.getUTCMonth(),latest.getUTCDate()-i));const key=revenueDateKey(d);buckets.set(key,{label:key.slice(5),full:key,net:0});}
+  days.forEach((v,key)=>{if(buckets.has(key))buckets.get(key).net+=v.net;});
+ }else if(revenueTrendPeriod==="week"){
+  count=12;title="近 12 週";
+  const weekday=(latest.getUTCDay()+6)%7;
+  const monday=new Date(Date.UTC(latest.getUTCFullYear(),latest.getUTCMonth(),latest.getUTCDate()-weekday));
+  for(let i=count-1;i>=0;i--){const d=new Date(monday);d.setUTCDate(d.getUTCDate()-i*7);const key=revenueDateKey(d);buckets.set(key,{label:"週"+(count-i),full:key+" 起",net:0});}
+  days.forEach((v,key)=>{const d=new Date(key+"T00:00:00Z");const wd=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-wd);const k=revenueDateKey(d);if(buckets.has(k))buckets.get(k).net+=v.net;});
+ }else{
+  count=12;title="近 12 個月";
+  const first=new Date(Date.UTC(latest.getUTCFullYear(),latest.getUTCMonth(),1));
+  for(let i=count-1;i>=0;i--){const d=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()-i,1));const key=revenueDateKey(d).slice(0,7);buckets.set(key,{label:key.slice(2),full:key,net:0});}
+  days.forEach((v,key)=>{const k=key.slice(0,7);if(buckets.has(k))buckets.get(k).net+=v.net;});
+ }
+ const trend=[...buckets.entries()],max=Math.max(1,...trend.map(x=>Math.abs(x[1].net)));
+ const titleEl=$("revenueTrendTitle");if(titleEl)titleEl.textContent="營收趨勢（"+title+"）";
+ document.querySelectorAll("[data-revenue-period]").forEach(btn=>{const active=btn.dataset.revenuePeriod===revenueTrendPeriod;btn.classList.toggle("active",active);btn.style.background=active?"#477fae":"#fff";btn.style.color=active?"#fff":"#477fae";});
+ $("revenueTrendChart").innerHTML=trend.length?'<div style="display:flex;align-items:end;gap:5px;height:118px;border-bottom:1px solid #dce8f1;padding:0 2px">'+trend.map(([key,v])=>'<div title="'+v.full+'｜'+money(v.net)+'" style="flex:1;min-width:0;height:'+Math.max(2,Math.abs(v.net)/max*100)+'%;background:'+(v.net<0?'linear-gradient(180deg,#e8a5a5,#c87575)':'linear-gradient(180deg,#8bbbdc,#4e86b3)')+';border-radius:5px 5px 0 0"></div>').join("")+'</div><div style="display:flex;justify-content:space-between;color:#8299ad;font-size:10px;margin-top:6px"><span>'+trend[0][1].full+'</span><span>'+trend[trend.length-1][1].full+'</span></div>':'<p style="color:#8299ad">目前沒有營收趨勢資料</p>';
+}
+document.querySelectorAll("[data-revenue-period]").forEach(btn=>btn.addEventListener("click",()=>{revenueTrendPeriod=btn.dataset.revenuePeriod;renderRevenueTrend(new Map((currentRevenueRows||[]).reduce((acc,r)=>{const key=getTaipeiDateKey(r.paid_at);if(!key)return acc;const v=acc.get(key)||{net:0};v.net+=(r.payment_status==="paid"?1:-1)*Number(r.total_amount||0);acc.set(key,v);return acc;},new Map())));}));
 function renderRevenueAnalytics(rows){
  const money=n=>"NT$ "+Math.round(Number(n)||0).toLocaleString("zh-TW");
  const paid=rows.filter(r=>r.payment_status==="paid");
@@ -1250,8 +1280,7 @@ function renderRevenueAnalytics(rows){
  $("revenueProductRanking").innerHTML=[...products.entries()].sort((a,b)=>b[1].total-a[1].total).slice(0,5).map(([k,v],i)=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #edf2f6"><span>'+(i+1)+'. '+esc(k)+' <small style="color:#8299ad">×'+v.qty+'</small></span><strong>'+money(v.total)+'</strong></div>').join("")||'<p style="color:#8299ad">目前沒有商品銷售資料</p>';
  const days=new Map();
  rows.forEach(r=>{const key=getTaipeiDateKey(r.paid_at);if(!key)return;const v=days.get(key)||{net:0};v.net+=(r.payment_status==="paid"?1:-1)*Number(r.total_amount||0);days.set(key,v);});
- const trend=[...days.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-14),max=Math.max(1,...trend.map(x=>Math.abs(x[1].net)));
- $("revenueTrendChart").innerHTML=trend.length?'<div style="display:flex;align-items:end;gap:5px;height:118px;border-bottom:1px solid #dce8f1;padding:0 2px">'+trend.map(([day,v])=>'<div title="'+day+'｜'+money(v.net)+'" style="flex:1;min-width:0;height:'+Math.max(4,Math.abs(v.net)/max*100)+'%;background:linear-gradient(180deg,#8bbbdc,#4e86b3);border-radius:5px 5px 0 0"></div>').join("")+'</div><div style="display:flex;justify-content:space-between;color:#8299ad;font-size:10px;margin-top:6px"><span>'+trend[0][0]+'</span><span>'+trend[trend.length-1][0]+'</span></div>':'<p style="color:#8299ad">目前沒有營收趨勢資料</p>';
+ renderRevenueTrend(days);
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit"}).formatToParts(new Date());
  const y=Number(parts.find(x=>x.type==="year").value),m=Number(parts.find(x=>x.type==="month").value),thisKey=y+"-"+String(m).padStart(2,"0"),prev=new Date(Date.UTC(y,m-2,1)),prevKey=prev.getUTCFullYear()+"-"+String(prev.getUTCMonth()+1).padStart(2,"0");
  const totalFor=key=>rows.filter(r=>getTaipeiDateKey(r.paid_at).slice(0,7)===key).reduce((s,r)=>s+(r.payment_status==="paid"?1:-1)*Number(r.total_amount||0),0);
