@@ -680,7 +680,7 @@ Deno.serve(async (req) => {
       const orderIds = rows.map((r: any) => r.id).filter(Boolean);
       const customerIds = [...new Set(rows.map((r: any) => r.customer_id).filter(Boolean))];
       const [{ data: items, error: itemsError }, { data: customers, error: customersError }] = await Promise.all([
-        orderIds.length ? db.from("sk_order_items").select("order_id,product_name,unit_price,quantity,subtotal").in("order_id", orderIds) : Promise.resolve({ data: [], error: null }),
+        orderIds.length ? db.from("sk_order_items").select("order_id,product_name,unit_price,unit_cost,quantity,subtotal").in("order_id", orderIds) : Promise.resolve({ data: [], error: null }),
         customerIds.length ? db.from("customers").select("id,display_name,member_code").in("id", customerIds) : Promise.resolve({ data: [], error: null }),
       ]);
       if (itemsError) throw itemsError;
@@ -699,6 +699,8 @@ Deno.serve(async (req) => {
           member_name: member?.name || member?.display_name || member?.line_display_name || member?.customer_name || "未命名會員",
           member_code: getFrontendMemberCode(member),
           items: itemsByOrder.get(String(order.id)) || [],
+          product_cost_total: (itemsByOrder.get(String(order.id)) || []).reduce((sum: number, item: any) => sum + (item.unit_cost == null ? 0 : Number(item.unit_cost) * Number(item.quantity || 0)), 0),
+          cost_complete: (itemsByOrder.get(String(order.id)) || []).length > 0 && (itemsByOrder.get(String(order.id)) || []).every((item: any) => item.unit_cost != null),
         };
       });
       return reply({ success: true, data: enriched });
@@ -1001,7 +1003,7 @@ Deno.serve(async (req) => {
       const to = dateTo || dateFrom;
       const startIso = new Date(Date.parse(from + "T00:00:00+08:00")).toISOString();
       const endIso = new Date(Date.parse(to + "T00:00:00+08:00") + 86400000).toISOString();
-      const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason").eq("is_archived", false).gte("created_at", startIso).lt("created_at", endIso).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1000);
+      const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,payment_bank,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason").eq("is_archived", false).gte("created_at", startIso).lt("created_at", endIso).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1000);
       if (error) throw error;
       return reply({ success: true, data: await attachMemberCodes(db, data || []) });
     }
@@ -1825,7 +1827,7 @@ Deno.serve(async (req) => {
 
     if (action === "products") {
       const { data, error } = await db.from("products")
-        .select("id,name,subtitle,category,price,is_active,sort_order,image_url,info_content")
+        .select("id,name,subtitle,category,price,cost,is_active,sort_order,image_url,info_content")
         .order("sort_order", { ascending: true })
         .order("name", { ascending: true });
       if (error) throw error;
@@ -1916,12 +1918,13 @@ Deno.serve(async (req) => {
       const productId = typeof body.product_id === "string" ? body.product_id.trim() : "";
       const name = typeof body.name === "string" ? body.name.trim().slice(0, 120) : "";
       const price = Number(body.price);
+      const cost = body.cost === null || body.cost === undefined || body.cost === "" ? null : Number(body.cost);
       const isActive = body.is_active === true;
       const subtitle = typeof body.subtitle === "string" ? body.subtitle.trim().slice(0, 80) : "";
       const category = typeof body.category === "string" ? body.category.trim().slice(0, 40) || "其他商品" : "其他商品";
       const infoContent = typeof body.info_content === "string" ? body.info_content.trim().slice(0, 5000) : "";
       const imageUrl = typeof body.image_url === "string" && body.image_url.startsWith("https://") ? body.image_url.slice(0, 2048) : null;
-      if (!name || !Number.isSafeInteger(price) || price < 0 || typeof body.is_active !== "boolean") {
+      if (!name || !Number.isSafeInteger(price) || price < 0 || (cost !== null && (!Number.isFinite(cost) || cost < 0 || Math.round(cost * 100) !== cost * 100)) || typeof body.is_active !== "boolean") {
         return reply({ success: false, error: "invalid_product_fields" }, 400);
       }
       let nextSortOrder = 0;
@@ -1931,10 +1934,10 @@ Deno.serve(async (req) => {
         if (sortError) throw sortError;
         nextSortOrder = Number(lastProduct?.sort_order || 0) + 1;
       }
-      const values = { name, subtitle, category, info_content: infoContent || null, price, is_active: isActive, image_url: imageUrl, ...(!productId ? { sort_order: nextSortOrder } : {}) };
+      const values = { name, subtitle, category, info_content: infoContent || null, price, cost, is_active: isActive, image_url: imageUrl, ...(!productId ? { sort_order: nextSortOrder } : {}) };
       const result = productId
-        ? await db.from("products").update(values).eq("id", productId).select("id,name,subtitle,category,price,is_active,sort_order,image_url").maybeSingle()
-        : await db.from("products").insert(values).select("id,name,subtitle,category,price,is_active,sort_order,image_url").single();
+        ? await db.from("products").update(values).eq("id", productId).select("id,name,subtitle,category,price,cost,is_active,sort_order,image_url").maybeSingle()
+        : await db.from("products").insert(values).select("id,name,subtitle,category,price,cost,is_active,sort_order,image_url").single();
       if (result.error) throw result.error;
       if (!result.data) return reply({ success: false, error: "product_not_found" }, 404);
       const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
