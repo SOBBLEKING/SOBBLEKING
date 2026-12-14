@@ -2227,8 +2227,10 @@ async function exportCurrentModuleToExcel(){
   if(action==="orders"){
    const from=$("orderExcelDateFrom")?.value||"",to=$("orderExcelDateTo")?.value||"";
    if(from&&to&&from>to){alert("開始日期不能晚於結束日期。");return;}
-   try{rows=await adminRequest("orders_export","",{date_from:from||null,date_to:to||null,show_archived:false});}
-   catch(error){alert("依日期讀取完整訂單失敗："+error.message);return;}
+   if(from||to){
+    try{rows=await adminRequest("orders_by_date_range","",{date_from:from||to,date_to:to||from});}
+    catch(error){alert("依日期讀取訂單失敗："+error.message);return;}
+   }
    if(currentAction==="completed_orders")rows=rows.filter(row=>String(row.order_status||"").toLowerCase()==="completed");
    else if(currentAction==="pending_orders")rows=rows.filter(row=>!["completed","cancelled","refunded"].includes(String(row.order_status||"").toLowerCase()));
   }
