@@ -1324,6 +1324,49 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: await attachMemberCodes(db, data || []) });
     }
 
+    if (action === "orders_export") {
+      const dateFrom = typeof body.date_from === "string" ? body.date_from.trim() : "";
+      const dateTo = typeof body.date_to === "string" ? body.date_to.trim() : "";
+      const validDate = (value: string) => !value || /^\\d{4}-\\d{2}-\\d{2}$/.test(value);
+      if (!validDate(dateFrom) || !validDate(dateTo) || (dateFrom && dateTo && dateFrom > dateTo)) {
+        return reply({ success: false, error: "invalid_date_range" }, 400);
+      }
+      let request = db.from("sk_orders")
+        .select("id,order_number,customer_id,total_amount,received_amount,wallet_amount_used,external_due,excess_amount,payment_status,order_status,customer_status,payment_method,payment_bank,login_method,login_surcharge_amount,note,created_at,updated_at,paid_at,is_archived")
+        .eq("is_archived", false);
+      if (dateFrom) request = request.gte("created_at", new Date(Date.parse(dateFrom + "T00:00:00+08:00")).toISOString());
+      if (dateTo) request = request.lt("created_at", new Date(Date.parse(dateTo + "T00:00:00+08:00") + 86400000).toISOString());
+      const { data: orders, error } = await request
+        .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(5000);
+      if (error) throw error;
+      const rows = orders || [];
+      const orderIds = rows.map((row: any) => row.id).filter(Boolean);
+      const customerIds = [...new Set(rows.map((row: any) => row.customer_id).filter(Boolean))];
+      const [{ data: items, error: itemsError }, { data: customers, error: customersError }] = await Promise.all([
+        orderIds.length ? db.from("sk_order_items").select("order_id,product_name,unit_price,quantity,subtotal").in("order_id", orderIds) : Promise.resolve({ data: [], error: null }),
+        customerIds.length ? db.from("customers").select("id,display_name,member_code").in("id", customerIds) : Promise.resolve({ data: [], error: null }),
+      ]);
+      if (itemsError) throw itemsError;
+      if (customersError) throw customersError;
+      const itemsByOrder = new Map<string, any[]>();
+      (items || []).forEach((item: any) => {
+        const key = String(item.order_id);
+        if (!itemsByOrder.has(key)) itemsByOrder.set(key, []);
+        itemsByOrder.get(key)!.push(item);
+      });
+      const customerById = new Map((customers || []).map((customer: any) => [String(customer.id), customer]));
+      const enriched = rows.map((order: any) => {
+        const customer = customerById.get(String(order.customer_id));
+        return {
+          ...order,
+          member_name: customer?.display_name || "未命名會員",
+          member_code: getFrontendMemberCode(customer),
+          items: itemsByOrder.get(String(order.id)) || [],
+        };
+      });
+      return reply({ success: true, data: enriched });
+    }
+
     if (action === "manual_wallet_adjustment") {
       const customerId = typeof body.customer_id === "string" ? body.customer_id.trim() : "";
       const direction = body.direction === "credit" || body.direction === "debit" ? body.direction : "";
