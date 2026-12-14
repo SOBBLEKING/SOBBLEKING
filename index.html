@@ -76,6 +76,18 @@ section{padding:75px 7%;scroll-margin-top:90px}
 .product h3{color:#405F7C;font-size:16px;font-weight:800}.product .desc{color:#8799AA;font-size:12px;margin:7px 0 13px}.price{color:#477FAF;font-size:21px;font-weight:900}
 .product button{width:100%;height:44px;min-height:44px;margin-top:19px;padding:0 12px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1;border-radius:30px;background:linear-gradient(135deg,#477FAF,#78B5E2);color:white;font-weight:700;box-shadow:0 5px 13px rgba(71,127,175,.2);transition:.2s}
 .product button:hover{background:linear-gradient(135deg,#315F85,#659CC8)}.product button:disabled{opacity:1;cursor:default}
+.product-actions-row{display:flex;align-items:center;gap:9px;width:100%;margin-top:19px}
+.product-actions-row .add-to-cart-button{flex:1;min-width:0;width:auto;margin:0}
+.product-actions-row .add-to-cart-button.is-bubbling{flex:0 0 44px;margin-left:auto;margin-right:auto}
+.product .product-info-button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;width:36px;height:36px;min-width:36px;min-height:36px;margin:0;padding:0;border:1px solid #a9cfe8;border-radius:50%;background:#f7fcff;color:#397eae;font-size:20px;font-weight:800;line-height:1;box-shadow:0 3px 10px rgba(71,127,175,.10)}
+.product .product-info-button:hover{background:#e8f5fd;color:#286b9d;border-color:#7eb5da}
+.product-info-modal[hidden]{display:none!important}
+.product-info-modal{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(27,54,78,.58);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.product-info-dialog{position:relative;width:min(480px,100%);max-height:min(78vh,680px);overflow:auto;padding:25px 22px 20px;border:1px solid rgba(255,255,255,.95);border-radius:22px;background:linear-gradient(160deg,#fff,#f2f9fe);box-shadow:0 20px 55px rgba(25,61,91,.24)}
+.product-info-dialog h3{margin:0 40px 14px 0;color:#315f85;font-size:19px;line-height:1.5;text-align:left}
+.product-info-dialog .product-info-body{margin:0;color:#536f88;font-size:14px;line-height:1.9;white-space:pre-line;overflow-wrap:anywhere}
+.product-info-close{position:absolute;top:13px;right:13px;display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #d7e8f4;border-radius:50%;background:#f5fbff;color:#5c84a2;font-size:21px;line-height:1}
+.product-info-done{display:block;width:100%;min-height:43px;margin-top:20px;border:0;border-radius:13px;background:linear-gradient(120deg,#477faf,#83b8df);color:#fff;font-weight:800}
 .product button.add-to-cart-button{position:relative;transform-origin:center}
 .product button.add-to-cart-button.is-bubbling{display:flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin-left:auto;margin-right:auto;border-radius:50%;color:transparent;font-size:0;background:radial-gradient(circle at 28% 23%,rgba(255,255,255,.98) 0 8%,rgba(220,243,255,.9) 18%,rgba(117,183,225,.72) 48%,rgba(255,255,255,.25) 75%);border:1.5px solid rgba(255,255,255,.98);box-shadow:inset 3px 3px 9px rgba(255,255,255,.95),inset -4px -5px 10px rgba(64,130,180,.22),0 0 18px rgba(135,199,239,.65);animation:buttonBubble 650ms ease-out forwards}
 .product button.add-to-cart-button.is-bubbling:before{content:"";position:absolute;width:30%;height:30%;top:15%;left:20%;border-radius:50%;background:rgba(255,255,255,.98);filter:blur(1px)}
@@ -2128,7 +2140,7 @@ async function loadProducts(){
   container.innerHTML='<div class="product-status">正在連線讀取商品⋯</div>';
   try{
     const query=supabaseClient.from("products")
-      .select("id,name,subtitle,category,price,is_active,sort_order,image_url")
+      .select("id,name,subtitle,category,price,is_active,sort_order,image_url,info_content")
       .eq("is_active",true)
       .order("sort_order",{ascending:true})
       .order("name",{ascending:true});
@@ -2136,7 +2148,7 @@ async function loadProducts(){
     if(error)throw error;
     products=(data||[])
       .filter(item=>item&&item.id&&item.name&&Number.isFinite(Number(item.price)))
-      .map(item=>({id:item.id,name:item.name,subtitle:item.subtitle||PRODUCT_DESCRIPTIONS[item.id]||"商品",category:item.category||"其他商品",price:Number(item.price),image_url:item.image_url||""}));
+      .map(item=>({id:item.id,name:item.name,subtitle:item.subtitle||PRODUCT_DESCRIPTIONS[item.id]||"商品",category:item.category||"其他商品",price:Number(item.price),image_url:item.image_url||"",info_content:item.info_content||""}));
     try{
       const categoryQuery=supabaseClient.from("sk_product_categories")
         .select("name,sort_order")
@@ -2223,14 +2235,53 @@ function renderProducts(){
   amount.textContent=product.price.toLocaleString("en-US");
   price.append(currency,amount);
   const button=document.createElement("button");
+  button.type="button";
   button.textContent="加入購物車";
   button.className="add-to-cart-button";
   button.addEventListener("click",()=>animateAddToCart(button,product.id));
+  const actions=document.createElement("div");
+  actions.className="product-actions-row";
+  actions.appendChild(button);
+  if(String(product.info_content||"").trim()){
+   const infoButton=document.createElement("button");
+   infoButton.type="button";
+   infoButton.className="product-info-button";
+   infoButton.textContent="ⓘ";
+   infoButton.setAttribute("aria-label","查看"+product.name+"商品資訊");
+   infoButton.title="查看商品資訊";
+   infoButton.addEventListener("click",()=>openProductInfo(product));
+   actions.appendChild(infoButton);
+  }
   if(product.image_url){const image=document.createElement("img");image.className="product-image";image.src=product.image_url;image.alt=product.name;image.loading="lazy";image.style.cssText="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:0 0 12px";card.append(image);}
-  card.append(title,desc,price,button);
+  card.append(title,desc,price,actions);
   container.appendChild(card);
  });
 }
+
+let productInfoPreviousOverflow="";
+function openProductInfo(product){
+ const modal=document.getElementById("productInfoModal");
+ const title=document.getElementById("productInfoTitle");
+ const body=document.getElementById("productInfoBody");
+ if(!modal||!title||!body)return;
+ title.textContent=product.name||"商品資訊";
+ body.textContent=String(product.info_content||"").trim();
+ modal.hidden=false;
+ productInfoPreviousOverflow=document.body.style.overflow;
+ document.body.style.overflow="hidden";
+ document.getElementById("productInfoClose")?.focus();
+}
+function closeProductInfo(){
+ const modal=document.getElementById("productInfoModal");
+ if(!modal)return;
+ modal.hidden=true;
+ document.body.style.overflow=productInfoPreviousOverflow;
+}
+document.addEventListener("click",event=>{
+ const target=event.target;
+ if(target instanceof Element&&(target.closest("#productInfoClose")||target.closest("#productInfoConfirm")||target.id==="productInfoModal"))closeProductInfo();
+});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeProductInfo();});
 
 /* 加入購物車泡泡動畫 */
 function animateAddToCart(button,id){
@@ -4099,6 +4150,14 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
 .checkout-notice-x{position:absolute!important;top:12px!important;right:12px!important;left:auto!important;display:grid!important;place-items:center!important;box-sizing:border-box!important;width:34px!important;height:34px!important;min-width:34px!important;margin:0!important;padding:0!important;line-height:1!important;font-size:19px!important;text-align:center!important}
 @media(max-width:520px){.checkout-notice-dialog{width:calc(100vw - 28px);padding:23px 17px 18px}.checkout-notice-copy{max-width:100%}.checkout-notice-dialog h3{font-size:17px}}
 </style>
+<div id="productInfoModal" class="product-info-modal" hidden role="dialog" aria-modal="true" aria-labelledby="productInfoTitle">
+  <div class="product-info-dialog">
+    <button id="productInfoClose" class="product-info-close" type="button" aria-label="關閉商品資訊">×</button>
+    <h3 id="productInfoTitle">商品資訊</h3>
+    <p id="productInfoBody" class="product-info-body"></p>
+    <button id="productInfoConfirm" class="product-info-done" type="button">我知道了</button>
+  </div>
+</div>
 </body>
 </html>
 
