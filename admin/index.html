@@ -1360,7 +1360,7 @@ async function loadModule(requestedAction,query=""){
   await loadOverview();return;
  }
  $("dataTable").closest(".data-panel").hidden=false;
- $("operationsOverviewPanel").hidden=true;
+ $("operationsOverviewPanel").hidden=true;$("operationsOverviewPanel").style.display="none";$("moduleDataPanel").hidden=false;$("moduleDataPanel").style.display="block";
  if(requestedAction==="announcements"){
   currentAction="announcements";currentSearch="";$("panelTitle").textContent="公告管理";$("panelHint").textContent="管理官網公告的發布、排程、置頂與下架";
   $("campaignEditor").hidden=true;$("productEditor").hidden=true;$("revenueSummary").hidden=true;
@@ -2100,6 +2100,9 @@ function setAdminView(action){
  const show=(id,value)=>{const el=$(id);if(el)el.hidden=!value;};
  show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);show("newOrderToast",overview);
  show("operationsOverviewPanel",operationsOverview);
+ const operationsPanel=$("operationsOverviewPanel"),modulePanel=$("moduleDataPanel");
+ if(operationsPanel)operationsPanel.style.display=operationsOverview?"block":"none";
+ if(modulePanel)modulePanel.style.display=(!overview&&!operationsOverview&&!website&&!payment&&!memberSettings)?"block":"none";
  show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
  show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("moduleDataPanel",!overview&&!operationsOverview&&!website&&!payment&&!memberSettings);
  const title=overview?"工作總覽":operationsOverview?"營運總覽":website?"網站設定":payment?"付款設定":(labels[action]||"管理後台");
