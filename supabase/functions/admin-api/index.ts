@@ -1003,7 +1003,7 @@ Deno.serve(async (req) => {
       const to = dateTo || dateFrom;
       const startIso = new Date(Date.parse(from + "T00:00:00+08:00")).toISOString();
       const endIso = new Date(Date.parse(to + "T00:00:00+08:00") + 86400000).toISOString();
-      const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason").eq("is_archived", false).gte("created_at", startIso).lt("created_at", endIso).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1000);
+      const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,payment_bank,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason").eq("is_archived", false).gte("created_at", startIso).lt("created_at", endIso).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1000);
       if (error) throw error;
       return reply({ success: true, data: await attachMemberCodes(db, data || []) });
     }
