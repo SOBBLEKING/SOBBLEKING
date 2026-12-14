@@ -2227,7 +2227,10 @@ async function exportCurrentModuleToExcel(){
   if(action==="orders"){
    const from=$("orderExcelDateFrom")?.value||"",to=$("orderExcelDateTo")?.value||"";
    if(from&&to&&from>to){alert("開始日期不能晚於結束日期。");return;}
-   if(from||to){try{rows=await adminRequest("orders_by_date_range","",{date_from:from||to,date_to:to||from});}catch(error){alert("依日期讀取訂單失敗："+error.message);return;}if(currentAction==="completed_orders")rows=rows.filter(row=>String(row.order_status||"").toLowerCase()==="completed");else if(currentAction==="pending_orders")rows=rows.filter(row=>!["completed","cancelled","refunded"].includes(String(row.order_status||"").toLowerCase()));}
+   try{rows=await adminRequest("orders_export","",{date_from:from||null,date_to:to||null,show_archived:false});}
+   catch(error){alert("依日期讀取完整訂單失敗："+error.message);return;}
+   if(currentAction==="completed_orders")rows=rows.filter(row=>String(row.order_status||"").toLowerCase()==="completed");
+   else if(currentAction==="pending_orders")rows=rows.filter(row=>!["completed","cancelled","refunded"].includes(String(row.order_status||"").toLowerCase()));
   }
   if(!rows.length){alert(action==="orders"?"所選日期範圍內沒有訂單可匯出。":"目前沒有可匯出的資料。");return;}
   const book=XLSX.utils.book_new();
@@ -2257,6 +2260,8 @@ async function exportCurrentModuleToExcel(){
   XLSX.writeFile(book,"SOBBLEKING_"+(action==="revenue"?"營業額報表":labels[action]||action)+"_"+stamp+".xlsx");
  }
  document.getElementById("exportExcelBtn")?.addEventListener("click",exportCurrentModuleToExcel);
+ document.getElementById("exportRevenueExcelBtn")?.addEventListener("click",exportCurrentModuleToExcel);
+ document.getElementById("resetOrderExcelDate")?.addEventListener("click",()=>{$("orderExcelDateFrom").value="";$("orderExcelDateTo").value="";});
 document.getElementById("exportRevenueExcelBtn")?.addEventListener("click",exportCurrentModuleToExcel);
 document.getElementById("resetOrderExcelDate")?.addEventListener("click",()=>{document.getElementById("orderExcelDateFrom").value="";document.getElementById("orderExcelDateTo").value="";});
 </script>
