@@ -1371,7 +1371,7 @@ async function loadModule(requestedAction,query=""){
  if(requestedAction==="operations_overview"){
   currentAction="operations_overview";currentSearch="";
   $("panelTitle").textContent="營運數據總覽";$("panelHint").textContent="今日與本月營運數據";
-  $("campaignEditor").hidden=true;$("productEditor").hidden=true;$("revenueSummary").hidden=true;
+  $("campaignEditor").hidden=true;$("productEditor").hidden=true;const revenueSummary=$("revenueSummary");if(revenueSummary)revenueSummary.hidden=true;
   announcementManager.hidden=true;announcementTable.style.display="none";
   $("dataTable").closest(".data-panel").hidden=true;$("orderExcelDateFilter").hidden=true;
   $("operationsOverviewPanel").hidden=false;$("operationsOverviewPanel").style.removeProperty("display");
@@ -2134,7 +2134,7 @@ function setAdminView(action){
  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
  if(website){loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();}
  if(action==="wallet_transactions")markWalletNotificationsRead();
- if(overview){loadModule("orders");document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action==="overview"));}
+ if(overview){loadOverview();document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action==="overview"));}
  else if(operationsOverview)loadModule("operations_overview");
  else if(listModule)loadModule(action);
 }
