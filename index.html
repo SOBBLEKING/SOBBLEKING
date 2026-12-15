@@ -4551,7 +4551,7 @@ body.sobbleking-checkout-page #checkout .checkout-order-detail-card{margin-top:1
   window.setCheckoutStep=function(step){
    originalSetStep(step);
    ensureCheckoutHeading();
-   openCheckoutStep(step,false);
+   openCheckoutStep(step,true);
    previousStep=Number(step)||1;
   };
  }
@@ -4561,7 +4561,7 @@ body.sobbleking-checkout-page #checkout .checkout-order-detail-card{margin-top:1
    await originalGoToCheckout();
    if(!document.getElementById("checkout").hidden){
     ensureCheckoutHeading();
-    openCheckoutStep(1);
+    openCheckoutStep(1,false);
    }
   };
  }
