@@ -540,7 +540,6 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
       </section>
     </section>
         <div id="newOrderToast" role="status" style="display:none;position:sticky;top:12px;z-index:20;margin:14px 0;padding:16px 18px;border-radius:15px;background:#fff3d9;border:1px solid #f1d18a;color:#805719;box-shadow:0 8px 24px #0001;font-weight:700;cursor:pointer"></div>
-    <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="logout" id="testLineBtn" type="button">💬 測試 LINE 通知</button><button class="logout" id="enableNotificationsBtn" type="button">🔔 開啟桌面通知</button></div>
     <section class="data-panel" id="siteOrderControl" hidden style="margin-top:16px;border:1px solid #cfe2f1;background:linear-gradient(135deg,#f7fbff,#edf6fc)">
       <div class="panel-head"><div><h2>網站接單狀態</h2><p>暫停時仍可瀏覽商品，但前後端都會阻擋新訂單。</p></div><strong id="siteOrderStatus" style="padding:8px 12px;border-radius:20px;background:#e8f5ec;color:#32734b">讀取中…</strong></div>
       <label style="display:block;font-size:12px;font-weight:700;margin:8px 0">暫停接單公告</label>
@@ -642,8 +641,6 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
         <button type="button" data-revenue-jump="revenueMonthOrderCount">📆 本月訂單數</button>
         <button type="button" data-revenue-jump="revenueTodayPaidTotal">💰 今日營業額</button>
         <button type="button" data-revenue-jump="revenueMonthPaidTotal">💵 本月營業額</button>
-        <button type="button" data-revenue-jump="revenueDailyGrowthPanel">📈 每日營收成長率</button>
-        <button type="button" data-revenue-jump="revenueMemberRankingPanel">👑 會員消費排行</button>
       </nav>
       <div id="revenueDateFilterPanel" style="display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin:0 0 14px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:14px">
         <label style="display:grid;gap:5px;text-align:center;font-size:12px;color:var(--muted);font-weight:700">開始日期<span class="revenue-date-control"><span class="revenue-date-value" id="revenueDateFromDisplay">選擇日期</span><input id="revenueDateFrom" type="date" aria-label="開始日期"></span></label>
@@ -2117,7 +2114,7 @@ function setAdminView(action){
  const overview=action==="overview",operationsOverview=action==="operations_overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings";
  const listModule=!overview&&!operationsOverview&&!website&&!payment&&!memberSettings;
  const show=(id,value)=>{const el=$(id);if(!el)return;el.hidden=!value;if(value)el.style.removeProperty("display");else el.style.setProperty("display","none","important");};
- show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);show("newOrderToast",overview);
+ show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);
  show("operationsOverviewPanel",operationsOverview);
  show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
  show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("moduleDataPanel",listModule);
@@ -2212,29 +2209,6 @@ function startOrderPolling(){
  checkForNewOrders(true);
  orderPollTimer=setInterval(()=>checkForNewOrders(false),30000);
 }
-$("testLineBtn").addEventListener("click",async()=>{
- const btn=$("testLineBtn");btn.disabled=true;btn.textContent="正在測試…";
- try{await adminRequest("test_line");alert("LINE 測試通知已送出！請查看你的 LINE。");}
- catch(e){alert("LINE 測試失敗："+e.message+"。請確認 Supabase Secrets 與 LINE Channel 設定。");}
- finally{btn.disabled=false;btn.textContent="💬 測試 LINE 通知";}
-});
-function syncDesktopNotificationState(){
- const btn=$("enableNotificationsBtn");
- if(!btn)return;
- if(!("Notification" in window)){btn.textContent="此瀏覽器不支援桌面通知";btn.disabled=true;return;}
- const permission=Notification.permission;
- btn.disabled=permission==="denied";
- btn.textContent=permission==="granted"?"✓ 桌面通知已開啟":permission==="denied"?"桌面通知已被瀏覽器封鎖":"🔔 開啟桌面通知";
-}
-$("enableNotificationsBtn").addEventListener("click",async()=>{
- if(!("Notification" in window)){alert("此瀏覽器不支援桌面通知，仍會在管理後台顯示新訂單提醒。");return;}
- if(Notification.permission==="denied"){alert("桌面通知目前被瀏覽器封鎖。請到網址列左側的網站設定，將「通知」改為允許，再重新整理頁面。");return;}
- const permission=await Notification.requestPermission();
- syncDesktopNotificationState();
- if(permission!=="granted")alert("尚未允許桌面通知；管理後台內的新訂單提醒仍會正常運作。");
-});
-syncDesktopNotificationState();
-document.addEventListener("visibilitychange",syncDesktopNotificationState);
 
 $("logoutBtn").addEventListener("click",async()=>{if(idleLogoutTimer)clearTimeout(idleLogoutTimer);idleLogoutTimer=null;adminSession=null;if(orderPollTimer)clearInterval(orderPollTimer);await client.auth.signOut();$("dashboard").style.display="none";$("authView").style.display="grid";$("password").value="";message("已安全登出。")});
 client.auth.getSession().then(({data})=>{if(data.session)authorize(data.session)});
@@ -2267,10 +2241,10 @@ async function exportCurrentModuleToExcel(){
    const netTotal=costMissingCount?"成本資料不完整":paidTotal-refundTotal-productCostTotal;
    const revenueRows=[["SOBBLEKING 營業額報表",""],["統計項目","金額／筆數"],["已付款訂單金額",paidTotal],["已退款金額",refundTotal],["商品成本（已知）",productCostTotal],["成本未完整訂單",costMissingCount],["實際淨營收",netTotal],["匯出訂單筆數",rows.length],["計算說明","實際淨營收＝已付款－退款－商品成本；成本不完整時不顯示估算淨營收。金流手續費尚未納入。"],[],["每日營業額"],["日期","已付款","已退款","商品成本（已知）","實際淨營收","成本未完整","訂單筆數"]];
    [...daily.entries()].sort((a,b)=>b[0].localeCompare(a[0])).forEach(([day,item])=>revenueRows.push([day,item.paid,item.refunded,item.cost,item.costComplete?item.paid-item.refunded-item.cost:"成本資料不完整",item.costComplete?"否":"是",item.count]));
-   const detailHeaders=["訂單編號","會員姓名","會員編號","訂單建立日期","付款日期","商品明細","商品件數","商品小計","訂單總額","實際收款","付款方式","付款銀行","付款狀態","訂單處理狀態","最後更新日期","錢包折抵","外部應付金額","優惠折扣","登入方式","登入加價","超額收款","商品成本（下單快照）","成本完整","訂單備註"];
-   const detailRows=rows.map(row=>{const items=Array.isArray(row.items)?row.items:[];const itemNames=items.map(item=>(item.product_name||"商品")+(Number(item.quantity||0)>1?" × "+Number(item.quantity):"")).join("、");const itemCount=items.reduce((sum,item)=>sum+Number(item.quantity||0),0);const itemSubtotal=items.reduce((sum,item)=>sum+money(item.subtotal),0);return [row.order_number||"",row.member_name||"",row.member_code||"",dateTime(row.created_at),dateTime(row.paid_at),itemNames,itemCount,itemSubtotal,money(row.total_amount),row.received_amount==null?"":money(row.received_amount),row.payment_method||"",row.payment_bank||"",statusText(row.payment_status,{paid:"已付款",refunded:"已退款",unpaid:"未付款",failed:"付款失敗"}),statusText(row.order_status,{pending:"待處理",processing:"處理中",completed:"已完成",cancelled:"已取消"}),dateTime(row.updated_at),money(row.wallet_amount_used),money(row.external_due),row.discount_amount??row.coupon_discount_amount??row.discount_total??"",row.login_method||"",money(row.login_surcharge_amount),money(row.excess_amount),row.cost_complete?money(row.product_cost_total):"成本資料不完整",row.cost_complete?"是":"否",row.note||""];});
-   const revenueSheet=XLSX.utils.aoa_to_sheet(revenueRows);revenueSheet["!cols"]=[{wch:25},{wch:20},{wch:20},{wch:22},{wch:24},{wch:18},{wch:16}];XLSX.utils.book_append_sheet(book,revenueSheet,"營業額");
-   const detailSheet=XLSX.utils.aoa_to_sheet([detailHeaders,...detailRows]);detailSheet["!autofilter"]={ref:"A1:X"+Math.max(1,detailRows.length+1)};detailSheet["!freeze"]={xSplit:0,ySplit:1,topLeftCell:"A2",activePane:"bottomLeft",state:"frozen"};detailSheet["!cols"]=[{wch:20},{wch:18},{wch:18},{wch:22},{wch:22},{wch:42},{wch:12},{wch:14},{wch:14},{wch:14},{wch:16},{wch:14},{wch:14},{wch:16},{wch:22},{wch:14},{wch:16},{wch:14},{wch:16},{wch:14},{wch:14},{wch:22},{wch:14},{wch:36}];XLSX.utils.book_append_sheet(book,detailSheet,"訂單明細");
+   const detailHeaders=["訂單編號","付款日期","會員名稱","商品明細","訂單金額","退款金額","商品成本","實際淨營收","付款方式","付款狀態"];
+    const detailRows=rows.map(row=>{const items=Array.isArray(row.items)?row.items:[];const itemNames=items.map(item=>(item.product_name||"商品")+(Number(item.quantity||0)>1?" × "+Number(item.quantity):"")).join("、");const paid=row.payment_status==="paid"?money(row.total_amount):0;const refunded=row.payment_status==="refunded"?money(row.total_amount):0;const cost=money(row.product_cost_total);const net=row.cost_complete?paid-refunded-cost:"成本資料不完整";return [row.order_number||"",dateTime(row.paid_at),row.member_name||"",itemNames,money(row.total_amount),refunded,row.cost_complete?cost:"成本資料不完整",net,row.payment_method||"",statusText(row.payment_status,{paid:"已付款",refunded:"已退款",unpaid:"未付款",failed:"付款失敗"})];});
+    const revenueSheet=XLSX.utils.aoa_to_sheet(revenueRows);revenueSheet["!cols"]=[{wch:24},{wch:20},{wch:18},{wch:18},{wch:22},{wch:16},{wch:14}];XLSX.utils.book_append_sheet(book,revenueSheet,"營業額");
+    const detailSheet=XLSX.utils.aoa_to_sheet([detailHeaders,...detailRows]);detailSheet["!autofilter"]={ref:"A1:J"+Math.max(1,detailRows.length+1)};detailSheet["!freeze"]={xSplit:0,ySplit:1,topLeftCell:"A2",activePane:"bottomLeft",state:"frozen"};detailSheet["!cols"]=[{wch:20},{wch:22},{wch:18},{wch:38},{wch:14},{wch:14},{wch:18},{wch:20},{wch:16},{wch:14}];XLSX.utils.book_append_sheet(book,detailSheet,"訂單明細");
   }else{
    const definitions=(columns[action]||[]).filter(([key])=>!/_action$/.test(key)&&!["unpaid_notice","topup_actions","archive_action","product_action","wallet_action","member_action"].includes(key));
    const data=rows.map(row=>{const item={};definitions.forEach(([key,label])=>{let value=row[key];if(key==="id"&&action==="topups")value=formatTopupRequestCode(row.display_request_id||row.id);if(typeof value==="boolean")value=value?"是":"否";if(value===null||value===undefined)value="";item[label]=value;});return item;});
