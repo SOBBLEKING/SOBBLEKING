@@ -1986,6 +1986,10 @@ const SUPABASE_URL = "https://ksellpcaecuihxjxsolr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_a9RhpMmIROPkSD6Vp0bVvg_rcRYGE_s";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+function normalizeAnnouncementThreadsLinks(content){
+ return String(content||"").replace(/https?:\\/\\/(?:www\\.)?threads\\.(?:com|net)\\/@sobble\\.king(?:\\?[^\\s]*)?/gi,"https://www.threads.com/@sobblekinggg?igshid=NTc4MTIwNjQ2YQ==");
+}
+
 async function loadSiteAnnouncements(){
  const section=document.getElementById("site-announcements"),list=document.getElementById("site-announcement-list");
  const dialog=document.getElementById("site-announcement-dialog");
@@ -2019,7 +2023,7 @@ async function loadSiteAnnouncements(){
     if(!dialog)return;
     document.getElementById("site-announcement-dialog-category").textContent=row.category||"一般公告";
     document.getElementById("site-announcement-dialog-title").textContent=row.title||"網站公告";
-    document.getElementById("site-announcement-dialog-content").textContent=row.content||"";
+    document.getElementById("site-announcement-dialog-content").textContent=normalizeAnnouncementThreadsLinks(row.content);
     document.getElementById("site-announcement-dialog-date").textContent="公告日期｜"+(row.publish_at?new Date(row.publish_at).toLocaleDateString("zh-TW"):new Date(row.created_at).toLocaleDateString("zh-TW"));
     dialog.showModal();
    });
@@ -2032,7 +2036,7 @@ async function loadSiteAnnouncements(){
      if(!dialog.open){
       document.getElementById("site-announcement-dialog-category").textContent=row.category||"一般公告";
       document.getElementById("site-announcement-dialog-title").textContent=row.title||"網站公告";
-      document.getElementById("site-announcement-dialog-content").textContent=row.content||"";
+      document.getElementById("site-announcement-dialog-content").textContent=normalizeAnnouncementThreadsLinks(row.content);
       document.getElementById("site-announcement-dialog-date").textContent="公告日期｜"+(row.publish_at?new Date(row.publish_at).toLocaleDateString("zh-TW"):new Date(row.created_at).toLocaleDateString("zh-TW"));
       dialog.showModal();
      }
