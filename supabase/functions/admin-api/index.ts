@@ -361,6 +361,48 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: updated });
     }
 
+    if (action === "save_order_item_costs") {
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
+      const entries = Array.isArray(body.items) ? body.items : [];
+      if (!orderId || !entries.length) return reply({ success: false, error: "order_id_and_items_required" }, 400);
+      if (entries.length > 100) return reply({ success: false, error: "too_many_order_items" }, 400);
+      const { data: order, error: orderError } = await db.from("sk_orders")
+        .select("id,order_number,payment_status").eq("id", orderId).maybeSingle();
+      if (orderError) throw orderError;
+      if (!order) return reply({ success: false, error: "order_not_found" }, 404);
+      const { data: orderItems, error: itemsError } = await db.from("sk_order_items")
+        .select("id,product_name,quantity,unit_cost,cost_type,cost_note").eq("order_id", orderId);
+      if (itemsError) throw itemsError;
+      const allowed = new Set((orderItems || []).map((item: any) => String(item.id)));
+      const normalized = entries.map((entry: any) => {
+        const itemId = typeof entry.item_id === "string" ? entry.item_id : "";
+        const cost = entry.unit_cost === "" || entry.unit_cost === null || entry.unit_cost === undefined ? null : Number(entry.unit_cost);
+        const type = entry.cost_type === "first_topup" || entry.cost_type === "regular" || entry.cost_type === "other" ? entry.cost_type : null;
+        const note = typeof entry.cost_note === "string" ? entry.cost_note.trim().slice(0, 500) : "";
+        if (!itemId || !allowed.has(itemId) || (cost !== null && (!Number.isFinite(cost) || cost < 0 || Math.round(cost * 100) !== cost * 100)) || (cost !== null && !type)) {
+          throw new Error("invalid_order_item_cost_input");
+        }
+        return { item_id: itemId, unit_cost: cost, cost_type: cost === null ? null : type, cost_note: cost === null ? null : (note || null) };
+      });
+      for (const entry of normalized) {
+        const { error } = await db.from("sk_order_items").update({
+          unit_cost: entry.unit_cost, cost_type: entry.cost_type, cost_note: entry.cost_note,
+        }).eq("id", entry.item_id).eq("order_id", orderId);
+        if (error) throw error;
+      }
+      const { data: savedItems, error: savedError } = await db.from("sk_order_items")
+        .select("id,product_name,quantity,unit_price,subtotal,unit_cost,cost_type,cost_note").eq("order_id", orderId);
+      if (savedError) throw savedError;
+      const missingCount = (savedItems || []).filter((item: any) => item.unit_cost === null).length;
+      const costTotal = (savedItems || []).reduce((sum: number, item: any) => sum + (item.unit_cost === null ? 0 : Number(item.unit_cost) * Number(item.quantity || 0)), 0);
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "save_order_item_costs", target_type: "order", target_id: orderId,
+        details: { order_number: order.order_number, item_count: normalized.length, missing_cost_count: missingCount, cost_total: costTotal },
+      });
+      if (auditError) console.error("Order item cost audit log failed:", auditError.message);
+      return reply({ success: true, data: { items: savedItems || [], missing_cost_count: missingCount, product_cost_total: costTotal } });
+    }
+
     if (action === "order_credentials") {
       const orderId = typeof body.order_id === "string" ? body.order_id : "";
       if (!orderId) return reply({ success: false, error: "order_id_required" }, 400);
@@ -372,7 +414,7 @@ Deno.serve(async (req) => {
       if (!order) return reply({ success: false, error: "order_not_found" }, 404);
       const [{ data: credential, error: credentialError }, { data: items, error: itemsError }, { data: walletUse, error: walletUseError }, { data: walletAccount, error: walletAccountError }] = await Promise.all([
         db.from("sk_order_credentials").select("encrypted_payload,iv,submitted_at,updated_at").eq("order_id", orderId).maybeSingle(),
-        db.from("sk_order_items").select("product_name,unit_price,quantity,subtotal").eq("order_id", orderId),
+        db.from("sk_order_items").select("id,product_name,unit_price,quantity,subtotal,unit_cost,cost_type,cost_note").eq("order_id", orderId),
         db.from("sk_wallet_transactions").select("balance_before,balance_after,amount").eq("reference_id", orderId).eq("transaction_type", "purchase").maybeSingle(),
         db.from("sk_wallet_accounts").select("balance").eq("customer_id", order.customer_id).maybeSingle(),
       ]);
