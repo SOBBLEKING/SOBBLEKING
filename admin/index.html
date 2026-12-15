@@ -1266,14 +1266,14 @@ async function loadOperationsLiveData(force=false){if(opsLiveLoading)return;if(o
 function opsMoney(value){return "NT$ "+Math.round(Number(value)||0).toLocaleString("zh-TW");}
 function opsSetText(id,value){const el=$(id);if(el)el.textContent=value;}
 async function renderOperationsPreview(force=false){const chart=$("opsChart");if(!chart)return;await loadOperationsLiveData(force);if(!opsLiveData){chart.textContent="真實營運資料暫時無法讀取";["opsNetValue","opsPendingOrdersValue","opsRefundValue","opsNewMembersValue","opsTodayCompletedValue","opsMissingCostValue","opsWaitingPaymentCount","opsPendingOrderCount","opsMissingCostReminderCount"].forEach(id=>opsSetText(id,"—"));opsSetText("opsNetNote",opsLiveError||"請重新整理");opsSetText("opsRefundNote",opsLiveError||"請重新整理");opsSetText("opsMissingCostNote",opsLiveError||"請重新整理");opsSetText("opsGrowth","資料讀取失敗");opsSetText("opsGrowthAmount",opsLiveError||"請重新整理");return;}
-const period=opsGetPeriod(),revenue=opsLiveData.revenue,overview=opsLiveData.overview,orders=opsLiveData.orders;const currentRows=opsRowsInRange(revenue,period.from,period.to),previousRows=opsRowsInRange(revenue,period.previousFrom,period.previousTo);const netOfRows=rows=>rows.reduce((sum,row)=>sum+(row.payment_status==="paid"?1:-1)*Number(row.total_amount||0),0);const currentNet=netOfRows(currentRows),previousNet=netOfRows(previousRows);const refunds=currentRows.filter(row=>row.payment_status==="refunded");const refundTotal=refunds.reduce((sum,row)=>sum+Number(row.total_amount||0),0);const missingCosts=currentRows.length;const pendingPayment=orders.filter(row=>row.payment_status==="unpaid"&&row.order_status!=="cancelled").length;const pendingOrders=Number(overview.pending_order_count||0);
+const period=opsGetPeriod(),revenue=opsLiveData.revenue,overview=opsLiveData.overview,orders=opsLiveData.orders;const currentRows=opsRowsInRange(revenue,period.from,period.to),previousRows=opsRowsInRange(revenue,period.previousFrom,period.previousTo);const netOfRows=rows=>rows.reduce((sum,row)=>sum+(row.payment_status==="paid"?1:-1)*Number(row.total_amount||0),0);const currentNet=netOfRows(currentRows),previousNet=netOfRows(previousRows);const refunds=currentRows.filter(row=>row.payment_status==="refunded");const refundTotal=refunds.reduce((sum,row)=>sum+Number(row.total_amount||0),0);const missingCosts=currentRows.filter(row=>!row.cost_complete).length;const currentCostTotal=currentRows.reduce((sum,row)=>sum+Number(row.product_cost_total||0),0);const pendingPayment=orders.filter(row=>row.payment_status==="unpaid"&&row.order_status!=="cancelled").length;const pendingOrders=Number(overview.pending_order_count||0);
 const chartRows=[];for(let offset=period.days-1;offset>=0;offset--){const day=opsShiftDate(period.to,-offset),dayRows=currentRows.filter(row=>opsRowDate(row)===day),prevDay=opsShiftDate(period.previousTo,-offset),prevDayRows=previousRows.filter(row=>opsRowDate(row)===prevDay);chartRows.push({day,current:netOfRows(dayRows),previous:netOfRows(prevDayRows)});}const max=Math.max(1,...chartRows.flatMap(row=>[Math.abs(row.current),Math.abs(row.previous)]));
 chart.innerHTML=chartRows.map(row=>{const h=Math.max(row.current===0?2:4,Math.abs(row.current)/max*100),ph=Math.max(row.previous===0?2:4,Math.abs(row.previous)/max*100);return '<div class="ops-day"><div class="ops-bars"><div class="ops-bar previous" style="height:'+ph+'%" title="前期：'+opsMoney(row.previous)+'"></div><div class="ops-bar current" style="height:'+h+'%" title="本期：'+opsMoney(row.current)+'"></div></div><label>'+(period.days===1?"今日":row.day.slice(5).replace("-","/"))+'</label></div>';}).join("");
 const labels={today:"今日",7:"近 7 天",30:"近 30 天",month:"本月",custom:"自訂區間"};opsSetText("opsPeriodLabel",opsPreviewPeriod==="custom"?period.from+" 至 "+period.to:(labels[opsPreviewPeriod]||"近 7 天"));
 if(previousRows.length===0){opsSetText("opsGrowth","無前期資料");opsSetText("opsGrowthAmount","前期沒有可比較的已付款／退款訂單");}else{const diff=currentNet-previousNet,pct=previousNet===0?null:diff/Math.abs(previousNet)*100;opsSetText("opsGrowth",pct===null?"—":(diff>=0?"↑ ":"↓ ")+Math.abs(pct).toFixed(1)+"%");opsSetText("opsGrowthAmount",(diff>=0?"較前期增加 ":"較前期減少 ")+opsMoney(Math.abs(diff)));}
-opsSetText("opsNetValue",missingCosts?"成本待補":opsMoney(currentNet));opsSetText("opsNetNote",missingCosts?missingCosts+" 筆已付款／退款訂單尚未有實際成本資料":"目前區間沒有待計成本的訂單");
+opsSetText("opsNetValue",missingCosts?"成本待補":opsMoney(currentNet-currentCostTotal));opsSetText("opsNetNote",missingCosts?missingCosts+" 筆已付款／退款訂單尚未補齊成本":"已扣除實際商品成本 "+opsMoney(currentCostTotal));
 opsSetText("opsWaitingPaymentCount",pendingPayment+" 筆");opsSetText("opsPendingOrderCount",pendingOrders+" 筆");opsSetText("opsMissingCostReminderCount",missingCosts+" 筆");opsSetText("opsPendingOrdersValue",pendingOrders+" 筆");
-opsSetText("opsRefundValue",opsMoney(refundTotal));opsSetText("opsRefundNote",refunds.length+" 筆退款");opsSetText("opsNewMembersValue",Number(overview.new_member_count||0).toLocaleString("zh-TW")+" 人");opsSetText("opsTodayCompletedValue",Number(overview.today_completed_order_count||0).toLocaleString("zh-TW")+" 筆");opsSetText("opsMissingCostValue",missingCosts+" 筆");opsSetText("opsMissingCostNote",missingCosts?"目前尚未建立逐筆實際成本欄位":"目前區間沒有已付款／退款訂單");
+opsSetText("opsRefundValue",opsMoney(refundTotal));opsSetText("opsRefundNote",refunds.length+" 筆退款");opsSetText("opsNewMembersValue",Number(overview.new_member_count||0).toLocaleString("zh-TW")+" 人");opsSetText("opsTodayCompletedValue",Number(overview.today_completed_order_count||0).toLocaleString("zh-TW")+" 筆");opsSetText("opsMissingCostValue",missingCosts+" 筆");opsSetText("opsMissingCostNote",missingCosts?"仍有 "+missingCosts+" 筆訂單至少一項商品成本未補齊":"目前區間所有已付款／退款訂單均已補齊成本");
 opsSetText("opsDataFoot","資料來源：Supabase 訂單／會員資料；退款日期以訂單最後更新日估算");document.querySelectorAll("[data-ops-period]").forEach(button=>button.classList.toggle("active",button.dataset.opsPeriod===opsPreviewPeriod));}
 document.querySelectorAll("[data-ops-period]").forEach(button=>button.addEventListener("click",()=>{opsPreviewPeriod=button.dataset.opsPeriod;$("opsCustomDates").hidden=opsPreviewPeriod!=="custom";if(opsPreviewPeriod!=="custom")renderOperationsPreview();}));
 $("opsApplyDates")?.addEventListener("click",()=>{const from=$("opsDateFrom").value,to=$("opsDateTo").value;if(!from||!to||from>to){alert("請選擇有效的開始與結束日期。");return;}opsPreviewPeriod="custom";renderOperationsPreview();});
@@ -1921,6 +1921,35 @@ async function openTopupDetail(requestId){
   html+="<details class=\"order-detail-section order-admin-actions\"><summary>審核操作紀錄（"+logs.length+"）</summary><div class=\"order-detail-field\">"+(logs.length?logs.map(log=>"<div style=\"padding:9px 0;border-bottom:1px solid #edf2f7\"><strong>"+esc(log.action||"操作")+"</strong><small style=\"display:block;color:#8198ac;margin-top:4px\">"+esc(fmt(log.created_at))+"｜"+esc(log.admin_email||"管理員")+"</small><div style=\"font-size:12px;color:#71869b;margin-top:5px;white-space:pre-wrap\">"+esc(log.details?JSON.stringify(log.details):"")+"</div></div>").join(""):"目前沒有額外審核紀錄。")+"</div></details>";
   content.innerHTML=html;
   content.querySelectorAll("[data-facebook-verification]").forEach(btn=>btn.addEventListener("click",()=>runFacebookVerificationPrompt(btn.dataset.facebookVerification,btn.dataset.facebookMode)));
+  const saveOrderCostsBtn=content.querySelector("#saveOrderItemCostsBtn");
+  if(saveOrderCostsBtn)saveOrderCostsBtn.addEventListener("click",async()=>{
+   const status=content.querySelector("#orderItemCostsMessage");
+   const entries=items.map(item=>({
+    item_id:item.id,
+    unit_cost:content.querySelector('[data-cost-unit="'+item.id+'"]')?.value.trim()??"",
+    cost_type:content.querySelector('[data-cost-type="'+item.id+'"]')?.value??"",
+    cost_note:content.querySelector('[data-cost-note="'+item.id+'"]')?.value??""
+   }));
+   for(const entry of entries){
+    if(entry.unit_cost!==""&&(!Number.isFinite(Number(entry.unit_cost))||Number(entry.unit_cost)<0||Math.round(Number(entry.unit_cost)*100)!==Number(entry.unit_cost)*100)){status.textContent="成本必須是 0 或以上，最多兩位小數。";return;}
+    if(entry.unit_cost!==""&&!entry.cost_type){status.textContent="請為已填成本的商品選擇成本類型。";return;}
+   }
+   saveOrderCostsBtn.disabled=true;status.textContent="正在儲存並確認資料…";
+   try{
+    const saved=await adminRequest("save_order_item_costs","",{order_id:orderId,items:entries});
+    const missing=Number(saved?.missing_cost_count||0);
+    status.textContent="✓ 已成功儲存；此訂單尚有 "+missing+" 項商品未補成本。";
+    await renderOperationsPreview(true);
+    const refreshed=await adminRequest("order_credentials","",{order_id:orderId});
+    const updatedItems=Array.isArray(refreshed.items)?refreshed.items:[];
+    updatedItems.forEach(item=>{
+     const unit=content.querySelector('[data-cost-unit="'+item.id+'"]');if(unit)unit.value=item.unit_cost==null?"":item.unit_cost;
+     const type=content.querySelector('[data-cost-type="'+item.id+'"]');if(type)type.value=item.cost_type||"";
+     const note=content.querySelector('[data-cost-note="'+item.id+'"]');if(note)note.value=item.cost_note||"";
+    });
+   }catch(error){status.textContent="儲存失敗："+error.message;}
+   finally{saveOrderCostsBtn.disabled=false;}
+  });
   content.querySelectorAll(".copy-value-button[data-copy-value]").forEach(btn=>btn.addEventListener("click",()=>copyAdminValue(btn,btn.dataset.copyValue)));
   const copyContext=$("copyTopupMemberContext");
   if(copyContext)copyContext.addEventListener("click",()=>copyAdminValue(copyContext,"會員名稱："+memberName+"\n會員編號："+(r.member_code||"—")+"\nLINE User ID："+(r.line_user_id||"—")+"\n儲值申請編號："+(r.display_request_id||formatTopupRequestCode(r.id))+"\n申請金額："+money(r.amount)+"\n付款方式："+(r.payment_method||"—")+"\n存款銀行："+(r.payment_bank||"—")));
@@ -1976,7 +2005,9 @@ async function openOrderDetail(orderId){
   }
   html+="</section>";
   const itemRows=items.map(item=>"<div class=\"order-product-row\"><div><strong>"+esc(item.product_name||"商品")+"</strong><small>"+esc(item.quantity||1)+" 件 × "+money(item.unit_price)+"</small></div><strong>"+money(item.subtotal??(Number(item.unit_price||0)*Number(item.quantity||1)))+"</strong></div>").join("");
+  const costRows=items.map(item=>"<div class=\"order-detail-field\" style=\"display:grid;gap:9px;margin-top:10px\"><strong>"+esc(item.product_name||"商品")+" × "+Number(item.quantity||1)+"</strong><label>實際單件成本（NT$）<input type=\"number\" min=\"0\" step=\"0.01\" inputmode=\"decimal\" data-cost-unit=\""+esc(item.id)+"\" value=\""+(item.unit_cost==null?"":Number(item.unit_cost))+"\" placeholder=\"尚未補成本\" style=\"display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #cfe1ef;border-radius:9px\"></label><label>成本類型<select data-cost-type=\""+esc(item.id)+"\" style=\"display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #cfe1ef;border-radius:9px\"><option value=\"\">請選擇</option><option value=\"first_topup\" "+(item.cost_type==="first_topup"?"selected":"")+">首儲</option><option value=\"regular\" "+(item.cost_type==="regular"?"selected":"")+">非首儲</option><option value=\"other\" "+(item.cost_type==="other"?"selected":"")+">其他</option></select></label><label>成本備註（選填）<input type=\"text\" maxlength=\"500\" data-cost-note=\""+esc(item.id)+"\" value=\""+esc(item.cost_note||"")+"\" placeholder=\"例如：供應商、特殊報價\" style=\"display:block;width:100%;margin-top:5px;padding:10px;border:1px solid #cfe1ef;border-radius:9px\"></label></div>").join("");
   html+="<section class=\"order-detail-section\"><h3>03｜商品明細</h3><div class=\"order-product-list\">"+(itemRows||"<div class=\"order-detail-field\">此訂單沒有商品明細。</div>")+"</div></section>";
+  html+="<section class=\"order-detail-section\"><h3>04｜逐筆實際成本</h3><p style=\"color:#71869b;font-size:12px;line-height:1.7\">請依這筆訂單實際向供應商支付的單件成本填寫。每筆歷史訂單獨立保存，不會跟著商品參考成本變動。成本留空代表尚未補齊；填入成本時必須選擇成本類型。</p>"+(costRows||"<div class=\"order-detail-field\">沒有可編輯的商品項目。</div>")+"<div style=\"display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px\"><button type=\"button\" class=\"primary\" id=\"saveOrderItemCostsBtn\" style=\"width:auto;padding:0 20px\">儲存成本</button><span id=\"orderItemCostsMessage\" role=\"status\" style=\"font-size:12px;color:#71869b\">"+(items.length?"請輸入各商品實際成本。":"")+"</span></div></section>";
   const walletUsed=Number(o.wallet_amount_used||0),externalDue=Number(o.external_due??(Number(o.total_amount||0)-walletUsed)),walletInfo=data.wallet_payment||{};
   html+="<section class=\"order-detail-section\"><h3>04｜付款資訊</h3><div class=\"order-detail-grid\">"+
    field("付款方式",o.payment_method||"—")+
