@@ -534,17 +534,17 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
     </section>
     <section class="welcome" id="welcomePanel"><h2>歡迎回來，wei</h2><p>SOBBLEKING 管理中心已登入。以下管理模組將逐步啟用。</p></section>
     <section class="data-panel ops-preview" id="operationsOverviewPanel" style="margin-top:0;margin-bottom:18px" aria-label="營運數據總覽">
-  <div class="ops-head"><div><div class="ops-kicker">SOBBLE PARADISE · BUSINESS INSIGHTS</div><h2>營運數據總覽</h2><p>營運儀表板版面預覽</p></div><div class="ops-head-tools"><span class="ops-demo-tag">預覽示範資料</span><button class="logout" id="refreshOverviewBtn" type="button">重設預覽</button></div></div>
+  <div class="ops-head"><div><div class="ops-kicker">SOBBLE PARADISE · BUSINESS INSIGHTS</div><h2>營運數據總覽</h2><p>即時讀取訂單、付款、退款與會員資料</p></div><div class="ops-head-tools"><span class="ops-demo-tag">即時資料</span><button class="logout" id="refreshOverviewBtn" type="button">重新整理數據</button></div></div>
   <div class="ops-filter-row"><div class="ops-periods" role="group" aria-label="日期區間"><button type="button" data-ops-period="today">今日</button><button type="button" data-ops-period="7" class="active">近 7 天</button><button type="button" data-ops-period="30">近 30 天</button><button type="button" data-ops-period="month">本月</button><button type="button" data-ops-period="custom">自訂</button></div><div class="ops-custom-dates" id="opsCustomDates" hidden><input id="opsDateFrom" type="date" aria-label="開始日期"><span>至</span><input id="opsDateTo" type="date" aria-label="結束日期"><button type="button" id="opsApplyDates">套用</button></div></div>
-  <section class="ops-chart-card"><div class="ops-chart-heading"><div><h3>每日收款淨額</h3><p>已付款金額 − 退款金額（尚未扣除商品成本）</p></div><div class="ops-compare"><span><i class="ops-dot current"></i>本期</span><span><i class="ops-dot previous"></i>前期</span></div></div><div class="ops-chart-summary"><strong id="opsGrowth">↑ 12.8%</strong><span id="opsGrowthAmount">較前期增加 NT$ 2,450</span></div><div id="opsChart" class="ops-chart" aria-label="本期與前期每日收款淨額比較"></div><div class="ops-chart-foot"><span id="opsPeriodLabel">近 7 天</span><span>示範數據，非實際帳務</span></div></section>
-  <section class="ops-reminders" aria-label="營運狀態提醒"><button type="button" data-ops-go="orders"><span>待確認付款</span><strong>2 <small>筆</small></strong><em>前往訂單管理　→</em></button><button type="button" data-ops-go="pending_orders"><span>待處理訂單</span><strong>3 <small>筆</small></strong><em>查看待處理訂單　→</em></button><button type="button" data-ops-go="orders"><span>待補成本</span><strong>4 <small>筆</small></strong><em>查看訂單成本　→</em></button></section>
+  <section class="ops-chart-card"><div class="ops-chart-heading"><div><h3>每日收款淨額</h3><p>已付款金額 − 退款金額（尚未扣除商品成本）</p></div><div class="ops-compare"><span><i class="ops-dot current"></i>本期</span><span><i class="ops-dot previous"></i>前期</span></div></div><div class="ops-chart-summary"><strong id="opsGrowth">↑ 12.8%</strong><span id="opsGrowthAmount">較前期增加 NT$ 2,450</span></div><div id="opsChart" class="ops-chart" aria-label="本期與前期每日收款淨額比較"></div><div class="ops-chart-foot"><span id="opsPeriodLabel">近 7 天</span><span id="opsDataFoot">資料載入中</span></div></section>
+  <section class="ops-reminders" aria-label="營運狀態提醒"><button type="button" data-ops-go="orders"><span>待確認付款</span><strong id="opsWaitingPaymentCount">讀取中</strong><em>前往訂單管理　→</em></button><button type="button" data-ops-go="pending_orders"><span>待處理訂單</span><strong id="opsPendingOrderCount">讀取中</strong><em>查看待處理訂單　→</em></button><button type="button" data-ops-go="orders"><span>待補成本</span><strong id="opsMissingCostReminderCount">讀取中</strong><em>查看訂單成本　→</em></button></section>
   <div class="ops-metrics">
-    <button type="button" class="ops-metric" data-ops-metric="net"><span>淨營收</span><strong id="opsNetValue">成本待補</strong><small id="opsNetNote">4 筆訂單尚未補齊成本</small></button>
-    <button type="button" class="ops-metric" data-ops-go="pending_orders"><span>待處理訂單</span><strong>3 筆</strong><small>所有尚未完成訂單</small></button>
-    <button type="button" class="ops-metric" data-ops-go="orders"><span>退款統計</span><strong>NT$ 1,280</strong><small>2 筆退款</small></button>
-    <button type="button" class="ops-metric" data-ops-go="members"><span>今日新增會員</span><strong>5 人</strong><small>固定統計今日</small></button>
-    <button type="button" class="ops-metric" data-ops-go="completed_orders"><span>今日已完成訂單</span><strong>8 筆</strong><small>固定統計今日</small></button>
-    <button type="button" class="ops-metric" data-ops-go="orders"><span>待補成本</span><strong>4 筆</strong><small>點擊查看缺少成本的訂單</small></button>
+    <button type="button" class="ops-metric" data-ops-metric="net"><span>淨營收</span><strong id="opsNetValue">讀取中</strong><small id="opsNetNote">正在讀取真實資料</small></button>
+    <button type="button" class="ops-metric" data-ops-go="pending_orders"><span>待處理訂單</span><strong id="opsPendingOrdersValue">讀取中</strong><small>所有尚未完成訂單</small></button>
+    <button type="button" class="ops-metric" data-ops-go="orders"><span>退款統計</span><strong id="opsRefundValue">讀取中</strong><small id="opsRefundNote">正在讀取退款資料</small></button>
+    <button type="button" class="ops-metric" data-ops-go="members"><span>今日新增會員</span><strong id="opsNewMembersValue">讀取中</strong><small>固定統計今日</small></button>
+    <button type="button" class="ops-metric" data-ops-go="completed_orders"><span>今日已完成訂單</span><strong id="opsTodayCompletedValue">讀取中</strong><small>固定統計今日</small></button>
+    <button type="button" class="ops-metric" data-ops-go="orders"><span>待補成本</span><strong id="opsMissingCostValue">讀取中</strong><small id="opsMissingCostNote">正在檢查成本資料</small></button>
   </div>
   <section class="ops-shortcuts"><div class="ops-shortcuts-head"><h3>常用營運功能</h3><span>快速前往管理模組</span></div><div class="ops-shortcut-grid">
     <button type="button" data-ops-go="revenue"><b>▦</b>日期區間查詢</button><button type="button" data-ops-go="revenue"><b>◫</b>營收統計</button>
@@ -1222,7 +1222,7 @@ function getTaipeiDateKey(value){
  const part=type=>parts.find(x=>x.type===type)?.value||"";
  return part("year")+"-"+part("month")+"-"+part("day");
 }
-$("refreshOverviewBtn")?.addEventListener("click",renderOperationsPreview);
+$("refreshOverviewBtn")?.addEventListener("click",()=>renderOperationsPreview(true));
 
 async function loadOverview(){
  const ids=["statOrders","statMonthOrders","statRevenue","statMonthlyRevenue","statNewMembers","statPendingOrders","statPendingRefunds","workTodayCompletedCount","workTodayRevenue","workPendingTopups"];
@@ -1256,21 +1256,29 @@ async function loadOverview(){
 }
 
 let opsPreviewPeriod="7";
-function renderOperationsPreview(){
- const chart=$("opsChart");if(!chart)return;
- const today=new Date(),current=[680,920,740,1180,860,1320,1510],previous=[590,810,920,970,720,1040,1120];
- const count=opsPreviewPeriod==="today"?1:7,max=Math.max(...current,...previous);
- chart.innerHTML=current.slice(-count).map((v,i)=>{const p=previous.slice(-count)[i]||0,h=Math.max(8,v/max*100),ph=Math.max(8,p/max*100),d=new Date(today);d.setDate(today.getDate()-(count-1-i));return '<div class="ops-day"><div class="ops-bars"><div class="ops-bar previous" style="height:'+ph+'%" title="前期：NT$ '+p.toLocaleString("zh-TW")+'"></div><div class="ops-bar current" style="height:'+h+'%" title="本期：NT$ '+v.toLocaleString("zh-TW")+'"></div></div><label>'+((count===1)?"今日":(d.getMonth()+1)+"/"+d.getDate())+'</label></div>';}).join("");
- const labels={today:"今日",7:"近 7 天",30:"近 30 天",month:"本月",custom:"自訂區間"};
- $("opsPeriodLabel").textContent=labels[opsPreviewPeriod]||"近 7 天";
- $("opsGrowth").textContent=opsPreviewPeriod==="today"?"↑ 8.4%":"↑ 12.8%";
- $("opsGrowthAmount").textContent=opsPreviewPeriod==="today"?"較前期增加 NT$ 320":"較前期增加 NT$ 2,450";
- document.querySelectorAll("[data-ops-period]").forEach(b=>b.classList.toggle("active",b.dataset.opsPeriod===opsPreviewPeriod));
-}
-document.querySelectorAll("[data-ops-period]").forEach(button=>button.addEventListener("click",()=>{opsPreviewPeriod=button.dataset.opsPeriod;$("opsCustomDates").hidden=opsPreviewPeriod!=="custom";renderOperationsPreview();}));
-$("opsApplyDates")?.addEventListener("click",()=>{const from=$("opsDateFrom").value,to=$("opsDateTo").value;if(!from||!to||from>to){alert("請選擇有效的開始與結束日期。");return;}opsPreviewPeriod="custom";renderOperationsPreview();$("opsPeriodLabel").textContent=from+" 至 "+to;});
+let opsLiveData=null,opsLiveLoading=false,opsLiveError="";
+function opsDateKey(date){const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date);const v=t=>p.find(x=>x.type===t)?.value||"";return v("year")+"-"+v("month")+"-"+v("day");}
+function opsShiftDate(key,days){const d=new Date(key+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10);}
+function opsGetPeriod(){const today=opsDateKey(new Date());let from=today,to=today;if(opsPreviewPeriod==="7")from=opsShiftDate(today,-6);else if(opsPreviewPeriod==="30")from=opsShiftDate(today,-29);else if(opsPreviewPeriod==="month")from=today.slice(0,8)+"01";else if(opsPreviewPeriod==="custom"){from=$("opsDateFrom")?.value||today;to=$("opsDateTo")?.value||today;}const days=Math.max(1,Math.round((Date.parse(to+"T00:00:00Z")-Date.parse(from+"T00:00:00Z"))/86400000)+1);let previousFrom=opsShiftDate(from,-days),previousTo=opsShiftDate(from,-1);if(opsPreviewPeriod==="month"){const priorMonth=new Date(from+"T00:00:00Z");priorMonth.setUTCMonth(priorMonth.getUTCMonth()-1);const priorFirst=priorMonth.toISOString().slice(0,7)+"-01";const lastDay=new Date(Date.UTC(priorMonth.getUTCFullYear(),priorMonth.getUTCMonth()+1,0)).getUTCDate();previousFrom=priorFirst;previousTo=priorFirst.slice(0,8)+String(Math.min(days,lastDay)).padStart(2,"0");}return {from,to,days,previousFrom,previousTo,today};}
+function opsRowDate(row){const status=String(row.payment_status||"");const raw=status==="refunded"?(row.updated_at||row.paid_at||row.created_at):(row.paid_at||row.created_at);return raw?opsDateKey(new Date(raw)):"";}
+function opsRowsInRange(rows,from,to){return (rows||[]).filter(row=>{const key=opsRowDate(row);return key&&key>=from&&key<=to&&(row.payment_status==="paid"||row.payment_status==="refunded");});}
+async function loadOperationsLiveData(force=false){if(opsLiveLoading)return;if(opsLiveData&&!force)return;opsLiveLoading=true;opsLiveError="";try{const results=await Promise.all([adminRequest("overview"),adminRequest("revenue_history"),adminRequest("orders")]);opsLiveData={overview:results[0]||{},revenue:Array.isArray(results[1])?results[1]:[],orders:Array.isArray(results[2])?results[2]:[]};}catch(error){opsLiveError=error?.message||"讀取真實營運資料失敗";opsLiveData=null;console.error("營運數據總覽載入失敗",error);}finally{opsLiveLoading=false;}}
+function opsMoney(value){return "NT$ "+Math.round(Number(value)||0).toLocaleString("zh-TW");}
+function opsSetText(id,value){const el=$(id);if(el)el.textContent=value;}
+async function renderOperationsPreview(force=false){const chart=$("opsChart");if(!chart)return;await loadOperationsLiveData(force);if(!opsLiveData){chart.textContent="真實營運資料暫時無法讀取";["opsNetValue","opsPendingOrdersValue","opsRefundValue","opsNewMembersValue","opsTodayCompletedValue","opsMissingCostValue","opsWaitingPaymentCount","opsPendingOrderCount","opsMissingCostReminderCount"].forEach(id=>opsSetText(id,"—"));opsSetText("opsNetNote",opsLiveError||"請重新整理");opsSetText("opsRefundNote",opsLiveError||"請重新整理");opsSetText("opsMissingCostNote",opsLiveError||"請重新整理");opsSetText("opsGrowth","資料讀取失敗");opsSetText("opsGrowthAmount",opsLiveError||"請重新整理");return;}
+const period=opsGetPeriod(),revenue=opsLiveData.revenue,overview=opsLiveData.overview,orders=opsLiveData.orders;const currentRows=opsRowsInRange(revenue,period.from,period.to),previousRows=opsRowsInRange(revenue,period.previousFrom,period.previousTo);const netOfRows=rows=>rows.reduce((sum,row)=>sum+(row.payment_status==="paid"?1:-1)*Number(row.total_amount||0),0);const currentNet=netOfRows(currentRows),previousNet=netOfRows(previousRows);const refunds=currentRows.filter(row=>row.payment_status==="refunded");const refundTotal=refunds.reduce((sum,row)=>sum+Number(row.total_amount||0),0);const missingCosts=currentRows.length;const pendingPayment=orders.filter(row=>row.payment_status==="unpaid"&&row.order_status!=="cancelled").length;const pendingOrders=Number(overview.pending_order_count||0);
+const chartRows=[];for(let offset=period.days-1;offset>=0;offset--){const day=opsShiftDate(period.to,-offset),dayRows=currentRows.filter(row=>opsRowDate(row)===day),prevDay=opsShiftDate(period.previousTo,-offset),prevDayRows=previousRows.filter(row=>opsRowDate(row)===prevDay);chartRows.push({day,current:netOfRows(dayRows),previous:netOfRows(prevDayRows)});}const max=Math.max(1,...chartRows.flatMap(row=>[Math.abs(row.current),Math.abs(row.previous)]));
+chart.innerHTML=chartRows.map(row=>{const h=Math.max(row.current===0?2:4,Math.abs(row.current)/max*100),ph=Math.max(row.previous===0?2:4,Math.abs(row.previous)/max*100);return '<div class="ops-day"><div class="ops-bars"><div class="ops-bar previous" style="height:'+ph+'%" title="前期：'+opsMoney(row.previous)+'"></div><div class="ops-bar current" style="height:'+h+'%" title="本期：'+opsMoney(row.current)+'"></div></div><label>'+(period.days===1?"今日":row.day.slice(5).replace("-","/"))+'</label></div>';}).join("");
+const labels={today:"今日",7:"近 7 天",30:"近 30 天",month:"本月",custom:"自訂區間"};opsSetText("opsPeriodLabel",opsPreviewPeriod==="custom"?period.from+" 至 "+period.to:(labels[opsPreviewPeriod]||"近 7 天"));
+if(previousRows.length===0){opsSetText("opsGrowth","無前期資料");opsSetText("opsGrowthAmount","前期沒有可比較的已付款／退款訂單");}else{const diff=currentNet-previousNet,pct=previousNet===0?null:diff/Math.abs(previousNet)*100;opsSetText("opsGrowth",pct===null?"—":(diff>=0?"↑ ":"↓ ")+Math.abs(pct).toFixed(1)+"%");opsSetText("opsGrowthAmount",(diff>=0?"較前期增加 ":"較前期減少 ")+opsMoney(Math.abs(diff)));}
+opsSetText("opsNetValue",missingCosts?"成本待補":opsMoney(currentNet));opsSetText("opsNetNote",missingCosts?missingCosts+" 筆已付款／退款訂單尚未有實際成本資料":"目前區間沒有待計成本的訂單");
+opsSetText("opsWaitingPaymentCount",pendingPayment+" 筆");opsSetText("opsPendingOrderCount",pendingOrders+" 筆");opsSetText("opsMissingCostReminderCount",missingCosts+" 筆");opsSetText("opsPendingOrdersValue",pendingOrders+" 筆");
+opsSetText("opsRefundValue",opsMoney(refundTotal));opsSetText("opsRefundNote",refunds.length+" 筆退款");opsSetText("opsNewMembersValue",Number(overview.new_member_count||0).toLocaleString("zh-TW")+" 人");opsSetText("opsTodayCompletedValue",Number(overview.today_completed_order_count||0).toLocaleString("zh-TW")+" 筆");opsSetText("opsMissingCostValue",missingCosts+" 筆");opsSetText("opsMissingCostNote",missingCosts?"目前尚未建立逐筆實際成本欄位":"目前區間沒有已付款／退款訂單");
+opsSetText("opsDataFoot","資料來源：Supabase 訂單／會員資料；退款日期以訂單最後更新日估算");document.querySelectorAll("[data-ops-period]").forEach(button=>button.classList.toggle("active",button.dataset.opsPeriod===opsPreviewPeriod));}
+document.querySelectorAll("[data-ops-period]").forEach(button=>button.addEventListener("click",()=>{opsPreviewPeriod=button.dataset.opsPeriod;$("opsCustomDates").hidden=opsPreviewPeriod!=="custom";if(opsPreviewPeriod!=="custom")renderOperationsPreview();}));
+$("opsApplyDates")?.addEventListener("click",()=>{const from=$("opsDateFrom").value,to=$("opsDateTo").value;if(!from||!to||from>to){alert("請選擇有效的開始與結束日期。");return;}opsPreviewPeriod="custom";renderOperationsPreview();});
 document.querySelectorAll("[data-ops-go]").forEach(button=>button.addEventListener("click",()=>setAdminView(button.dataset.opsGo)));
-document.querySelectorAll("[data-ops-metric]").forEach(button=>button.addEventListener("click",()=>setAdminView("revenue")));
+document.querySelectorAll("[data-ops-metric]").forEach(button=>button.addEventListener("click",()=>setAdminView("orders")));
 function getTaipeiBusinessMinutesElapsed(startMs,endMs){
  if(!Number.isFinite(startMs)||!Number.isFinite(endMs)||endMs<=startMs)return 0;
  const taipeiOffset=8*60*60*1000,dayMs=24*60*60*1000;
