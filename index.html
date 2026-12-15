@@ -4217,8 +4217,9 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
 #cart .cart-controls span{min-width:20px;color:#315f85;font-size:13px;font-weight:850;text-align:center}
 #cart .cart-item>strong{color:#315f85;font-size:14px;white-space:nowrap}
 #cart .cart-remove-button{width:32px;height:32px;min-width:32px;border:1px solid #f0dfe5;border-radius:50%;background:#fff8fa;color:#b77c8d;font-size:16px}
-#cart .cart-total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:16px 4px 8px;border-top:1px solid #dfedf5;color:#6f879c;font-size:14px}
+#cart .cart-total{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:16px;padding:16px 4px 8px;border-top:1px solid #dfedf5;color:#6f879c;font-size:14px}
 #cart .cart-total #cart-total{color:#315f85;font-size:23px;font-weight:900}
+#cart #cart-clear-button{min-height:32px;margin:0;padding:6px 11px;border:1px solid #e8dce2;border-radius:18px;background:#fff9fb;color:#a77b8a;font-size:11px;font-weight:750}
 #cart .cart-note{margin-top:8px;padding:11px 13px;border-radius:12px;background:#f1f8fd;color:#6d879d;font-size:12px;line-height:1.75}
 #cart-checkout-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px;padding:13px 15px;border:1px solid #dcebf5;border-radius:14px;background:linear-gradient(120deg,#f7fcff,#eaf5fc);color:#6d879d;font-size:12px}
 #cart-checkout-summary strong{color:#315f85;font-size:16px}
@@ -4304,9 +4305,9 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
       }
     });
     let clear=section.querySelector("#cart-clear-button");
-    const entry=section.querySelector(".checkout-entry");
-    if(entry){
-      if(!clear){clear=document.createElement("button");clear.id="cart-clear-button";clear.type="button";clear.className="checkout-info-button";clear.textContent="清空購物車";clear.addEventListener("click",()=>{if(!confirm("確定要清空目前選購的商品嗎？"))return;cart={};checkoutRequestId=null;orderWasCreated=false;renderCart();});entry.insertBefore(clear,entry.firstChild);}
+    const totalRow=section.querySelector(".cart-total");
+    if(totalRow){
+      if(!clear){clear=document.createElement("button");clear.id="cart-clear-button";clear.type="button";clear.className="checkout-info-button";clear.textContent="清空購物車";clear.addEventListener("click",()=>{if(!confirm("確定要清空目前選購的商品嗎？"))return;cart={};checkoutRequestId=null;orderWasCreated=false;renderCart();});totalRow.appendChild(clear);}
       clear.hidden=count===0;
     }
     persistCart();
