@@ -1225,34 +1225,32 @@ function getTaipeiDateKey(value){
 $("refreshOverviewBtn")?.addEventListener("click",()=>renderOperationsPreview(true));
 
 async function loadOverview(){
- const ids=["statOrders","statMonthOrders","statRevenue","statMonthlyRevenue","statNewMembers","statPendingOrders","statPendingRefunds","workTodayCompletedCount","workTodayRevenue","workPendingTopups"];
- try{
-  const [d,membersResult]=await Promise.all([
-   adminRequest("overview"),
-   adminRequest("members").then(rows=>({ok:true,rows})).catch(error=>({ok:false,error}))
-  ]);
-  const memberCountEl=$("workMemberCount");
-  if(memberCountEl){
-   if(membersResult.ok&&Array.isArray(membersResult.rows)){
-    memberCountEl.textContent=membersResult.rows.length.toLocaleString("zh-TW")+" 位會員";
-   }else{
-    memberCountEl.textContent="暫時無法讀取";
-    console.warn("工作總覽會員人數載入失敗",membersResult.error);
-   }
+ const workIds=["workTodayCompletedCount","workTodayRevenue","workPendingTopups"];
+ const setWork=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+ workIds.forEach(id=>setWork(id,"載入中…"));
+ const memberEl=$("workMemberCount");
+ if(memberEl)memberEl.textContent="載入中…";
+ const [overviewResult,membersResult]=await Promise.all([
+  adminRequest("overview").then(data=>({ok:true,data})).catch(error=>({ok:false,error})),
+  adminRequest("members").then(rows=>({ok:true,rows})).catch(error=>({ok:false,error}))
+ ]);
+ if(overviewResult.ok){
+  const d=overviewResult.data||{};
+  setWork("workTodayCompletedCount",Number(d.today_completed_order_count||0).toLocaleString("zh-TW")+" 筆");
+  setWork("workTodayRevenue","NT$ "+Number(d.today_revenue||0).toLocaleString("zh-TW"));
+  setWork("workPendingTopups",Number(d.pending_topups||0).toLocaleString("zh-TW")+" 筆");
+ }else{
+  workIds.forEach(id=>setWork(id,"暫時無法讀取"));
+  console.error("工作總覽統計載入失敗",overviewResult.error);
+ }
+ if(memberEl){
+  if(membersResult.ok&&Array.isArray(membersResult.rows)){
+   memberEl.textContent=membersResult.rows.length.toLocaleString("zh-TW")+" 位會員";
+  }else{
+   memberEl.textContent="暫時無法讀取";
+   console.warn("工作總覽會員人數載入失敗",membersResult.error);
   }
-  $("statOrders").textContent=Number(d.today_order_count||0).toLocaleString("zh-TW")+" 筆";
-  $("statMonthOrders").textContent=Number(d.month_order_count||0).toLocaleString("zh-TW")+" 筆";
-  $("statRevenue").textContent="NT$ "+Number(d.today_revenue||0).toLocaleString("zh-TW");
-  $("statMonthlyRevenue").textContent="NT$ "+Number(d.month_revenue||0).toLocaleString("zh-TW");
-  $("statNewMembers").textContent=Number(d.new_member_count||0).toLocaleString("zh-TW")+" 人";
-  $("statPendingOrders").textContent=Number(d.pending_order_count||0).toLocaleString("zh-TW")+" 筆";
-  $("statPendingRefunds").textContent=Number(d.pending_refund_count||0).toLocaleString("zh-TW")+" 筆";
-  $("workTodayCompletedCount").textContent=Number(d.today_completed_order_count||0).toLocaleString("zh-TW")+" 筆";
-  $("workTodayRevenue").textContent="NT$ "+Number(d.today_revenue||0).toLocaleString("zh-TW");
-  $("workPendingTopups").textContent=Number(d.pending_topups||0).toLocaleString("zh-TW")+" 筆";
-  // 舊版營業額頁面仍沿用此欄位，維持相容。
-  $("statRevenue").title="已扣除退款";
- }catch(e){ids.forEach(id=>$(id).textContent="暫時無法讀取");console.error("營運總覽載入失敗",e)}
+ }
 }
 
 let opsPreviewPeriod="7";
