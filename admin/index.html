@@ -191,8 +191,11 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 #adminMenuBtn{display:none;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:11px;width:42px;height:42px;font-size:20px;align-items:center;justify-content:center}
 #adminSidebarBackdrop{display:none}
 @media(min-width:761px){
- #dashboard>.dash-head,#dashboard>#quickSearchPanel,#dashboard>#workQuickAccess,#dashboard>#welcomePanel,#dashboard>#statsGrid,#dashboard>#newOrderToast,#dashboard>#statsGrid+div,#dashboard>#siteOrderControl,#dashboard>#processingTimeControl,#dashboard>#loginSurchargeControl,#dashboard>.data-panel:not(#quickSearchPanel){margin-left:236px}
- #dashboard>#workQuickAccess{width:calc(100% - 236px);min-width:0}
+ /* Keep the sidebar fixed and shift the entire dashboard content column to its right. */
+ #dashboard{box-sizing:border-box;padding-left:236px;min-width:0}
+ #dashboard>:not(#adminSidebar):not(#adminSidebarBackdrop){margin-left:0!important;margin-right:0!important;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+ #dashboard .data-panel,#dashboard #operationsOverviewPanel,#dashboard #workQuickAccess,#dashboard #quickSearchPanel{min-width:0;max-width:100%}
+ #dashboard .table-wrap{width:100%;max-width:100%;min-width:0;overflow-x:auto}
  #adminSidebar{top:116px}
 }
 @media(max-width:760px){
@@ -451,6 +454,14 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 #revenueQuickButtons button{min-width:0;min-height:66px;padding:10px 8px;border:1px solid #d5e7f4;border-radius:13px;background:linear-gradient(145deg,#fff,#f2f8fd);color:#315f85;font-size:14px;font-weight:800;line-height:1.4;cursor:pointer;box-shadow:0 5px 14px rgba(49,95,133,.06)}
 #revenueQuickButtons button:active{background:#eaf4fc;transform:translateY(1px)}
 @media(max-width:700px){#revenueQuickButtons{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#revenueQuickButtons button{min-height:58px;font-size:13px;padding:9px 6px}}
+/* Desktop sidebar/content separation: all dashboard sections share one content column. */
+@media(min-width:761px){
+ #dashboard{padding-left:236px!important}
+ #dashboard>:not(#adminSidebar):not(#adminSidebarBackdrop){margin-left:0!important;width:100%!important;max-width:100%!important;min-width:0!important}
+ #dashboard .data-panel,#dashboard .grid,#dashboard .work-overview-grid,#dashboard #operationsOverviewPanel{min-width:0;max-width:100%}
+ #dashboard .table-wrap{max-width:100%;overflow-x:auto}
+}
+@media(max-width:760px){#dashboard{padding-left:0!important}}
 </style>
 <!-- Admin deployment trigger 2026-11-27 -->
 </head>
@@ -2124,7 +2135,8 @@ function setAdminView(action){
  else if(operationsOverview)loadModule("operations_overview");
  else if(!website&&!payment&&!memberSettings)loadModule(action);
 }
-document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("click",()=>{setAdminView(b.dataset.action);closeAdminMenu();}));
+const adminNavRoutes=new Set(["overview","operations_overview","orders","completed_orders","pending_orders","topups","members","revenue","topup_campaigns","wallet_transactions","products","member_settings","payment_settings","website_settings","announcements","audit_logs"]);
+document.getElementById("moduleNav")?.addEventListener("click",event=>{const button=event.target.closest("button[data-action]");if(!button||!adminNavRoutes.has(button.dataset.action))return;setAdminView(button.dataset.action);closeAdminMenu();});
 const adminMenuBtn=document.getElementById("adminMenuBtn");
 const adminSidebarBackdrop=document.getElementById("adminSidebarBackdrop");
 function closeAdminMenu(){document.body.classList.remove("admin-menu-open");adminMenuBtn?.setAttribute("aria-expanded","false")}
