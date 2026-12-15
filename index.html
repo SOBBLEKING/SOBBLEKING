@@ -4202,3 +4202,237 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
 .payment-method-option span{min-width:0;white-space:normal;font-size:inherit}
 @media(max-width:360px){.payment-methods{gap:7px!important}.payment-method-option{gap:7px;padding:11px 12px;font-size:12px}}
 </style>
+
+
+
+<style id="sobbleking-checkout-ux-refresh">
+/* SOBBLEKING storefront checkout UX refresh — front-end only */
+#cart .cart-area{max-width:900px;margin:0 auto;padding:clamp(16px,3vw,25px);border:1px solid rgba(255,255,255,.95);border-radius:24px;background:rgba(255,255,255,.76);box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+#cart-items{display:grid;gap:10px}
+#cart .cart-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:15px 16px;border:1px solid #e0edf5;border-radius:16px;background:linear-gradient(135deg,#fff,#f5faff)}
+#cart .cart-item>div:first-child{min-width:0;color:#8299ad;font-size:12px;line-height:1.65}
+#cart .cart-item>div:first-child strong{display:block;margin-bottom:3px;color:#315f85;font-size:14px;overflow-wrap:anywhere}
+#cart .cart-controls{display:flex;align-items:center;gap:8px;padding:4px;border:1px solid #dfedf6;border-radius:30px;background:#f8fcff}
+#cart .cart-controls button{width:30px;height:30px;min-width:30px;border-radius:50%;background:#e5f3fc;color:#477fae;font-size:17px;font-weight:800;line-height:1}
+#cart .cart-controls span{min-width:20px;color:#315f85;font-size:13px;font-weight:850;text-align:center}
+#cart .cart-item>strong{color:#315f85;font-size:14px;white-space:nowrap}
+#cart .cart-remove-button{width:32px;height:32px;min-width:32px;border:1px solid #f0dfe5;border-radius:50%;background:#fff8fa;color:#b77c8d;font-size:16px}
+#cart .cart-total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:16px 4px 8px;border-top:1px solid #dfedf5;color:#6f879c;font-size:14px}
+#cart .cart-total #cart-total{color:#315f85;font-size:23px;font-weight:900}
+#cart .cart-note{margin-top:8px;padding:11px 13px;border-radius:12px;background:#f1f8fd;color:#6d879d;font-size:12px;line-height:1.75}
+#cart-checkout-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px;padding:13px 15px;border:1px solid #dcebf5;border-radius:14px;background:linear-gradient(120deg,#f7fcff,#eaf5fc);color:#6d879d;font-size:12px}
+#cart-checkout-summary strong{color:#315f85;font-size:16px}
+#cart .checkout-entry{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin-top:15px}
+#cart .checkout-entry button{min-height:48px;margin:0;border-radius:25px}
+#cart #go-checkout-button:disabled{opacity:.48;cursor:not-allowed}
+#cart .cart-empty{padding:30px 16px;border:1px dashed #cbdfea;border-radius:16px;background:rgba(255,255,255,.62);color:#8ba2b4;text-align:center}
+.checkout-step-progress span.done{background:#e7f5f0;color:#548b79}
+.checkout-step-progress span.done:before{content:"✓ ";font-weight:900}
+.checkout-final-review{background:linear-gradient(145deg,#fff,#f2f9fe)}
+#checkout-review-breakdown{display:grid;gap:7px;margin-top:13px;padding-top:12px;border-top:1px solid #dbeaf4}
+.checkout-review-row{display:flex;justify-content:space-between;gap:12px;color:#6d879d;font-size:12px}
+.checkout-review-row strong{color:#315f85;text-align:right}
+.checkout-review-row.total{padding-top:9px;border-top:1px solid #dbeaf4;font-size:14px;font-weight:850}
+#checkout-step-2 .payment-method-option{position:relative;min-height:58px;padding:12px 14px;border:1px solid #dceaf4;border-radius:14px;background:#fff;transition:border-color .18s,background .18s,box-shadow .18s}
+#checkout-step-2 .payment-method-option:has(input:checked){border-color:#83b6d8;background:#f0f8fe;box-shadow:0 0 0 2px rgba(120,181,226,.12)}
+#checkout-step-2 .payment-method-option span{font-weight:800;color:#456c8a}
+#checkout-step-2 .payment-method-option small{display:block;margin-left:23px;color:#8aa0b2;font-size:11px;font-weight:500;line-height:1.5;white-space:normal}
+#checkout-step-2 .wallet-use-fill-button{margin-top:8px;padding:7px 12px;border:1px solid #cfe3f1;border-radius:20px;background:#fff;color:#477fae;font-size:11px;font-weight:800}
+#checkout-step-4 .checkout-order-detail-card{box-shadow:0 7px 20px rgba(49,95,133,.045)}
+#checkout-step-4 .checkout-payment-detail{padding:12px 13px;border-radius:12px;background:#f5faff}
+#checkout-step-4 .checkout-payment-reminder{border-color:#e7d9b8;background:#fffaf0;color:#8b7447}
+#checkout-step-5 .credential-password-row{position:relative}
+#checkout-step-5 .credential-password-row input{padding-right:76px}
+#checkout-step-5 .credential-password-toggle{position:absolute;right:9px;bottom:9px;min-height:32px;padding:5px 10px;border:1px solid #dceaf4;border-radius:9px;background:#f5faff;color:#5f86a3;font-size:11px;font-weight:800}
+#checkout-step-5 .credential-field-hint{display:block;margin-top:5px;color:#8ba1b3;font-size:11px;line-height:1.6}
+#checkout-completion-panel{margin-top:14px;padding:20px;border:1px solid #d8eaf4;border-radius:18px;background:linear-gradient(145deg,#fff,#eff8fd);color:#58738d}
+#checkout-completion-panel h3{margin:0 0 6px;color:#315f85;font-size:18px}
+#checkout-completion-panel p{font-size:12px;line-height:1.8}
+.checkout-completion-steps{display:grid;gap:9px;margin:16px 0}
+.checkout-completion-step{display:flex;align-items:center;gap:10px;color:#8aa0b2;font-size:12px}
+.checkout-completion-step .dot{width:23px;height:23px;flex:0 0 23px;display:grid;place-items:center;border-radius:50%;background:#edf3f7;color:#9aafbf;font-size:11px;font-weight:900}
+.checkout-completion-step.done{color:#548b79}
+.checkout-completion-step.done .dot{background:#e4f4ed;color:#4d9678}
+.checkout-completion-step.current{color:#315f85;font-weight:850}
+.checkout-completion-step.current .dot{background:#dceefa;color:#477fae}
+.checkout-completion-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.checkout-completion-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;border-radius:22px;background:linear-gradient(135deg,#477faf,#78b5e2);color:#fff;font-size:12px;font-weight:850}
+.checkout-completion-actions a.secondary{border:1px solid #d7e7f2;background:#fff;color:#477fae}
+@media(max-width:600px){
+ #cart .cart-area{padding:13px;border-radius:19px}
+ #cart .cart-item{grid-template-columns:minmax(0,1fr) auto;gap:9px;padding:12px}
+ #cart .cart-item>strong{grid-column:1;grid-row:2;text-align:left}
+ #cart .cart-controls{grid-column:2;grid-row:1/3;flex-wrap:wrap;justify-content:center;max-width:126px}
+ #cart .cart-remove-button{grid-column:2;grid-row:3;justify-self:center}
+ #cart .checkout-entry{grid-template-columns:1fr}
+ #cart-checkout-summary{align-items:flex-start;flex-direction:column;gap:3px}
+ #checkout-step-2 .payment-method-option{font-size:13px!important}
+ #checkout-completion-panel{padding:16px}
+}
+</style>
+<script id="sobbleking-checkout-ux-refresh-script">
+(function(){
+  if(window.__sobblekingCheckoutUxRefresh)return;
+  window.__sobblekingCheckoutUxRefresh=true;
+  const money=value=>"NT$"+Math.round(Number(value)||0).toLocaleString("zh-TW");
+  const safe=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const cartStorageKey="sobbleking_cart_v1";
+
+  function persistCart(){
+    try{
+      const clean={};
+      products.forEach(product=>{const qty=Math.max(0,Math.floor(Number(cart[product.id])||0));if(qty)clean[product.id]=qty;});
+      localStorage.setItem(cartStorageKey,JSON.stringify(clean));
+    }catch(error){console.warn("購物車暫存不可用",error);}
+  }
+  function decorateCart(){
+    const section=document.getElementById("cart"),items=document.getElementById("cart-items"),total=document.getElementById("cart-total");
+    if(!section||!items||!total)return;
+    const selected=products.filter(p=>(cart[p.id]||0)>0);
+    const count=selected.reduce((sum,p)=>sum+Number(cart[p.id]||0),0);
+    let summary=document.getElementById("cart-checkout-summary");
+    if(!summary){summary=document.createElement("div");summary.id="cart-checkout-summary";const totalRow=section.querySelector(".cart-total");totalRow?.insertAdjacentElement("afterend",summary);}
+    summary.innerHTML="<span>本次選購 <strong>"+count+"</strong> 件商品</span><span>結帳金額 <strong>"+safe(total.textContent)+"</strong></span>";
+    selected.forEach((product,index)=>{
+      const row=items.children[index];if(!row)return;
+      row.classList.add("checkout-cart-item");
+      const controls=row.querySelector(".cart-controls");
+      if(controls&&!controls.querySelector(".cart-remove-button")){
+        const remove=document.createElement("button");remove.type="button";remove.className="cart-remove-button";remove.textContent="×";remove.setAttribute("aria-label","移除"+product.name);remove.title="移除此商品";
+        remove.addEventListener("click",()=>{changeQuantity(product.id,-Number(cart[product.id]||0));});
+        controls.appendChild(remove);
+      }
+    });
+    let clear=section.querySelector("#cart-clear-button");
+    const entry=section.querySelector(".checkout-entry");
+    if(entry){
+      if(!clear){clear=document.createElement("button");clear.id="cart-clear-button";clear.type="button";clear.className="checkout-info-button";clear.textContent="清空購物車";clear.addEventListener("click",()=>{if(!confirm("確定要清空目前選購的商品嗎？"))return;cart={};checkoutRequestId=null;orderWasCreated=false;renderCart();});entry.insertBefore(clear,entry.firstChild);}
+      clear.hidden=count===0;
+    }
+    persistCart();
+  }
+  if(typeof renderCart==="function"){
+    const originalRenderCart=renderCart;
+    renderCart=function(){originalRenderCart();decorateCart();};
+  }
+  function restoreCartWhenReady(){
+    const productList=document.getElementById("product-list");
+    if(!productList)return;
+    let restored=false;
+    const restore=()=>{
+      if(restored||!Array.isArray(products)||!products.length)return;
+      restored=true;
+      try{
+        const saved=JSON.parse(localStorage.getItem(cartStorageKey)||"{}");
+        const valid={};
+        products.forEach(p=>{const qty=Math.floor(Number(saved?.[p.id])||0);if(qty>0&&qty<=99)valid[p.id]=qty;});
+        cart=valid;
+      }catch(error){cart={};}
+      renderCart();
+      observer.disconnect();
+    };
+    const observer=new MutationObserver(restore);
+    observer.observe(productList,{childList:true,subtree:true});
+    restore();
+  }
+
+  function paymentDescriptions(){
+    const descriptions={"銀行匯款":"依頁面顯示的郵局收款資訊完成轉帳。","LINE Pay":"依官方提供的付款指示完成付款。","iPASS MONEY":"使用 iPASS MONEY 依頁面資訊轉帳。"};
+    document.querySelectorAll('#checkout-step-2 .payment-method-option').forEach(label=>{
+      const value=label.querySelector("input")?.value||"";
+      if(!descriptions[value]||label.querySelector(".checkout-payment-method-hint"))return;
+      const hint=document.createElement("small");hint.className="checkout-payment-method-hint";hint.textContent=descriptions[value];label.appendChild(hint);
+    });
+    const amountRow=document.getElementById("wallet-use-amount-row");
+    const input=document.getElementById("wallet-use-amount"),toggle=document.getElementById("wallet-use-toggle");
+    if(amountRow&&input&&!amountRow.querySelector(".wallet-use-fill-button")){
+      const fill=document.createElement("button");fill.type="button";fill.className="wallet-use-fill-button";fill.textContent="使用可折抵的最高金額";
+      fill.addEventListener("click",()=>{
+        const max=Math.min(Math.max(0,Number(currentWalletBalance)||0),Math.max(0,products.reduce((sum,p)=>sum+(cart[p.id]||0)*p.price,0)+checkoutLoginSurcharge()));
+        if(toggle)toggle.checked=true;input.value=String(max);toggle?.dispatchEvent(new Event("change",{bubbles:true}));input.dispatchEvent(new Event("input",{bubbles:true}));
+      });
+      amountRow.appendChild(fill);
+    }
+  }
+
+  function renderReviewBreakdown(){
+    const card=document.querySelector("#checkout-step-3 .checkout-final-review");
+    if(!card)return;
+    let box=document.getElementById("checkout-review-breakdown");
+    if(!box){box=document.createElement("div");box.id="checkout-review-breakdown";document.getElementById("checkout-final-total")?.insertAdjacentElement("afterend",box);}
+    const rows=products.filter(p=>(cart[p.id]||0)>0).map(p=>({name:p.name,qty:cart[p.id],subtotal:p.price*cart[p.id]}));
+    const base=rows.reduce((sum,r)=>sum+r.subtotal,0),fee=checkoutLoginSurcharge(),total=base+fee;
+    const wallet=checkoutWalletAmount(total),due=Math.max(0,total-wallet);
+    const method=due>0?(document.querySelector('input[name="payment-method"]:checked')?.value||"尚未選擇"):"會員錢包全額折抵";
+    box.innerHTML=rows.map(r=>'<div class="checkout-review-row"><span>'+safe(r.name)+' × '+r.qty+'</span><strong>'+money(r.subtotal)+'</strong></div>').join("")+
+      (fee?'<div class="checkout-review-row"><span>登入方式相關費用</span><strong>'+money(fee)+'</strong></div>':"")+
+      '<div class="checkout-review-row"><span>遊戲登入方式</span><strong>'+safe(selectedCheckoutLoginMethod())+'</strong></div>'+
+      '<div class="checkout-review-row"><span>付款方式</span><strong>'+safe(method)+'</strong></div>'+
+      '<div class="checkout-review-row"><span>會員錢包折抵</span><strong>− '+money(wallet)+'</strong></div>'+
+      '<div class="checkout-review-row total"><span>剩餘應付</span><strong>'+money(due)+'</strong></div>';
+  }
+
+  function decorateCredentialForm(){
+    const input=document.getElementById("credential-password");
+    if(!input||input.dataset.uxDecorated)return;
+    input.dataset.uxDecorated="true";
+    const label=input.closest("label");
+    if(label){
+      label.classList.add("credential-password-row");
+      const toggle=document.createElement("button");toggle.type="button";toggle.className="credential-password-toggle";toggle.textContent="顯示密碼";
+      toggle.addEventListener("click",()=>{const show=input.type==="password";input.type=show?"text":"password";toggle.textContent=show?"隱藏密碼":"顯示密碼";});
+      label.appendChild(toggle);
+      const hint=document.createElement("small");hint.className="credential-field-hint";hint.textContent="資料僅用於本筆訂單交付；送出後不會在此頁顯示密碼。請勿提供與本筆訂單無關的驗證碼。";label.appendChild(hint);
+    }
+  }
+
+  function renderCompletion(){
+    const data=savedPaymentDetails?.data;if(!data?.order_id||data.credentials_submitted!==true)return;
+    const form=document.getElementById("order-credentials-form");if(form)form.hidden=true;
+    const step=document.getElementById("checkout-step-5");if(!step)return;
+    let panel=document.getElementById("checkout-completion-panel");
+    if(!panel){panel=document.createElement("section");panel.id="checkout-completion-panel";panel.setAttribute("aria-live","polite");form?.insertAdjacentElement("afterend",panel);}
+    const number=data.order_number||data.order_code||data.order_id;
+    const due=Number(data.external_due??data.total_amount??0);
+    const next=due>0?"等待客服核對付款":"等待客服確認資料並安排處理";
+    panel.innerHTML='<h3>💧 訂單資料已成功送出！</h3><p>訂單編號：<strong>'+safe(number)+'</strong></p><p>接下來可在會員中心的「訂單紀錄」查看最新狀態；客服確認付款及資料後，才會開始安排交付。</p>'+
+      '<div class="checkout-completion-steps">'+
+      '<div class="checkout-completion-step done"><span class="dot">✓</span><span>訂單已建立</span></div>'+
+      '<div class="checkout-completion-step done"><span class="dot">✓</span><span>遊戲資料已提交</span></div>'+
+      '<div class="checkout-completion-step current"><span class="dot">3</span><span>'+next+'</span></div>'+
+      '<div class="checkout-completion-step"><span class="dot">4</span><span>開始處理並完成交付</span></div></div>'+
+      '<p>若尚有外部付款，請將付款成功截圖及訂單編號傳送至官方 LINE；若已由會員錢包全額付款，則不需另傳轉帳截圖。</p>'+
+      '<div class="checkout-completion-actions"><a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener noreferrer">官方 LINE 客服</a><a class="secondary" href="#member">前往會員中心</a></div>';
+    if(due<=0)panel.querySelector("p:last-of-type").textContent="本筆訂單已由會員錢包全額支付，無須另外提供轉帳截圖。可在會員中心的「訂單紀錄」查看最新狀態。";
+  }
+
+  if(typeof setCheckoutStep==="function"){
+    const originalSetCheckoutStep=setCheckoutStep;
+    setCheckoutStep=function(step){
+      originalSetCheckoutStep(step);
+      document.querySelectorAll("[data-checkout-progress]").forEach(marker=>{
+        const n=Number(marker.dataset.checkoutProgress);marker.classList.toggle("done",n<Number(step));marker.setAttribute("aria-current",n===Number(step)?"step":"false");
+      });
+      if(Number(step)===3)renderReviewBreakdown();
+      if(Number(step)===2)paymentDescriptions();
+      if(Number(step)===5){decorateCredentialForm();renderCompletion();}
+    };
+  }
+  if(typeof showPaymentModal==="function"){
+    const originalShowPaymentModal=showPaymentModal;
+    showPaymentModal=function(data,payment){originalShowPaymentModal(data,payment);renderCompletion();};
+  }
+  if(typeof submitOrderCredentials==="function"){
+    const originalSubmitOrderCredentials=submitOrderCredentials;
+    submitOrderCredentials=async function(){await originalSubmitOrderCredentials();renderCompletion();};
+  }
+  document.addEventListener("change",event=>{
+    if(event.target.matches('input[name="payment-method"],input[name="checkout-login-method"],#wallet-use-toggle,#wallet-use-amount'))renderReviewBreakdown();
+  });
+  document.addEventListener("input",event=>{if(event.target.matches("#wallet-use-amount"))renderReviewBreakdown();});
+  restoreCartWhenReady();
+  paymentDescriptions();
+  decorateCredentialForm();
+})();
+</script>
+
