@@ -59,6 +59,34 @@ async function attachMemberCodes(db: any, rows: any[]) {
   });
 }
 
+async function attachOrderCostStatus(db: any, rows: any[]) {
+  const orders = rows || [];
+  if (!orders.length) return orders;
+  const ids = orders.map((row: any) => String(row.id)).filter(Boolean);
+  const { data: items, error } = await db.from("sk_order_items")
+    .select("order_id,unit_cost,quantity").in("order_id", ids);
+  if (error) throw error;
+  const byOrder = new Map<string, any[]>();
+  (items || []).forEach((item: any) => {
+    const key = String(item.order_id);
+    if (!byOrder.has(key)) byOrder.set(key, []);
+    byOrder.get(key)!.push(item);
+  });
+  return orders.map((order: any) => {
+    const orderItems = byOrder.get(String(order.id)) || [];
+    const missingCount = orderItems.filter((item: any) => item.unit_cost == null).length;
+    const costTotal = orderItems.reduce((sum: number, item: any) =>
+      sum + (item.unit_cost == null ? 0 : Number(item.unit_cost) * Number(item.quantity || 0)), 0);
+    return {
+      ...order,
+      cost_item_count: orderItems.length,
+      cost_missing_count: missingCount,
+      cost_complete: orderItems.length > 0 && missingCount === 0,
+      product_cost_total: costTotal,
+    };
+  });
+}
+
 async function findMatchingCustomerIds(db: any, query: string): Promise<string[]> {
   const needle = String(query || "").trim().toLowerCase();
   if (!needle) return [];
@@ -1072,7 +1100,9 @@ Deno.serve(async (req) => {
       const unique = new Map<string, any>();
       [...(numberResult.data || []), ...(memberResult.data || [])].forEach((row: any) => unique.set(String(row.id), row));
       const rows = [...unique.values()].sort((a: any, b: any) => Date.parse(b.created_at || "") - Date.parse(a.created_at || "")).slice(0, 100);
-      return reply({ success: true, data: await attachMemberCodes(db, rows) });
+      const withMembers = await attachMemberCodes(db, rows);
+      const enriched = await attachOrderCostStatus(db, withMembers);
+      return reply({ success: true, data: enriched });
     }
 
     if (action === "search_members") {
@@ -1363,7 +1393,9 @@ Deno.serve(async (req) => {
       const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
         .eq("is_archived", showArchived).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(100);
       if (error) throw error;
-      return reply({ success: true, data: await attachMemberCodes(db, data || []) });
+      const withMembers = await attachMemberCodes(db, data || []);
+      const enriched = await attachOrderCostStatus(db, withMembers);
+      return reply({ success: true, data: enriched });
     }
 
     if (action === "manual_wallet_adjustment") {
