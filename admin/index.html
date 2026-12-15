@@ -10,7 +10,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--ink:#315f85;--muted:#71869b;--line:#dceaf5;--bg:#edf6fc;--white:#fff;--blue:#568fbd;--shadow:0 18px 55px rgba(49,95,133,.10)}
-*{box-sizing:border-box}#dashboard [hidden]{display:none!important}body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 8%,#fff 0,transparent 32%),linear-gradient(145deg,#e5f2fb,#f8fbfe 55%,#e9f4fc)}
+*{box-sizing:border-box}#dashboard [hidden]{display:none!important}#dashboard [data-admin-panel-visible="false"]{display:none!important}#dashboard [data-admin-panel-visible="true"]{display:block!important}body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 8%,#fff 0,transparent 32%),linear-gradient(145deg,#e5f2fb,#f8fbfe 55%,#e9f4fc)}
 button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}.brand{font-weight:900;letter-spacing:2px;font-size:20px}.brand small{display:block;font-size:10px;letter-spacing:4px;color:#91a8bc;margin-top:3px}.secure{font-size:12px;color:#6c8da9;background:#fff9;padding:8px 13px;border:1px solid var(--line);border-radius:30px}
 .auth-wrap{min-height:calc(100vh - 115px);display:grid;place-items:center}.auth-card{width:min(100%,430px);background:#ffffffeb;border:1px solid #fff;border-radius:25px;padding:36px;box-shadow:var(--shadow);backdrop-filter:blur(15px)}.eyebrow{font-size:11px;letter-spacing:3px;color:#91a8bc;font-weight:800}.auth-card h1{font-size:26px;margin:8px 0 6px}.sub{font-size:13px;color:var(--muted);margin:0 0 27px}.field{margin:17px 0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}.field input{width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:#fbfdff;color:var(--ink);outline:none}.field input:focus{border-color:#79acd1;box-shadow:0 0 0 3px #79acd122}.primary{width:100%;height:48px;border:0;border-radius:13px;background:linear-gradient(120deg,#477fae,#83b8df);color:white;font-weight:800;cursor:pointer;margin-top:9px}.primary:disabled{opacity:.55;cursor:wait}.switch{text-align:center;font-size:12px;color:var(--muted);margin:19px 0 0}.switch button{border:0;background:none;color:#477fae;font-weight:800;cursor:pointer};#forgotPasswordBtn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;position:relative;z-index:2;pointer-events:auto;touch-action:manipulation}#forgotPasswordBtn:disabled{opacity:.55;cursor:wait}.notice{display:none;margin-top:16px;padding:12px 14px;border-radius:12px;font-size:12px;line-height:1.6;background:#edf6fc;color:#456b8b}.notice.error{background:#fff0f0;color:#a34d4d}.notice.show{display:block}.foot{text-align:center;font-size:11px;color:#9aafc1;margin-top:24px}
 .dashboard{display:none}.dash-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:25px 0}.dash-head h1{font-size:27px;margin:0}.dash-head p{color:var(--muted);font-size:13px;margin:5px 0}.logout{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 15px;color:var(--ink);cursor:pointer}.welcome{background:linear-gradient(120deg,#477fae,#83b8df);color:#fff;padding:25px;border-radius:20px;box-shadow:var(--shadow);margin-bottom:20px}.welcome h2{margin:0 0 5px;font-size:20px}.welcome p{margin:0;font-size:13px;opacity:.9}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}#quickSearchPanel input{font-size:16px!important}.tile{background:#ffffffdf;border:1px solid #fff;border-radius:18px;padding:22px;min-height:125px;box-shadow:0 8px 25px #315f850b;cursor:pointer;transition:border-color .15s,box-shadow .15s}.tile:hover{border-color:#b9d3e7;box-shadow:0 10px 28px #315f8518}.tile:focus-visible{outline:3px solid #83b8df;outline-offset:3px}.tile .ico{font-size:22px}.tile h3{margin:10px 0 4px;font-size:16px;font-weight:500}.tile p{margin:0;color:var(--muted);font-size:12px;font-weight:400}.pending{margin-top:20px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;color:var(--muted);font-size:13px;line-height:1.7}
@@ -1373,13 +1373,13 @@ async function loadModule(requestedAction,query=""){
   $("panelTitle").textContent="營運數據總覽";$("panelHint").textContent="今日與本月營運數據";
   $("campaignEditor").hidden=true;$("productEditor").hidden=true;$("revenueSummary").hidden=true;
   announcementManager.hidden=true;announcementTable.style.display="none";
-  $("dataTable").closest(".data-panel").hidden=true;$("orderExcelDateFilter").hidden=true;
-  $("operationsOverviewPanel").hidden=false;$("operationsOverviewPanel").style.removeProperty("display");
+  setAdminPanelVisible("moduleDataPanel",false);$("orderExcelDateFilter").hidden=true;
+  setAdminPanelVisible("operationsOverviewPanel",true);
   document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action==="operations_overview"));
   await loadOverview();if(loadSequence!==moduleLoadSequence)return;return;
  }
  $("dataTable").closest(".data-panel").hidden=false;
- $("operationsOverviewPanel").hidden=true;$("operationsOverviewPanel").style.setProperty("display","none","important");$("moduleDataPanel").hidden=false;$("orderExcelDateFilter").hidden=true;
+ setAdminPanelVisible("operationsOverviewPanel",false);setAdminPanelVisible("moduleDataPanel",true);$("orderExcelDateFilter").hidden=true;
  if(requestedAction==="announcements"){
   currentAction="announcements";currentSearch="";$("panelTitle").textContent="公告管理";$("panelHint").textContent="管理官網公告的發布、排程、置頂與下架";
   $("campaignEditor").hidden=true;$("productEditor").hidden=true;$("revenueSummary").hidden=true;
@@ -2118,12 +2118,19 @@ $("saveMemberSystemBtn").addEventListener("click",async()=>{
  finally{btn.disabled=false;btn.textContent="儲存會員制度";}
 });
 
+function setAdminPanelVisible(id,visible){
+ const el=$(id);if(!el)return;
+ el.hidden=!visible;
+ el.dataset.adminPanelVisible=visible?"true":"false";
+ if(visible)el.style.removeProperty("display");
+ else el.style.setProperty("display","none","important");
+}
 function setAdminView(action){
  if(!adminNavRoutes.has(action))return;
  moduleLoadSequence++;
  const overview=action==="overview",operationsOverview=action==="operations_overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings";
  const listModule=!overview&&!operationsOverview&&!website&&!payment&&!memberSettings;
- const show=(id,value)=>{const el=$(id);if(!el)return;el.hidden=!value;if(value)el.style.removeProperty("display");else el.style.setProperty("display","none","important");};
+ const show=(id,value)=>setAdminPanelVisible(id,value);
  show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);show("newOrderToast",overview);
  show("operationsOverviewPanel",operationsOverview);
  show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
