@@ -1374,12 +1374,12 @@ async function loadModule(requestedAction,query=""){
   $("campaignEditor").hidden=true;$("productEditor").hidden=true;$("revenueSummary").hidden=true;
   announcementManager.hidden=true;announcementTable.style.display="none";
   $("dataTable").closest(".data-panel").hidden=true;$("orderExcelDateFilter").hidden=true;
-  $("operationsOverviewPanel").hidden=false;
+  $("operationsOverviewPanel").hidden=false;$("operationsOverviewPanel").style.removeProperty("display");
   document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action==="operations_overview"));
   await loadOverview();if(loadSequence!==moduleLoadSequence)return;return;
  }
  $("dataTable").closest(".data-panel").hidden=false;
- $("operationsOverviewPanel").hidden=true;$("moduleDataPanel").hidden=false;$("orderExcelDateFilter").hidden=true;
+ $("operationsOverviewPanel").hidden=true;$("operationsOverviewPanel").style.setProperty("display","none","important");$("moduleDataPanel").hidden=false;$("orderExcelDateFilter").hidden=true;
  if(requestedAction==="announcements"){
   currentAction="announcements";currentSearch="";$("panelTitle").textContent="公告管理";$("panelHint").textContent="管理官網公告的發布、排程、置頂與下架";
   $("campaignEditor").hidden=true;$("productEditor").hidden=true;$("revenueSummary").hidden=true;
@@ -2123,12 +2123,12 @@ function setAdminView(action){
  moduleLoadSequence++;
  const overview=action==="overview",operationsOverview=action==="operations_overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings";
  const listModule=!overview&&!operationsOverview&&!website&&!payment&&!memberSettings;
- const show=(id,value)=>{const el=$(id);if(el)el.hidden=!value;};
+ const show=(id,value)=>{const el=$(id);if(!el)return;el.hidden=!value;if(value)el.style.removeProperty("display");else el.style.setProperty("display","none","important");};
  show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);show("newOrderToast",overview);
  show("operationsOverviewPanel",operationsOverview);
  show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
  show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("moduleDataPanel",listModule);
- const tablePanel=$("dataTable")?.closest(".data-panel");if(tablePanel)tablePanel.hidden=!listModule;
+ const tablePanel=$("dataTable")?.closest(".data-panel");if(tablePanel){tablePanel.hidden=!listModule;if(listModule)tablePanel.style.removeProperty("display");else tablePanel.style.setProperty("display","none","important");}
  const title=overview?"工作總覽":operationsOverview?"營運總覽":website?"網站設定":payment?"付款設定":memberSettings?"SOBBSTARS 會員制度":(labels[action]||"管理後台");
  const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
