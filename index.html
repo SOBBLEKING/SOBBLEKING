@@ -4437,3 +4437,170 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
 })();
 </script>
 
+
+
+
+<style id="sobbleking-one-page-checkout">
+/* One-screen-per-step checkout navigation. Original copy and form fields remain intact. */
+body.sobbleking-cart-page main>section:not(#cart),
+body.sobbleking-checkout-page main>section:not(#checkout){display:none!important}
+body.sobbleking-cart-page #cart,body.sobbleking-checkout-page #checkout{display:block!important;min-height:calc(100svh - 90px);padding-top:26px;padding-bottom:38px}
+body.sobbleking-cart-page footer,body.sobbleking-checkout-page footer{display:block}
+body.sobbleking-checkout-page #checkout .section-title{margin-bottom:16px}
+body.sobbleking-checkout-page #checkout .checkout-area{max-width:760px;margin:0 auto}
+body.sobbleking-checkout-page #checkout .checkout-step-progress{display:flex;align-items:center;justify-content:center;gap:7px;max-width:760px;margin:0 auto 18px;padding:12px 14px;border:1px solid #dcebf5;border-radius:18px;background:rgba(255,255,255,.86);box-shadow:0 5px 18px rgba(47,94,128,.06);overflow-x:auto;scrollbar-width:none}
+body.sobbleking-checkout-page #checkout .checkout-step-progress::-webkit-scrollbar{display:none}
+body.sobbleking-checkout-page #checkout .checkout-step-progress span{display:none;flex:0 0 auto;white-space:nowrap;padding:8px 13px;border-radius:22px;background:#f0f6fa;color:#8aa0b2;font-size:12px;font-weight:750}
+body.sobbleking-checkout-page #checkout .checkout-step-progress span.active{display:inline-flex;background:#e2f2fc;color:#315f85;box-shadow:inset 0 0 0 1px #c9e2f3}
+body.sobbleking-checkout-page #checkout .checkout-step-progress span.done{display:inline-flex;background:#e9f5ef;color:#568b78}
+body.sobbleking-checkout-page #checkout .checkout-step-progress i{display:none}
+body.sobbleking-checkout-page #checkout .checkout-step-panel{max-width:760px;margin:0 auto;padding:clamp(16px,3vw,25px);border:1px solid #e0edf5;border-radius:22px;background:rgba(255,255,255,.92);box-shadow:0 10px 28px rgba(47,94,128,.07);animation:checkoutPageIn .22s ease both}
+body.sobbleking-checkout-page #checkout .checkout-step-panel[hidden]{display:none!important}
+body.sobbleking-checkout-page #checkout .checkout-page-heading{display:flex;align-items:center;gap:12px;margin:0 auto 13px;max-width:760px;color:#315f85}
+body.sobbleking-checkout-page #checkout .checkout-page-back{width:39px;height:39px;flex:0 0 39px;border:1px solid #dceaf4;border-radius:50%;background:#fff;color:#477fae;font-size:19px}
+body.sobbleking-checkout-page #checkout .checkout-page-heading small{display:block;color:#91a8b9;font-size:10px;letter-spacing:.12em}
+body.sobbleking-checkout-page #checkout .checkout-page-heading strong{display:block;font-size:18px}
+body.sobbleking-checkout-page #checkout .checkout-step-actions,
+body.sobbleking-checkout-page #checkout .checkout-actions{position:sticky;bottom:10px;z-index:3;padding:10px;margin:18px -5px -5px;border:1px solid rgba(218,234,245,.9);border-radius:17px;background:rgba(255,255,255,.94);box-shadow:0 6px 24px rgba(45,88,120,.09);backdrop-filter:blur(12px)}
+body.sobbleking-checkout-page #checkout .checkout-step-actions button,
+body.sobbleking-checkout-page #checkout .checkout-actions button{min-height:48px;border-radius:25px}
+body.sobbleking-checkout-page #checkout .checkout-final-review{margin-bottom:14px}
+body.sobbleking-checkout-page #checkout .checkout-order-detail-card{margin-top:12px}
+@keyframes checkoutPageIn{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){
+ body.sobbleking-cart-page #cart,body.sobbleking-checkout-page #checkout{min-height:calc(100svh - 78px);padding:18px 14px 28px}
+ body.sobbleking-checkout-page #checkout .section-title h2{font-size:25px}
+ body.sobbleking-checkout-page #checkout .checkout-step-panel{padding:15px;border-radius:19px}
+ body.sobbleking-checkout-page #checkout .checkout-step-progress{justify-content:flex-start;margin-bottom:13px;padding:9px}
+ body.sobbleking-checkout-page #checkout .checkout-step-actions,
+ body.sobbleking-checkout-page #checkout .checkout-actions{bottom:7px}
+}
+</style>
+<script id="sobbleking-one-page-checkout-script">
+(function(){
+ if(window.__sobblekingOnePageCheckout)return;
+ window.__sobblekingOnePageCheckout=true;
+ const titles={1:"會員與商品",2:"付款設定",3:"確認下單",4:"完成付款",5:"填寫遊戲資料"};
+ let currentPage="store";
+ let previousStep=1;
+ function pageScroll(){window.scrollTo({top:0,behavior:"instant"});}
+ function setPageMode(mode){
+  currentPage=mode;
+  document.body.classList.toggle("sobbleking-cart-page",mode==="cart");
+  document.body.classList.toggle("sobbleking-checkout-page",mode==="checkout");
+  const cart=document.getElementById("cart"),checkout=document.getElementById("checkout");
+  if(cart)cart.hidden=mode==="store"||mode==="checkout";
+  if(checkout)checkout.hidden=mode!=="checkout";
+  const progress=document.querySelector("#checkout .checkout-step-progress");
+  if(progress)progress.setAttribute("aria-label","目前步驟："+(titles[window.SOBBLEKING_CHECKOUT_STEP]||"結帳"));
+ }
+ function writeRoute(route,replace){
+  const url=new URL(window.location.href);
+  url.hash=route;
+  if(replace)history.replaceState({sobblekingCheckout:true,route}, "",url);
+  else history.pushState({sobblekingCheckout:true,route},"",url);
+ }
+ function openCartPage(push=true){
+  if(typeof renderCart==="function")renderCart();
+  setPageMode("cart");
+  if(push)writeRoute("cart");
+  pageScroll();
+ }
+ function openCheckoutStep(step,push=true){
+  const target=Math.max(1,Math.min(5,Number(step)||1));
+  setPageMode("checkout");
+  const panel=document.getElementById("checkout-step-"+target);
+  if(panel){
+   [1,2,3,4,5].forEach(n=>{const p=document.getElementById("checkout-step-"+n);if(p)p.hidden=n!==target;});
+  }
+  const heading=document.querySelector("#checkout .checkout-page-heading strong");
+  const small=document.querySelector("#checkout .checkout-page-heading small");
+  if(heading)heading.textContent=titles[target];
+  if(small)small.textContent="SOBBLEKING · CHECKOUT "+String(target).padStart(2,"0")+" / 05";
+  const progress=document.querySelector("#checkout .checkout-step-progress");
+  if(progress)progress.setAttribute("aria-label","結帳步驟 "+target+"／5："+titles[target]);
+  if(push)writeRoute("checkout-step-"+target);
+  pageScroll();
+ }
+ function ensureCheckoutHeading(){
+  const area=document.querySelector("#checkout .checkout-area");
+  if(!area||area.querySelector(".checkout-page-heading"))return;
+  const heading=document.createElement("div");
+  heading.className="checkout-page-heading";
+  heading.innerHTML='<button type="button" class="checkout-page-back" aria-label="返回上一頁">‹</button><div><small>SOBBLEKING · CHECKOUT 01 / 05</small><strong>會員與商品</strong></div>';
+  heading.querySelector("button").addEventListener("click",()=>{
+   const step=Number(window.SOBBLEKING_CHECKOUT_STEP)||1;
+   if(step===1)openCartPage();
+   else openCheckoutStep(step-1);
+  });
+  const progress=area.querySelector(".checkout-step-progress");
+  progress?.insertAdjacentElement("beforebegin",heading);
+ }
+ function decorateCartEntry(){
+  const cart=document.getElementById("cart");
+  if(!cart||cart.querySelector(".cart-page-heading"))return;
+  const title=cart.querySelector(".section-title");
+  if(title){
+   title.classList.add("cart-page-heading");
+   const subtitle=title.querySelector("p");
+   if(subtitle)subtitle.textContent="確認商品內容與數量，準備開始下單";
+  }
+ }
+ const originalSetStep=window.setCheckoutStep;
+ if(typeof originalSetStep==="function"){
+  window.setCheckoutStep=function(step){
+   originalSetStep(step);
+   ensureCheckoutHeading();
+   openCheckoutStep(step,false);
+   previousStep=Number(step)||1;
+  };
+ }
+ const originalGoToCheckout=window.goToCheckout;
+ if(typeof originalGoToCheckout==="function"){
+  window.goToCheckout=async function(){
+   await originalGoToCheckout();
+   if(!document.getElementById("checkout").hidden){
+    ensureCheckoutHeading();
+    openCheckoutStep(1);
+   }
+  };
+ }
+ const originalBackToCart=window.backToCart;
+ window.backToCart=function(){openCartPage();};
+ const originalShowPaymentModal=window.showPaymentModal;
+ if(typeof originalShowPaymentModal==="function"){
+  window.showPaymentModal=function(data,payment){
+   originalShowPaymentModal(data,payment);
+   // The order-created payment details are a dedicated full-page step.
+   openCheckoutStep(4);
+  };
+ }
+ document.addEventListener("click",event=>{
+  const cartLink=event.target.closest('a[href="#cart"],.nav-cart');
+  if(cartLink){event.preventDefault();openCartPage();return;}
+ });
+ window.addEventListener("popstate",()=>{
+  const hash=location.hash;
+  if(hash==="#cart"){openCartPage(false);return;}
+  const match=hash.match(/^#checkout-step-([1-5])$/);
+  if(match){openCheckoutStep(Number(match[1]),false);return;}
+  if(currentPage!=="store"){setPageMode("store");pageScroll();}
+ });
+ // Direct links and refreshes restore the correct single-page view.
+ const initialHash=location.hash;
+ if(initialHash==="#cart")openCartPage(false);
+ else{
+  const match=initialHash.match(/^#checkout-step-([1-5])$/);
+  if(match){
+   const target=Number(match[1]);
+   if(target===1||savedPaymentDetails?.data?.order_id){ensureCheckoutHeading();openCheckoutStep(target,false);}
+   else setPageMode("store");
+  }else setPageMode("store");
+ }
+ const checkoutObserver=new MutationObserver(()=>ensureCheckoutHeading());
+ const area=document.querySelector("#checkout .checkout-area");
+ if(area)checkoutObserver.observe(area,{childList:true,subtree:false});
+ decorateCartEntry();
+})();
+</script>
+
