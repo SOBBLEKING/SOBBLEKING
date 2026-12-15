@@ -2134,8 +2134,8 @@ $("saveProductBtn").addEventListener("click",async()=>{
    payload.image_url=client.storage.from("product-images").getPublicUrl(path).data.publicUrl;
   }
   await adminRequest("save_product","",payload);
-  msg.textContent="✓ 商品資料與成本已儲存。";
   resetProductForm();
+  msg.textContent="✓ 商品資料與成本已儲存。";
   // Refresh the product list in the background so a slow list request cannot leave Save disabled.
   Promise.resolve().then(()=>loadModule("products")).catch(error=>{msg.textContent="商品已儲存，但列表更新失敗："+error.message;});
  }
