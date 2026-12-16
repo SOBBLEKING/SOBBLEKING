@@ -87,6 +87,32 @@ async function attachOrderCostStatus(db: any, rows: any[]) {
   });
 }
 
+async function attachOrderCancellationStats(db: any, rows: any[]) {
+  const customerIds = [...new Set((rows || []).map((row: any) => String(row.customer_id || "")).filter(Boolean))];
+  if (!customerIds.length) return (rows || []).map((row: any) => ({ ...row, cancellation_count: 0, cancellation_blocked: false, cancellation_exempt: false }));
+  const [eventsResult, accessResult] = await Promise.all([
+    db.from("sk_order_cancellation_events").select("customer_id").in("customer_id", customerIds),
+    db.from("sk_customer_order_access").select("customer_id,exempt_until_cancel_count").in("customer_id", customerIds),
+  ]);
+  if (eventsResult.error || accessResult.error) {
+    console.error("Order cancellation stats unavailable:", eventsResult.error?.message || accessResult.error?.message);
+    return (rows || []).map((row: any) => ({ ...row, cancellation_count: null, cancellation_blocked: false, cancellation_exempt: row.member_code === "SKM74846389" }));
+  }
+  const counts = new Map<string, number>();
+  for (const event of eventsResult.data || []) {
+    const id = String(event.customer_id || "");
+    counts.set(id, (counts.get(id) || 0) + 1);
+  }
+  const restored = new Map<string, number>((accessResult.data || []).map((item: any) => [String(item.customer_id), Number(item.exempt_until_cancel_count || 0)]));
+  return (rows || []).map((row: any) => {
+    const id = String(row.customer_id || "");
+    const count = counts.get(id) || 0;
+    const exempt = row.member_code === "SKM74846389";
+    return { ...row, cancellation_count: count, cancellation_exempt: exempt,
+      cancellation_blocked: !exempt && count >= 3 && count > (restored.get(id) || 0) };
+  });
+}
+
 async function findMatchingCustomerIds(db: any, query: string): Promise<string[]> {
   const needle = String(query || "").trim().toLowerCase();
   if (!needle) return [];
@@ -1102,7 +1128,7 @@ Deno.serve(async (req) => {
       const rows = [...unique.values()].sort((a: any, b: any) => Date.parse(b.created_at || "") - Date.parse(a.created_at || "")).slice(0, 100);
       const withMembers = await attachMemberCodes(db, rows);
       const enriched = await attachOrderCostStatus(db, withMembers);
-      return reply({ success: true, data: enriched });
+      return reply({ success: true, data: await attachOrderCancellationStats(db, enriched) });
     }
 
     if (action === "search_members") {
@@ -2090,6 +2116,67 @@ Deno.serve(async (req) => {
     // Backward compatibility for an older deployed admin page.
     // LINE revenue was removed; return an empty list so stale clients do not show a 400 error.
     if (action === "line_revenue_history") return reply({ success: true, data: [] });
+
+    if (action === "order_cancel_stats") {
+      const customerId = typeof body.customer_id === "string" ? body.customer_id.trim() : "";
+      const memberCode = typeof body.member_code === "string" ? body.member_code.trim().toUpperCase() : "";
+      if (!customerId && !memberCode) return reply({ success: false, error: "customer_id_or_member_code_required" }, 400);
+      const customerQuery = db.from("customers").select("id,member_code,display_name").limit(1);
+      const { data: customer, error: customerError } = customerId
+        ? await customerQuery.eq("id", customerId).maybeSingle()
+        : await customerQuery.eq("member_code", memberCode).maybeSingle();
+      if (customerError) throw customerError;
+      if (!customer) return reply({ success: false, error: "customer_not_found" }, 404);
+      const [{ count, error: countError }, { data: access, error: accessError }] = await Promise.all([
+        db.from("sk_order_cancellation_events").select("id", { count: "exact", head: true }).eq("customer_id", customer.id),
+        db.from("sk_customer_order_access").select("exempt_until_cancel_count").eq("customer_id", customer.id).maybeSingle(),
+      ]);
+      if (countError) throw countError;
+      if (accessError) throw accessError;
+      const cancellationCount = Number(count || 0);
+      const exemptCount = Number(access?.exempt_until_cancel_count || 0);
+      const isExempt = customer.member_code === "SKM74846389";
+      return reply({ success: true, data: {
+        customer_id: customer.id, member_code: customer.member_code,
+        member_name: customer.display_name ?? null, cancellation_count: cancellationCount,
+        is_blocked: !isExempt && cancellationCount >= 3 && cancellationCount > exemptCount,
+        is_exempt: isExempt,
+        manually_restored: !isExempt && exemptCount >= cancellationCount && cancellationCount >= 3
+      }});
+    }
+
+    if (action === "restore_order_access") {
+      const customerId = typeof body.customer_id === "string" ? body.customer_id.trim() : "";
+      const memberCode = typeof body.member_code === "string" ? body.member_code.trim().toUpperCase() : "";
+      if (!customerId && !memberCode) return reply({ success: false, error: "customer_id_or_member_code_required" }, 400);
+      const customerQuery = db.from("customers").select("id,member_code,display_name").limit(1);
+      const { data: customer, error: customerError } = customerId
+        ? await customerQuery.eq("id", customerId).maybeSingle()
+        : await customerQuery.eq("member_code", memberCode).maybeSingle();
+      if (customerError) throw customerError;
+      if (!customer) return reply({ success: false, error: "customer_not_found" }, 404);
+      if (customer.member_code === "SKM74846389") {
+        return reply({ success: true, data: { customer_id: customer.id, member_code: customer.member_code,
+          cancellation_count: 0, is_blocked: false, is_exempt: true }});
+      }
+      const { count, error: countError } = await db.from("sk_order_cancellation_events")
+        .select("id", { count: "exact", head: true }).eq("customer_id", customer.id);
+      if (countError) throw countError;
+      const cancellationCount = Number(count || 0);
+      const { error: saveError } = await db.from("sk_customer_order_access").upsert({
+        customer_id: customer.id, exempt_until_cancel_count: cancellationCount,
+        updated_at: new Date().toISOString(), updated_by: email,
+      }, { onConflict: "customer_id" });
+      if (saveError) throw saveError;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "restore_order_access", target_type: "customer", target_id: customer.id,
+        details: { member_code: customer.member_code, cancellation_count: cancellationCount, history_preserved: true },
+      });
+      if (auditError) console.error("Restore order access audit log failed:", auditError.message);
+      return reply({ success: true, data: { customer_id: customer.id, member_code: customer.member_code,
+        member_name: customer.display_name ?? null, cancellation_count: cancellationCount,
+        is_blocked: false, manually_restored: true }});
+    }
 
     return reply({ success: false, error: "unknown_action" }, 400);
   } catch (error) {
