@@ -2828,6 +2828,20 @@ async function submitOrder(){
       })
     });
     const data = await response.json();
+    if(data.error === "order_cancel_limit_reached"){
+      resultBox.classList.remove("order-success");
+      resultBox.textContent = data.message || "因取消訂單已達 3 次，暫停下單。請聯繫官方 LINE 客服協助。";
+      const supportLink=document.createElement("a");
+      supportLink.href=data.support_url||"https://lin.ee/6OE6Tqo";
+      supportLink.target="_blank";
+      supportLink.rel="noopener noreferrer";
+      supportLink.textContent="聯繫官方 LINE 客服";
+      supportLink.style.cssText="display:inline-block;margin-left:6px;color:#315f85;font-weight:800;text-decoration:underline";
+      resultBox.append(document.createElement("br"),supportLink);
+      button.disabled=true;
+      button.textContent="暫停下單";
+      return;
+    }
     if(!response.ok || !data.success) throw new Error(data.error || "訂單建立失敗，請稍後再試。");
     orderWasCreated = true;
     if(data.wallet_balance_after!==undefined){
