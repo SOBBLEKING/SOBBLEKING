@@ -59,6 +59,89 @@ async function attachMemberCodes(db: any, rows: any[]) {
   });
 }
 
+async function attachOrderCostStatus(db: any, rows: any[]) {
+  const orders = rows || [];
+  if (!orders.length) return orders;
+  const ids = orders.map((row: any) => String(row.id)).filter(Boolean);
+  const { data: items, error } = await db.from("sk_order_items")
+    .select("order_id,unit_cost,quantity").in("order_id", ids);
+  if (error) throw error;
+  const byOrder = new Map<string, any[]>();
+  (items || []).forEach((item: any) => {
+    const key = String(item.order_id);
+    if (!byOrder.has(key)) byOrder.set(key, []);
+    byOrder.get(key)!.push(item);
+  });
+  return orders.map((order: any) => {
+    const orderItems = byOrder.get(String(order.id)) || [];
+    const missingCount = orderItems.filter((item: any) => item.unit_cost == null).length;
+    const costTotal = orderItems.reduce((sum: number, item: any) =>
+      sum + (item.unit_cost == null ? 0 : Number(item.unit_cost) * Number(item.quantity || 0)), 0);
+    return {
+      ...order,
+      cost_item_count: orderItems.length,
+      cost_missing_count: missingCount,
+      cost_complete: orderItems.length > 0 && missingCount === 0,
+      product_cost_total: costTotal,
+    };
+  });
+}
+
+async function attachOrderCancellationStats(db: any, rows: any[]) {
+  const customerIds = [...new Set((rows || []).map((row: any) => String(row.customer_id || "")).filter(Boolean))];
+  if (!customerIds.length) return (rows || []).map((row: any) => ({ ...row, cancellation_count: 0, cancellation_blocked: false, cancellation_exempt: false }));
+  const [eventsResult, accessResult] = await Promise.all([
+    db.from("sk_order_cancellation_events").select("customer_id").in("customer_id", customerIds),
+    db.from("sk_customer_order_access").select("customer_id,exempt_until_cancel_count").in("customer_id", customerIds),
+  ]);
+  if (eventsResult.error || accessResult.error) {
+    console.error("Order cancellation stats unavailable:", eventsResult.error?.message || accessResult.error?.message);
+    return (rows || []).map((row: any) => ({ ...row, cancellation_count: null, cancellation_blocked: false, cancellation_exempt: row.member_code === "SKM74846389" }));
+  }
+  const counts = new Map<string, number>();
+  for (const event of eventsResult.data || []) {
+    const id = String(event.customer_id || "");
+    counts.set(id, (counts.get(id) || 0) + 1);
+  }
+  const restored = new Map<string, number>((accessResult.data || []).map((item: any) => [String(item.customer_id), Number(item.exempt_until_cancel_count || 0)]));
+  return (rows || []).map((row: any) => {
+    const id = String(row.customer_id || "");
+    const count = counts.get(id) || 0;
+    const exempt = row.member_code === "SKM74846389";
+    return { ...row, cancellation_count: count, cancellation_exempt: exempt,
+      cancellation_blocked: !exempt && count >= 3 && count > (restored.get(id) || 0) };
+  });
+}
+
+async function fetchAllCustomers(db: any, showArchived: boolean) {
+  const all: Record<string, unknown>[] = [];
+  const pageSize = 500;
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await db.from("customers").select("*")
+      .eq("is_archived", showArchived)
+      .order("created_at", { ascending: false })
+      .range(from, from + pageSize - 1);
+    if (error) throw error;
+    const batch = (data || []) as Record<string, unknown>[];
+    all.push(...batch);
+    if (batch.length < pageSize) break;
+  }
+  return all;
+}
+
+async function fetchWalletBalances(db: any, customerIds: string[]) {
+  const balances = new Map<string, number>();
+  const chunkSize = 100;
+  for (let i = 0; i < customerIds.length; i += chunkSize) {
+    const chunk = customerIds.slice(i, i + chunkSize);
+    const { data, error } = await db.from("sk_wallet_accounts")
+      .select("customer_id,balance").in("customer_id", chunk);
+    if (error) throw error;
+    (data || []).forEach((row: any) => balances.set(String(row.customer_id), Number(row.balance || 0)));
+  }
+  return balances;
+}
+
 async function findMatchingCustomerIds(db: any, query: string): Promise<string[]> {
   const needle = String(query || "").trim().toLowerCase();
   if (!needle) return [];
@@ -361,6 +444,48 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: updated });
     }
 
+    if (action === "save_order_item_costs") {
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
+      const entries = Array.isArray(body.items) ? body.items : [];
+      if (!orderId || !entries.length) return reply({ success: false, error: "order_id_and_items_required" }, 400);
+      if (entries.length > 100) return reply({ success: false, error: "too_many_order_items" }, 400);
+      const { data: order, error: orderError } = await db.from("sk_orders")
+        .select("id,order_number,payment_status").eq("id", orderId).maybeSingle();
+      if (orderError) throw orderError;
+      if (!order) return reply({ success: false, error: "order_not_found" }, 404);
+      const { data: orderItems, error: itemsError } = await db.from("sk_order_items")
+        .select("id,product_name,quantity,unit_cost,cost_type,cost_note").eq("order_id", orderId);
+      if (itemsError) throw itemsError;
+      const allowed = new Set((orderItems || []).map((item: any) => String(item.id)));
+      const normalized = entries.map((entry: any) => {
+        const itemId = typeof entry.item_id === "string" ? entry.item_id : "";
+        const cost = entry.unit_cost === "" || entry.unit_cost === null || entry.unit_cost === undefined ? null : Number(entry.unit_cost);
+        const type = entry.cost_type === "first_topup" || entry.cost_type === "regular" || entry.cost_type === "other" ? entry.cost_type : null;
+        const note = typeof entry.cost_note === "string" ? entry.cost_note.trim().slice(0, 500) : "";
+        if (!itemId || !allowed.has(itemId) || (cost !== null && (!Number.isFinite(cost) || cost < 0 || Math.round(cost * 100) !== cost * 100)) || (cost !== null && !type)) {
+          throw new Error("invalid_order_item_cost_input");
+        }
+        return { item_id: itemId, unit_cost: cost, cost_type: cost === null ? null : type, cost_note: cost === null ? null : (note || null) };
+      });
+      for (const entry of normalized) {
+        const { error } = await db.from("sk_order_items").update({
+          unit_cost: entry.unit_cost, cost_type: entry.cost_type, cost_note: entry.cost_note,
+        }).eq("id", entry.item_id).eq("order_id", orderId);
+        if (error) throw error;
+      }
+      const { data: savedItems, error: savedError } = await db.from("sk_order_items")
+        .select("id,product_name,quantity,unit_price,subtotal,unit_cost,cost_type,cost_note").eq("order_id", orderId);
+      if (savedError) throw savedError;
+      const missingCount = (savedItems || []).filter((item: any) => item.unit_cost === null).length;
+      const costTotal = (savedItems || []).reduce((sum: number, item: any) => sum + (item.unit_cost === null ? 0 : Number(item.unit_cost) * Number(item.quantity || 0)), 0);
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "save_order_item_costs", target_type: "order", target_id: orderId,
+        details: { order_number: order.order_number, item_count: normalized.length, missing_cost_count: missingCount, cost_total: costTotal },
+      });
+      if (auditError) console.error("Order item cost audit log failed:", auditError.message);
+      return reply({ success: true, data: { items: savedItems || [], missing_cost_count: missingCount, product_cost_total: costTotal } });
+    }
+
     if (action === "order_credentials") {
       const orderId = typeof body.order_id === "string" ? body.order_id : "";
       if (!orderId) return reply({ success: false, error: "order_id_required" }, 400);
@@ -372,7 +497,7 @@ Deno.serve(async (req) => {
       if (!order) return reply({ success: false, error: "order_not_found" }, 404);
       const [{ data: credential, error: credentialError }, { data: items, error: itemsError }, { data: walletUse, error: walletUseError }, { data: walletAccount, error: walletAccountError }] = await Promise.all([
         db.from("sk_order_credentials").select("encrypted_payload,iv,submitted_at,updated_at").eq("order_id", orderId).maybeSingle(),
-        db.from("sk_order_items").select("product_name,unit_price,quantity,subtotal").eq("order_id", orderId),
+        db.from("sk_order_items").select("id,product_name,unit_price,quantity,subtotal,unit_cost,cost_type,cost_note").eq("order_id", orderId),
         db.from("sk_wallet_transactions").select("balance_before,balance_after,amount").eq("reference_id", orderId).eq("transaction_type", "purchase").maybeSingle(),
         db.from("sk_wallet_accounts").select("balance").eq("customer_id", order.customer_id).maybeSingle(),
       ]);
@@ -680,7 +805,7 @@ Deno.serve(async (req) => {
       const orderIds = rows.map((r: any) => r.id).filter(Boolean);
       const customerIds = [...new Set(rows.map((r: any) => r.customer_id).filter(Boolean))];
       const [{ data: items, error: itemsError }, { data: customers, error: customersError }] = await Promise.all([
-        orderIds.length ? db.from("sk_order_items").select("order_id,product_name,unit_price,quantity,subtotal").in("order_id", orderIds) : Promise.resolve({ data: [], error: null }),
+        orderIds.length ? db.from("sk_order_items").select("order_id,product_name,unit_price,unit_cost,quantity,subtotal").in("order_id", orderIds) : Promise.resolve({ data: [], error: null }),
         customerIds.length ? db.from("customers").select("id,display_name,member_code").in("id", customerIds) : Promise.resolve({ data: [], error: null }),
       ]);
       if (itemsError) throw itemsError;
@@ -699,9 +824,11 @@ Deno.serve(async (req) => {
           member_name: member?.name || member?.display_name || member?.line_display_name || member?.customer_name || "未命名會員",
           member_code: getFrontendMemberCode(member),
           items: itemsByOrder.get(String(order.id)) || [],
+          product_cost_total: (itemsByOrder.get(String(order.id)) || []).reduce((sum: number, item: any) => sum + (item.unit_cost == null ? 0 : Number(item.unit_cost) * Number(item.quantity || 0)), 0),
+          cost_complete: (itemsByOrder.get(String(order.id)) || []).length > 0 && (itemsByOrder.get(String(order.id)) || []).every((item: any) => item.unit_cost != null),
         };
       });
-      return reply({ success: true, data: enriched });
+      return reply({ success: true, data: await attachOrderCancellationStats(db, enriched) });
     }
 
     if (action === "get_login_surcharge_settings") {
@@ -961,8 +1088,8 @@ Deno.serve(async (req) => {
         db.from("sk_orders").select("id", { count: "exact", head: true }).gte("created_at", todayStart).lt("created_at", tomorrowStart).eq("is_test_order", false).eq("is_archived", false),
         db.from("sk_orders").select("id", { count: "exact", head: true }).gte("created_at", monthStart).lt("created_at", tomorrowStart).eq("is_test_order", false).eq("is_archived", false),
         db.from("sk_orders").select("id", { count: "exact", head: true }).eq("order_status", "completed").eq("is_archived", false).eq("is_test_order", false).gte("updated_at", todayStart).lt("updated_at", tomorrowStart),
-        db.from("sk_orders").select("total_amount,payment_status").in("payment_status", ["paid", "refunded"]).gte("paid_at", todayStart).lt("paid_at", tomorrowStart).eq("is_test_order", false),
-        db.from("sk_orders").select("total_amount,payment_status").in("payment_status", ["paid", "refunded"]).gte("paid_at", monthStart).lt("paid_at", tomorrowStart).eq("is_test_order", false),
+        db.from("sk_orders").select("total_amount,payment_status").in("payment_status", ["paid", "refunded"]).gte("paid_at", todayStart).lt("paid_at", tomorrowStart).eq("is_test_order", false).eq("order_status", "completed"),
+        db.from("sk_orders").select("total_amount,payment_status").in("payment_status", ["paid", "refunded"]).gte("paid_at", monthStart).lt("paid_at", tomorrowStart).eq("is_test_order", false).eq("order_status", "completed"),
         db.from("customers").select("id", { count: "exact", head: true }).gte("created_at", todayStart).lt("created_at", tomorrowStart).eq("is_archived", false),
         db.from("sk_orders").select("id", { count: "exact", head: true }).not("order_status", "in", "(completed,cancelled)").eq("is_archived", false).eq("is_test_order", false),
         db.from("sk_orders").select("id").or("payment_status.in.(refund_pending,refund_requested,refunding,pending_refund),order_status.in.(refund_pending,refund_requested,refunding,pending_refund)").eq("is_archived", false).eq("is_test_order", false),
@@ -1001,7 +1128,7 @@ Deno.serve(async (req) => {
       const to = dateTo || dateFrom;
       const startIso = new Date(Date.parse(from + "T00:00:00+08:00")).toISOString();
       const endIso = new Date(Date.parse(to + "T00:00:00+08:00") + 86400000).toISOString();
-      const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason").eq("is_archived", false).gte("created_at", startIso).lt("created_at", endIso).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1000);
+      const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,payment_bank,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason").eq("is_archived", false).gte("created_at", startIso).lt("created_at", endIso).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1000);
       if (error) throw error;
       return reply({ success: true, data: await attachMemberCodes(db, data || []) });
     }
@@ -1028,17 +1155,16 @@ Deno.serve(async (req) => {
       const unique = new Map<string, any>();
       [...(numberResult.data || []), ...(memberResult.data || [])].forEach((row: any) => unique.set(String(row.id), row));
       const rows = [...unique.values()].sort((a: any, b: any) => Date.parse(b.created_at || "") - Date.parse(a.created_at || "")).slice(0, 100);
-      return reply({ success: true, data: await attachMemberCodes(db, rows) });
+      const withMembers = await attachMemberCodes(db, rows);
+      const enriched = await attachOrderCostStatus(db, withMembers);
+      return reply({ success: true, data: enriched });
     }
 
     if (action === "search_members") {
       const query = typeof body.query === "string" ? body.query.trim().slice(0, 100).toLowerCase() : "";
       if (!query) return reply({ success: false, error: "query_required" }, 400);
       // Return only the same safe member fields as the regular members action.
-      const { data, error } = await db.from("customers").select("*")
-        .eq("is_archived", body.show_archived === true)
-        .order("created_at", { ascending: false }).limit(1000);
-      if (error) throw error;
+      const data = await fetchAllCustomers(db, body.show_archived === true);
       const matchesRaw = (data || []).map((row: Record<string, unknown>) => ({
         id: row.id ?? null,
         is_archived: row.is_archived === true,
@@ -1049,12 +1175,8 @@ Deno.serve(async (req) => {
       })).filter((row: Record<string, unknown>) =>
         [row.id, row.member_code, row.customer_code, row.member_no, getFrontendMemberCode(row), row.line_user_id, row.name].some(value => String(value ?? "").toLowerCase().includes(query))
       ).slice(0, 100);
-      const ids = matchesRaw.map((row: Record<string, unknown>) => row.id).filter(Boolean);
-      const { data: wallets, error: walletError } = ids.length
-        ? await db.from("sk_wallet_accounts").select("customer_id,balance").in("customer_id", ids)
-        : { data: [], error: null };
-      if (walletError) throw walletError;
-      const balances = new Map((wallets || []).map((w: Record<string, unknown>) => [String(w.customer_id), Number(w.balance || 0)]));
+      const ids = matchesRaw.map((row: Record<string, unknown>) => String(row.id || "")).filter(Boolean);
+      const balances = await fetchWalletBalances(db, ids);
       const matches = matchesRaw.map((row: Record<string, unknown>) => ({
         ...row, wallet_balance: balances.get(String(row.id)) ?? 0,
       }));
@@ -1122,7 +1244,7 @@ Deno.serve(async (req) => {
         return reply({ success: false, error: "通知標題需 1–100 字，內容需 1–2000 字。" }, 400);
       }
       const { data: customer, error: customerError } = await db.from("customers")
-        .select("id,member_code,name,display_name,is_archived").eq("id", customerId).maybeSingle();
+        .select("id,member_code,display_name,is_archived").eq("id", customerId).maybeSingle();
       if (customerError) throw customerError;
       if (!customer) return reply({ success: false, error: "member_not_found" }, 404);
       if (customer.is_archived === true) return reply({ success: false, error: "member_archived" }, 409);
@@ -1314,12 +1436,75 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: await attachMemberCodes(db, data || []) });
     }
 
+    if (action === "order_cancel_stats") {
+      const customerId = typeof body.customer_id === "string" ? body.customer_id.trim() : "";
+      const memberCode = typeof body.member_code === "string" ? body.member_code.trim().toUpperCase() : "";
+      if (!customerId && !memberCode) return reply({ success: false, error: "customer_id_or_member_code_required" }, 400);
+      const customerQuery = db.from("customers").select("id,member_code,display_name").limit(1);
+      const { data: customer, error: customerError } = customerId
+        ? await customerQuery.eq("id", customerId).maybeSingle()
+        : await customerQuery.eq("member_code", memberCode).maybeSingle();
+      if (customerError) throw customerError;
+      if (!customer) return reply({ success: false, error: "customer_not_found" }, 404);
+      const [{ count, error: countError }, { data: access, error: accessError }] = await Promise.all([
+        db.from("sk_order_cancellation_events").select("id", { count: "exact", head: true }).eq("customer_id", customer.id),
+        db.from("sk_customer_order_access").select("exempt_until_cancel_count").eq("customer_id", customer.id).maybeSingle(),
+      ]);
+      if (countError) throw countError;
+      if (accessError) throw accessError;
+      const cancellationCount = Number(count || 0);
+      const exemptCount = Number(access?.exempt_until_cancel_count || 0);
+      const isExempt = customer.member_code === "SKM74846389";
+      return reply({ success: true, data: {
+        customer_id: customer.id, member_code: customer.member_code,
+        member_name: customer.display_name ?? null, cancellation_count: cancellationCount,
+        is_blocked: !isExempt && cancellationCount >= 3 && cancellationCount > exemptCount,
+        is_exempt: isExempt,
+        manually_restored: !isExempt && exemptCount >= cancellationCount && cancellationCount >= 3
+      }});
+    }
+
+    if (action === "restore_order_access") {
+      const customerId = typeof body.customer_id === "string" ? body.customer_id.trim() : "";
+      const memberCode = typeof body.member_code === "string" ? body.member_code.trim().toUpperCase() : "";
+      if (!customerId && !memberCode) return reply({ success: false, error: "customer_id_or_member_code_required" }, 400);
+      const customerQuery = db.from("customers").select("id,member_code,display_name").limit(1);
+      const { data: customer, error: customerError } = customerId
+        ? await customerQuery.eq("id", customerId).maybeSingle()
+        : await customerQuery.eq("member_code", memberCode).maybeSingle();
+      if (customerError) throw customerError;
+      if (!customer) return reply({ success: false, error: "customer_not_found" }, 404);
+      if (customer.member_code === "SKM74846389") {
+        return reply({ success: true, data: { customer_id: customer.id, member_code: customer.member_code,
+          cancellation_count: 0, is_blocked: false, is_exempt: true }});
+      }
+      const { count, error: countError } = await db.from("sk_order_cancellation_events")
+        .select("id", { count: "exact", head: true }).eq("customer_id", customer.id);
+      if (countError) throw countError;
+      const cancellationCount = Number(count || 0);
+      const { error: saveError } = await db.from("sk_customer_order_access").upsert({
+        customer_id: customer.id, exempt_until_cancel_count: cancellationCount,
+        updated_at: new Date().toISOString(), updated_by: email,
+      }, { onConflict: "customer_id" });
+      if (saveError) throw saveError;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "restore_order_access", target_type: "customer", target_id: customer.id,
+        details: { member_code: customer.member_code, cancellation_count: cancellationCount, history_preserved: true },
+      });
+      if (auditError) console.error("Restore order access audit log failed:", auditError.message);
+      return reply({ success: true, data: { customer_id: customer.id, member_code: customer.member_code,
+        member_name: customer.display_name ?? null, cancellation_count: cancellationCount,
+        is_blocked: false, manually_restored: true }});
+    }
+
     if (action === "orders") {
       const showArchived = body.show_archived === true;
       const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
         .eq("is_archived", showArchived).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(100);
       if (error) throw error;
-      return reply({ success: true, data: await attachMemberCodes(db, data || []) });
+      const withMembers = await attachMemberCodes(db, data || []);
+      const enriched = await attachOrderCostStatus(db, withMembers);
+      return reply({ success: true, data: enriched });
     }
 
     if (action === "manual_wallet_adjustment") {
@@ -1410,15 +1595,11 @@ Deno.serve(async (req) => {
 
     if (action === "members") {
       const showArchived = body.show_archived === true;
-      const { data, error } = await db.from("customers").select("*").eq("is_archived", showArchived).order("created_at", { ascending: false }).limit(limit);
-      if (error) throw error;
-      const ids = (data || []).map((row: Record<string, unknown>) => row.id).filter(Boolean);
-      const { data: wallets, error: walletError } = ids.length
-        ? await db.from("sk_wallet_accounts").select("customer_id,balance").in("customer_id", ids)
-        : { data: [], error: null };
-      if (walletError) throw walletError;
-      const balances = new Map((wallets || []).map((w: Record<string, unknown>) => [String(w.customer_id), Number(w.balance || 0)]));
-      const safe = (data || []).map((row: Record<string, unknown>) => ({
+      // Fetch every matching customer in ordered pages; do not cap the member list at 100.
+      const data = await fetchAllCustomers(db, showArchived);
+      const ids = data.map((row: Record<string, unknown>) => String(row.id || "")).filter(Boolean);
+      const balances = await fetchWalletBalances(db, ids);
+      const safe = data.map((row: Record<string, unknown>) => ({
         id: row.id ?? null,
         is_archived: row.is_archived === true,
         member_code: getFrontendMemberCode(row) || null,
@@ -1825,7 +2006,7 @@ Deno.serve(async (req) => {
 
     if (action === "products") {
       const { data, error } = await db.from("products")
-        .select("id,name,subtitle,category,price,is_active,sort_order,image_url,info_content")
+        .select("id,name,subtitle,category,price,cost,is_active,sort_order,image_url,info_content")
         .order("sort_order", { ascending: true })
         .order("name", { ascending: true });
       if (error) throw error;
@@ -1916,12 +2097,13 @@ Deno.serve(async (req) => {
       const productId = typeof body.product_id === "string" ? body.product_id.trim() : "";
       const name = typeof body.name === "string" ? body.name.trim().slice(0, 120) : "";
       const price = Number(body.price);
+      const cost = body.cost === null || body.cost === undefined || body.cost === "" ? null : Number(body.cost);
       const isActive = body.is_active === true;
       const subtitle = typeof body.subtitle === "string" ? body.subtitle.trim().slice(0, 80) : "";
       const category = typeof body.category === "string" ? body.category.trim().slice(0, 40) || "其他商品" : "其他商品";
       const infoContent = typeof body.info_content === "string" ? body.info_content.trim().slice(0, 5000) : "";
       const imageUrl = typeof body.image_url === "string" && body.image_url.startsWith("https://") ? body.image_url.slice(0, 2048) : null;
-      if (!name || !Number.isSafeInteger(price) || price < 0 || typeof body.is_active !== "boolean") {
+      if (!name || !Number.isSafeInteger(price) || price < 0 || (cost !== null && (!Number.isFinite(cost) || cost < 0 || Math.round(cost * 100) !== cost * 100)) || typeof body.is_active !== "boolean") {
         return reply({ success: false, error: "invalid_product_fields" }, 400);
       }
       let nextSortOrder = 0;
@@ -1931,10 +2113,10 @@ Deno.serve(async (req) => {
         if (sortError) throw sortError;
         nextSortOrder = Number(lastProduct?.sort_order || 0) + 1;
       }
-      const values = { name, subtitle, category, info_content: infoContent || null, price, is_active: isActive, image_url: imageUrl, ...(!productId ? { sort_order: nextSortOrder } : {}) };
+      const values = { name, subtitle, category, info_content: infoContent || null, price, cost, is_active: isActive, image_url: imageUrl, ...(!productId ? { sort_order: nextSortOrder } : {}) };
       const result = productId
-        ? await db.from("products").update(values).eq("id", productId).select("id,name,subtitle,category,price,is_active,sort_order,image_url").maybeSingle()
-        : await db.from("products").insert(values).select("id,name,subtitle,category,price,is_active,sort_order,image_url").single();
+        ? await db.from("products").update(values).eq("id", productId).select("id,name,subtitle,category,price,cost,is_active,sort_order,image_url").maybeSingle()
+        : await db.from("products").insert(values).select("id,name,subtitle,category,price,cost,is_active,sort_order,image_url").single();
       if (result.error) throw result.error;
       if (!result.data) return reply({ success: false, error: "product_not_found" }, 404);
       const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
