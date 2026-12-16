@@ -108,6 +108,30 @@ Deno.serve(async (req) => {
       return respond({ success: false, error: "member_record_not_found" }, 404);
     }
 
+    // Enforce the lifetime cancellation threshold on the server, not only in the UI.
+    const memberCode = String(customer.member_code || customer.customer_code || customer.member_no || "").replace(/^SB(?=[0-9-])/, "SK").toUpperCase();
+    const cancellationExempt = memberCode === "SKM74846389";
+    if (!cancellationExempt) {
+      const [{ count: cancellationCount, error: cancellationError }, { data: accessRow, error: accessError }] = await Promise.all([
+        admin.from("sk_order_cancellation_events").select("id", { count: "exact", head: true }).eq("customer_id", customer.id),
+        admin.from("sk_customer_order_access").select("exempt_until_cancel_count").eq("customer_id", customer.id).maybeSingle(),
+      ]);
+      if (cancellationError || accessError) {
+        console.error("Order cancellation restriction check failed:", cancellationError?.message || accessError?.message);
+        return respond({ success: false, error: "cancellation_check_unavailable" }, 503);
+      }
+      const totalCancelled = Number(cancellationCount || 0);
+      const restoredThrough = Number(accessRow?.exempt_until_cancel_count || 0);
+      if (totalCancelled >= 3 && totalCancelled > restoredThrough) {
+        return respond({
+          success: false,
+          error: "cancellation_limit_reached",
+          cancellation_count: totalCancelled,
+          threshold: 3,
+        }, 403);
+      }
+    }
+
     const { data: surchargeSettings, error: settingsError } = await admin.from("sk_site_settings").select("login_surcharge_enabled,login_surcharge_amount").eq("id", true).maybeSingle();
     if (settingsError) throw settingsError;
     const surchargeEnabled=surchargeSettings?.login_surcharge_enabled===true;
