@@ -900,6 +900,7 @@ async function lookupCancelLimit(){
  }catch(error){status.className="cancel-limit-status visible blocked";status.textContent="查詢失敗："+error.message;}
  finally{button.disabled=false;}
 }
+$("cancelLimitLookupBtn").addEventListener("click",lookupCancelLimit);
 const labels={orders:"訂單管理",completed_orders:"已完成訂單",pending_orders:"待處理訂單",revenue:"已收款營業額報表",topups:"儲值管理",topup_campaigns:"儲值活動",members:"會員管理",member_settings:"SOBBSTARS 會員制度",wallet_transactions:"會員餘額異動",audit_logs:"管理員操作紀錄",products:"商品管理",announcements:"公告管理"};
 const columns={
  orders:[["order_number","訂單編號"],["member_name","會員名稱"],["member_code","會員編號"],["total_amount","金額"],["wallet_amount_used","會員卡折抵"],["external_due","尚需付款"],["payment_method","付款方式"],["payment_status","付款狀態"],["order_status","訂單狀態"],["created_at","建立時間"],["unpaid_notice","未付款提醒"],["archive_action","訂單管理"]],
