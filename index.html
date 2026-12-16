@@ -2510,13 +2510,18 @@ function reopenPaymentModal(){
   if(!savedPaymentDetails){
     try{savedPaymentDetails=JSON.parse(sessionStorage.getItem("sobbleking_payment_details")||"null");}catch(error){savedPaymentDetails=null;}
   }
-  if(savedPaymentDetails){showPaymentModal(savedPaymentDetails.data,savedPaymentDetails.payment);return;}
-  alert("目前找不到這筆訂單的付款資訊，請聯絡官方 LINE 客服協助查詢。");
+  if(!savedPaymentDetails?.data?.credentials_submitted){
+    setCheckoutStep(4);
+    alert("請先成功提交遊戲資料，才能查看最後一步付款資訊。");
+    return;
+  }
+  setCheckoutStep(5);
+  document.getElementById("checkout").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function closePaymentModal(){setCheckoutStep(4);}
+function closePaymentModal(){setCheckoutStep(5);}
 function openOrderCredentialsForm(){
   if(!savedPaymentDetails?.data?.order_id){alert("找不到訂單資料，請聯絡官方 LINE 客服協助。");return;}
-  setCheckoutStep(5);document.getElementById("checkout").scrollIntoView({behavior:"smooth",block:"start"});
+  setCheckoutStep(4);document.getElementById("checkout").scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function submitOrderCredentials(){
   const button=document.getElementById("credential-submit-button");
@@ -2548,6 +2553,7 @@ async function submitOrderCredentials(){
     if(!response.ok || !result.success) throw new Error(result.error||"資料送出失敗");
     savedPaymentDetails.data.credentials_submitted=true;
     try{sessionStorage.setItem("sobbleking_payment_details",JSON.stringify(savedPaymentDetails));}catch(error){console.warn("訂單資料暫存失敗",error);}
+    setCheckoutStep(5);
     status.textContent="";
     const successText=document.createElement("strong");
     successText.textContent="✓ 遊戲資料已安全送出！";
@@ -2567,12 +2573,12 @@ async function submitOrderCredentials(){
     document.getElementById("credential-password").value="";
     showCheckoutFeedback({
       title:"遊戲資料已成功送出！",
-      message:"最後一步：請前往 SOBBLEKING 官方 LINE，回傳付款成功截圖及訂單編號，讓客服核對款項。若已使用會員錢包全額付款，則無須另外回傳轉帳截圖。",
+      message:"遊戲資料已安全送出。現在進入最後一步：查看付款資訊並依照所選方式完成付款。若使用會員錢包全額付款，則無須另外轉帳。",
       order:"訂單編號："+String(savedPaymentDetails.data.order_number||savedPaymentDetails.data.order_code||savedPaymentDetails.data.order_id),
       emphasizeMessage:true,
       actions:[
-        {label:"前往官方 LINE 回傳付款明細 →",kind:"primary",run:()=>{closeCheckoutFeedback();window.open("https://lin.ee/6OE6Tqo","_blank","noopener");}},
-        {label:"稍後再前往",kind:"secondary",run:closeCheckoutFeedback}
+        {label:"查看最後一步付款資訊",kind:"primary",run:()=>{closeCheckoutFeedback();setCheckoutStep(5);requestAnimationFrame(scrollCheckoutIntoView);}},
+        {label:"前往官方 LINE 客服",kind:"secondary",run:()=>{closeCheckoutFeedback();window.open("https://lin.ee/6OE6Tqo","_blank","noopener");}}
       ]
     });
   }catch(error){
@@ -2864,9 +2870,9 @@ async function submitOrder(){
     showPaymentModal(data,finalPayment);
     showCheckoutFeedback({
       title:"訂單已成功建立！",
-      message:"請放心，你的訂單已經成立。接下來請查看付款資訊，完成付款後再提交遊戲資料；客服核對款項後才會開始處理。",
+      message:"訂單編號已產生。請先完成遊戲資料提交，成功後才會開啟最後一步付款資訊。",
       order:"訂單編號："+String(data.order_number||data.order_code||data.order_id||"請至會員中心查看"),
-      actions:[{label:"查看付款資訊與下一步",kind:"primary",run:()=>{closeCheckoutFeedback();requestAnimationFrame(scrollCheckoutIntoView);}}]
+      actions:[{label:"前往填寫遊戲資料",kind:"primary",run:()=>{closeCheckoutFeedback();setCheckoutStep(4);requestAnimationFrame(scrollCheckoutIntoView);}}]
     });
   }catch(error){
     console.error("正式下單失敗：",error);
@@ -2939,7 +2945,8 @@ function setCheckoutStep(step){
 function advanceCheckoutStep(step){
   if(step===2){const noticeAccepted=document.getElementById("checkout-notice-accept");if(!noticeAccepted?.checked){alert("請先閱讀並確認「下單須知」，才能繼續下單喔！");const noticeModal=document.getElementById("checkout-notice-modal");if(noticeModal){noticeModal.hidden=false;document.body.style.overflow="hidden";}return;}}
   if(step>=2&&!(window.liff&&liff.isLoggedIn())){alert("請先使用 LINE 登入會員，再繼續結帳。");document.getElementById("checkout-line-login-button")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
-  if(step===5&&!savedPaymentDetails?.data?.order_id){alert("請先完成訂單建立，再填寫遊戲資料。");return;}
+  if(step===4&&!savedPaymentDetails?.data?.order_id){alert("請先完成確認下單並取得訂單編號，再填寫遊戲資料。");return;}
+  if(step===5&&!savedPaymentDetails?.data?.credentials_submitted){alert("請先成功提交遊戲資料，才能查看最後一步付款資訊。");setCheckoutStep(4);return;}
   setCheckoutStep(step);
 }
 async function goToCheckout(){
@@ -2971,7 +2978,7 @@ async function goToCheckout(){
   updateCheckoutLineLoginState();
   const submitButton = document.getElementById("checkout-submit-button");
   submitButton.disabled = !(window.liff && liff.isLoggedIn()) || orderWasCreated || window.SOBBLEKING_ACCEPTING_ORDERS===false;
-  submitButton.textContent = window.SOBBLEKING_ACCEPTING_ORDERS===false ? "目前暫停接單" : (orderWasCreated ? "訂單已建立" : (submitButton.disabled ? "請先登入 LINE 會員" : "確認並建立訂單"));
+  submitButton.textContent = window.SOBBLEKING_ACCEPTING_ORDERS===false ? "目前暫停接單" : (orderWasCreated ? "訂單已建立" : (submitButton.disabled ? "請先登入 LINE 會員" : "確認下單並建立訂單"));
   checkout.hidden = false;
   setCheckoutStep(1);
   checkout.scrollIntoView({behavior:"smooth",block:"start"});
