@@ -2763,6 +2763,13 @@ async function submitOrder(){
   }
   const button = document.getElementById("checkout-submit-button");
   const resultBox = document.getElementById("checkout-result");
+  const previewCancelLimitTest = location.hostname.includes("-git-fix-cancel-limit-from-pro-") && new URLSearchParams(location.search).get("previewCancelLimit")==="1";
+  if(previewCancelLimitTest){
+    resultBox.innerHTML=["因取消訂單過多，已暫停下單功能。","請聯繫官方客服協助處理。",'<a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;justify-content:center;margin-top:10px;padding:10px 18px;border-radius:12px;background:linear-gradient(120deg,#477fae,#83b8df);color:#fff;font-weight:800;text-decoration:none">聯繫官方 LINE 客服</a>','<div style="margin-top:8px;font-size:12px;color:#7892a8">預覽測試模式：未建立訂單、未修改會員資料。</div>'].join("<br>");
+    button.disabled=true;
+    button.textContent="暫停下單（預覽測試）";
+    return;
+  }
   if(orderWasCreated){
     resultBox.textContent = "這筆購物車已成功建立訂單，請勿重複送出。";
     return;
