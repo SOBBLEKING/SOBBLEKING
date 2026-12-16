@@ -868,12 +868,12 @@ body.faq-page-mode .site-icon-nav .nav-member-fallback{width:100%;height:100%;di
 .checkout-payment-reminder,.checkout-credential-safety{margin-top:13px;padding:13px 15px;border:1px solid #d7e7f2;border-radius:13px;background:#f1f8fd;color:#58738d;font-size:12px;line-height:1.8}
 .checkout-credential-safety strong{display:block;color:#315f85;margin-bottom:4px}
 .checkout-credential-safety p{margin:0}
-#checkout-step-5 .credentials-entry{display:block!important;margin-top:14px;padding:16px;border:1px solid #d7e7f2;border-radius:15px;background:#fff}
+#checkout-step-4 .credentials-entry{display:block!important;margin-top:14px;padding:16px;border:1px solid #d7e7f2;border-radius:15px;background:#fff}
 #checkout-step-5 .credentials-entry h4{color:#315f85;font-size:16px}
 .checkout-step-progress{overflow-x:auto;scrollbar-width:none}
 .checkout-step-progress::-webkit-scrollbar{display:none}
 .checkout-step-progress span{flex:0 0 auto}
-@media(max-width:600px){.checkout-step-progress{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;overflow:visible;align-items:stretch}.checkout-step-progress span{grid-column:span 2;display:flex;align-items:center;justify-content:center;min-width:0;min-height:38px;padding:7px 5px;white-space:normal;text-align:center;line-height:1.35;font-size:11px}.checkout-step-progress i{display:none}.checkout-order-detail-card{padding:14px}.checkout-ordered-product{font-size:12px}}
+@media(max-width:600px){.checkout-step-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:visible;align-items:stretch}.checkout-step-progress span{grid-column:span 2;display:flex;align-items:center;justify-content:center;min-width:0;min-height:38px;padding:7px 5px;white-space:normal;text-align:center;line-height:1.35;font-size:11px}.checkout-step-progress i{display:none}.checkout-order-detail-card{padding:14px}.checkout-ordered-product{font-size:12px}}
 @media(max-width:390px){.checkout-step-progress{gap:5px}.checkout-step-progress span{font-size:10px;padding:6px 3px;min-height:36px}}
 .checkout-final-review strong{display:block;color:#315f85;font-size:16px;margin-bottom:5px}
 #checkout-final-total{margin-top:12px;padding-top:10px;border-top:1px solid #d7e7f2;color:#315f85;font-weight:850;font-size:18px}
@@ -1463,12 +1463,11 @@ html{scroll-padding-top:90px}
 <section id="process">
   <div class="section-title"><small>HOW TO ORDER</small><h2>下單流程</h2><p>從挑選商品到完成代儲，跟著步驟安心下單</p></div>
   <div class="steps">
-    <div class="step"><div class="step-number">01</div><h3>選擇商品</h3><p>挑選需要的皮幣、通行證或活動商品，確認品項與數量後加入購物車。</p></div>
-    <div class="step"><div class="step-number">02</div><h3>LINE 會員登入</h3><p>使用 LINE 登入 SOBBSTARS 會員，系統會辨識你的會員資料與錢包餘額。</p></div>
-    <div class="step"><div class="step-number">03</div><h3>確認訂單與付款</h3><p>核對商品及總金額。系統會優先使用會員錢包餘額，不足的部分再選擇 LINE Pay 轉帳或銀行匯款。</p></div>
-    <div class="step"><div class="step-number">04</div><h3>填寫遊戲資料</h3><p>建立訂單後，依畫面提示填寫遊戲名稱、登入方式、登入帳號及密碼，請務必確認資料正確。</p></div>
-    <div class="step"><div class="step-number">05</div><h3>等待付款確認與處理</h3><p>外部付款須由管理員核對收款；會員錢包全額付款則依訂單狀態確認。資料與付款確認完成後，客服會開始處理代儲。</p></div>
-    <div class="step"><div class="step-number">06</div><h3>完成訂單</h3><p>請留意會員訂單狀態及官方 LINE 客服訊息；如需協助，請提供訂單編號查詢。</p></div>
+    <div class="step"><div class="step-number">01</div><h3>會員與商品</h3><p>使用 LINE 登入會員，挑選需要的商品並確認品項與數量。</p></div>
+    <div class="step"><div class="step-number">02</div><h3>付款設定</h3><p>選擇是否使用會員錢包折抵，並設定剩餘款項的付款方式。</p></div>
+    <div class="step"><div class="step-number">03</div><h3>確認下單</h3><p>核對商品、數量及總金額，確認無誤後送出並建立訂單。</p></div>
+    <div class="step"><div class="step-number">04</div><h3>填寫遊戲資料</h3><p>訂單成立後，填寫遊戲暱稱、登入方式、登入帳號及密碼，並成功提交資料。</p></div>
+    <div class="step"><div class="step-number">05</div><h3>付款資訊</h3><p>遊戲資料成功提交後，查看本筆訂單付款資訊並完成付款，等待客服核對款項。</p></div>
   </div>
   <div class="checkout-note" style="max-width:900px;margin:18px auto 0;padding:15px 18px;border:1px solid #d7e7f2;border-radius:15px;background:linear-gradient(135deg,#f5faff,#edf7fd);color:#456783;font-size:13px;line-height:1.85;display:flex;align-items:flex-start;gap:10px">
     <span aria-hidden="true" style="flex:0 0 auto;width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#dceefa;color:#4c91c5;font-weight:800">i</span>
@@ -1693,7 +1692,7 @@ html{scroll-padding-top:90px}
   <div class="checkout-feedback-dialog">
     <div class="checkout-feedback-icon" id="checkout-feedback-icon">✓</div>
     <h3 id="checkout-feedback-title">訂單已成功建立</h3>
-    <p id="checkout-feedback-message">你的訂單已建立，請依照下一步付款資訊完成付款及資料提交。</p>
+    <p id="checkout-feedback-message">你的訂單已建立，請先提交遊戲資料；成功後即可查看付款資訊。</p>
     <div id="checkout-feedback-order" class="checkout-feedback-order" hidden></div>
     <div class="checkout-feedback-actions" id="checkout-feedback-actions"></div>
   </div>
@@ -1767,7 +1766,7 @@ html{scroll-padding-top:90px}
       <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(1)">上一步</button><button type="button" class="checkout-step-primary" onclick="advanceCheckoutStep(3)">下一步</button></div>
     </div>
     <div id="checkout-step-3" class="checkout-step-panel" hidden>
-      <div class="checkout-final-review"><strong>即將建立訂單</strong><p>請確認商品、會員登入方式與付款設定皆正確。送出後會顯示付款資訊，並依提示提供遊戲資料。</p><div id="checkout-final-total"></div></div>
+      <div class="checkout-final-review"><strong>即將建立訂單</strong><p>請確認商品、會員登入方式與付款設定皆正確。送出並建立訂單後，請先填寫並成功提交遊戲資料，接著才會顯示付款資訊。</p><div id="checkout-final-total"></div></div>
       <div class="notification-choice-card"><strong class="notification-choice-title">🔔 訂單通知提醒</strong><p class="notification-email-hint">訂單成立後可在會員中心通知中心查看；付款確認及後續訂單進度也會同步透過官方 LINE 通知。</p><div style="display:block;width:100%;max-width:none;box-sizing:border-box;margin-top:12px;padding:11px 12px;border-radius:11px;background:#eaf5fc;color:#456783;font-size:12px;line-height:1.7;white-space:normal;overflow-wrap:anywhere">💙 請先加入 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener" style="font-weight:850;text-decoration:underline;color:#315f85">SOBBLEKING 官方 LINE</a>，避免漏接重要進度。</div></div>
     <p id="checkout-result" class="checkout-hint">請確認付款方式，再建立訂單。</p>
     <button id="reopen-payment-button" class="payment-copy" type="button" onclick="reopenPaymentModal()" hidden>重新查看付款資訊</button>
