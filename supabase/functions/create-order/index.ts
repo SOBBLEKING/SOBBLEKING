@@ -108,6 +108,32 @@ Deno.serve(async (req) => {
       return respond({ success: false, error: "member_record_not_found" }, 404);
     }
 
+    // Enforce the cumulative cancellation limit before creating an order.
+    // The database trigger remains the final protection against bypasses/races.
+    if (customer.member_code !== "SKM74846389") {
+      const [
+        { count: cancellationCount, error: cancellationError },
+        { data: orderAccess, error: accessError },
+      ] = await Promise.all([
+        admin.from("sk_order_cancellation_events")
+          .select("id", { count: "exact", head: true }).eq("customer_id", customer.id),
+        admin.from("sk_customer_order_access")
+          .select("exempt_until_cancel_count").eq("customer_id", customer.id).maybeSingle(),
+      ]);
+      if (cancellationError) throw cancellationError;
+      if (accessError) throw accessError;
+      const totalCancelled = Number(cancellationCount || 0);
+      const restoredThrough = Number(orderAccess?.exempt_until_cancel_count || 0);
+      if (totalCancelled >= 3 && totalCancelled > restoredThrough) {
+        return respond({
+          success: false,
+          error: "order_cancel_limit_reached",
+          message: "因取消訂單已達 3 次，暫停下單。請聯繫官方 LINE 客服協助。",
+          support_url: "https://lin.ee/6OE6Tqo",
+        }, 403);
+      }
+    }
+
     const { data: surchargeSettings, error: settingsError } = await admin.from("sk_site_settings").select("login_surcharge_enabled,login_surcharge_amount").eq("id", true).maybeSingle();
     if (settingsError) throw settingsError;
     const surchargeEnabled=surchargeSettings?.login_surcharge_enabled===true;
