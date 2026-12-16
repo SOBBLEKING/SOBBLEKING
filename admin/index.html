@@ -794,7 +794,14 @@ async function adminRequest(action,query="",extra={}) {
 
 let editingAnnouncementId=null;
 function normalizeThreadsProfileLinks(value){
- return String(value||"").replace(/https?:\/\/(?:www\.)?threads\.(?:com|net)\/@[A-Za-z0-9._-]+(?:\?[^\s]*)?/gi,"https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==");
+ const canonical="https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==";
+ return String(value||"")
+  .replaceAll("https://www.threads.com/@sobblekinggg?igshid=NTc4MTIwNjQ2YQ==",canonical)
+  .replaceAll("https://www.threads.com/@sobblekinggg",canonical)
+  .replaceAll("https://www.threads.net/@sobble.king",canonical)
+  .replaceAll("https://www.threads.net/@sobblekinggg",canonical)
+  .replaceAll("https://threads.net/@sobble.king",canonical)
+  .replaceAll("https://threads.com/@sobble.king",canonical);
 }
 function announcementLocalValue(value){if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?"":new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
 function resetAnnouncementForm(){editingAnnouncementId=null;$("announcementForm").reset();$("announcementId").value="";$("announcementFormTitle").textContent="新增網站公告";$("announcementSaveBtn").textContent="儲存公告";$("announcementFormMessage").textContent="";}
@@ -1101,7 +1108,7 @@ function buildOrderNotificationMessage(template,order,items){
   return ["✨SOBBLEKING💦｜退款通知","","您好，這筆訂單已完成退款處理。","","【訂單資訊】","訂單編號｜"+orderNumber,"訂購商品｜"+products,"訂單狀態｜已退款","","退款款項將依原付款方式及金融機構作業時間退回，實際入帳時間請以銀行／支付平台通知為準。","","若有任何疑問，歡迎聯繫 SOBBLEKING 官方客服。","","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
  }
  if(template==="completed"){
-  return ["✨SOBBLEKING💦｜訂單已完成","","您好～您的商品已成功交付！","","可以登入遊戲確認是否正確唷～","如果有任何問題","歡迎隨時留言聯繫客服！","祝您遊戲愉快 💙","",...info,"","如果這次購買體驗還不錯，","歡迎到我們的 Threads 誠文底下","留下您的心得或評價，給我們一點支持！","🔗 https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==","","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
+  return ["✨SOBBLEKING💦｜訂單已完成","","您好～您的商品已成功交付！","","可以登入遊戲確認是否正確唷～","如果有任何問題","歡迎隨時留言聯繫客服！","祝您遊戲愉快 💙","",...info,"","如果這次購買體驗還不錯，","歡迎到我們的 Threads 貼文底下","留下您的心得或評價，給我們一點支持！","🔗 https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==","","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
  }
  const reminder=["若您在非營業時間收到通知","可以先留下訊息給我們📩","我們會在營業時間依序處理","謝謝您的支持與耐心等候💦","","SOBBLEKING 淚眼蜥王國"];
  return ["✨SOBBLEKING💦｜訂單成立通知（手動）","","我們已收到您的訂單","目前正在安排處理🔥","",...info,"","請稍候 完成確認後將另行通知您","感謝您耐心等候 如有疑問請留言","",...reminder].join("\n");
