@@ -794,7 +794,7 @@ async function adminRequest(action,query="",extra={}) {
 
 let editingAnnouncementId=null;
 function normalizeThreadsProfileLinks(value){
- return String(value||"").replace(/https?:\\/\\/(?:www\\.)?threads\\.(?:com|net)\\/@[A-Za-z0-9._-]+(?:\\?[^\\s]*)?/gi,"https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==");
+ return String(value||"").replace(/https?:\/\/(?:www\.)?threads\.(?:com|net)\/@[A-Za-z0-9._-]+(?:\?[^\s]*)?/gi,"https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==");
 }
 function announcementLocalValue(value){if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?"":new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
 function resetAnnouncementForm(){editingAnnouncementId=null;$("announcementForm").reset();$("announcementId").value="";$("announcementFormTitle").textContent="新增網站公告";$("announcementSaveBtn").textContent="儲存公告";$("announcementFormMessage").textContent="";}
