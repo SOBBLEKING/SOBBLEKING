@@ -793,9 +793,12 @@ async function adminRequest(action,query="",extra={}) {
 }
 
 let editingAnnouncementId=null;
+function normalizeThreadsProfileLinks(value){
+ return String(value||"").replace(/https?:\\/\\/(?:www\\.)?threads\\.(?:com|net)\\/@[A-Za-z0-9._-]+(?:\\?[^\\s]*)?/gi,"https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==");
+}
 function announcementLocalValue(value){if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?"":new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
 function resetAnnouncementForm(){editingAnnouncementId=null;$("announcementForm").reset();$("announcementId").value="";$("announcementFormTitle").textContent="新增網站公告";$("announcementSaveBtn").textContent="儲存公告";$("announcementFormMessage").textContent="";}
-function fillAnnouncementForm(row){editingAnnouncementId=row.id;$("announcementId").value=row.id;$("announcementTitle").value=row.title||"";$("announcementCategory").value=row.category||"一般公告";$("announcementContent").value=row.content||"";$("announcementPublishAt").value=announcementLocalValue(row.publish_at);$("announcementUnpublishAt").value=announcementLocalValue(row.unpublish_at);$("announcementPublished").checked=!!row.is_published;$("announcementPinned").checked=!!row.is_pinned;$("announcementFormTitle").textContent="編輯網站公告";$("announcementSaveBtn").textContent="儲存修改";$("announcementFormMessage").textContent="正在編輯："+(row.title||"");$("announcementForm").scrollIntoView({behavior:"smooth",block:"start"});}
+function fillAnnouncementForm(row){editingAnnouncementId=row.id;$("announcementId").value=row.id;$("announcementTitle").value=row.title||"";$("announcementCategory").value=row.category||"一般公告";$("announcementContent").value=normalizeThreadsProfileLinks(row.content);$("announcementPublishAt").value=announcementLocalValue(row.publish_at);$("announcementUnpublishAt").value=announcementLocalValue(row.unpublish_at);$("announcementPublished").checked=!!row.is_published;$("announcementPinned").checked=!!row.is_pinned;$("announcementFormTitle").textContent="編輯網站公告";$("announcementSaveBtn").textContent="儲存修改";$("announcementFormMessage").textContent="正在編輯："+(row.title||"");$("announcementForm").scrollIntoView({behavior:"smooth",block:"start"});}
 async function renderAnnouncements(){
  const list=$("announcementList");list.replaceChildren();const loading=document.createElement("div");loading.className="pending";loading.textContent="正在載入公告…";list.append(loading);
  try{
@@ -811,7 +814,7 @@ async function renderAnnouncements(){
    if(row.is_pinned){const pin=document.createElement("span");pin.textContent="📌 置頂";pin.style.cssText="padding:3px 8px;border-radius:20px;background:#fff1d9;color:#9a7438;font-size:10px";tags.append(pin);}
    const status=document.createElement("span");status.textContent=active?"前台顯示中":row.is_published?"排程中／已下架":"未發布";status.style.cssText="font-size:10px;color:"+(active?"#438b70":"#9a8790");tags.append(status);
    const title=document.createElement("strong");title.textContent=row.title||"未命名公告";title.style.cssText="display:block;color:#315f85;font-size:15px;overflow-wrap:anywhere";
-   const body=document.createElement("p");body.textContent=(row.content||"").length>140?(row.content||"").slice(0,140)+"…":row.content||"";body.style.cssText="margin:6px 0;color:#71869b;font-size:12px;white-space:pre-line;overflow-wrap:anywhere";
+   const normalizedContent=normalizeThreadsProfileLinks(row.content);const body=document.createElement("p");body.textContent=normalizedContent.length>140?normalizedContent.slice(0,140)+"…":normalizedContent;body.style.cssText="margin:6px 0;color:#71869b;font-size:12px;white-space:pre-line;overflow-wrap:anywhere";
    const dates=document.createElement("small");dates.textContent="發布："+(row.publish_at?new Date(row.publish_at).toLocaleString("zh-TW"):"立即")+"　下架："+(row.unpublish_at?new Date(row.unpublish_at).toLocaleString("zh-TW"):"不自動下架");dates.style.cssText="color:#91a8bc;font-size:10px";
    info.append(tags,title,body,dates);
    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start";
@@ -821,7 +824,7 @@ async function renderAnnouncements(){
  }catch(e){list.replaceChildren();const error=document.createElement("div");error.className="pending";error.textContent="公告讀取失敗："+e.message;list.append(error);}
 }
 $("announcementForm").addEventListener("submit",async e=>{
- e.preventDefault();const btn=$("announcementSaveBtn"),msg=$("announcementFormMessage"),title=$("announcementTitle").value.trim(),content=$("announcementContent").value.trim(),p=$("announcementPublishAt").value,u=$("announcementUnpublishAt").value;
+ e.preventDefault();const btn=$("announcementSaveBtn"),msg=$("announcementFormMessage"),title=$("announcementTitle").value.trim(),content=normalizeThreadsProfileLinks($("announcementContent").value.trim()),p=$("announcementPublishAt").value,u=$("announcementUnpublishAt").value;
  if(!title||!content){msg.textContent="請填寫公告標題與內容。";return;}if(p&&u&&new Date(u)<=new Date(p)){msg.textContent="下架時間必須晚於發布時間。";return;}
  const payload={id:editingAnnouncementId||undefined,title,content,category:$("announcementCategory").value,is_published:$("announcementPublished").checked,is_pinned:$("announcementPinned").checked,publish_at:p?new Date(p).toISOString():null,unpublish_at:u?new Date(u).toISOString():null};
  btn.disabled=true;msg.textContent="正在儲存…";try{await adminRequest("save_announcement","",payload);resetAnnouncementForm();await renderAnnouncements();$("announcementFormMessage").textContent="公告已儲存。";}catch(err){msg.textContent="儲存失敗："+err.message;}finally{btn.disabled=false;}
