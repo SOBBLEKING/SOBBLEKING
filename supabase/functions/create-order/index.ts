@@ -69,7 +69,12 @@ Deno.serve(async (req) => {
     const allowedMethods = ["銀行匯款", "LINE Pay", "iPASS MONEY"];
     if (!["PTC","Google","Facebook","PTC Google"].includes(loginMethod) || !Number.isSafeInteger(requestedSurcharge) || requestedSurcharge < 0) return respond({ success:false, error:"invalid_login_method_or_surcharge" },400);
     if (!Number.isSafeInteger(requestedWalletAmount) || requestedWalletAmount < 0) return respond({ success:false, error:"invalid_wallet_amount" },400);
-    if (!allowedMethods.includes(paymentMethod)) {
+    // A wallet-only checkout may legitimately have no external payment method.
+    // Let the database transaction decide whether the wallet covers the full order.
+    const isWalletOnlyPayment = body.use_wallet !== false
+      && requestedWalletAmount > 0
+      && (paymentMethod === "" || ["會員錢包", "會員卡餘額", "wallet"].includes(paymentMethod));
+    if (!allowedMethods.includes(paymentMethod) && !isWalletOnlyPayment) {
       return respond({ success: false, error: "invalid_payment_method" }, 400);
     }
     if (paymentBank !== "") return respond({ success: false, error: "unexpected_payment_bank" }, 400);
@@ -150,7 +155,7 @@ Deno.serve(async (req) => {
       p_items: normalizedItems,
       p_note: note,
       p_client_request_id: clientRequestId,
-      p_payment_method: paymentMethod,
+      p_payment_method: isWalletOnlyPayment ? "" : paymentMethod,
       p_payment_bank: "",
       p_use_wallet: body.use_wallet !== false,
       p_login_method: loginMethod,
@@ -159,6 +164,9 @@ Deno.serve(async (req) => {
     });
 
     if (error) {
+      if (isWalletOnlyPayment && String(error.message || "").includes("invalid_payment_method")) {
+        return respond({ success: false, error: "會員錢包餘額不足，請選擇其他付款方式支付剩餘金額。" }, 400);
+      }
       // Return a safe diagnostic code so the storefront can show the actual database failure.
       // Keep raw database details in server logs only.
       console.error("sk_create_order failed:", error.message, error.code, error.details, error.hint);
