@@ -1693,7 +1693,7 @@ html{scroll-padding-top:90px}
   <div class="checkout-feedback-dialog">
     <div class="checkout-feedback-icon" id="checkout-feedback-icon">✓</div>
     <h3 id="checkout-feedback-title">訂單已成功建立</h3>
-    <p id="checkout-feedback-message">你的訂單已建立，請依照下一步付款資訊完成付款及資料提交。</p>
+    <p id="checkout-feedback-message">你的訂單建立後，請先提交遊戲資料；資料成功送出後才會顯示付款資訊。</p>
     <div id="checkout-feedback-order" class="checkout-feedback-order" hidden></div>
     <div class="checkout-feedback-actions" id="checkout-feedback-actions"></div>
   </div>
@@ -1702,7 +1702,7 @@ html{scroll-padding-top:90px}
   <div class="section-title"><small>ORDER CHECKOUT</small><h2>確認下單</h2><p>核對商品、付款方式與會員錢包使用金額後，即可建立訂單</p></div>
   <div class="checkout-area">
         <div id="checkout-wait-estimate" class="checkout-wait-estimate" role="status">正在更新預計處理時間⋯</div>
-    <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 確認下單</span><i></i><span data-checkout-progress="4">4. 完成付款</span><i></i><span data-checkout-progress="5">5. 遊戲資料</span></div>
+    <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 建立訂單</span><i></i><span data-checkout-progress="4">4. 填寫遊戲資料</span><i></i><span data-checkout-progress="5">5. 付款資訊</span></div>
     <div id="checkout-step-1" class="checkout-step-panel">
     <div class="checkout-notice-card" id="checkout-notice-card">
       <div class="checkout-notice-head"><strong>📋 下單須知</strong><span>必讀</span></div>
@@ -1767,7 +1767,7 @@ html{scroll-padding-top:90px}
       <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(1)">上一步</button><button type="button" class="checkout-step-primary" onclick="advanceCheckoutStep(3)">下一步</button></div>
     </div>
     <div id="checkout-step-3" class="checkout-step-panel" hidden>
-      <div class="checkout-final-review"><strong>即將建立訂單</strong><p>請確認商品、會員登入方式與付款設定皆正確。送出後會顯示付款資訊，並依提示提供遊戲資料。</p><div id="checkout-final-total"></div></div>
+      <div class="checkout-final-review"><strong>即將建立訂單</strong><p>請確認商品、會員登入方式與付款設定皆正確。建立訂單後，請先提交遊戲資料，成功送出後才會顯示付款資訊。</p><div id="checkout-final-total"></div></div>
       <div class="notification-choice-card"><strong class="notification-choice-title">🔔 訂單通知提醒</strong><p class="notification-email-hint">訂單成立後可在會員中心通知中心查看；付款確認及後續訂單進度也會同步透過官方 LINE 通知。</p><div style="display:block;width:100%;max-width:none;box-sizing:border-box;margin-top:12px;padding:11px 12px;border-radius:11px;background:#eaf5fc;color:#456783;font-size:12px;line-height:1.7;white-space:normal;overflow-wrap:anywhere">💙 請先加入 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener" style="font-weight:850;text-decoration:underline;color:#315f85">SOBBLEKING 官方 LINE</a>，避免漏接重要進度。</div></div>
     <p id="checkout-result" class="checkout-hint">請確認付款方式，再建立訂單。</p>
     <button id="reopen-payment-button" class="payment-copy" type="button" onclick="reopenPaymentModal()" hidden>重新查看付款資訊</button>
@@ -1778,17 +1778,10 @@ html{scroll-padding-top:90px}
 
     </div>
     <div id="checkout-step-4" class="checkout-step-panel" hidden>
-      <div class="checkout-order-detail-card"><h3>訂單明細</h3><div id="payment-order-info" class="checkout-order-detail-info"></div></div>
-      <div class="checkout-order-detail-card" style="margin-top:13px"><h3>購買商品</h3><div id="checkout-ordered-products" class="checkout-ordered-products"></div></div>
-      <div class="checkout-order-detail-card" style="margin-top:13px"><h3>付款資訊</h3><div id="payment-method-info" class="checkout-payment-detail"></div></div>
-      <div id="checkout-payment-reminder" class="checkout-payment-reminder" hidden>完成付款後，請將付款成功截圖及訂單編號一併傳送至官方 LINE 客服，方便核對款項。非營業時間請耐心等候客服確認。</div>
-      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(3)">上一步</button><button type="button" class="checkout-step-primary" onclick="advanceCheckoutStep(5)">下一步：填寫遊戲資料</button></div>
-    </div>
-    <div id="checkout-step-5" class="checkout-step-panel" hidden>
-      <div class="checkout-order-detail-card"><h3>填寫遊戲資料</h3><p class="checkout-hint" style="margin-top:4px">請確認資料正確，以便我們為您安排商品交付。遊戲資料僅供本筆訂單交付使用。</p></div>
+      <div class="checkout-order-detail-card"><h3>填寫遊戲資料</h3><p class="checkout-hint" style="margin-top:4px">訂單已建立。請先提交遊戲登入資料，成功送出後才會顯示付款資訊。</p></div>
       <div id="order-credentials-form" class="credentials-entry">
       <h4>填寫遊戲登入資料</h4>
-      <p>訂單成立後即可先提交遊戲登入資料，不必等待付款確認。客服確認收款後才會開始處理訂單。</p>
+      <p>請確認資料正確，以便我們為您安排商品交付。遊戲資料僅供本筆訂單交付使用；客服確認收款後才會開始處理訂單。</p>
       <label class="checkout-field">遊戲帳號名稱／遊戲暱稱
         <input id="credential-game-nickname" type="text" maxlength="100" placeholder="請輸入遊戲內顯示的名稱" autocomplete="off" required>
       </label>
@@ -1808,7 +1801,15 @@ html{scroll-padding-top:90px}
       <div id="credential-status" class="credentials-status" role="status"></div>
     </div>
       <div class="checkout-credential-safety"><strong>帳號資料安全提醒</strong><p>請確認登入資料正確。資料僅供本筆訂單交付使用。</p></div>
-      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(4)">上一步</button></div>
+      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(3)">上一步</button></div>
+    </div>
+    <div id="checkout-step-5" class="checkout-step-panel" hidden>
+      <div class="checkout-order-detail-card"><h3>付款資訊</h3><p class="checkout-hint" style="margin-top:4px">遊戲資料已成功送出，請依照以下資訊完成付款。付款核對完成後才會開始處理訂單。</p></div>
+      <div class="checkout-order-detail-card" style="margin-top:13px"><h3>訂單明細</h3><div id="payment-order-info" class="checkout-order-detail-info"></div></div>
+      <div class="checkout-order-detail-card" style="margin-top:13px"><h3>購買商品</h3><div id="checkout-ordered-products" class="checkout-ordered-products"></div></div>
+      <div class="checkout-order-detail-card" style="margin-top:13px"><h3>付款方式與帳號</h3><div id="payment-method-info" class="checkout-payment-detail"></div></div>
+      <div id="checkout-payment-reminder" class="checkout-payment-reminder" hidden>完成付款後，請將付款成功截圖及訂單編號一併傳送至官方 LINE 客服，方便核對款項。非營業時間請耐心等候客服確認。</div>
+      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(4)">返回遊戲資料</button></div>
     </div>
   </div>
 </section>
@@ -2487,23 +2488,24 @@ function showPaymentModal(data,payment){
   document.getElementById("checkout-ordered-products").innerHTML=items.length?items.map(item=>'<div class="checkout-ordered-product"><span>'+escapeOrderLookupHtml(item.name)+' × '+Number(item.quantity)+'</span><strong>NT$'+Number(item.subtotal).toLocaleString("en-US")+'</strong></div>').join(""):"<p>商品明細請於會員中心訂單紀錄查看。</p>";
   document.getElementById("checkout-payment-reminder").hidden=externalDue<=0;
   savedPaymentDetails={data,payment};try{sessionStorage.setItem("sobbleking_payment_details",JSON.stringify(savedPaymentDetails));}catch(error){console.warn("付款資訊暫存失敗",error);}
-  document.getElementById("reopen-payment-button").hidden=false;
+  document.getElementById("reopen-payment-button").hidden=true;
   document.getElementById("credential-login-method").value=data.login_method||selectedCheckoutLoginMethod();document.getElementById("credential-login-method").disabled=true;
   document.getElementById("credential-status").textContent=data.credentials_submitted?"✓ 遊戲資料已送出。":"";
   document.getElementById("credential-submit-button").disabled=data.credentials_submitted===true;document.getElementById("credential-submit-button").textContent=data.credentials_submitted?"已成功送出":"安全送出遊戲資料";
   setCheckoutStep(4);requestAnimationFrame(()=>scrollCheckoutIntoView());
 }
 function reopenPaymentModal(){
+  if(!savedPaymentDetails?.data?.credentials_submitted){alert("請先成功提交遊戲資料，才能查看付款資訊。");return;}
   if(!savedPaymentDetails){
     try{savedPaymentDetails=JSON.parse(sessionStorage.getItem("sobbleking_payment_details")||"null");}catch(error){savedPaymentDetails=null;}
   }
-  if(savedPaymentDetails){showPaymentModal(savedPaymentDetails.data,savedPaymentDetails.payment);return;}
+  if(savedPaymentDetails?.data?.credentials_submitted){showPaymentModal(savedPaymentDetails.data,savedPaymentDetails.payment);setCheckoutStep(5);return;}
   alert("目前找不到這筆訂單的付款資訊，請聯絡官方 LINE 客服協助查詢。");
 }
-function closePaymentModal(){setCheckoutStep(4);}
+function closePaymentModal(){setCheckoutStep(5);}
 function openOrderCredentialsForm(){
   if(!savedPaymentDetails?.data?.order_id){alert("找不到訂單資料，請聯絡官方 LINE 客服協助。");return;}
-  setCheckoutStep(5);document.getElementById("checkout").scrollIntoView({behavior:"smooth",block:"start"});
+  setCheckoutStep(4);document.getElementById("checkout").scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function submitOrderCredentials(){
   const button=document.getElementById("credential-submit-button");
@@ -2539,7 +2541,7 @@ async function submitOrderCredentials(){
     const successText=document.createElement("strong");
     successText.textContent="✓ 遊戲資料已安全送出！";
     const reminder=document.createElement("span");
-    reminder.textContent="請接著前往 SOBBLEKING 官方 LINE，回傳「付款成功截圖」及「訂單編號 "+String(savedPaymentDetails.data.order_number||savedPaymentDetails.data.order_code||savedPaymentDetails.data.order_id)+"」，讓客服核對款項。完成付款核對後才會開始處理訂單。";
+    reminder.textContent="遊戲資料已安全保存。請接著查看付款資訊，並依照畫面指示完成付款。";
     const lineLink=document.createElement("a");
     lineLink.href="https://lin.ee/6OE6Tqo";
     lineLink.target="_blank";
@@ -2551,15 +2553,17 @@ async function submitOrderCredentials(){
     status.appendChild(reminderBox);
     button.textContent="已成功送出";
     button.disabled=true;
+    document.getElementById("reopen-payment-button").hidden=false;
+    setCheckoutStep(5);
     document.getElementById("credential-password").value="";
     showCheckoutFeedback({
       title:"遊戲資料已成功送出！",
-      message:"最後一步：請前往 SOBBLEKING 官方 LINE，回傳付款成功截圖及訂單編號，讓客服核對款項。若已使用會員錢包全額付款，則無須另外回傳轉帳截圖。",
+      message:"你的遊戲資料已安全保存，現在可以查看付款資訊。若已使用會員錢包全額付款，則無須另外轉帳。",
       order:"訂單編號："+String(savedPaymentDetails.data.order_number||savedPaymentDetails.data.order_code||savedPaymentDetails.data.order_id),
       emphasizeMessage:true,
       actions:[
-        {label:"前往官方 LINE 回傳付款明細 →",kind:"primary",run:()=>{closeCheckoutFeedback();window.open("https://lin.ee/6OE6Tqo","_blank","noopener");}},
-        {label:"稍後再前往",kind:"secondary",run:closeCheckoutFeedback}
+        {label:"查看付款資訊",kind:"primary",run:()=>{closeCheckoutFeedback();setCheckoutStep(5);requestAnimationFrame(scrollCheckoutIntoView);}},
+        {label:"稍後再查看",kind:"secondary",run:closeCheckoutFeedback}
       ]
     });
   }catch(error){
@@ -2837,9 +2841,9 @@ async function submitOrder(){
     showPaymentModal(data,finalPayment);
     showCheckoutFeedback({
       title:"訂單已成功建立！",
-      message:"請放心，你的訂單已經成立。接下來請查看付款資訊，完成付款後再提交遊戲資料；客服核對款項後才會開始處理。",
+      message:"訂單已成功建立。請先填寫並安全送出遊戲資料，成功後才會顯示付款資訊。",
       order:"訂單編號："+String(data.order_number||data.order_code||data.order_id||"請至會員中心查看"),
-      actions:[{label:"查看付款資訊與下一步",kind:"primary",run:()=>{closeCheckoutFeedback();requestAnimationFrame(scrollCheckoutIntoView);}}]
+      actions:[{label:"填寫遊戲資料",kind:"primary",run:()=>{closeCheckoutFeedback();setCheckoutStep(4);requestAnimationFrame(scrollCheckoutIntoView);}}]
     });
   }catch(error){
     console.error("正式下單失敗：",error);
@@ -2912,7 +2916,7 @@ function setCheckoutStep(step){
 function advanceCheckoutStep(step){
   if(step===2){const noticeAccepted=document.getElementById("checkout-notice-accept");if(!noticeAccepted?.checked){alert("請先閱讀並確認「下單須知」，才能繼續下單喔！");const noticeModal=document.getElementById("checkout-notice-modal");if(noticeModal){noticeModal.hidden=false;document.body.style.overflow="hidden";}return;}}
   if(step>=2&&!(window.liff&&liff.isLoggedIn())){alert("請先使用 LINE 登入會員，再繼續結帳。");document.getElementById("checkout-line-login-button")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
-  if(step===5&&!savedPaymentDetails?.data?.order_id){alert("請先完成訂單建立，再填寫遊戲資料。");return;}
+  if(step===5&&!savedPaymentDetails?.data?.credentials_submitted){alert("請先成功提交遊戲資料，才能查看付款資訊。");return;}
   setCheckoutStep(step);
 }
 async function goToCheckout(){
