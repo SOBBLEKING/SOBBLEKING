@@ -2379,7 +2379,8 @@ async function exportCurrentModuleToExcel(){
   const now=new Date(),stamp=now.toLocaleDateString("sv-SE",{timeZone:"Asia/Taipei"}).replace(/-/g,"");
   XLSX.writeFile(book,"SOBBLEKING_"+(action==="revenue"?"營業額報表":labels[action]||action)+"_"+stamp+".xlsx");
  }
- document.getElementById("cancelLimitLookupBtn")?.addEventListener("click",lookupCancelLimit);\n document.getElementById("exportExcelBtn")?.addEventListener("click",exportCurrentModuleToExcel);
+ document.getElementById("cancelLimitLookupBtn")?.addEventListener("click",lookupCancelLimit);
+ document.getElementById("exportExcelBtn")?.addEventListener("click",exportCurrentModuleToExcel);
  document.getElementById("exportRevenueExcelBtn")?.addEventListener("click",exportCurrentModuleToExcel);
  document.getElementById("resetOrderExcelDate")?.addEventListener("click",()=>{$("orderExcelDateFrom").value="";$("orderExcelDateTo").value="";});
 document.getElementById("exportRevenueExcelBtn")?.addEventListener("click",exportCurrentModuleToExcel);
