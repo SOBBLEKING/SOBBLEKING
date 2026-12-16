@@ -2756,7 +2756,21 @@ async function refreshSiteOrderStatus(){
 
 
 
+function showOrderCancelLimitNotice(){
+  const resultBox=document.getElementById("checkout-result");
+  const button=document.getElementById("checkout-submit-button");
+  if(resultBox){
+    resultBox.classList.remove("order-success");
+    resultBox.innerHTML='<div style="padding:15px 16px;border:1px solid #d5e7f4;border-radius:15px;background:linear-gradient(135deg,#f7fbff,#eaf5fc);color:#456783;text-align:left;line-height:1.8"><strong style="display:block;color:#315f85;font-size:15px;margin-bottom:5px">因取消訂單過多，請聯繫客服協助</strong><span>您的下單功能目前已暫停，請透過官方 LINE 客服協助處理。</span><a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;margin-top:12px;min-height:42px;border-radius:24px;background:linear-gradient(135deg,#477faf,#78b5e2);color:#fff;font-weight:800;text-decoration:none">💬 聯繫官方 LINE 客服</a></div>';
+  }
+  if(button){button.disabled=true;button.textContent="下單功能暫停";}
+}
+
 async function submitOrder(){
+  if(new URLSearchParams(window.location.search).get("previewCancelLimit")==="1"){
+    showOrderCancelLimitNotice();
+    return;
+  }
   if(window.SOBBLEKING_ACCEPTING_ORDERS===false){
     const box=document.getElementById("checkout-result");
     if(box)box.textContent="目前暫停接單中，暫時無法建立新訂單。";
@@ -2848,6 +2862,10 @@ async function submitOrder(){
     });
   }catch(error){
     console.error("正式下單失敗：",error);
+    if(error.message==="order_cancel_limit_reached"){
+      showOrderCancelLimitNotice();
+      return;
+    }
     resultBox.textContent = error.message === "member_record_not_found"
       ? "找不到你的 LINE 會員資料，請先重新登入會員或聯絡客服。"
       : "訂單尚未建立：" + (error.message || "請稍後再試。") + "。你可以稍後重試，不會因同一請求重複建立訂單。";
