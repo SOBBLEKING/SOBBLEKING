@@ -2091,6 +2091,52 @@ Deno.serve(async (req) => {
     // LINE revenue was removed; return an empty list so stale clients do not show a 400 error.
     if (action === "line_revenue_history") return reply({ success: true, data: [] });
 
+    if (action === "order_cancel_stats") {
+      const customerId = typeof body.customer_id === "string" ? body.customer_id.trim() : "";
+      const memberCode = typeof body.member_code === "string" ? body.member_code.trim().toUpperCase() : "";
+      if (!customerId && !memberCode) return reply({ success: false, error: "customer_id_or_member_code_required" }, 400);
+      const customerQuery = db.from("customers").select("id,member_code,display_name").limit(1);
+      const { data: customer, error: customerError } = customerId
+        ? await customerQuery.eq("id", customerId).maybeSingle()
+        : await customerQuery.eq("member_code", memberCode).maybeSingle();
+      if (customerError) throw customerError;
+      if (!customer) return reply({ success: false, error: "customer_not_found" }, 404);
+      const [{ count, error: countError }, { data: access, error: accessError }] = await Promise.all([
+        db.from("sk_order_cancellation_events").select("id", { count: "exact", head: true }).eq("customer_id", customer.id),
+        db.from("sk_customer_order_access").select("exempt_until_cancel_count").eq("customer_id", customer.id).maybeSingle(),
+      ]);
+      if (countError) throw countError;
+      if (accessError) throw accessError;
+      const cancellationCount = Number(count || 0);
+      const exemptCount = Number(access?.exempt_until_cancel_count || 0);
+      const isExempt = customer.member_code === "SKM74846389";
+      const isBlocked = !isExempt && cancellationCount >= 3 && cancellationCount > exemptCount;
+      return reply({ success: true, data: { customer_id: customer.id, member_code: customer.member_code, member_name: customer.display_name, cancellation_count: cancellationCount, is_blocked: isBlocked, is_exempt: isExempt, manually_restored: !isExempt && exemptCount >= cancellationCount && cancellationCount >= 3 } });
+    }
+
+    if (action === "restore_order_access") {
+      const customerId = typeof body.customer_id === "string" ? body.customer_id.trim() : "";
+      if (!customerId) return reply({ success: false, error: "customer_id_required" }, 400);
+      const { data: customer, error: customerError } = await db.from("customers").select("id,member_code,display_name").eq("id", customerId).maybeSingle();
+      if (customerError) throw customerError;
+      if (!customer) return reply({ success: false, error: "customer_not_found" }, 404);
+      if (customer.member_code === "SKM74846389") return reply({ success: true, data: { exempt: true, is_blocked: false } });
+      const { count, error: countError } = await db.from("sk_order_cancellation_events").select("id", { count: "exact", head: true }).eq("customer_id", customer.id);
+      if (countError) throw countError;
+      const cancellationCount = Number(count || 0);
+      const { error: saveError } = await db.from("sk_customer_order_access").upsert({
+        customer_id: customer.id, exempt_until_cancel_count: cancellationCount,
+        updated_at: new Date().toISOString(), updated_by: email,
+      }, { onConflict: "customer_id" });
+      if (saveError) throw saveError;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "restore_order_access", target_type: "customer", target_id: customer.id,
+        details: { member_code: customer.member_code, cancellation_count: cancellationCount, history_preserved: true },
+      });
+      if (auditError) console.error("Restore order access audit log failed:", auditError.message);
+      return reply({ success: true, data: { customer_id: customer.id, member_code: customer.member_code, cancellation_count: cancellationCount, is_blocked: false, manually_restored: true } });
+    }
+
     return reply({ success: false, error: "unknown_action" }, 400);
   } catch (error) {
     console.error("admin-api error:", error);
