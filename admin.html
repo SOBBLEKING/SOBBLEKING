@@ -262,6 +262,25 @@ async function openOrderDetail(orderId){
     const d=await adminRequest("order_credentials","",{order_id:orderId});
     const o=d.order||{},c=d.credentials||null,items=d.items||[];
     const content=$("orderDetailContent");content.replaceChildren();
+    let cancelStats={cancel_count:0,is_admin_member:false,reaches_limit:false};
+    try{cancelStats=await adminRequest("order_cancel_stats","",{customer_id:o.customer_id});}catch(statsError){console.warn("取消訂單統計讀取失敗",statsError);}
+    const cancelPanel=document.createElement("div");
+    cancelPanel.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid #d9e9f4;border-radius:13px;background:#f7fbfe";
+    const cancelInfo=document.createElement("div");
+    cancelInfo.style.cssText="color:#456783;font-size:13px;font-weight:800";
+    const cancelStatus=cancelStats.is_admin_member?"管理員帳號｜不受限制":cancelStats.reaches_limit?"已達 3 次限制門檻":"尚未達 3 次限制門檻";
+    cancelInfo.textContent="歷史取消訂單："+Number(cancelStats.cancel_count||0)+" 次｜"+cancelStatus;
+    cancelPanel.append(cancelInfo);
+    if(cancelStats.reaches_limit){
+      const restore=document.createElement("button");restore.type="button";restore.className="order-action";restore.textContent="恢復下單功能（預覽）";
+      restore.addEventListener("click",()=>{
+        if(!confirm("確定在預覽中恢復此會員的下單功能？歷史取消次數不會清除。"))return;
+        cancelInfo.textContent="歷史取消訂單："+Number(cancelStats.cancel_count||0)+" 次｜預覽：已恢復下單";
+        restore.textContent="已恢復（僅預覽）";restore.disabled=true;
+      });
+      cancelPanel.append(restore);
+    }
+    content.append(cancelPanel);
     const grid=document.createElement("div");grid.className="detail-grid";
     grid.append(
       detailNode("訂單編號",o.order_number),
