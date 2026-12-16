@@ -3,7 +3,7 @@
 -- A manual restore exempts only the current cancellation count; history is never deleted.
 
 create schema if not exists private;
-revoke all on schema private from public, anon, authenticated;
+-- Keep existing private-schema grants intact; only add the required service-role usage.
 grant usage on schema private to service_role;
 
 create table if not exists public.sk_order_cancellation_events (
