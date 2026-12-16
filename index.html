@@ -1986,6 +1986,23 @@ const SUPABASE_URL = "https://ksellpcaecuihxjxsolr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_a9RhpMmIROPkSD6Vp0bVvg_rcRYGE_s";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+// SOBBLEKING privacy-conscious traffic counter: random browser ID, no names, emails or raw IPs.
+(function trackSobblekingPageView(){
+ try{
+  let visitorId=localStorage.getItem("sk_traffic_visitor_id");
+  if(!visitorId){
+   visitorId=crypto.randomUUID();
+   localStorage.setItem("sk_traffic_visitor_id",visitorId);
+  }
+  const ua=navigator.userAgent||"";
+  const deviceType=/ipad|tablet/i.test(ua)?"tablet":/mobile|iphone|android/i.test(ua)?"mobile":"desktop";
+  supabaseClient.functions.invoke("site-traffic",{body:{
+   action:"track",visitor_id:visitorId,page_path:location.pathname||"/",
+   referrer:document.referrer||"",device_type:deviceType
+  }}).catch(()=>{});
+ }catch(error){console.debug("Traffic tracking unavailable",error);}
+})();
+
 function normalizeAnnouncementThreadsLinks(content){
  return String(content||"").replace(/https?:\\/\\/(?:www\\.)?threads\\.(?:com|net)\\/@sobble\\.king(?:\\?[^\\s]*)?/gi,"https://www.threads.com/@sobblekinggg?igshid=NTc4MTIwNjQ2YQ==");
 }
