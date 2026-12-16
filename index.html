@@ -2768,6 +2768,55 @@ async function refreshSiteOrderStatus(){
 
 
 
+function showCancellationBlockModal(count=3,{preview=false}={}){
+ let overlay=document.getElementById("sk-cancellation-block-modal");
+ if(!overlay){
+  const style=document.createElement("style");style.id="sk-cancellation-block-style";
+  style.textContent=`
+  #sk-cancellation-block-modal{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(24,53,76,.58);backdrop-filter:blur(6px)}
+  #sk-cancellation-block-modal[hidden]{display:none!important}
+  .sk-cancel-dialog{position:relative;width:min(100%,420px);padding:25px 22px 21px;border:1px solid #fff;border-radius:25px;background:linear-gradient(155deg,#fff 0%,#eff8fe 100%);box-shadow:0 22px 70px rgba(29,73,105,.3);text-align:center;color:#526f87}
+  .sk-cancel-close{position:absolute;right:13px;top:12px;width:32px;height:32px;border-radius:50%;background:#eaf4fb;color:#5c86a5;font-size:22px;line-height:1}
+  .sk-cancel-icon{width:66px;height:66px;margin:3px auto 13px;border-radius:50%;display:grid;place-items:center;background:#e0f1fb;font-size:34px}
+  .sk-cancel-dialog h2{margin:0 0 5px;color:#315f85;font-size:22px;font-weight:850}
+  .sk-cancel-en{margin-bottom:15px;color:#92aabd;font-size:10px;letter-spacing:1.3px;font-weight:800}
+  .sk-cancel-copy{font-size:14px;line-height:1.85;color:#5d7488}
+  .sk-cancel-stats{display:flex;justify-content:space-between;align-items:center;margin:16px 0;padding:13px 14px;border-radius:14px;background:#f2f8fc;color:#7890a4;font-size:13px}
+  .sk-cancel-stats strong{color:#b36b6b;font-size:16px}
+  .sk-cancel-help{margin:0 0 15px;color:#8196a8;font-size:12px;line-height:1.8}
+  .sk-cancel-line{display:block;width:100%;padding:12px 18px;border-radius:28px;background:linear-gradient(135deg,#477faf,#78b5e2);color:white!important;font-size:14px;font-weight:850}
+  .sk-cancel-foot{margin-top:10px;color:#a1b1bf;font-size:10px;letter-spacing:.5px}
+  .sk-cancel-preview-tag{display:inline-block;margin-bottom:9px;padding:4px 9px;border-radius:20px;background:#fff3d9;color:#a77a32;font-size:11px;font-weight:800}
+  `;
+  document.head.appendChild(style);
+  overlay=document.createElement("div");overlay.id="sk-cancellation-block-modal";overlay.hidden=true;
+  const dialog=document.createElement("div");dialog.className="sk-cancel-dialog";dialog.setAttribute("role","dialog");dialog.setAttribute("aria-modal","true");dialog.setAttribute("aria-labelledby","sk-cancel-title");
+  const close=document.createElement("button");close.type="button";close.className="sk-cancel-close";close.setAttribute("aria-label","關閉");close.textContent="×";close.addEventListener("click",()=>overlay.hidden=true);
+  const icon=document.createElement("div");icon.className="sk-cancel-icon";icon.textContent="💧";
+  const previewTag=document.createElement("div");previewTag.className="sk-cancel-preview-tag";previewTag.textContent="測試預覽｜不會影響實際下單";
+  const title=document.createElement("h2");title.id="sk-cancel-title";title.textContent="目前暫停下單功能";
+  const en=document.createElement("div");en.className="sk-cancel-en";en.textContent="ORDER ACCESS RESTRICTED";
+  const copy=document.createElement("p");copy.className="sk-cancel-copy";copy.textContent="您的會員帳號因歷史取消訂單累計達到限制，目前已暫停建立新訂單。";
+  const stats=document.createElement("div");stats.className="sk-cancel-stats";
+  const label=document.createElement("span");label.textContent="歷史取消次數";
+  const value=document.createElement("strong");value.id="sk-cancel-count";stats.append(label,value);
+  const help=document.createElement("p");help.className="sk-cancel-help";help.textContent="如有疑問或需要協助，請聯絡官方客服。管理員確認後可人工恢復下單權限。";
+  const line=document.createElement("a");line.className="sk-cancel-line";line.href="https://lin.ee/6OE6Tqo";line.target="_blank";line.rel="noopener";line.textContent="聯絡官方 LINE 客服";
+  const foot=document.createElement("div");foot.className="sk-cancel-foot";foot.textContent="SOBBLEKING｜淚眼蜥王國";
+  dialog.append(close,icon,previewTag,title,en,copy,stats,help,line,foot);overlay.appendChild(dialog);document.body.appendChild(overlay);
+  overlay.addEventListener("click",event=>{if(event.target===overlay)overlay.hidden=true;});
+  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!overlay.hidden)overlay.hidden=true;});
+ }
+ const value=document.getElementById("sk-cancel-count");if(value)value.textContent=String(Math.max(0,Number(count)||0))+" 次";
+ const tag=overlay.querySelector(".sk-cancel-preview-tag");if(tag)tag.hidden=!preview;
+ overlay.hidden=false;
+}
+window.previewSobblekingCancelBlock=()=>showCancellationBlockModal(3,{preview:true});
+if(new URLSearchParams(location.search).get("skCancelPreview")==="1"){
+ const openPreview=()=>showCancellationBlockModal(3,{preview:true});
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",openPreview,{once:true});else openPreview();
+}
+
 async function submitOrder(){
   if(window.SOBBLEKING_ACCEPTING_ORDERS===false){
     const box=document.getElementById("checkout-result");
@@ -2860,9 +2909,17 @@ async function submitOrder(){
     });
   }catch(error){
     console.error("正式下單失敗：",error);
-    resultBox.textContent = error.message === "member_record_not_found"
-      ? "找不到你的 LINE 會員資料，請先重新登入會員或聯絡客服。"
-      : "訂單尚未建立：" + (error.message || "請稍後再試。") + "。你可以稍後重試，不會因同一請求重複建立訂單。";
+    if(error.message==="cancellation_limit_reached"){
+      const count=Number(error.cancellation_count||3);
+      showCancellationBlockModal(count);
+      resultBox.textContent="目前已暫停下單功能，請聯絡官方 LINE 客服協助確認。";
+    }else if(error.message==="cancellation_check_unavailable"){
+      resultBox.textContent="目前無法確認會員下單權限，請稍後再試或聯絡官方客服。";
+    }else{
+      resultBox.textContent = error.message === "member_record_not_found"
+        ? "找不到你的 LINE 會員資料，請先重新登入會員或聯絡客服。"
+        : "訂單尚未建立：" + (error.message || "請稍後再試。") + "。你可以稍後重試，不會因同一請求重複建立訂單。";
+    }
     button.disabled = false;
     button.textContent = "重新送出訂單";
   }
