@@ -1680,7 +1680,7 @@ html{scroll-padding-top:90px}
       <div class="checkout-flow-list">
         <div class="checkout-flow-step"><span class="checkout-flow-number">1</span><div><strong>會員與商品</strong><p>使用 LINE 登入會員，確認商品、數量及登入方式。</p></div></div>
         <div class="checkout-flow-step"><span class="checkout-flow-number">2</span><div><strong>付款設定</strong><p>選擇是否使用會員錢包，以及剩餘款項的付款方式。</p></div></div>
-        <div class="checkout-flow-step"><span class="checkout-flow-number">3</span><div><strong>建立訂單</strong><p>確認商品內容、數量及總金額，確認後建立訂單並取得訂單編號。</p></div></div>
+        <div class="checkout-flow-step"><span class="checkout-flow-number">3</span><div><strong>確認下單</strong><p>確認商品內容、數量及總金額，確認後建立訂單並取得訂單編號。</p></div></div>
         <div class="checkout-flow-step"><span class="checkout-flow-number">4</span><div><strong>填寫遊戲資料</strong><p>提交遊戲暱稱、登入方式及遊戲帳號資料。</p></div></div>
         <div class="checkout-flow-step"><span class="checkout-flow-number">5</span><div><strong>付款資訊</strong><p>查看訂單付款金額及專屬付款資訊，依照指示完成付款，等待客服確認。</p></div></div>
       </div>
@@ -1702,7 +1702,7 @@ html{scroll-padding-top:90px}
   <div class="section-title"><small>ORDER CHECKOUT</small><h2>確認下單</h2><p>核對商品、付款方式與會員錢包使用金額後，即可建立訂單</p></div>
   <div class="checkout-area">
         <div id="checkout-wait-estimate" class="checkout-wait-estimate" role="status">正在更新預計處理時間⋯</div>
-    <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 確認下單</span><i></i><span data-checkout-progress="4">4. 完成付款</span><i></i><span data-checkout-progress="5">5. 遊戲資料</span></div>
+    <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 確認下單</span><i></i><span data-checkout-progress="4">4. 填寫遊戲資料</span><i></i><span data-checkout-progress="5">5. 付款資訊</span></div>
     <div id="checkout-step-1" class="checkout-step-panel">
     <div class="checkout-notice-card" id="checkout-notice-card">
       <div class="checkout-notice-head"><strong>📋 下單須知</strong><span>必讀</span></div>
@@ -1777,14 +1777,14 @@ html{scroll-padding-top:90px}
     </div>
 
     </div>
-    <div id="checkout-step-4" class="checkout-step-panel" hidden>
+    <div id="checkout-step-5" class="checkout-step-panel" hidden>
       <div class="checkout-order-detail-card"><h3>訂單明細</h3><div id="payment-order-info" class="checkout-order-detail-info"></div></div>
       <div class="checkout-order-detail-card" style="margin-top:13px"><h3>購買商品</h3><div id="checkout-ordered-products" class="checkout-ordered-products"></div></div>
       <div class="checkout-order-detail-card" style="margin-top:13px"><h3>付款資訊</h3><div id="payment-method-info" class="checkout-payment-detail"></div></div>
       <div id="checkout-payment-reminder" class="checkout-payment-reminder" hidden>完成付款後，請將付款成功截圖及訂單編號一併傳送至官方 LINE 客服，方便核對款項。非營業時間請耐心等候客服確認。</div>
-      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(3)">上一步</button><button type="button" class="checkout-step-primary" onclick="advanceCheckoutStep(5)">下一步：填寫遊戲資料</button></div>
+      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(4)">上一步</button></div>
     </div>
-    <div id="checkout-step-5" class="checkout-step-panel" hidden>
+    <div id="checkout-step-4" class="checkout-step-panel" hidden>
       <div class="checkout-order-detail-card"><h3>填寫遊戲資料</h3><p class="checkout-hint" style="margin-top:4px">請確認資料正確，以便我們為您安排商品交付。遊戲資料僅供本筆訂單交付使用。</p></div>
       <div id="order-credentials-form" class="credentials-entry">
       <h4>填寫遊戲登入資料</h4>
@@ -1808,7 +1808,7 @@ html{scroll-padding-top:90px}
       <div id="credential-status" class="credentials-status" role="status"></div>
     </div>
       <div class="checkout-credential-safety"><strong>帳號資料安全提醒</strong><p>請確認登入資料正確。資料僅供本筆訂單交付使用。</p></div>
-      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(4)">上一步</button></div>
+      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(3)">上一步</button></div>
     </div>
   </div>
 </section>
@@ -2495,7 +2495,7 @@ function showPaymentModal(data,payment){
   document.getElementById("credential-login-method").value=data.login_method||selectedCheckoutLoginMethod();document.getElementById("credential-login-method").disabled=true;
   document.getElementById("credential-status").textContent=data.credentials_submitted?"✓ 遊戲資料已送出。":"";
   document.getElementById("credential-submit-button").disabled=data.credentials_submitted===true;document.getElementById("credential-submit-button").textContent=data.credentials_submitted?"已成功送出":"安全送出遊戲資料";
-  setCheckoutStep(4);requestAnimationFrame(()=>scrollCheckoutIntoView());
+  setCheckoutStep(5);requestAnimationFrame(()=>scrollCheckoutIntoView());
 }
 function reopenPaymentModal(){
   if(!savedPaymentDetails){
@@ -2509,10 +2509,10 @@ function reopenPaymentModal(){
   showPaymentModal(savedPaymentDetails.data,savedPaymentDetails.payment);
   setCheckoutStep(5);
 }
-function closePaymentModal(){setCheckoutStep(4);}
+function closePaymentModal(){setCheckoutStep(5);}
 function openOrderCredentialsForm(){
   if(!savedPaymentDetails?.data?.order_id){alert("找不到訂單資料，請聯絡官方 LINE 客服協助。");return;}
-  setCheckoutStep(5);document.getElementById("checkout").scrollIntoView({behavior:"smooth",block:"start"});
+  setCheckoutStep(4);document.getElementById("checkout").scrollIntoView({behavior:"smooth",block:"start"});
 }
 async function submitOrderCredentials(){
   const button=document.getElementById("credential-submit-button");
@@ -2859,9 +2859,9 @@ async function submitOrder(){
     setCheckoutStep(4);
     showCheckoutFeedback({
       title:"訂單已成功建立！",
-      message:"請放心，你的訂單已經成立。接下來請查看付款資訊，完成付款後再提交遊戲資料；客服核對款項後才會開始處理。",
+      message:"請放心，你的訂單已經成立。請先填寫並成功提交遊戲資料，接著就會顯示付款資訊；客服核對款項後才會開始處理。",
       order:"訂單編號："+String(data.order_number||data.order_code||data.order_id||"請至會員中心查看"),
-      actions:[{label:"查看付款資訊與下一步",kind:"primary",run:()=>{closeCheckoutFeedback();requestAnimationFrame(scrollCheckoutIntoView);}}]
+      actions:[{label:"前往填寫遊戲資料",kind:"primary",run:()=>{closeCheckoutFeedback();setCheckoutStep(4);requestAnimationFrame(scrollCheckoutIntoView);}}]
     });
   }catch(error){
     console.error("正式下單失敗：",error);
@@ -2935,7 +2935,7 @@ function setCheckoutStep(step){
 function advanceCheckoutStep(step){
   if(step===2){const noticeAccepted=document.getElementById("checkout-notice-accept");if(!noticeAccepted?.checked){alert("請先閱讀並確認「下單須知」，才能繼續下單喔！");const noticeModal=document.getElementById("checkout-notice-modal");if(noticeModal){noticeModal.hidden=false;document.body.style.overflow="hidden";}return;}}
   if(step>=2&&!(window.liff&&liff.isLoggedIn())){alert("請先使用 LINE 登入會員，再繼續結帳。");document.getElementById("checkout-line-login-button")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
-  if(step===5&&!savedPaymentDetails?.data?.order_id){alert("請先完成訂單建立，再填寫遊戲資料。");return;}
+  if(step===4&&!savedPaymentDetails?.data?.order_id){alert("請先完成訂單建立，再填寫遊戲資料。");return;}
   setCheckoutStep(step);
 }
 async function goToCheckout(){
