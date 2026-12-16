@@ -2495,12 +2495,12 @@ function showPaymentModal(data,payment){
   setCheckoutStep(4);requestAnimationFrame(()=>scrollCheckoutIntoView());
 }
 function reopenPaymentModal(){
-  if(!savedPaymentDetails?.data?.credentials_submitted){alert("請先成功提交遊戲資料，才能查看付款資訊。");return;}
   if(!savedPaymentDetails){
     try{savedPaymentDetails=JSON.parse(sessionStorage.getItem("sobbleking_payment_details")||"null");}catch(error){savedPaymentDetails=null;}
   }
-  if(savedPaymentDetails?.data?.credentials_submitted){showPaymentModal(savedPaymentDetails.data,savedPaymentDetails.payment);setCheckoutStep(5);return;}
-  alert("目前找不到這筆訂單的付款資訊，請聯絡官方 LINE 客服協助查詢。");
+  if(!savedPaymentDetails?.data?.credentials_submitted){alert("請先成功提交遊戲資料，才能查看付款資訊。");return;}
+  showPaymentModal(savedPaymentDetails.data,savedPaymentDetails.payment);
+  setCheckoutStep(5);
 }
 function closePaymentModal(){setCheckoutStep(5);}
 function openOrderCredentialsForm(){
