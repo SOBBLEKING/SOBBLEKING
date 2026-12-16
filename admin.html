@@ -43,11 +43,11 @@ button,input{font:inherit}.shell{max-width:1120px;margin:auto;padding:26px}.top{
 <section class="data-panel" id="quickSearchPanel" style="margin-top:0;margin-bottom:18px;border:2px solid #79acd1;background:#fff">
       <article style="margin:0 0 18px;padding:0;background:transparent;border:0;box-shadow:none">
         <div class="panel-head"><div><h2 style="font-size:20px">🔎 快速查詢訂單</h2><p>輸入完整或部分訂單編號</p></div></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="orderSearchInput" type="search" placeholder="例如：SK202611..." style="flex:1;min-width:0;height:48px;font-size:16px;border:1px solid var(--line);border-radius:11px;padding:0 12px;color:var(--ink)"><button class="primary" id="orderSearchBtn" type="button" style="width:auto;min-width:112px;padding:0 20px;margin:0;height:48px">查詢訂單</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="orderSearchInput" type="search" placeholder="例如：SK202611..." style="flex:1;min-width:0;height:48px;font-size:16px;border:1px solid var(--line);border-radius:11px;padding:0 12px;color:var(--ink)"><button class="primary" id="orderSearchBtn" type="button" style="width:auto;min-width:112px;padding:0 20px;margin:0;height:48px">查詢訂單</button></div><p id="orderSearchFeedback" role="status" aria-live="polite" style="margin:8px 0 0;font-size:12px;color:var(--muted)"></p>
       </article>
       <article style="margin:0;padding:0;background:transparent;border:0;box-shadow:none">
         <div class="panel-head"><div><h2 style="font-size:20px">👤 快速查詢會員</h2><p>可搜尋會員名稱、LINE User ID 或會員編號</p></div></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="memberSearchInput" type="search" placeholder="輸入會員資料關鍵字" style="flex:1;min-width:150px;height:44px;border:1px solid var(--line);border-radius:11px;padding:0 12px;color:var(--ink)"><button class="primary" id="memberSearchBtn" type="button" style="width:auto;padding:0 20px;margin:0">查詢會員</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="memberSearchInput" type="search" placeholder="輸入會員資料關鍵字" style="flex:1;min-width:150px;height:44px;border:1px solid var(--line);border-radius:11px;padding:0 12px;color:var(--ink)"><button class="primary" id="memberSearchBtn" type="button" style="width:auto;padding:0 20px;margin:0">查詢會員</button></div><p id="memberSearchFeedback" role="status" aria-live="polite" style="margin:8px 0 0;font-size:12px;color:var(--muted)"></p>
         <div style="margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:15px;background:#f7fbfe">
           <h3 style="margin:0 0 5px;font-size:16px">💳 手動調整會員餘額</h3><p style="font-size:12px;color:var(--muted);margin:0 0 12px">先查詢會員，複製會員編號，再進行增加或扣除。每筆調整都會留下稽核紀錄。</p>
           <input id="walletCustomerId" placeholder="會員編號（Customer ID）" style="width:100%;height:43px;border:1px solid var(--line);border-radius:10px;padding:0 12px;margin-bottom:9px;color:var(--ink)">
@@ -549,7 +549,32 @@ $("dataTable").querySelector("tbody").addEventListener("change",async e=>{const 
 $("dataTable").querySelector("tbody").addEventListener("click",async e=>{const topup=e.target.closest("[data-topup-notice]");if(topup){await copyTopupNotice(topup.dataset.topupNotice,topup);return;}const walletNotice=e.target.closest("[data-wallet-transaction-notice]");if(walletNotice){await copyWalletTransactionNotice(walletNotice.dataset.walletTransactionNotice,walletNotice);return;}const statusNotice=e.target.closest("[data-order-status-notice]");if(statusNotice){openOrderStatusComposer(statusNotice.dataset.orderStatusNotice,statusNotice.dataset.orderNumber,statusNotice.dataset.customerStatus);return;}const b=e.target.closest("[data-order-detail]");if(b)openOrderDetail(b.dataset.orderDetail);const member=e.target.closest("[data-member-detail]");if(member)openMemberDetail(member.dataset.memberDetail);const choose=e.target.closest("[data-member-choose]");if(choose){$("walletCustomerId").value=choose.dataset.memberChoose;$("walletCustomerId").scrollIntoView({behavior:"smooth",block:"center"});}});
 $("closeOrderDetail").addEventListener("click",()=>$("orderDetailModal").style.display="none");
 $("orderDetailModal").addEventListener("click",e=>{if(e.target===$("orderDetailModal"))$("orderDetailModal").style.display="none";});
-async function runSearch(action,inputId){const q=$(inputId).value.trim();if(!q){$(inputId).focus();return}await loadModule(action,q);document.querySelector(".data-panel:last-of-type")?.scrollIntoView({behavior:"smooth",block:"start"});}
+async function runSearch(action,inputId){
+ const q=$(inputId).value.trim();
+ const isOrder=action==="orders";
+ const btn=$(isOrder?"orderSearchBtn":"memberSearchBtn");
+ const feedback=$(isOrder?"orderSearchFeedback":"memberSearchFeedback");
+ const original=btn.textContent;
+ if(!q){feedback.textContent="請先輸入"+(isOrder?"訂單編號":"會員關鍵字")+"再查詢。";$(inputId).focus();return;}
+ btn.disabled=true;btn.textContent="查詢中…";feedback.style.color="var(--muted)";feedback.textContent="正在搜尋，請稍候…";
+ try{
+   await loadModule(action,q);
+   const panelMessage=$("panelMessage");
+   const rowCount=$("dataTable").querySelectorAll("tbody tr").length;
+   if(panelMessage.textContent.startsWith("讀取失敗：")){
+     feedback.style.color="#a34d4d";feedback.textContent=panelMessage.textContent;
+   }else if(rowCount===0){
+     feedback.textContent="查詢完成，沒有找到符合的"+(isOrder?"訂單。":"會員。");
+   }else{
+     feedback.textContent="查詢完成，共找到 "+rowCount+" 筆"+(isOrder?"訂單。":"會員資料。");
+   }
+   $("panelTitle").scrollIntoView({behavior:"smooth",block:"center"});
+ }catch(err){
+   feedback.style.color="#a34d4d";feedback.textContent="查詢失敗："+(err.message||String(err));
+ }finally{
+   btn.disabled=false;btn.textContent=original;
+ }
+}
 $("completedDateSearch").addEventListener("click",()=>{const from=$("completedDateFrom").value,to=$("completedDateTo").value;if(from&&to&&from>to){alert("開始日期不可晚於結束日期。");return;}loadModule("today_completed_orders");});
 document.querySelectorAll("[data-completed-range]").forEach(btn=>btn.addEventListener("click",()=>{const now=new Date(),today=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,10);let from=today,to=today;const range=btn.dataset.completedRange;if(range==="7"){const d=new Date(now);d.setDate(d.getDate()-6);from=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);}else if(range==="month")from=today.slice(0,8)+"01";$("completedDateFrom").value=from;$("completedDateTo").value=to;loadModule("today_completed_orders");}));
 $("completedDateClear").addEventListener("click",()=>{$("completedDateFrom").value="";$("completedDateTo").value="";loadModule("today_completed_orders");});
