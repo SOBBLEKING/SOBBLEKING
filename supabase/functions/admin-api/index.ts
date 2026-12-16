@@ -116,10 +116,14 @@ async function attachOrderCancellationStats(db: any, rows: any[]) {
 async function findMatchingCustomerIds(db: any, query: string): Promise<string[]> {
   const needle = String(query || "").trim().toLowerCase();
   if (!needle) return [];
-  const { data, error } = await db.from("customers").select("*")
-    .order("created_at", { ascending: false }).limit(2000);
-  if (error) throw error;
-  return (data || []).filter((member: any) => [
+  // Search both active and archived customers across every page so older members
+  // are not silently omitted once the customer table grows beyond 2,000 rows.
+  const [active, archived] = await Promise.all([
+    fetchAllCustomers(db, false),
+    fetchAllCustomers(db, true),
+  ]);
+  const all = [...active, ...archived];
+  return all.filter((member: any) => [
     getFrontendMemberCode(member), member.member_code, member.customer_code, member.member_no, member.name, member.display_name, member.line_display_name,
     member.customer_name, member.line_user_id, member.id,
   ].some(value => String(value ?? "").toLowerCase().includes(needle)))
@@ -2121,10 +2125,27 @@ Deno.serve(async (req) => {
       const customerId = typeof body.customer_id === "string" ? body.customer_id.trim() : "";
       const memberCode = typeof body.member_code === "string" ? body.member_code.trim().toUpperCase() : "";
       if (!customerId && !memberCode) return reply({ success: false, error: "customer_id_or_member_code_required" }, 400);
-      const customerQuery = db.from("customers").select("id,member_code,display_name").limit(1);
-      const { data: customer, error: customerError } = customerId
-        ? await customerQuery.eq("id", customerId).maybeSingle()
-        : await customerQuery.eq("member_code", memberCode).maybeSingle();
+      let customer: any = null;
+      let customerError: any = null;
+      if (customerId) {
+        const result = await db.from("customers").select("*").eq("id", customerId).maybeSingle();
+        customer = result.data;
+        customerError = result.error;
+      } else {
+        // Match the same normalized SKM/member-code formats shown by the admin UI.
+        // Older records may store the code in customer_code/member_no or use the SB prefix.
+        const matchingIds = await findMatchingCustomerIds(db, memberCode);
+        if (matchingIds.length) {
+          const result = await db.from("customers").select("*").in("id", matchingIds);
+          customerError = result.error;
+          customer = (result.data || []).find((row: any) => {
+            const normalized = String(getFrontendMemberCode(row) || "").toUpperCase();
+            const stored = [row.member_code, row.customer_code, row.member_no]
+              .map((value: any) => String(value || "").toUpperCase());
+            return normalized === memberCode || stored.includes(memberCode);
+          }) || null;
+        }
+      }
       if (customerError) throw customerError;
       if (!customer) return reply({ success: false, error: "customer_not_found" }, 404);
       const [{ count, error: countError }, { data: access, error: accessError }] = await Promise.all([
@@ -2135,10 +2156,11 @@ Deno.serve(async (req) => {
       if (accessError) throw accessError;
       const cancellationCount = Number(count || 0);
       const exemptCount = Number(access?.exempt_until_cancel_count || 0);
-      const isExempt = customer.member_code === "SKM74846389";
+      const isExempt = getFrontendMemberCode(customer) === "SKM74846389";
       return reply({ success: true, data: {
-        customer_id: customer.id, member_code: customer.member_code,
-        member_name: customer.display_name ?? null, cancellation_count: cancellationCount,
+        customer_id: customer.id, member_code: getFrontendMemberCode(customer),
+        member_name: customer.name ?? customer.display_name ?? customer.line_display_name ?? null,
+        cancellation_count: cancellationCount,
         is_blocked: !isExempt && cancellationCount >= 3 && cancellationCount > exemptCount,
         is_exempt: isExempt,
         manually_restored: !isExempt && exemptCount >= cancellationCount && cancellationCount >= 3
