@@ -42,6 +42,22 @@ function getFrontendMemberCode(member: any): string {
   return String(rawMemberNo).replace(/^SB(?=[0-9-])/, "SK");
 }
 
+async function fetchAllCustomers(db: any, isArchived: boolean) {
+  const pageSize = 1000;
+  const rows: any[] = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await db.from("customers").select("*")
+      .eq("is_archived", isArchived)
+      .order("created_at", { ascending: false })
+      .range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    const page = data || [];
+    rows.push(...page);
+    if (page.length < pageSize) break;
+  }
+  return rows;
+}
+
 async function attachMemberCodes(db: any, rows: any[]) {
   const ids = [...new Set((rows || []).map((row: any) => String(row.customer_id ?? row.id ?? "")).filter(Boolean))];
   if (!ids.length) return (rows || []).map((row: any) => ({ ...row, member_code: null, member_name: null }));
@@ -90,20 +106,27 @@ async function attachOrderCostStatus(db: any, rows: any[]) {
 async function attachOrderCancellationStats(db: any, rows: any[]) {
   const customerIds = [...new Set((rows || []).map((row: any) => String(row.customer_id || "")).filter(Boolean))];
   if (!customerIds.length) return (rows || []).map((row: any) => ({ ...row, cancellation_count: 0, cancellation_blocked: false, cancellation_exempt: false }));
-  const [eventsResult, accessResult] = await Promise.all([
-    db.from("sk_order_cancellation_events").select("customer_id").in("customer_id", customerIds),
-    db.from("sk_customer_order_access").select("customer_id,exempt_until_cancel_count").in("customer_id", customerIds),
-  ]);
-  if (eventsResult.error || accessResult.error) {
-    console.error("Order cancellation stats unavailable:", eventsResult.error?.message || accessResult.error?.message);
+  const counts = new Map<string, number>();
+  let eventsError: any = null;
+  // Read every page: the default PostgREST response cap must never truncate lifetime cancellation totals.
+  for (let offset = 0; ; offset += 1000) {
+    const { data, error } = await db.from("sk_order_cancellation_events")
+      .select("customer_id").in("customer_id", customerIds).range(offset, offset + 999);
+    if (error) { eventsError = error; break; }
+    const page = data || [];
+    for (const event of page) {
+      const id = String(event.customer_id || "");
+      counts.set(id, (counts.get(id) || 0) + 1);
+    }
+    if (page.length < 1000) break;
+  }
+  const { data: accessRows, error: accessError } = await db.from("sk_customer_order_access")
+    .select("customer_id,exempt_until_cancel_count").in("customer_id", customerIds);
+  if (eventsError || accessError) {
+    console.error("Order cancellation stats unavailable:", eventsError?.message || accessError?.message);
     return (rows || []).map((row: any) => ({ ...row, cancellation_count: null, cancellation_blocked: false, cancellation_exempt: row.member_code === "SKM74846389" }));
   }
-  const counts = new Map<string, number>();
-  for (const event of eventsResult.data || []) {
-    const id = String(event.customer_id || "");
-    counts.set(id, (counts.get(id) || 0) + 1);
-  }
-  const restored = new Map<string, number>((accessResult.data || []).map((item: any) => [String(item.customer_id), Number(item.exempt_until_cancel_count || 0)]));
+  const restored = new Map<string, number>((accessRows || []).map((item: any) => [String(item.customer_id), Number(item.exempt_until_cancel_count || 0)]));
   return (rows || []).map((row: any) => {
     const id = String(row.customer_id || "");
     const count = counts.get(id) || 0;
@@ -1424,7 +1447,8 @@ Deno.serve(async (req) => {
         .eq("is_archived", showArchived).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(100);
       if (error) throw error;
       const withMembers = await attachMemberCodes(db, data || []);
-      const enriched = await attachOrderCostStatus(db, withMembers);
+      const withCancellationStats = await attachOrderCancellationStats(db, withMembers);
+      const enriched = await attachOrderCostStatus(db, withCancellationStats);
       return reply({ success: true, data: enriched });
     }
 
@@ -1516,14 +1540,16 @@ Deno.serve(async (req) => {
 
     if (action === "members") {
       const showArchived = body.show_archived === true;
-      const { data, error } = await db.from("customers").select("*").eq("is_archived", showArchived).order("created_at", { ascending: false }).limit(limit);
-      if (error) throw error;
-      const ids = (data || []).map((row: Record<string, unknown>) => row.id).filter(Boolean);
-      const { data: wallets, error: walletError } = ids.length
-        ? await db.from("sk_wallet_accounts").select("customer_id,balance").in("customer_id", ids)
-        : { data: [], error: null };
-      if (walletError) throw walletError;
-      const balances = new Map((wallets || []).map((w: Record<string, unknown>) => [String(w.customer_id), Number(w.balance || 0)]));
+      const data = await fetchAllCustomers(db, showArchived);
+      const ids = (data || []).map((row: Record<string, unknown>) => String(row.id || "")).filter(Boolean);
+      const balances = new Map<string, number>();
+      for (let offset = 0; offset < ids.length; offset += 500) {
+        const batch = ids.slice(offset, offset + 500);
+        const { data: wallets, error: walletError } = await db.from("sk_wallet_accounts")
+          .select("customer_id,balance").in("customer_id", batch);
+        if (walletError) throw walletError;
+        (wallets || []).forEach((w: Record<string, unknown>) => balances.set(String(w.customer_id), Number(w.balance || 0)));
+      }
       const safe = (data || []).map((row: Record<string, unknown>) => ({
         id: row.id ?? null,
         is_archived: row.is_archived === true,
