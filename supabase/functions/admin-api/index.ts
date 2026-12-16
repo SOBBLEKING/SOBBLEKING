@@ -1162,10 +1162,7 @@ Deno.serve(async (req) => {
       const query = typeof body.query === "string" ? body.query.trim().slice(0, 100).toLowerCase() : "";
       if (!query) return reply({ success: false, error: "query_required" }, 400);
       // Return only the same safe member fields as the regular members action.
-      const { data, error } = await db.from("customers").select("*")
-        .eq("is_archived", body.show_archived === true)
-        .order("created_at", { ascending: false }).limit(1000);
-      if (error) throw error;
+      const data = await fetchAllCustomers(db, body.show_archived === true);
       const matchesRaw = (data || []).map((row: Record<string, unknown>) => ({
         id: row.id ?? null,
         is_archived: row.is_archived === true,
@@ -1175,13 +1172,16 @@ Deno.serve(async (req) => {
         created_at: row.created_at ?? null,
       })).filter((row: Record<string, unknown>) =>
         [row.id, row.member_code, row.customer_code, row.member_no, getFrontendMemberCode(row), row.line_user_id, row.name].some(value => String(value ?? "").toLowerCase().includes(query))
-      ).slice(0, 100);
-      const ids = matchesRaw.map((row: Record<string, unknown>) => row.id).filter(Boolean);
-      const { data: wallets, error: walletError } = ids.length
-        ? await db.from("sk_wallet_accounts").select("customer_id,balance").in("customer_id", ids)
-        : { data: [], error: null };
-      if (walletError) throw walletError;
-      const balances = new Map((wallets || []).map((w: Record<string, unknown>) => [String(w.customer_id), Number(w.balance || 0)]));
+      );
+      const ids = matchesRaw.map((row: Record<string, unknown>) => String(row.id || "")).filter(Boolean);
+      const balances = new Map<string, number>();
+      for (let offset = 0; offset < ids.length; offset += 500) {
+        const batch = ids.slice(offset, offset + 500);
+        const { data: wallets, error: walletError } = await db.from("sk_wallet_accounts")
+          .select("customer_id,balance").in("customer_id", batch);
+        if (walletError) throw walletError;
+        (wallets || []).forEach((w: Record<string, unknown>) => balances.set(String(w.customer_id), Number(w.balance || 0)));
+      }
       const matches = matchesRaw.map((row: Record<string, unknown>) => ({
         ...row, wallet_balance: balances.get(String(row.id)) ?? 0,
       }));
