@@ -136,6 +136,14 @@ Deno.serve(async (req) => {
       // Return a safe diagnostic code so the storefront can show the actual database failure.
       // Keep raw database details in server logs only.
       console.error("sk_create_order failed:", error.message, error.code, error.details, error.hint);
+      if (String(error.message || "").includes("order_cancel_limit_reached")) {
+        return respond({
+          success: false,
+          error: "order_cancel_limit_reached",
+          message: "因取消訂單過多，請聯繫客服協助",
+          support_url: "https://lin.ee/6OE6Tqo",
+        }, 403);
+      }
       const diagnostic = [error.message, error.code, error.details, error.hint]
         .filter(Boolean)
         .join(" | ")
