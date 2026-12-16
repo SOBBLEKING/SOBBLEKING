@@ -711,11 +711,11 @@ async function copyCustomerTemplate(kind){
    const temp=document.createElement("textarea");temp.value=text;temp.style.position="fixed";temp.style.opacity="0";document.body.append(temp);temp.select();
    const ok=document.execCommand("copy");temp.remove();if(!ok)throw new Error("clipboard_unavailable");
   }
-  $("templateCopyResult").textContent="✓ 已複製公版！請到 LINE 官方帳號貼上，填妥資料後手動傳送。";
- }catch(e){$("templateCopyResult").textContent="複製失敗，請確認瀏覽器允許剪貼簿權限後再試。";}
+  const result=$("templateCopyResult");if(result)result.textContent="✓ 已複製公版！請到 LINE 官方帳號貼上，填妥資料後手動傳送。";
+ }catch(e){const result=$("templateCopyResult");if(result)result.textContent="複製失敗，請確認瀏覽器允許剪貼簿權限後再試。";}
 }
-$("copyTopupTemplate").addEventListener("click",()=>copyCustomerTemplate("topup"));
-$("copyServiceTemplate").addEventListener("click",()=>copyCustomerTemplate("service"));
+$("copyTopupTemplate")?.addEventListener("click",()=>copyCustomerTemplate("topup"));
+$("copyServiceTemplate")?.addEventListener("click",()=>copyCustomerTemplate("service"));
 $("logoutBtn").addEventListener("click",async()=>{if(orderPollTimer)clearInterval(orderPollTimer);await client.auth.signOut();$("dashboard").style.display="none";$("authView").style.display="grid";$("password").value="";message("已安全登出。")});
 client.auth.getSession().then(({data})=>{if(data.session)authorize(data.session)});
 </script>
