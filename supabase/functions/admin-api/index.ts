@@ -2096,7 +2096,7 @@ Deno.serve(async (req) => {
       const customerId = typeof body.customer_id === "string" ? body.customer_id.trim() : "";
       const memberCode = typeof body.member_code === "string" ? body.member_code.trim().toUpperCase() : "";
       if (!customerId && !memberCode) return reply({ success: false, error: "customer_id_or_member_code_required" }, 400);
-      const customerQuery = db.from("customers").select("id,member_code,display_name,name").limit(1);
+      const customerQuery = db.from("customers").select("id,member_code,display_name").limit(1);
       const { data: customer, error: customerError } = customerId
         ? await customerQuery.eq("id", customerId).maybeSingle()
         : await customerQuery.eq("member_code", memberCode).maybeSingle();
@@ -2114,7 +2114,7 @@ Deno.serve(async (req) => {
       const isBlocked = !isExempt && cancellationCount >= 3 && cancellationCount > exemptCount;
       return reply({ success: true, data: {
         customer_id: customer.id, member_code: customer.member_code,
-        member_name: customer.display_name ?? customer.name ?? null,
+        member_name: customer.display_name ?? null,
         cancellation_count: cancellationCount, is_blocked: isBlocked,
         is_exempt: isExempt,
         manually_restored: !isExempt && exemptCount >= cancellationCount && cancellationCount >= 3
@@ -2125,7 +2125,7 @@ Deno.serve(async (req) => {
       const customerId = typeof body.customer_id === "string" ? body.customer_id.trim() : "";
       if (!customerId) return reply({ success: false, error: "customer_id_required" }, 400);
       const { data: customer, error: customerError } = await db.from("customers")
-        .select("id,member_code,display_name,name").eq("id", customerId).maybeSingle();
+        .select("id,member_code,display_name").eq("id", customerId).maybeSingle();
       if (customerError) throw customerError;
       if (!customer) return reply({ success: false, error: "customer_not_found" }, 404);
       if (customer.member_code === "SKM74846389") {
@@ -2150,7 +2150,7 @@ Deno.serve(async (req) => {
       if (auditError) console.error("Restore order access audit log failed:", auditError.message);
       return reply({ success: true, data: {
         customer_id: customer.id, member_code: customer.member_code,
-        member_name: customer.display_name ?? customer.name ?? null,
+        member_name: customer.display_name ?? null,
         cancellation_count: cancellationCount, is_blocked: false, manually_restored: true
       }});
     }
