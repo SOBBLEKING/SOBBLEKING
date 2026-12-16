@@ -1987,7 +1987,14 @@ const SUPABASE_KEY = "sb_publishable_a9RhpMmIROPkSD6Vp0bVvg_rcRYGE_s";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 function normalizeThreadsProfileLinks(value){
- return String(value||"").replace(/https?:\/\/(?:www\.)?threads\.(?:com|net)\/@[A-Za-z0-9._-]+(?:\?[^\s]*)?/gi,"https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==");
+ const canonical="https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==";
+ return String(value||"")
+  .replaceAll("https://www.threads.com/@sobblekinggg?igshid=NTc4MTIwNjQ2YQ==",canonical)
+  .replaceAll("https://www.threads.com/@sobblekinggg",canonical)
+  .replaceAll("https://www.threads.net/@sobble.king",canonical)
+  .replaceAll("https://www.threads.net/@sobblekinggg",canonical)
+  .replaceAll("https://threads.net/@sobble.king",canonical)
+  .replaceAll("https://threads.com/@sobble.king",canonical);
 }
 
 async function loadSiteAnnouncements(){
