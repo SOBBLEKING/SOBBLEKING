@@ -4367,7 +4367,8 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     const numberBox=document.getElementById("checkout-complete-order-number");
     if(numberBox)numberBox.textContent="訂單編號："+number;
     const statusBox=document.getElementById("checkout-complete-status");
-    if(statusBox)statusBox.textContent="目前訂單狀態：已建立訂單";
+    if(statusBox)statusBox.textContent="目前訂單狀態：讀取中⋯";
+    loadCheckoutCompletionStatus(number);
     const reminder=document.getElementById("checkout-complete-reminder");
     if(reminder){
       reminder.textContent=Number(data.external_due||0)<=0
@@ -4396,6 +4397,27 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     }
   }
   window.renderCheckoutFinalSummary=renderCheckoutFinalSummary;
+
+  async function loadCheckoutCompletionStatus(orderNumber){
+    const statusBox=document.getElementById("checkout-complete-status");
+    try{
+      if(!window.liff||!liff.isLoggedIn())throw new Error("member_not_logged_in");
+      const accessToken=liff.getAccessToken();
+      if(!accessToken)throw new Error("line_access_token_unavailable");
+      const response=await fetch(CUSTOMER_ORDER_LOOKUP_URL,{
+        method:"POST",
+        headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},
+        body:JSON.stringify({access_token:accessToken,order_number:String(orderNumber||"")})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.success||!result.order)throw new Error(result.error||"order_status_unavailable");
+      const status=result.order.customer_status||result.order.order_status||"";
+      if(statusBox)statusBox.textContent="目前訂單狀態："+orderStatusLabel(status);
+    }catch(error){
+      console.warn("Checkout completion status refresh failed:",error);
+      if(statusBox)statusBox.textContent="目前無法即時讀取，請前往會員中心查看最新進度。";
+    }
+  }
 
   // The cart icon opens its own first checkout page with a dedicated URL.
   document.querySelectorAll("a.nav-cart, a[href='#cart'], a[href='/#cart']").forEach(link=>{
