@@ -763,6 +763,7 @@ Deno.serve(async (req) => {
         .eq("id", orderId).maybeSingle();
       if (orderError) throw orderError;
       if (!order || order.is_archived) return reply({ success: false, error: "order_not_found_or_archived" }, 404);
+      if (order.order_status === "cancelled" || order.customer_status === "cancelled" || order.payment_status === "refunded") return reply({ success: false, error: "cancelled_or_refunded_order_cannot_start_topup" }, 409);
       if (order.payment_status !== "paid") return reply({ success: false, error: "payment_must_be_confirmed_first" }, 409);
       if (order.customer_status === "completed") {
         return reply({ success: true, data: { already_completed: true, order } });
