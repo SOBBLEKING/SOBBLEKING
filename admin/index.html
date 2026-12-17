@@ -2155,13 +2155,13 @@ async function openOrderDetail(orderId){
   const reviewStatusLabels={scheduled:"自動邀請排程中",sending:"正在傳送",sent:"已自動傳送",manual_sent:"已人工傳送",failed:"自動傳送失敗",cancelled:"已取消自動邀請",ready:"尚未排程"};
   const reviewStatus=reviewInvite?(reviewStatusLabels[reviewInvite.status]||reviewInvite.status):"訂單完成後可邀請";
   const reviewSchedule=reviewInvite?.scheduled_at?fmt(reviewInvite.scheduled_at):"—";
-  html+="<section class=\\"order-detail-section\\"><h3>05-1｜顧客評價邀請</h3><div class=\\"order-notify-panel\\">"+
+  html+="<section class=\"order-detail-section\"><h3>05-1｜顧客評價邀請</h3><div class=\"order-notify-panel\">"+
    "<p>訂單完成後自動排程 3 小時；也可複製邀請公版，貼至官方 LINE。複製不代表已傳送，只有確認人工傳送後才會取消自動排程。</p>"+
-   "<label style=\\"display:flex;align-items:center;gap:9px;margin:10px 0;font-weight:800\\"><input id=\\"reviewInviteAutoEnabled\\" type=\\"checkbox\\" "+(reviewSettings.auto_enabled?"checked":"")+"> 啟用全站自動評價邀請（完成後 3 小時）</label>"+
-   (reviewInvitationLoadError?"<p style=\\"color:#b65d68\\">邀請資料讀取失敗："+esc(reviewInvitationLoadError)+"</p>":
-    "<div class=\\"order-detail-grid\\"><div class=\\"order-detail-field\\"><small>本筆邀請狀態</small><strong id=\\"reviewInviteStatus\\">"+esc(reviewStatus)+"</strong></div><div class=\\"order-detail-field\\"><small>自動邀請預定時間</small><strong id=\\"reviewInviteSchedule\\">"+esc(reviewSchedule)+"</strong></div><div class=\\"order-detail-field\\"><small>手動複製紀錄</small><strong id=\\"reviewInviteCopied\\">"+esc(reviewInvite?.copied_at?("已複製・"+fmt(reviewInvite.copied_at)):"尚未複製")+"</strong></div><div class=\\"order-detail-field\\"><small>傳送結果</small><strong id=\\"reviewInviteResult\\">"+esc(reviewInvite?.error_message||((reviewInvite?.sent_at||reviewInvite?.manual_sent_at)?fmt(reviewInvite.sent_at||reviewInvite.manual_sent_at):"尚未傳送"))+"</strong></div></div>"+
-    (reviewInvitationData?.eligible&&reviewInvite?"<div class=\\"order-notify-actions\\" style=\\"margin-top:12px\\"><button type=\\"button\\" class=\\"line-manual-small\\" id=\\"copyReviewInvitationBtn\\">複製邀請公版</button><button type=\\"button\\" class=\\"line-auto-small\\" id=\\"confirmReviewInvitationSentBtn\\">已人工傳送</button>"+(reviewInvite.status==="failed"?"<button type=\\"button\\" class=\\"line-manual-small\\" id=\\"retryReviewInvitationBtn\\">重試自動邀請</button>":"")+"</div>":"<p>訂單狀態為已完成後，才會建立這筆評價邀請。</p>")+
-    (reviewInvite?.error_message?"<p style=\\"color:#b65d68;font-size:12px\\">最近一次失敗原因："+esc(reviewInvite.error_message)+"</p>":""))+
+   "<label style=\"display:flex;align-items:center;gap:9px;margin:10px 0;font-weight:800\"><input id=\"reviewInviteAutoEnabled\" type=\"checkbox\" "+(reviewSettings.auto_enabled?"checked":"")+"> 啟用全站自動評價邀請（完成後 3 小時）</label>"+
+   (reviewInvitationLoadError?"<p style=\"color:#b65d68\">邀請資料讀取失敗："+esc(reviewInvitationLoadError)+"</p>":
+    "<div class=\"order-detail-grid\"><div class=\"order-detail-field\"><small>本筆邀請狀態</small><strong id=\"reviewInviteStatus\">"+esc(reviewStatus)+"</strong></div><div class=\"order-detail-field\"><small>自動邀請預定時間</small><strong id=\"reviewInviteSchedule\">"+esc(reviewSchedule)+"</strong></div><div class=\"order-detail-field\"><small>手動複製紀錄</small><strong id=\"reviewInviteCopied\">"+esc(reviewInvite?.copied_at?("已複製・"+fmt(reviewInvite.copied_at)):"尚未複製")+"</strong></div><div class=\"order-detail-field\"><small>傳送結果</small><strong id=\"reviewInviteResult\">"+esc(reviewInvite?.error_message||((reviewInvite?.sent_at||reviewInvite?.manual_sent_at)?fmt(reviewInvite.sent_at||reviewInvite.manual_sent_at):"尚未傳送"))+"</strong></div></div>"+
+    (reviewInvitationData?.eligible&&reviewInvite?"<div class=\"order-notify-actions\" style=\"margin-top:12px\"><button type=\"button\" class=\"line-manual-small\" id=\"copyReviewInvitationBtn\">複製邀請公版</button><button type=\"button\" class=\"line-auto-small\" id=\"confirmReviewInvitationSentBtn\">已人工傳送</button>"+(reviewInvite.status==="failed"?"<button type=\"button\" class=\"line-manual-small\" id=\"retryReviewInvitationBtn\">重試自動邀請</button>":"")+"</div>":"<p>訂單狀態為已完成後，才會建立這筆評價邀請。</p>")+
+    (reviewInvite?.error_message?"<p style=\"color:#b65d68;font-size:12px\">最近一次失敗原因："+esc(reviewInvite.error_message)+"</p>":""))+
    "<small>自動邀請需會員可接收官方 LINE 推播；若推播失敗，可使用人工邀請。全站關閉自動邀請會取消尚未傳送的排程。</small></div></section>";
 
   html+="<section class=\"order-detail-section\"><h3>06｜官網會員通知</h3><div class=\"order-notify-panel\"><p>選擇預設範本後，可在小視窗編輯標題與內容，再發送至這位會員的官網通知中心。</p>"+(o.customer_id&&!o.is_archived?"<button type=\"button\" class=\"primary\" id=\"openOrderWebsiteNoticeBtn\" style=\"width:auto;min-width:150px;padding:0 18px;margin:0\">開啟官網通知視窗</button>":"<p>此訂單目前無法發送官網通知（會員資料不存在或訂單已封存）。</p>")+"</div></section>";
@@ -2221,6 +2221,46 @@ async function openOrderDetail(orderId){
   let selectedNotifyTemplate="processing";
   content.querySelectorAll("[data-order-notify]").forEach(btn=>btn.addEventListener("click",()=>{selectedNotifyTemplate=btn.dataset.orderNotify;content.querySelectorAll("[data-order-notify]").forEach(b=>b.classList.toggle("active",b===btn));}));
   const openStatusMessage=manual=>openOrderStatusMessage(o,items,selectedNotifyTemplate,manual);
+
+  const reviewAutoSwitch=content.querySelector("#reviewInviteAutoEnabled");
+  if(reviewAutoSwitch)reviewAutoSwitch.addEventListener("change",async()=>{
+   reviewAutoSwitch.disabled=true;
+   try{await adminRequest("save_review_invitation_settings","",{auto_enabled:reviewAutoSwitch.checked});}
+   catch(error){reviewAutoSwitch.checked=!reviewAutoSwitch.checked;alert("評價邀請設定儲存失敗："+error.message);}
+   finally{reviewAutoSwitch.disabled=false;}
+  });
+  const copyReviewBtn=content.querySelector("#copyReviewInvitationBtn");
+  if(copyReviewBtn)copyReviewBtn.addEventListener("click",async()=>{
+   if(copyReviewBtn.disabled)return;copyReviewBtn.disabled=true;
+   try{
+    const message=reviewInvitationData?.message||"";if(!message)throw new Error("找不到評價邀請公版");
+    if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(message);
+    else{const field=document.createElement("textarea");field.value=message;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();const ok=document.execCommand("copy");field.remove();if(!ok)throw new Error("瀏覽器不允許複製");}
+    const saved=await adminRequest("review_invitation_mark_copied","",{order_id:orderId});
+    const copied=content.querySelector("#reviewInviteCopied");if(copied)copied.textContent="已複製・"+fmt(saved.copied_at);
+    copyReviewBtn.textContent="✓ 已複製公版";
+   }catch(error){alert("複製評價邀請失敗："+error.message);}
+   finally{copyReviewBtn.disabled=false;}
+  });
+  const confirmReviewSentBtn=content.querySelector("#confirmReviewInvitationSentBtn");
+  if(confirmReviewSentBtn)confirmReviewSentBtn.addEventListener("click",async()=>{
+   if(!confirm("請確認你已經將評價邀請訊息實際傳送給客人。\\n\\n確認後，系統會取消這筆訂單尚未執行的自動邀請。"))return;
+   confirmReviewSentBtn.disabled=true;
+   try{
+    await adminRequest("review_invitation_mark_manual_sent","",{order_id:orderId});
+    const status=content.querySelector("#reviewInviteStatus");if(status)status.textContent="已人工傳送・自動排程已取消";
+    const schedule=content.querySelector("#reviewInviteSchedule");if(schedule)schedule.textContent="已取消";
+    const result=content.querySelector("#reviewInviteResult");if(result)result.textContent="已由管理員確認人工傳送";
+    confirmReviewSentBtn.textContent="✓ 已確認傳送";if(copyReviewBtn)copyReviewBtn.disabled=true;
+   }catch(error){alert("確認人工傳送失敗："+error.message);confirmReviewSentBtn.disabled=false;}
+  });
+  const retryReviewBtn=content.querySelector("#retryReviewInvitationBtn");
+  if(retryReviewBtn)retryReviewBtn.addEventListener("click",async()=>{
+   retryReviewBtn.disabled=true;
+   try{await adminRequest("review_invitation_retry","",{order_id:orderId});alert("已重新加入自動邀請排程，系統將於下一輪排程處理。");await openOrderDetail(orderId);}
+   catch(error){alert("重新排程失敗："+error.message);retryReviewBtn.disabled=false;}
+  });
+
   const websiteNoticeBtn=$("openOrderWebsiteNoticeBtn");
   if(websiteNoticeBtn)websiteNoticeBtn.addEventListener("click",()=>openOrderWebsiteNotification(o));
 
