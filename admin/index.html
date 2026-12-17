@@ -1305,9 +1305,9 @@ function renderOrderNotificationBody(key,order,items){
  const itemText=(items||[]).map(item=>String(item.product_name||"商品")+" × "+Number(item.quantity||1)).join("、")||"—";
  const status=key==="completed"?"已完成":"處理中";
  return String(orderNotificationTemplates[key]?.body||"")
-  .replace(/\\{訂單編號\\}/g,String(order.order_number||"—"))
-  .replace(/\\{商品明細\\}/g,itemText)
-  .replace(/\\{訂單狀態\\}/g,status);
+  .replace(/\{訂單編號\}/g,String(order.order_number||"—"))
+  .replace(/\{商品明細\}/g,itemText)
+  .replace(/\{訂單狀態\}/g,status);
 }
 function openOrderNotificationSettingsModal(){
  document.getElementById("orderNotificationSettingsModal")?.remove();
