@@ -114,7 +114,7 @@ Deno.serve(async (req: Request) => {
     } catch (error) {
       const message = error instanceof Error ? error.message : "review_invitation_send_failed";
       const attempt = Number(job.attempt_count || 1);
-      const canRetry = attempt < 5 && !/沒有可用的 LINE User ID|未設定/.test(message);
+      const canRetry = attempt < 5 && !/沒有可用的 LINE User ID|未設定|LINE API HTTP 4\\d\\d/.test(message);
       const retryAt = new Date(Date.now() + Math.min(60, 2 ** attempt) * 60_000).toISOString();
       await db.from("sk_review_invitation_queue").update({
         status: canRetry ? "scheduled" : "failed",
