@@ -1378,29 +1378,30 @@ html{scroll-padding-top:90px}
 </style>
 
 <style id="checkout-agreement-modal-styles">
-.checkout-agreements{display:grid;gap:10px;margin:0 0 18px}
-.checkout-agreements-intro{margin:0;color:#71869b;font-size:12px;line-height:1.7}
-.checkout-agreement-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:13px 14px;border:1px solid #d7e7f2;border-radius:14px;background:linear-gradient(145deg,#fff,#f5faff)}
-.checkout-agreement-copy{display:grid;gap:3px;min-width:0}
-.checkout-agreement-copy strong{color:#315f85;font-size:13px}
-.checkout-agreement-copy span{color:#8299ad;font-size:11px;line-height:1.5}
-.checkout-agreement-view{padding:8px 11px;border:1px solid #cfe1ee;border-radius:20px;background:#fff;color:#477faf;font-size:11px;font-weight:800;white-space:nowrap}
-.checkout-agreement-check{grid-column:1/-1;display:flex;align-items:center;gap:8px;color:#527894;font-size:12px;font-weight:700}
-.checkout-agreement-check input{width:17px;height:17px;margin:0;accent-color:#477faf}
-.checkout-agreement-check input:disabled{opacity:.45}
-.checkout-agreement-read{grid-column:1/-1;color:#91a6b8;font-size:10px}
-.checkout-agreement-read.is-read{color:#54836c}
-.checkout-agreement-modal[hidden]{display:none!important}
-.checkout-agreement-modal{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(24,53,76,.55);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-.checkout-agreement-dialog{position:relative;display:flex;flex-direction:column;width:min(100%,520px);max-height:min(82dvh,720px);padding:24px 20px 18px;border:1px solid rgba(255,255,255,.96);border-radius:22px;background:linear-gradient(150deg,#fff,#edf7fd);box-shadow:0 22px 65px rgba(35,75,108,.3);color:#58738d}
-.checkout-agreement-dialog h3{margin:0 34px 5px 0;text-align:center;color:#315f85;font-size:18px}
-.checkout-agreement-subtitle{margin:0 0 13px;text-align:center;color:#8299ad;font-size:11px}
-.checkout-agreement-body{overflow:auto;overscroll-behavior:contain;padding:0 3px 4px;color:#687f95;font-size:12px;line-height:1.8}
-.checkout-agreement-body h4{margin:12px 0 3px;color:#315f85;font-size:13px}
-.checkout-agreement-body p{margin:0}
-.checkout-agreement-x{position:absolute;top:10px;right:11px;width:31px;height:31px;border:1px solid #d7e7f2;border-radius:50%;background:#fff;color:#527894;font-size:21px;line-height:1}
-.checkout-agreement-done{flex:0 0 auto;width:100%;margin-top:13px;padding:11px 14px;border:0;border-radius:24px;background:linear-gradient(135deg,#477faf,#78b5e2);color:#fff;font-size:13px;font-weight:850}
-@media(max-width:480px){.checkout-agreements{gap:8px}.checkout-agreement-card{padding:12px}.checkout-agreement-dialog{max-height:84dvh;padding:22px 16px 15px;border-radius:20px}.checkout-agreement-body{font-size:12px}}
+.checkout-agreements{margin:0 0 20px}.checkout-agreements-intro{margin:0 0 12px;color:#8296a8;font-size:12px;line-height:1.7}
+.checkout-agreement-card{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;padding:15px;border:1px solid #dceaf2;border-radius:18px;background:linear-gradient(145deg,#fff,#f4faff);box-shadow:0 5px 18px rgba(80,133,166,.07)}
+.checkout-agreement-symbol{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#e4f4fc,#cfe9f7);color:#4f8db4;font-size:20px}
+.checkout-agreement-copy{display:grid;gap:4px;min-width:0}.checkout-agreement-copy strong{color:#315f7e;font-size:14px}.checkout-agreement-copy span{color:#8499aa;font-size:11px;line-height:1.55}
+.checkout-agreement-view{padding:9px 12px;border:1px solid #d1e5f1;border-radius:999px;background:#fff;color:#477fa5;font-size:11px;font-weight:800;white-space:nowrap}
+.checkout-agreement-check{grid-column:1/-1;display:flex;align-items:center;gap:9px;margin-top:3px;padding-top:12px;border-top:1px solid #e6eff5;color:#426e8d;font-size:13px;font-weight:750}
+.checkout-agreement-check input{width:18px;height:18px;margin:0;accent-color:#5799c2}.checkout-agreement-check input:disabled{opacity:.5}
+.checkout-agreement-read{grid-column:1/-1;color:#92a6b5;font-size:10px}.checkout-agreement-read.is-read{color:#4e927d}
+.checkout-agreement-warning{display:block;margin:10px 2px 0;padding:10px 12px;border:1px solid #e0edf4;border-radius:12px;background:#f7fbfe;color:#71889b;font-size:11px;line-height:1.75}
+.checkout-agreement-modal[hidden]{display:none!important}.checkout-agreement-modal{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(28,55,76,.48);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.checkout-agreement-dialog{position:relative;display:flex;flex-direction:column;width:min(100%,540px);max-height:min(86dvh,780px);overflow:hidden;border:1px solid rgba(255,255,255,.95);border-radius:26px;background:#f8fcff;box-shadow:0 24px 70px rgba(29,68,96,.25);color:#58738a}
+.checkout-agreement-head{position:relative;flex:0 0 auto;padding:24px 22px 18px;background:linear-gradient(135deg,#eaf7fd,#d8edf8 55%,#eff9fd);border-bottom:1px solid #dcecf5}
+.checkout-agreement-kicker{display:inline-flex;margin-bottom:9px;padding:5px 9px;border:1px solid rgba(117,169,198,.25);border-radius:999px;background:rgba(255,255,255,.68);color:#5f91ae;font-size:10px;font-weight:800;letter-spacing:.08em}
+.checkout-agreement-dialog h3{margin:0 38px 5px 0;text-align:left;color:#315f7e;font-size:20px;font-weight:850}
+.checkout-agreement-subtitle{margin:0;color:#7792a6;font-size:12px;line-height:1.65}
+.checkout-agreement-x{position:absolute;top:17px;right:16px;display:grid;place-items:center;width:34px;height:34px;border:1px solid #d5e7f1;border-radius:50%;background:rgba(255,255,255,.9);color:#547d98;font-size:22px;line-height:1}
+.checkout-agreement-body{overflow:auto;overscroll-behavior:contain;padding:17px 20px 20px;color:#617b90;font-size:12px;line-height:1.85}
+.checkout-agreement-section{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid #e8f0f5}.checkout-agreement-section:first-child{padding-top:2px}.checkout-agreement-section:last-child{border-bottom:0;padding-bottom:4px}
+.checkout-agreement-number{display:grid;place-items:center;width:28px;height:28px;border-radius:10px;background:#e7f3fa;color:#5b91b2;font-size:11px;font-weight:850}
+.checkout-agreement-section h4{margin:1px 0 3px;color:#315f7e;font-size:13px;font-weight:800}.checkout-agreement-section p{margin:0;color:#687f91}
+.checkout-agreement-footer{flex:0 0 auto;padding:13px 20px 17px;border-top:1px solid #e3edf3;background:#fff}
+.checkout-agreement-footer-note{margin:0 0 10px;color:#8196a6;font-size:10px;line-height:1.6;text-align:center}
+.checkout-agreement-done{width:100%;padding:12px 16px;border:0;border-radius:999px;background:linear-gradient(135deg,#5c9fc5,#83bddb);color:#fff;font-size:13px;font-weight:850;box-shadow:0 5px 14px rgba(92,159,197,.2)}
+@media(max-width:480px){.checkout-agreements-intro{font-size:11px}.checkout-agreement-card{grid-template-columns:38px minmax(0,1fr);gap:9px;padding:13px;border-radius:16px}.checkout-agreement-symbol{width:38px;height:38px;border-radius:12px}.checkout-agreement-view{grid-column:2;justify-self:start;padding:7px 11px}.checkout-agreement-check{font-size:12px}.checkout-agreement-modal{padding:10px}.checkout-agreement-dialog{max-height:90dvh;border-radius:22px}.checkout-agreement-head{padding:21px 17px 15px}.checkout-agreement-dialog h3{font-size:18px}.checkout-agreement-body{padding:13px 16px 16px;font-size:12px}.checkout-agreement-section{grid-template-columns:27px minmax(0,1fr);gap:8px;padding:10px 0}.checkout-agreement-number{width:26px;height:26px}.checkout-agreement-footer{padding:11px 15px 14px}}
 </style>
 
 </head>
@@ -1751,57 +1752,44 @@ html{scroll-padding-top:90px}
         <div id="checkout-wait-estimate" class="checkout-wait-estimate" role="status">正在更新預計處理時間⋯</div>
     <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 建立訂單</span><i></i><span data-checkout-progress="4">4. 填寫遊戲資料</span><i></i><span data-checkout-progress="5">5. 付款資訊</span></div>
     <div id="checkout-step-1" class="checkout-step-panel">
-    <div class="checkout-agreements" aria-label="下單條款確認">
-      <p class="checkout-agreements-intro">建立訂單前，請分別閱讀並同意以下兩項條款。</p>
+    <div class="checkout-agreements" aria-label="下單須知確認">
+      <p class="checkout-agreements-intro">建立訂單前，請先閱讀並同意以下下單須知。</p>
       <div class="checkout-agreement-card">
-        <div class="checkout-agreement-copy"><strong>交易規範與服務約定</strong><span>下單流程、付款核對、帳號資料與訂單處理規範</span></div>
-        <button type="button" class="checkout-agreement-view" data-agreement-open="transaction">查看條款 ↗</button>
-        <label class="checkout-agreement-check"><input type="checkbox" id="checkout-consent-transaction" disabled> 我已閱讀並同意</label>
-        <small class="checkout-agreement-read" id="checkout-consent-transaction-read">請先開啟並閱讀完整條款</small>
+        <div class="checkout-agreement-symbol" aria-hidden="true">💧</div>
+        <div class="checkout-agreement-copy"><strong>SOBBLEKING 下單須知</strong><span>共 12 項交易與消費注意事項，保障雙方權益</span></div>
+        <button type="button" class="checkout-agreement-view" data-agreement-open="order-notice">閱讀條款 ↗</button>
+        <label class="checkout-agreement-check"><input type="checkbox" id="checkout-consent-order-notice" disabled> 我已閱讀並同意下單須知</label>
+        <small class="checkout-agreement-read" id="checkout-consent-order-notice-read">請先開啟並閱讀完整條款</small>
       </div>
-      <div class="checkout-agreement-card">
-        <div class="checkout-agreement-copy"><strong>數位商品與消費者權益確認</strong><span>數位商品特性、資料使用、退款及消費者權益</span></div>
-        <button type="button" class="checkout-agreement-view" data-agreement-open="digital">查看條款 ↗</button>
-        <label class="checkout-agreement-check"><input type="checkbox" id="checkout-consent-digital" disabled> 我已閱讀並同意</label>
-        <small class="checkout-agreement-read" id="checkout-consent-digital-read">請先開啟並閱讀完整條款</small>
-      </div>
+      <small class="checkout-agreement-warning">勾選「我已閱讀並同意下單須知」，即表示您已閱讀、理解並同意本頁所列之下單須知及相關交易約定。</small>
     </div>
-    <div class="checkout-agreement-modal" id="checkout-agreement-transaction-modal" hidden>
+    <div class="checkout-agreement-modal" id="checkout-agreement-order-notice-modal" hidden>
       <div class="checkout-agreement-backdrop" data-agreement-close></div>
-      <div class="checkout-agreement-dialog" role="dialog" aria-modal="true" aria-labelledby="checkout-agreement-transaction-title">
-        <button type="button" class="checkout-agreement-x" data-agreement-close aria-label="關閉">×</button>
-        <h3 id="checkout-agreement-transaction-title">交易規範與服務約定</h3>
-        <p class="checkout-agreement-subtitle">請完整閱讀後關閉視窗，再自行勾選同意。</p>
-        <div class="checkout-agreement-body">
-          <h4>一、下單前確認</h4><p>請於下單前確認商品名稱、規格、數量、價格、遊戲登入方式及訂單資料正確。每筆訂單限使用一組遊戲帳號；不同帳號請分開建立訂單。</p>
-          <h4>二、遊戲資料提交</h4><p>請依網站流程提供完成訂單所需的遊戲暱稱及登入資料，並確認資料正確。資料有誤或需要修改時，請儘速聯絡官方客服。</p>
-          <h4>三、付款與核對</h4><p>請依訂單顯示的應付金額及付款方式完成付款。付款完成不代表款項已核實入帳，須由客服核對實際收款紀錄後，才會更新付款狀態。</p>
-          <h4>四、多筆訂單合併付款</h4><p>如需合併支付多筆訂單，請提供所有訂單編號及完整付款證明，以利客服核對。未提供完整資訊可能延長核帳時間。</p>
-          <h4>五、處理時間與訂單進度</h4><p>訂單依實際成立順序及作業狀況安排。遊戲官方維護、活動期間、訂單量或系統異常可能影響處理時間；可於會員中心查詢訂單狀態。</p>
-          <h4>六、取消、修改及客服</h4><p>如需取消、修改訂單或反映付款問題，請透過 SOBBLEKING 官方 LINE 聯絡客服，並提供訂單編號。實際處理方式依訂單進度、交易紀錄及適用法令辦理。</p>
-          <h4>七、帳號及合法使用</h4><p>請確認您有權提供相關遊戲帳號資料，並遵守遊戲官方服務條款及相關法令。請勿提供未經授權或涉及違法行為的帳號資料。</p>
-          <h4>八、交易紀錄</h4><p>如有交易爭議，雙方得以訂單、付款、客服往來及服務處理紀錄釐清事實，並依中華民國相關法令處理。</p>
+      <div class="checkout-agreement-dialog" role="dialog" aria-modal="true" aria-labelledby="checkout-agreement-order-notice-title">
+        <div class="checkout-agreement-head">
+          <span class="checkout-agreement-kicker">SOBBLEKING · CHECKOUT NOTICE</span>
+          <button type="button" class="checkout-agreement-x" data-agreement-close aria-label="關閉">×</button>
+          <h3 id="checkout-agreement-order-notice-title">💧 下單須知</h3>
+          <p class="checkout-agreement-subtitle">請花一點時間閱讀以下內容，確認後即可返回勾選同意。</p>
         </div>
-        <button type="button" class="checkout-agreement-done" data-agreement-close>已閱讀，關閉視窗</button>
-      </div>
-    </div>
-    <div class="checkout-agreement-modal" id="checkout-agreement-digital-modal" hidden>
-      <div class="checkout-agreement-backdrop" data-agreement-close></div>
-      <div class="checkout-agreement-dialog" role="dialog" aria-modal="true" aria-labelledby="checkout-agreement-digital-title">
-        <button type="button" class="checkout-agreement-x" data-agreement-close aria-label="關閉">×</button>
-        <h3 id="checkout-agreement-digital-title">數位商品與消費者權益確認</h3>
-        <p class="checkout-agreement-subtitle">請完整閱讀後關閉視窗，再自行勾選同意。</p>
         <div class="checkout-agreement-body">
-          <h4>一、商品性質</h4><p>SOBBLEKING 提供數位遊戲商品及相關代儲服務，非實體商品寄送。商品內容、交付方式及服務範圍以商品頁面與訂單資訊為準。</p>
-          <h4>二、遊戲資料正確性</h4><p>您應確認所提供的遊戲帳號、暱稱及登入方式正確。因資料錯誤造成延誤或無法交付時，請立即聯絡客服協助確認。</p>
-          <h4>三、遊戲服務因素</h4><p>商品交付可能受遊戲官方政策、版本更新、伺服器狀態、帳號限制或其他非本網站可控制因素影響；如遇異常，客服將協助確認可行處理方式。</p>
-          <h4>四、個人資料使用</h4><p>您提供的會員及遊戲資料，將於處理訂單、完成交付、客服聯繫、交易核對及法令要求的必要範圍內使用，並依隱私權政策及相關法令處理。</p>
-          <h4>五、退款與消費者權益</h4><p>退款或解除契約申請，將依商品交付狀態、實際服務情形及適用法令辦理。本條款不排除或限制依法不得拋棄的消費者權利。</p>
-          <h4>六、數位內容及解除權</h4><p>如特定數位內容或線上服務依法符合合理例外情事，是否適用解除權例外，仍須依法律規定及個別交易情況判斷；如法律要求事前告知及取得同意，將於提供服務前另行明確告知並取得同意。本條款本身不代表一概排除七日解除權。</p>
-          <h4>七、會員錢包及優惠</h4><p>會員錢包本金、活動贈送金及其他優惠回饋，依各自公告的使用範圍、期限及規則辦理；如有疑問，請於使用前聯絡客服確認。</p>
-          <h4>八、權益保留</h4><p>如本條款部分內容與強制或禁止規定牴觸，應以相關法令規定為準，其餘內容仍於合法範圍內適用。</p>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">01</span><div><h4>遊戲帳號資料確認</h4><p>請於下單前確認商品名稱、規格、數量、價格，以及遊戲帳號、玩家名稱、登入方式等資料正確無誤。若因資料填寫錯誤導致交付異常，請立即聯繫官方客服協助處理。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">02</span><div><h4>每筆訂單帳號限制</h4><p>每筆訂單限填寫一組遊戲帳號。如有多組帳號需要代儲，請分別建立訂單，以確保交付資料正確。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">03</span><div><h4>付款與訂單確認</h4><p>請依訂單顯示的應付金額及付款方式完成付款，並依網站指示回報付款資訊及付款證明。付款完成不代表款項已核實入帳，須經客服核對實際收款紀錄後，才會更新付款狀態。如需合併支付多筆訂單，請提供所有訂單編號及完整付款證明。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">04</span><div><h4>商品交付時間</h4><p>本店採人工代儲方式處理訂單，依實際成立順序及作業狀況安排。實際交付時間可能受到訂單數量、遊戲官方政策、版本更新、伺服器狀況或系統維護影響。如有延遲，請透過官方 LINE 聯繫客服。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">05</span><div><h4>訂單取消與修改</h4><p>如需取消訂單或修改訂購資料，請盡早聯繫官方客服並提供訂單編號。已開始處理或完成交付的訂單，將依實際履約情況、交易紀錄及相關法令處理。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">06</span><div><h4>商品交付確認</h4><p>商品交付完成後，請確認遊戲內商品是否正確收到。如有異常，請保留相關畫面及訂單編號，並聯繫官方客服協助查詢。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">07</span><div><h4>退款與消費者權益</h4><p>如有退款或解除契約需求，請聯繫官方客服，並依商品交付狀態、實際服務情形及適用法令辦理。本店提供數位遊戲商品及相關代儲服務，非實體商品寄送；數位內容或線上服務是否適用解除權例外，仍須依法律規定及個別交易情況判斷，本條款不代表一概排除法定解除權。會員錢包本金、活動贈送金及其他優惠回饋，依各自公告的使用範圍、期限及規則辦理。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">08</span><div><h4>未成年消費提醒</h4><p>未成年人進行消費前，應事先取得法定代理人同意。若未經法定代理人同意而進行交易，相關事宜將依適用法律規定處理。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">09</span><div><h4>個人資料保護</h4><p>本店僅於提供商品及服務、訂單管理、會員管理、客服聯繫、交易核對及法令要求等必要範圍內使用消費者提供的個人資料，並依隱私權政策及相關法令採取適當保護措施。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">10</span><div><h4>遊戲帳號安全</h4><p>請確保所提供的遊戲帳號資料為本人合法使用，並確認具有提供相關資料及進行交易的權限。請遵守遊戲官方服務條款；如遇帳號異常或安全疑慮，請立即聯繫官方客服。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">11</span><div><h4>官方客服與交易聯繫</h4><p>訂單相關問題、付款確認、商品交付及售後服務，請透過 SOBBLEKING 官方 LINE 聯繫。官方 LINE｜<a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener noreferrer">@864gylln</a></p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">12</span><div><h4>消費爭議處理</h4><p>如對訂單、付款或商品交付有任何疑問，請提供訂單編號及相關證明，透過官方客服提出。雙方將依實際訂單、付款、客服往來及服務處理紀錄釐清事實，並依適用法令協調處理。</p></div></section>
         </div>
-        <button type="button" class="checkout-agreement-done" data-agreement-close>已閱讀，關閉視窗</button>
+        <div class="checkout-agreement-footer">
+          <p class="checkout-agreement-footer-note">閱讀完成後，請關閉此視窗並勾選同意，才能繼續下單。</p>
+          <button type="button" class="checkout-agreement-done" data-agreement-close>已閱讀，返回勾選同意</button>
+        </div>
       </div>
     </div>
     <script>
@@ -2848,8 +2836,8 @@ async function refreshSiteOrderStatus(){
 
 
 async function submitOrder(){
-  if(!document.getElementById("checkout-consent-transaction")?.checked||!document.getElementById("checkout-consent-digital")?.checked){
-    const box=document.getElementById("checkout-result");if(box)box.textContent="請先完成兩項條款閱讀及同意，再建立訂單。";return;
+  if(!document.getElementById("checkout-consent-order-notice")?.checked){
+    const box=document.getElementById("checkout-result");if(box)box.textContent="請先閱讀並勾選同意 SOBBLEKING 下單須知，再建立訂單。";return;
   }
   if(window.SOBBLEKING_ACCEPTING_ORDERS===false){
     const box=document.getElementById("checkout-result");
@@ -3020,7 +3008,17 @@ function setCheckoutStep(step){
   window.SOBBLEKING_CHECKOUT_STEP=target;
 }
 function advanceCheckoutStep(step){
-  if(step===2){const transaction=document.getElementById("checkout-consent-transaction"),digital=document.getElementById("checkout-consent-digital");if(!transaction?.checked||!digital?.checked){alert("請先分別閱讀並勾選同意「交易規範與服務約定」及「數位商品與消費者權益確認」，才能繼續下單。");if(!transaction?.checked){const modal=document.getElementById("checkout-agreement-transaction-modal");if(transaction?.disabled&&modal){modal.hidden=false;document.body.style.overflow="hidden";}}else if(digital?.disabled){const modal=document.getElementById("checkout-agreement-digital-modal");if(modal){modal.hidden=false;document.body.style.overflow="hidden";}}return;}}
+  if(step===2){
+    const orderNotice=document.getElementById("checkout-consent-order-notice");
+    if(!orderNotice?.checked){
+      alert("請先閱讀並勾選同意 SOBBLEKING 下單須知，才能繼續下單。");
+      if(orderNotice?.disabled){
+        const modal=document.getElementById("checkout-agreement-order-notice-modal");
+        if(modal){modal.hidden=false;document.body.style.overflow="hidden";document.documentElement.style.overflow="hidden";}
+      }
+      return;
+    }
+  }
   if(step>=2&&!(window.liff&&liff.isLoggedIn())){alert("請先使用 LINE 登入會員，再繼續結帳。");document.getElementById("checkout-line-login-button")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
   if(step===4&&!savedPaymentDetails?.data?.order_id){alert("請先完成訂單建立，再填寫遊戲資料。");return;}
   setCheckoutStep(step);
@@ -3837,11 +3835,10 @@ if(memberGuideClose)memberGuideClose.addEventListener("click",closeMemberGuide);
 if(memberGuideCloseBottom)memberGuideCloseBottom.addEventListener("click",closeMemberGuide);
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&memberGuideModal&&!memberGuideModal.hidden)closeMemberGuide();});
 
-/* 雙條款獨立彈出視窗：閱讀與勾選分開，兩項均完成才可繼續 */
+/* 單一下單須知視窗：閱讀與勾選分開，完成後只需同意一次 */
 (()=>{
  const agreements=[
-  {key:"transaction",modal:"checkout-agreement-transaction-modal",checkbox:"checkout-consent-transaction",read:"checkout-consent-transaction-read"},
-  {key:"digital",modal:"checkout-agreement-digital-modal",checkbox:"checkout-consent-digital",read:"checkout-consent-digital-read"}
+  {key:"order-notice",modal:"checkout-agreement-order-notice-modal",checkbox:"checkout-consent-order-notice",read:"checkout-consent-order-notice-read"}
  ];
  const closeModal=(modal)=>{if(!modal)return;modal.hidden=true;document.body.style.overflow="";document.documentElement.style.overflow="";};
  const openModal=(modal)=>{if(!modal)return;modal.hidden=false;document.body.style.overflow="hidden";document.documentElement.style.overflow="hidden";};
