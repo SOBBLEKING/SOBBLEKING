@@ -1816,6 +1816,13 @@ function openMemberDetail(member){
  overlay.querySelectorAll("[data-detail-close]").forEach(button=>button.addEventListener("click",close));
  overlay.addEventListener("click",event=>{if(event.target===overlay)close();});
  overlay.querySelectorAll("[data-detail-copy]").forEach(button=>button.addEventListener("click",()=>copyAdminValue(button,button.dataset.detailCopy)));
+ const actionRow=overlay.querySelector("[data-detail-wallet]")?.parentElement;
+ const historySection=document.createElement("section");
+ historySection.style.cssText="margin-top:18px;padding-top:16px;border-top:1px solid #e4eef6";
+ historySection.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div><h3 style="margin:0;color:#315f85;font-size:16px">歷史訂單</h3><p id="memberOrderHistorySummary" style="margin:4px 0 0;color:#7890a5;font-size:12px">正在讀取歷史訂單…</p></div></div><div id="memberOrderHistoryContent" style="color:#7890a5;font-size:13px;padding:12px 2px">正在讀取訂單資料…</div>';
+ if(actionRow)actionRow.before(historySection);
+ loadMemberOrderHistory(member,historySection);
+
  overlay.querySelector("[data-detail-wallet]").addEventListener("click",()=>{close();openMemberWallet(member);});
 }
 
