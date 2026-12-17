@@ -2593,35 +2593,10 @@ async function submitOrderCredentials(){
     savedPaymentDetails.data.credentials_submitted=true;
     try{sessionStorage.setItem("sobbleking_payment_details",JSON.stringify(savedPaymentDetails));}catch(error){console.warn("訂單資料暫存失敗",error);}
     showPaymentModal(savedPaymentDetails.data,savedPaymentDetails.payment);
-    setCheckoutStep(5);
-    requestAnimationFrame(scrollCheckoutIntoView);
     status.textContent="";
-    const successText=document.createElement("strong");
-    successText.textContent="✓ 遊戲資料已安全送出！";
-    const reminder=document.createElement("span");
-    reminder.textContent="請接著前往 SOBBLEKING 官方 LINE，回傳「付款成功截圖」及「訂單編號 "+String(savedPaymentDetails.data.order_number||savedPaymentDetails.data.order_code||savedPaymentDetails.data.order_id)+"」，讓客服核對款項。完成付款核對後才會開始處理訂單。";
-    const lineLink=document.createElement("a");
-    lineLink.href="https://lin.ee/6OE6Tqo";
-    lineLink.target="_blank";
-    lineLink.rel="noopener noreferrer";
-    lineLink.textContent="前往官方 LINE 回傳付款明細 →";
-    const reminderBox=document.createElement("div");
-    reminderBox.className="checkout-line-reminder";
-    reminderBox.append(successText,reminder,lineLink);
-    status.appendChild(reminderBox);
     button.textContent="已成功送出";
     button.disabled=true;
     document.getElementById("credential-password").value="";
-    showCheckoutFeedback({
-      title:"遊戲資料已成功送出！",
-      message:"最後一步：請前往 SOBBLEKING 官方 LINE，回傳付款成功截圖及訂單編號，讓客服核對款項。若已使用會員錢包全額付款，則無須另外回傳轉帳截圖。",
-      order:"訂單編號："+String(savedPaymentDetails.data.order_number||savedPaymentDetails.data.order_code||savedPaymentDetails.data.order_id),
-      emphasizeMessage:true,
-      actions:[
-        {label:"前往官方 LINE 回傳付款明細 →",kind:"primary",run:()=>{closeCheckoutFeedback();window.open("https://lin.ee/6OE6Tqo","_blank","noopener");}},
-        {label:"稍後再前往",kind:"secondary",run:closeCheckoutFeedback}
-      ]
-    });
   }catch(error){
     status.textContent="送出失敗："+(error.message||"請稍後再試，或聯絡官方 LINE 客服。");
     button.disabled=false;button.textContent="重新送出遊戲資料";
