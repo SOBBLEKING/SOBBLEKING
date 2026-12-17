@@ -1463,11 +1463,11 @@ html{scroll-padding-top:90px}
 <section id="process">
   <div class="section-title"><small>HOW TO ORDER</small><h2>下單流程</h2><p>從挑選商品到完成代儲，跟著步驟安心下單</p></div>
   <div class="steps">
-    <div class="step"><div class="step-number">01</div><h3>會員與商品</h3><p>使用 LINE 登入會員，挑選需要的商品並確認品項與數量。</p></div>
-    <div class="step"><div class="step-number">02</div><h3>付款設定</h3><p>選擇是否使用會員錢包折抵，並設定剩餘款項的付款方式。</p></div>
-    <div class="step"><div class="step-number">03</div><h3>確認下單</h3><p>核對商品、數量及總金額，確認無誤後送出並建立訂單。</p></div>
-    <div class="step"><div class="step-number">04</div><h3>填寫遊戲資料</h3><p>訂單成立後，填寫遊戲暱稱、登入方式、登入帳號及密碼，並成功提交資料。</p></div>
-    <div class="step"><div class="step-number">05</div><h3>付款資訊</h3><p>遊戲資料成功提交後，查看本筆訂單付款資訊並完成付款，等待客服核對款項。</p></div>
+    <div class="step"><div class="step-number">01</div><h3>會員與商品</h3><p>使用 LINE 登入會員，確認商品、數量及登入方式。</p></div>
+    <div class="step"><div class="step-number">02</div><h3>付款設定</h3><p>選擇是否使用會員錢包，以及剩餘款項的付款方式。</p></div>
+    <div class="step"><div class="step-number">03</div><h3>建立訂單</h3><p>確認商品內容、數量及總金額，確認後建立訂單並取得訂單編號。</p></div>
+    <div class="step"><div class="step-number">04</div><h3>填寫遊戲資料</h3><p>提交遊戲暱稱、登入方式及遊戲帳號資料。</p></div>
+    <div class="step"><div class="step-number">05</div><h3>付款資訊</h3><p>查看訂單付款金額及專屬付款資訊，依照指示完成付款，等待客服確認。</p></div>
   </div>
   <div class="checkout-note" style="max-width:900px;margin:18px auto 0;padding:15px 18px;border:1px solid #d7e7f2;border-radius:15px;background:linear-gradient(135deg,#f5faff,#edf7fd);color:#456783;font-size:13px;line-height:1.85;display:flex;align-items:flex-start;gap:10px">
     <span aria-hidden="true" style="flex:0 0 auto;width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#dceefa;color:#4c91c5;font-weight:800">i</span>
@@ -1701,7 +1701,7 @@ html{scroll-padding-top:90px}
   <div class="section-title"><small>ORDER CHECKOUT</small><h2>確認下單</h2><p>核對商品、付款方式與會員錢包使用金額後，即可建立訂單</p></div>
   <div class="checkout-area">
         <div id="checkout-wait-estimate" class="checkout-wait-estimate" role="status">正在更新預計處理時間⋯</div>
-    <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 確認下單</span><i></i><span data-checkout-progress="4">4. 填寫遊戲資料</span><i></i><span data-checkout-progress="5">5. 付款資訊</span></div>
+    <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 建立訂單</span><i></i><span data-checkout-progress="4">4. 填寫遊戲資料</span><i></i><span data-checkout-progress="5">5. 付款資訊</span></div>
     <div id="checkout-step-1" class="checkout-step-panel">
     <div class="checkout-notice-card" id="checkout-notice-card">
       <div class="checkout-notice-head"><strong>📋 下單須知</strong><span>必讀</span></div>
@@ -1766,7 +1766,7 @@ html{scroll-padding-top:90px}
       <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(1)">上一步</button><button type="button" class="checkout-step-primary" onclick="advanceCheckoutStep(3)">下一步</button></div>
     </div>
     <div id="checkout-step-3" class="checkout-step-panel" hidden>
-      <div class="checkout-final-review"><strong>即將建立訂單</strong><p>請確認商品、會員登入方式與付款設定皆正確。送出並建立訂單後，請先填寫並成功提交遊戲資料，接著才會顯示付款資訊。</p><div id="checkout-final-total"></div></div>
+      <div class="checkout-final-review"><strong>即將建立訂單</strong><p>確認商品內容、數量及總金額，確認後建立訂單並取得訂單編號。訂單成立後，請填寫遊戲資料；成功提交後才會顯示付款資訊。</p><div id="checkout-final-total"></div></div>
       <div class="notification-choice-card"><strong class="notification-choice-title">🔔 訂單通知提醒</strong><p class="notification-email-hint">訂單成立後可在會員中心通知中心查看；付款確認及後續訂單進度也會同步透過官方 LINE 通知。</p><div style="display:block;width:100%;max-width:none;box-sizing:border-box;margin-top:12px;padding:11px 12px;border-radius:11px;background:#eaf5fc;color:#456783;font-size:12px;line-height:1.7;white-space:normal;overflow-wrap:anywhere">💙 請先加入 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener" style="font-weight:850;text-decoration:underline;color:#315f85">SOBBLEKING 官方 LINE</a>，避免漏接重要進度。</div></div>
     <p id="checkout-result" class="checkout-hint">請確認付款方式，再建立訂單。</p>
     <button id="reopen-payment-button" class="payment-copy" type="button" onclick="reopenPaymentModal()" hidden>重新查看付款資訊</button>
