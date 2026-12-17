@@ -1512,15 +1512,31 @@ Deno.serve(async (req) => {
 
     if (action === "members") {
       const showArchived = body.show_archived === true;
-      const { data, error } = await db.from("customers").select("*").eq("is_archived", showArchived).order("created_at", { ascending: false }).limit(limit);
-      if (error) throw error;
-      const ids = (data || []).map((row: Record<string, unknown>) => row.id).filter(Boolean);
-      const { data: wallets, error: walletError } = ids.length
-        ? await db.from("sk_wallet_accounts").select("customer_id,balance").in("customer_id", ids)
-        : { data: [], error: null };
-      if (walletError) throw walletError;
-      const balances = new Map((wallets || []).map((w: Record<string, unknown>) => [String(w.customer_id), Number(w.balance || 0)]));
-      const safe = (data || []).map((row: Record<string, unknown>) => ({
+      // Load every matching member in bounded pages. This avoids the old 100-row cap
+      // and also avoids PostgREST's per-request maximum row count.
+      const data: Record<string, unknown>[] = [];
+      const pageSize = 1000;
+      for (let offset = 0; ; offset += pageSize) {
+        const { data: page, error } = await db.from("customers").select("*")
+          .eq("is_archived", showArchived)
+          .order("created_at", { ascending: false })
+          .range(offset, offset + pageSize - 1);
+        if (error) throw error;
+        data.push(...(page || []));
+        if (!page || page.length < pageSize) break;
+      }
+      const ids = data.map((row) => row.id).filter(Boolean).map(String);
+      const wallets: Record<string, unknown>[] = [];
+      // Keep each IN clause bounded while still retrieving every member wallet.
+      for (let offset = 0; offset < ids.length; offset += 500) {
+        const idBatch = ids.slice(offset, offset + 500);
+        const { data: walletPage, error: walletError } = await db.from("sk_wallet_accounts")
+          .select("customer_id,balance").in("customer_id", idBatch);
+        if (walletError) throw walletError;
+        wallets.push(...(walletPage || []));
+      }
+      const balances = new Map(wallets.map((w) => [String(w.customer_id), Number(w.balance || 0)]));
+      const safe = data.map((row) => ({
         id: row.id ?? null,
         is_archived: row.is_archived === true,
         member_code: getFrontendMemberCode(row) || null,
