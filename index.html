@@ -1355,6 +1355,27 @@ html{scroll-padding-top:90px}
 /* 會員視窗依照 LINE 登入狀態切換，避免 CSS 顯示規則蓋過 hidden */
 #nav-member-login-link[hidden],#nav-member-logout[hidden],#member-menu-profile[hidden],#member-menu-orders[hidden],#member-menu-wallet[hidden]{display:none!important}
 </style>
+<style id="payment-complete-line-modal-styles">
+.checkout-payment-step-actions{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.05fr) minmax(0,1.35fr);gap:8px}
+.checkout-payment-step-actions button{min-width:0;width:100%;padding:10px 6px;font-size:clamp(11px,2.8vw,14px);line-height:1.45;white-space:normal;overflow-wrap:anywhere}
+.checkout-payment-step-actions .checkout-step-line-complete{border:1px solid #cfe1ee;border-radius:24px;background:#eaf5fc;color:#315f85;font-weight:800}
+.payment-complete-modal{position:fixed;inset:0;z-index:25000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(28,57,82,.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.payment-complete-modal[hidden]{display:none!important}
+.payment-complete-dialog{position:relative;width:min(100%,420px);max-height:90dvh;overflow:auto;padding:27px 22px 21px;border:1px solid #fff;border-radius:24px;background:linear-gradient(160deg,#fff,#edf7fd);box-shadow:0 22px 70px rgba(25,65,98,.25);color:#315f85}
+.payment-complete-dialog h3{margin:0 30px 8px;text-align:center;font-size:21px;color:#315f85}
+.payment-complete-intro{margin:0 0 16px;text-align:center;color:#71869b;font-size:13px;line-height:1.7}
+.payment-complete-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border:1px solid #dcebf4;border-radius:50%;background:#fff;color:#6f91aa;font-size:22px;line-height:1}
+.payment-complete-order{padding:13px;border:1px solid #d6e8f4;border-radius:13px;background:#f5faff}
+.payment-complete-order>span{display:block;margin-bottom:7px;color:#71869b;font-size:12px;font-weight:700}
+.payment-complete-order .payment-account-number{color:#315f85;font-size:15px;font-weight:850;overflow-wrap:anywhere;white-space:normal}
+.payment-complete-proof{margin-top:12px;padding:13px;border-radius:13px;background:#eaf5fc;color:#58738d;font-size:13px;line-height:1.8}
+.payment-complete-proof strong{display:block;margin-bottom:4px;color:#315f85}
+.payment-complete-proof p{margin:2px 0}
+.payment-complete-line{display:block;margin-top:15px;padding:13px 12px;border-radius:24px;background:linear-gradient(135deg,#477faf,#78b5e2);color:#fff;text-align:center;text-decoration:none;font-size:14px;font-weight:850}
+.payment-complete-foot{margin:10px 0 0;color:#8299ad;text-align:center;font-size:11px;line-height:1.6}
+body.payment-complete-modal-open{overflow:hidden}
+@media(max-width:600px){.checkout-payment-step-actions{grid-template-columns:minmax(0,.78fr) minmax(0,1.05fr) minmax(0,1.35fr);gap:6px}.checkout-payment-step-actions button{padding:9px 4px;font-size:11px}.payment-complete-dialog{padding:25px 18px 19px}}
+</style>
 </head>
 <body>
 
@@ -4235,27 +4256,7 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     <button id="productInfoConfirm" class="product-info-done" type="button">我知道了</button>
   </div>
 </div>
-<style id="payment-complete-line-modal-styles">
-.checkout-payment-step-actions{display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.05fr) minmax(0,1.35fr);gap:8px}
-.checkout-payment-step-actions button{min-width:0;width:100%;padding:10px 6px;font-size:clamp(11px,2.8vw,14px);line-height:1.45;white-space:normal;overflow-wrap:anywhere}
-.checkout-payment-step-actions .checkout-step-line-complete{border:1px solid #cfe1ee;border-radius:24px;background:#eaf5fc;color:#315f85;font-weight:800}
-.payment-complete-modal{position:fixed;inset:0;z-index:25000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(28,57,82,.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.payment-complete-modal[hidden]{display:none!important}
-.payment-complete-dialog{position:relative;width:min(100%,420px);max-height:90dvh;overflow:auto;padding:27px 22px 21px;border:1px solid #fff;border-radius:24px;background:linear-gradient(160deg,#fff,#edf7fd);box-shadow:0 22px 70px rgba(25,65,98,.25);color:#315f85}
-.payment-complete-dialog h3{margin:0 30px 8px;text-align:center;font-size:21px;color:#315f85}
-.payment-complete-intro{margin:0 0 16px;text-align:center;color:#71869b;font-size:13px;line-height:1.7}
-.payment-complete-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border:1px solid #dcebf4;border-radius:50%;background:#fff;color:#6f91aa;font-size:22px;line-height:1}
-.payment-complete-order{padding:13px;border:1px solid #d6e8f4;border-radius:13px;background:#f5faff}
-.payment-complete-order>span{display:block;margin-bottom:7px;color:#71869b;font-size:12px;font-weight:700}
-.payment-complete-order .payment-account-number{color:#315f85;font-size:15px;font-weight:850;overflow-wrap:anywhere;white-space:normal}
-.payment-complete-proof{margin-top:12px;padding:13px;border-radius:13px;background:#eaf5fc;color:#58738d;font-size:13px;line-height:1.8}
-.payment-complete-proof strong{display:block;margin-bottom:4px;color:#315f85}
-.payment-complete-proof p{margin:2px 0}
-.payment-complete-line{display:block;margin-top:15px;padding:13px 12px;border-radius:24px;background:linear-gradient(135deg,#477faf,#78b5e2);color:#fff;text-align:center;text-decoration:none;font-size:14px;font-weight:850}
-.payment-complete-foot{margin:10px 0 0;color:#8299ad;text-align:center;font-size:11px;line-height:1.6}
-body.payment-complete-modal-open{overflow:hidden}
-@media(max-width:600px){.checkout-payment-step-actions{grid-template-columns:minmax(0,.78fr) minmax(0,1.05fr) minmax(0,1.35fr);gap:6px}.checkout-payment-step-actions button{padding:9px 4px;font-size:11px}.payment-complete-dialog{padding:25px 18px 19px}}
-</style>
+
 </body>
 </html>
 
