@@ -2349,7 +2349,7 @@ adminMenuBtn?.addEventListener("click",()=>{const open=!document.body.classList.
 adminSidebarBackdrop?.addEventListener("click",closeAdminMenu);
 /* Sidebar close is handled by the navigation router above. */
 
-async function runQuickSearch(action){const q=$("quickSearchInput").value.trim();if(!q){$("quickSearchInput").focus();return;}await loadModule(action,q);document.querySelector(".data-panel:last-of-type")?.scrollIntoView({behavior:"smooth",block:"start"});}
+async function runQuickSearch(action){const q=$("quickSearchInput").value.trim();if(!q){$("quickSearchInput").focus();return;}setAdminView(action);await loadModule(action,q);document.querySelector("#moduleDataPanel")?.scrollIntoView({behavior:"smooth",block:"start"});}
 $("quickSearchOrdersBtn").addEventListener("click",()=>runQuickSearch("orders"));
 $("toggleMissingCostsBtn").addEventListener("click",async()=>{showOnlyMissingCosts=!showOnlyMissingCosts;await loadModule("orders","");});$("showMissingCostOrdersBtn").addEventListener("click",async()=>{showOnlyMissingCosts=!showOnlyMissingCosts;await loadModule("orders","");});
 $("quickSearchTopupsBtn").addEventListener("click",()=>runQuickSearch("topups"));
