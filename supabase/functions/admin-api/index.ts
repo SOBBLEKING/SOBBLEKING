@@ -216,6 +216,109 @@ async function decryptOrderCredentials(encryptedPayload: string, ivBase64: strin
   return JSON.parse(new TextDecoder().decode(plaintext));
 }
 
+const DEFAULT_ORDER_NOTIFICATION_TEMPLATES = {
+  payment_confirmed: {
+    title: "付款確認成功",
+    auto_enabled: true,
+    body: `✨SOBBLEKING💦｜付款確認成功
+
+我們已確認收到您的款項
+現在開始安排商品交付
+
+【訂單資訊】
+訂單編號｜{訂單編號}
+訂購商品｜{商品明細}
+訂單狀態｜處理中
+
+商品交付完成後
+我們會再傳送通知給您💦
+
+若您在非營業時間收到通知
+可以先留下訊息給我們📩
+我們會在營業時間依序處理
+謝謝您的支持與耐心等候💦
+
+SOBBLEKING 淚眼蜥王國`
+  },
+  topup_started: {
+    title: "代儲作業開始",
+    auto_enabled: true,
+    body: `🎮SOBBLEKING💦｜代儲作業開始
+
+您的訂單已正式開始進行代儲作業
+我們正在為您安排商品交付囉！
+
+【訂單資訊】
+訂單編號｜{訂單編號}
+訂購商品｜{商品明細}
+訂單狀態｜處理中
+
+代儲作業完成後
+我們會再傳送完成通知給您💦
+
+作業期間請暫時關閉遊戲‼️
+如有需要協助的地方
+可以透過官方 LINE 聯絡我們📩
+
+SOBBLEKING 淚眼蜥王國`
+  },
+  completed: {
+    title: "訂單完成通知",
+    auto_enabled: true,
+    body: `🎉SOBBLEKING💦｜訂單完成通知
+
+您的商品已經交付完成囉！
+感謝您選擇淚眼蜥王國🩵
+
+【訂單資訊】
+訂單編號｜{訂單編號}
+訂購商品｜{商品明細}
+訂單狀態｜已完成
+
+請您確認遊戲內商品是否正常收到
+若有任何問題
+歡迎透過官方 LINE 聯絡我們📩
+
+如果您對本次服務感到滿意
+也歡迎至脆留下寶貴評價
+您的支持是我們持續進步的動力💦
+
+脆連結🔗
+https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==
+
+期待下次再為您服務！
+
+SOBBLEKING 淚眼蜥王國`
+  }
+};
+
+async function getOrderNotificationTemplates(db: any) {
+  const { data, error } = await db.from("sk_admin_settings")
+    .select("setting_value").eq("setting_key", "order_notification_templates").maybeSingle();
+  if (error) throw error;
+  const saved = data?.setting_value && typeof data.setting_value === "object" ? data.setting_value : {};
+  const merged: Record<string, any> = {};
+  for (const key of ["payment_confirmed", "topup_started", "completed"]) {
+    const value = saved[key] && typeof saved[key] === "object" ? saved[key] : {};
+    merged[key] = {
+      title: typeof value.title === "string" && value.title.trim() ? value.title.trim().slice(0, 100) : DEFAULT_ORDER_NOTIFICATION_TEMPLATES[key as keyof typeof DEFAULT_ORDER_NOTIFICATION_TEMPLATES].title,
+      body: typeof value.body === "string" && value.body.trim() ? value.body.trim().slice(0, 2000) : DEFAULT_ORDER_NOTIFICATION_TEMPLATES[key as keyof typeof DEFAULT_ORDER_NOTIFICATION_TEMPLATES].body,
+      auto_enabled: typeof value.auto_enabled === "boolean" ? value.auto_enabled : true,
+    };
+  }
+  return merged;
+}
+
+function renderOrderNotificationTemplate(template: string, orderNumber: string, items: any[], status: string) {
+  const products = (items || []).map((item: any) =>
+    String(item.product_name || "商品") + " × " + Number(item.quantity || 1)
+  ).join("、") || "—";
+  return String(template || "")
+    .replace(/\{訂單編號\}/g, String(orderNumber || "—"))
+    .replace(/\{商品明細\}/g, products)
+    .replace(/\{訂單狀態\}/g, status);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ success: false, error: "method_not_allowed" }, 405);
@@ -637,6 +740,54 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: updated, customer_notification: customerNotification });
     }
 
+    if (action === "start_order_topup") {
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
+        return reply({ success: false, error: "invalid_order_id" }, 400);
+      }
+      const { data: order, error: orderError } = await db.from("sk_orders")
+        .select("id,order_number,customer_id,payment_status,order_status,customer_status,is_archived")
+        .eq("id", orderId).maybeSingle();
+      if (orderError) throw orderError;
+      if (!order || order.is_archived) return reply({ success: false, error: "order_not_found_or_archived" }, 404);
+      if (order.payment_status !== "paid") return reply({ success: false, error: "payment_must_be_confirmed_first" }, 409);
+      if (order.customer_status === "processing" || order.customer_status === "completed") {
+        return reply({ success: true, data: { already_started: true, order } });
+      }
+      const now = new Date().toISOString();
+      const { data: updated, error: updateError } = await db.from("sk_orders").update({
+        order_status: "processing", customer_status: "processing", updated_at: now,
+      }).eq("id", orderId).eq("customer_status", order.customer_status)
+        .select("id,order_number,customer_id,order_status,customer_status,updated_at").maybeSingle();
+      if (updateError) throw updateError;
+      if (!updated) return reply({ success: false, error: "order_status_changed_retry" }, 409);
+      const [{ data: items, error: itemsError }, { data: customer, error: customerError }] = await Promise.all([
+        db.from("sk_order_items").select("product_name,quantity").eq("order_id", orderId),
+        db.from("customers").select("line_user_id").eq("id", order.customer_id).maybeSingle(),
+      ]);
+      if (itemsError) throw itemsError;
+      if (customerError) throw customerError;
+      let customerNotification: Record<string, unknown> | null = null;
+      try {
+        const templates = await getOrderNotificationTemplates(db);
+        if (templates.topup_started.auto_enabled) {
+          const message = renderOrderNotificationTemplate(templates.topup_started.body, String(order.order_number || "—"), items || [], "處理中");
+          customerNotification = await sendCustomerLinePush(customer?.line_user_id, message, true);
+        } else {
+          customerNotification = { sent: false, skipped: true, reason: "auto_notification_disabled" };
+        }
+      } catch (notifyError) {
+        console.error("Customer top-up-start LINE notification error:", notifyError);
+        customerNotification = { sent: false, error: "notification_failed" };
+      }
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "start_order_topup", target_type: "order", target_id: orderId,
+        details: { order_number: order.order_number, previous_customer_status: order.customer_status, customer_status: "processing", customer_notification: customerNotification },
+      });
+      if (auditError) console.error("Start top-up audit log failed:", auditError.message);
+      return reply({ success: true, data: updated, customer_notification: customerNotification });
+    }
+
     if (action === "update_order_field") {
       const orderId = typeof body.order_id === "string" ? body.order_id : "";
       const field = ["payment_status","order_status","customer_status"].includes(String(body.field)) ? String(body.field) : "";
@@ -676,7 +827,7 @@ Deno.serve(async (req) => {
       let customerNotification: Record<string, unknown> | null = null;
       const orderStatusChanged = field === "order_status" && order.order_status !== value;
       const refundStatusChanged = field === "payment_status" && order.payment_status !== value && value === "refunded";
-      if (orderStatusChanged || refundStatusChanged) {
+      if ((orderStatusChanged && value === "completed") || refundStatusChanged) {
         try {
           const [{ data: fullOrder, error: fullOrderError }, { data: items, error: itemsError }] = await Promise.all([
             db.from("sk_orders").select("id,order_number,customer_id").eq("id", orderId).maybeSingle(),
@@ -721,23 +872,12 @@ Deno.serve(async (req) => {
             "SOBBLEKING｜淚眼蜥王國",
             ].join("\n");
           } else if (value === "completed") {
-            message = [
-              "✨SOBBLEKING💦｜訂單已完成", "",
-              "您好～您的商品已成功交付！", "",
-              "可以登入遊戲確認是否正確唷～",
-              "如果有任何問題",
-              "歡迎隨時留言聯繫客服！",
-              "祝您遊戲愉快 💙", "",
-              "【訂單資訊】",
-              "訂單編號｜" + orderNumber,
-              "訂購商品｜" + (items || []).map((item: any) => String(item.product_name || "商品") + " × " + Number(item.quantity || 1)).join("、"),
-              "訂單狀態｜已完成", "",
-              "如果這次購買體驗還不錯，",
-              "歡迎到我們的 Threads 誠文底下",
-              "留下您的心得或評價，給我們一點支持！",
-              "🔗 https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==", "",
-              "SOBBLEKING 淚眼蜥王國 💦",
-            ].join("\n");
+            const templates = await getOrderNotificationTemplates(db);
+            if (templates.completed.auto_enabled) {
+              message = renderOrderNotificationTemplate(templates.completed.body, orderNumber, items || [], "已完成");
+            } else {
+              message = "";
+            }
           } else {
             message = [
               "SOBBLEKING｜訂單處理異常", "",
@@ -749,7 +889,8 @@ Deno.serve(async (req) => {
             "SOBBLEKING｜淚眼蜥王國",
             ].join("\n");
           }
-          customerNotification = await sendCustomerLinePush(customer?.line_user_id, message, value === "completed");
+          if (message) customerNotification = await sendCustomerLinePush(customer?.line_user_id, message, value === "completed");
+          else customerNotification = { sent: false, skipped: true, reason: "auto_notification_disabled" };
         } catch (notifyError) {
           console.error("Customer order status LINE notification error:", notifyError);
           customerNotification = { sent: false, error: "notification_failed" };
@@ -779,22 +920,10 @@ Deno.serve(async (req) => {
         if (itemsError) throw itemsError;
         if (customerError) throw customerError;
         const itemLines = ["訂購商品｜" + (items || []).map((item: any) => String(item.product_name || "商品") + " × " + Number(item.quantity || 1)).join("、")];
-        const message = [
-          "✨SOBBLEKING💦｜付款確認成功", "",
-          "我們已確認收到您的款項",
-          "現在開始安排商品交付", "",
-          "【訂單資訊】",
-          "訂單編號｜" + String(confirmedOrder.order_number),
-          "訂購商品｜" + (items || []).map((item: any) => String(item.product_name || "商品") + " × " + Number(item.quantity || 1)).join("、"),
-          "訂單狀態｜處理中", "",
-          "商品交付完成後",
-          "我們會再傳送通知給您💦", "",
-          "若您在非營業時間收到通知",
-          "可以先留下訊息給我們📩",
-          "我們會在營業時間依序處理",
-          "謝謝您的支持與耐心等候💦", "",
-          "SOBBLEKING 淚眼蜥王國",
-        ].join("\n");
+        const templates = await getOrderNotificationTemplates(db);
+        const message = templates.payment_confirmed.auto_enabled
+          ? renderOrderNotificationTemplate(templates.payment_confirmed.body, String(confirmedOrder.order_number || "—"), items || [], "處理中")
+          : "";
         const { data: existingSiteNotice, error: existingNoticeError } = await db.from("sk_customer_notifications")
           .select("id").eq("record_type", "order").eq("record_id", orderId)
           .eq("event_type", "order_status_update").eq("title", "已確認付款").limit(1).maybeSingle();
@@ -808,7 +937,8 @@ Deno.serve(async (req) => {
           });
           if (siteNoticeError) throw siteNoticeError;
         }
-        customerNotification = await sendCustomerLinePush(customer?.line_user_id, message, true);
+        if (message) customerNotification = await sendCustomerLinePush(customer?.line_user_id, message, true);
+        else customerNotification = { sent: false, skipped: true, reason: "auto_notification_disabled" };
       } catch (notifyError) {
         console.error("Customer payment-confirmed LINE notification error:", notifyError);
         customerNotification = { sent: false, error: "notification_failed" };
@@ -1211,6 +1341,39 @@ Deno.serve(async (req) => {
         ...row, wallet_balance: balances.get(String(row.id)) ?? 0,
       }));
       return reply({ success: true, data: matches });
+    }
+
+    if (action === "get_order_notification_templates") {
+      return reply({ success: true, data: await getOrderNotificationTemplates(db) });
+    }
+
+    if (action === "save_order_notification_templates") {
+      const incoming = body.templates;
+      if (!incoming || typeof incoming !== "object") return reply({ success: false, error: "invalid_notification_templates" }, 400);
+      const saved: Record<string, any> = {};
+      for (const key of ["payment_confirmed", "topup_started", "completed"]) {
+        const item = incoming[key];
+        if (!item || typeof item !== "object" || typeof item.body !== "string" ||
+            item.body.trim().length < 1 || item.body.trim().length > 2000 ||
+            typeof item.title !== "string" || item.title.trim().length < 1 || item.title.trim().length > 100 ||
+            typeof item.auto_enabled !== "boolean") {
+          return reply({ success: false, error: "invalid_notification_template_" + key }, 400);
+        }
+        saved[key] = { title: item.title.trim(), body: item.body.trim(), auto_enabled: item.auto_enabled };
+      }
+      const { error } = await db.from("sk_admin_settings").upsert({
+        setting_key: "order_notification_templates",
+        setting_value: saved,
+        updated_by: email,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "setting_key" });
+      if (error) throw error;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "save_order_notification_templates", target_type: "site_settings",
+        target_id: "order_notification_templates", details: { categories: Object.keys(saved) },
+      });
+      if (auditError) console.error("Order notification template audit log failed:", auditError.message);
+      return reply({ success: true, data: saved });
     }
 
     if (action === "member_detail") {
