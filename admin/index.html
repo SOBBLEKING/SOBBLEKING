@@ -1154,7 +1154,7 @@ $("lineMessageSendBtn").addEventListener("click",async()=>{
  if(target.manual){try{const copied=await copyLineMessageText(messageText);if(!copied)throw new Error("copy_failed");status.textContent="✓ 訊息已複製，請切換到 LINE OA Manager 貼上並傳送。";status.style.color="#28764d";btn.textContent="已複製";return;}catch(error){status.textContent="複製失敗，請長按下方訊息文字選取並複製。";status.style.color="#a34d4d";textarea.focus();textarea.select();return;}}
  btn.disabled=true;btn.textContent="傳送中…";status.textContent="正在透過 SOBBLEKING 官方 LINE 傳送…";status.style.color="#71869b";
  try{
-  await adminRequest("send_member_line_message","",{member_id:target.memberId,message:messageText});
+  await adminRequest("send_member_line_message","",{member_id:target.memberId,message:messageText,order_id:target.orderId||undefined,notification_category:target.category||"manual_line"});
   status.textContent="✓ 訊息已成功傳送給 "+target.memberName+"。";status.style.color="#28764d";
   btn.textContent="已傳送";
   alert("✓ LINE 訊息傳送成功！\n\n收件人："+target.memberName+"\n訊息已成功送出。");
@@ -2111,10 +2111,20 @@ async function deleteOrderPermanently(orderId,orderNumber){
  try{await adminRequest("delete_order","",{order_id:orderId,reason:reason.trim()});alert("已永久刪除 "+code+"。");$("orderDetailModal").hidden=true;await loadModule("orders",currentSearch);await loadOverview();}
  catch(error){const msg=error.message==="order_has_financial_or_related_records_cannot_delete_archive_instead"?"此訂單已有付款、錢包、優惠券或其他帳務關聯紀錄，為保留帳務資料不能永久刪除，請改用封存。":error.message;alert("刪除失敗："+msg);}
 }
+async function loadOrderNotificationSendHistory(orderId,root=document){
+ const target=root.querySelector("#orderNotificationSendHistory");if(!target)return;
+ target.textContent="正在讀取通知紀錄…";
+ try{
+  const rows=await adminRequest("list_order_notification_logs","",{order_id:orderId});
+  const labels={order_payment_confirmed:"付款確認",order_topup_started:"代儲開始",order_completed:"訂單完成",payment_confirmed:"付款確認",topup_started:"代儲開始",completed:"訂單完成"};
+  if(!Array.isArray(rows)||!rows.length){target.innerHTML='<div style="padding:10px 0;color:#8aa0b3;font-size:12px">目前尚無已傳送的通知紀錄。</div>';return;}
+  target.innerHTML='<div style="margin-top:13px;border-top:1px solid #e2edf5;padding-top:11px"><strong style="font-size:12px;color:#52718c">通知發送紀錄（'+rows.length+'）</strong>'+rows.map(row=>'<details style="margin-top:8px;padding:9px 10px;border:1px solid #e2edf5;border-radius:10px;background:#fff"><summary style="cursor:pointer;color:#456783;font-size:12px;font-weight:750">'+esc(labels[row.event_type]||row.event_type||"訂單通知")+'｜'+esc(row.channel==="line"?"LINE":row.channel==="member_center"?"官網會員中心":row.channel||"—")+'｜'+esc(row.is_automatic?"自動":"人工")+'｜'+esc(fmt(row.created_at))+'</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;margin:9px 0 0;font:12px/1.7 inherit;color:#58748d">'+esc(row.body||"")+'</pre></details>').join("")+'</div>';
+ }catch(error){target.textContent="通知紀錄讀取失敗："+error.message;}
+}
 function openOrderStatusMessage(order,items,template,manual){
  const memberName=order.member_name||"會員";
  const messageText=buildOrderNotificationMessage(template,order,items);
- activeLineMessageTarget={memberId:order.customer_id,memberName,manual};
+ activeLineMessageTarget={memberId:order.customer_id,memberName,manual,orderId:order.id,category:template};
  $("lineMessageTitle").textContent=manual?"訂單狀態通知｜人工傳送":"訂單狀態通知｜官方 LINE";
  $("lineMessageRecipient").textContent="傳送給："+memberName;
  $("lineMessageOrderHint").textContent="訂單編號："+(order.order_number||"—")+"｜"+({payment_confirmed:"付款確認",topup_started:"代儲開始",completed:"訂單完成"}[template]||"訂單通知");
@@ -2239,7 +2249,7 @@ async function openOrderDetail(orderId){
    field("付款確認時間",fmt(o.paid_at))+
    field("目前錢包餘額",walletInfo.current_balance==null?"—":money(walletInfo.current_balance))+
    "</div></section>";
-  html+="<section class=\"order-detail-section\"><h3>05｜訂單通知</h3><div class=\"order-notify-panel\"><p>僅提供三種通知：付款確認、代儲開始、訂單完成。自動通知依實際事件觸發，手動通知可編輯後複製或直接傳送。</p><div class=\"order-notify-buttons\"><button type=\"button\" class=\"active\" data-order-notify=\"payment_confirmed\">付款確認</button><button type=\"button\" data-order-notify=\"topup_started\">代儲開始</button><button type=\"button\" data-order-notify=\"completed\">訂單完成</button></div><div class=\"order-notify-actions\"><button type=\"button\" class=\"line-manual-small\" data-order-notify-mode=\"manual\">人工通知／複製</button><button type=\"button\" class=\"line-auto-small\" data-order-notify-mode=\"auto\" "+(!o.line_user_id||o.is_archived?"disabled title=\"此會員無法使用官方 LINE API 傳送\"":"")+">直接傳送 LINE</button></div><div style=\"display:flex;gap:8px;flex-wrap:wrap;margin-top:10px\"><button type=\"button\" class=\"copy-value-button\" data-edit-order-template=\"payment_confirmed\">編輯付款確認公版</button><button type=\"button\" class=\"copy-value-button\" data-edit-order-template=\"topup_started\">編輯代儲開始公版</button><button type=\"button\" class=\"copy-value-button\" data-edit-order-template=\"completed\">編輯訂單完成公版</button>"+(o.payment_status==="paid"&&o.customer_status!=="processing"&&o.customer_status!=="completed"&&!o.is_archived?"<button type=\"button\" class=\"primary\" id=\"startOrderTopupBtn\" style=\"width:auto;padding:0 16px;margin:0\">🎮 開始代儲作業</button>":"")+"</div><small>付款確認：管理員確認收款後觸發；代儲開始：點擊「開始代儲作業」後觸發；訂單完成：訂單狀態實際更新為已完成後觸發。自動通知開關可在公版設定中個別管理。</small></div></section>";
+  html+="<section class=\"order-detail-section\"><h3>05｜訂單通知</h3><div class=\"order-notify-panel\"><p>僅提供三種通知：付款確認、代儲開始、訂單完成。自動通知依實際事件觸發，手動通知可編輯後複製或直接傳送。</p><div class=\"order-notify-buttons\"><button type=\"button\" class=\"active\" data-order-notify=\"payment_confirmed\">付款確認</button><button type=\"button\" data-order-notify=\"topup_started\">代儲開始</button><button type=\"button\" data-order-notify=\"completed\">訂單完成</button></div><div class=\"order-notify-actions\"><button type=\"button\" class=\"line-manual-small\" data-order-notify-mode=\"manual\">人工通知／複製</button><button type=\"button\" class=\"line-auto-small\" data-order-notify-mode=\"auto\" "+(!o.line_user_id||o.is_archived?"disabled title=\"此會員無法使用官方 LINE API 傳送\"":"")+">直接傳送 LINE</button></div><div style=\"display:flex;gap:8px;flex-wrap:wrap;margin-top:10px\"><button type=\"button\" class=\"copy-value-button\" data-edit-order-template=\"payment_confirmed\">編輯付款確認公版</button><button type=\"button\" class=\"copy-value-button\" data-edit-order-template=\"topup_started\">編輯代儲開始公版</button><button type=\"button\" class=\"copy-value-button\" data-edit-order-template=\"completed\">編輯訂單完成公版</button>"+(o.payment_status==="paid"&&o.customer_status!=="processing"&&o.customer_status!=="completed"&&!o.is_archived?"<button type=\"button\" class=\"primary\" id=\"startOrderTopupBtn\" style=\"width:auto;padding:0 16px;margin:0\">🎮 開始代儲作業</button>":"")+"</div><small>付款確認：管理員確認收款後觸發；代儲開始：點擊「開始代儲作業」後觸發；訂單完成：訂單狀態實際更新為已完成後觸發。自動通知會出現在官網會員中心；LINE 仍由管理員人工傳送。</small><div id=\"orderNotificationSendHistory\" style=\"margin-top:10px\"></div></div></section>";
 
   html+="<section class=\"order-detail-section\"><h3>06｜官網會員通知</h3><div class=\"order-notify-panel\"><p>選擇預設範本後，可在小視窗編輯標題與內容，再發送至這位會員的官網通知中心。</p>"+(o.customer_id&&!o.is_archived?"<button type=\"button\" class=\"primary\" id=\"openOrderWebsiteNoticeBtn\" style=\"width:auto;min-width:150px;padding:0 18px;margin:0\">開啟官網通知視窗</button>":"<p>此訂單目前無法發送官網通知（會員資料不存在或訂單已封存）。</p>")+"</div></section>";
   html+="<section class=\"order-detail-section\"><h3>06｜訂單操作</h3><div class=\"order-notify-panel\">"+
@@ -2295,6 +2305,7 @@ async function openOrderDetail(orderId){
   content.querySelectorAll("[data-password-toggle]").forEach(btn=>btn.addEventListener("click",()=>{const value=btn.parentElement.querySelector("[data-password]");const visible=btn.dataset.visible==="1";value.textContent=visible?"••••••••":(value.dataset.password||"");btn.dataset.visible=visible?"0":"1";btn.textContent=visible?"顯示":"隱藏";}));
   const copyOrderContext=$("copyOrderLineContext");
   if(copyOrderContext)copyOrderContext.addEventListener("click",()=>copyAdminValue(copyOrderContext,"會員名稱："+(o.member_name||"未命名會員")+"\n會員編號："+(o.member_code||o.customer_code||"—")+"\n訂單編號："+(o.order_number||"—")));
+  loadOrderNotificationSendHistory(orderId,content);
   let selectedNotifyTemplate="payment_confirmed";
   content.querySelectorAll("[data-order-notify]").forEach(btn=>btn.addEventListener("click",()=>{selectedNotifyTemplate=btn.dataset.orderNotify;content.querySelectorAll("[data-order-notify]").forEach(b=>b.classList.toggle("active",b===btn));}));
   const openStatusMessage=manual=>openOrderStatusMessage(o,items,selectedNotifyTemplate,manual);
