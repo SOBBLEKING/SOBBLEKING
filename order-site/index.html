@@ -4288,6 +4288,7 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     5:"game-data", 6:"payment-info", 7:"complete"
   };
   const originalSetCheckoutStep = window.setCheckoutStep;
+  try{if(!savedPaymentDetails)savedPaymentDetails=JSON.parse(sessionStorage.getItem("sobbleking_payment_details")||"null");}catch(e){savedPaymentDetails=null;}
   const routePath = page => "/checkout/" + routeNames[page];
   const cartSection = document.getElementById("cart");
   const checkoutSection = document.getElementById("checkout");
@@ -4299,6 +4300,8 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     });
   }
   function setRouteChrome(page){
+    if(page===6&&savedPaymentDetails?.data?.credentials_submitted!==true){navigate(5,true);return;}
+    if(page===7&&!savedPaymentDetails?.data?.order_id){navigate(1,true);return;}
     document.body.classList.toggle("checkout-route-active",page>=1&&page<=7);
     document.body.classList.toggle("checkout-cart-route",page===1);
     document.body.classList.toggle("checkout-flow-route",page>=2&&page<=7);
