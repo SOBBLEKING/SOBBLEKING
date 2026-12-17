@@ -24,9 +24,10 @@ Deno.serve(async (req: Request) => {
   const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
 
   try {
+    const requestBody = req.method === "POST" ? await req.json().catch(() => ({})) : null;
     const input = req.method === "GET"
       ? new URL(req.url).searchParams.get("token") || ""
-      : String((await req.json())?.token || "");
+      : String(requestBody?.token || "");
     const token = input.trim();
     if (!/^[a-f0-9]{64}$/i.test(token)) return reply({ success: false, error: "invalid_review_link" }, 400);
 
@@ -63,9 +64,8 @@ Deno.serve(async (req: Request) => {
     }
 
     if (existing) return reply({ success: false, error: "review_already_submitted" }, 409);
-    const body = await req.json().catch(() => ({}));
-    const rating = Number(body.rating);
-    const reviewText = typeof body.review_text === "string" ? body.review_text.trim() : "";
+    const rating = Number(requestBody?.rating);
+    const reviewText = typeof requestBody?.review_text === "string" ? requestBody.review_text.trim() : "";
     if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       return reply({ success: false, error: "rating_required" }, 400);
     }
