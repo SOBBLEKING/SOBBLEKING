@@ -703,7 +703,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
       <div id="revenueKpiGrid" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px">
         <article class="order-detail-field"><small>已收款總額</small><strong id="revenuePaidTotal">NT$ 0</strong></article>
         <article class="order-detail-field"><small>今日訂單數</small><strong id="revenueTodayOrderCount">讀取中…</strong></article>
-        <article class="order-detail-field"><small>本月訂單數</small><strong id="revenueMonthOrderCount">讀取中…</strong></article>
+        <article class="order-detail-field"><small>本月訂單總數</small><strong id="revenueMonthOrderCount">讀取中…</strong></article><article class="order-detail-field"><small>已取消</small><strong id="revenueMonthCancelledCount">讀取中…</strong></article><article class="order-detail-field"><small>已封存</small><strong id="revenueMonthArchivedCount">讀取中…</strong></article><article class="order-detail-field"><small>已完成</small><strong id="revenueMonthCompletedCount">讀取中…</strong></article>
         <article class="order-detail-field"><small>已退款總額</small><strong id="revenueRefundTotal">NT$ 0</strong></article>
         <article class="order-detail-field"><small>商品成本（已知）</small><strong id="revenueCostTotal">NT$ 0</strong></article><article class="order-detail-field"><small>成本未完整訂單</small><strong id="revenueCostMissingCount">0 筆</strong></article><article class="order-detail-field"><small>實際淨利</small><strong id="revenueNetTotal">NT$ 0</strong></article>
         <article class="order-detail-field"><small>平均客單價</small><strong id="revenueAverageOrder">NT$ 0</strong></article>
@@ -1439,9 +1439,11 @@ async function loadRevenueOrderCounts(){
   const d=await adminRequest("overview");
   $("revenueTodayOrderCount").textContent=Number(d.today_order_count||0).toLocaleString("zh-TW")+" 筆";
   $("revenueMonthOrderCount").textContent=Number(d.month_order_count||0).toLocaleString("zh-TW")+" 筆";
+  $("revenueMonthCancelledCount").textContent=Number(d.month_cancelled_order_count||0).toLocaleString("zh-TW")+" 筆";
+  $("revenueMonthArchivedCount").textContent=Number(d.month_archived_order_count||0).toLocaleString("zh-TW")+" 筆";
+  $("revenueMonthCompletedCount").textContent=Number(d.month_completed_order_count||0).toLocaleString("zh-TW")+" 筆";
  }catch(e){
-  $("revenueTodayOrderCount").textContent="暫時無法讀取";
-  $("revenueMonthOrderCount").textContent="暫時無法讀取";
+  ["revenueTodayOrderCount","revenueMonthOrderCount","revenueMonthCancelledCount","revenueMonthArchivedCount","revenueMonthCompletedCount"].forEach(id=>{const el=$(id);if(el)el.textContent="暫時無法讀取";});
  }
 }
 let revenueTrendPeriod="day";
