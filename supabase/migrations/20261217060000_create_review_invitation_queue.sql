@@ -77,7 +77,7 @@ begin
         set customer_id = excluded.customer_id,
             order_number = excluded.order_number,
             review_token = case
-              when public.sk_review_invitation_queue.status in ('cancelled','failed')
+              when public.sk_review_invitation_queue.status in ('cancelled','failed','ready')
                 and public.sk_review_invitation_queue.sent_at is null
                 and public.sk_review_invitation_queue.manual_sent_at is null
               then excluded.review_token
