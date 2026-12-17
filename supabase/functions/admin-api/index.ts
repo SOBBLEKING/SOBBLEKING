@@ -113,6 +113,35 @@ async function attachOrderCancellationStats(db: any, rows: any[]) {
   });
 }
 
+async function fetchAllCustomers(db: any, showArchived: boolean) {
+  const all: Record<string, unknown>[] = [];
+  const pageSize = 500;
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await db.from("customers").select("*")
+      .eq("is_archived", showArchived)
+      .order("created_at", { ascending: false })
+      .range(from, from + pageSize - 1);
+    if (error) throw error;
+    const batch = (data || []) as Record<string, unknown>[];
+    all.push(...batch);
+    if (batch.length < pageSize) break;
+  }
+  return all;
+}
+
+async function fetchWalletBalances(db: any, customerIds: string[]) {
+  const balances = new Map<string, number>();
+  const chunkSize = 100;
+  for (let i = 0; i < customerIds.length; i += chunkSize) {
+    const chunk = customerIds.slice(i, i + chunkSize);
+    const { data, error } = await db.from("sk_wallet_accounts")
+      .select("customer_id,balance").in("customer_id", chunk);
+    if (error) throw error;
+    (data || []).forEach((row: any) => balances.set(String(row.customer_id), Number(row.balance || 0)));
+  }
+  return balances;
+}
+
 async function findMatchingCustomerIds(db: any, query: string): Promise<string[]> {
   const needle = String(query || "").trim().toLowerCase();
   if (!needle) return [];
@@ -1140,12 +1169,8 @@ Deno.serve(async (req) => {
     if (action === "search_members") {
       const query = typeof body.query === "string" ? body.query.trim().slice(0, 100).toLowerCase() : "";
       if (!query) return reply({ success: false, error: "query_required" }, 400);
-      // Return only the same safe member fields as the regular members action.
-      const { data, error } = await db.from("customers").select("*")
-        .eq("is_archived", body.show_archived === true)
-        .order("created_at", { ascending: false }).limit(1000);
-      if (error) throw error;
-      const matchesRaw = (data || []).map((row: Record<string, unknown>) => ({
+      const data = await fetchAllCustomers(db, body.show_archived === true);
+      const matchesRaw = data.map((row: Record<string, unknown>) => ({
         id: row.id ?? null,
         is_archived: row.is_archived === true,
         member_code: getFrontendMemberCode(row) || null,
@@ -1154,13 +1179,9 @@ Deno.serve(async (req) => {
         created_at: row.created_at ?? null,
       })).filter((row: Record<string, unknown>) =>
         [row.id, row.member_code, row.customer_code, row.member_no, getFrontendMemberCode(row), row.line_user_id, row.name].some(value => String(value ?? "").toLowerCase().includes(query))
-      ).slice(0, 100);
-      const ids = matchesRaw.map((row: Record<string, unknown>) => row.id).filter(Boolean);
-      const { data: wallets, error: walletError } = ids.length
-        ? await db.from("sk_wallet_accounts").select("customer_id,balance").in("customer_id", ids)
-        : { data: [], error: null };
-      if (walletError) throw walletError;
-      const balances = new Map((wallets || []).map((w: Record<string, unknown>) => [String(w.customer_id), Number(w.balance || 0)]));
+      );
+      const ids = matchesRaw.map((row: Record<string, unknown>) => String(row.id || "")).filter(Boolean);
+      const balances = await fetchWalletBalances(db, ids);
       const matches = matchesRaw.map((row: Record<string, unknown>) => ({
         ...row, wallet_balance: balances.get(String(row.id)) ?? 0,
       }));
@@ -1518,15 +1539,11 @@ Deno.serve(async (req) => {
 
     if (action === "members") {
       const showArchived = body.show_archived === true;
-      const { data, error } = await db.from("customers").select("*").eq("is_archived", showArchived).order("created_at", { ascending: false }).limit(limit);
-      if (error) throw error;
-      const ids = (data || []).map((row: Record<string, unknown>) => row.id).filter(Boolean);
-      const { data: wallets, error: walletError } = ids.length
-        ? await db.from("sk_wallet_accounts").select("customer_id,balance").in("customer_id", ids)
-        : { data: [], error: null };
-      if (walletError) throw walletError;
-      const balances = new Map((wallets || []).map((w: Record<string, unknown>) => [String(w.customer_id), Number(w.balance || 0)]));
-      const safe = (data || []).map((row: Record<string, unknown>) => ({
+      // Fetch every matching customer in ordered pages; never cap member lists at 100.
+      const data = await fetchAllCustomers(db, showArchived);
+      const ids = data.map((row: Record<string, unknown>) => String(row.id || "")).filter(Boolean);
+      const balances = await fetchWalletBalances(db, ids);
+      const safe = data.map((row: Record<string, unknown>) => ({
         id: row.id ?? null,
         is_archived: row.is_archived === true,
         member_code: getFrontendMemberCode(row) || null,
