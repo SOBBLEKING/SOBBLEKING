@@ -1355,6 +1355,29 @@ html{scroll-padding-top:90px}
 /* 會員視窗依照 LINE 登入狀態切換，避免 CSS 顯示規則蓋過 hidden */
 #nav-member-login-link[hidden],#nav-member-logout[hidden],#member-menu-profile[hidden],#member-menu-orders[hidden],#member-menu-wallet[hidden]{display:none!important}
 </style>
+<style>
+.lucky-draw-member-panel{max-width:760px;margin:14px auto 22px;padding:19px;border:1px solid #d4e9f4;border-radius:19px;background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(230,246,253,.94));box-shadow:0 8px 22px rgba(49,95,133,.07);text-align:left;color:#315f85}
+.lucky-draw-member-panel[hidden]{display:none}
+.lucky-draw-member-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.lucky-draw-eyebrow{font-size:9px;font-weight:900;letter-spacing:1.8px;color:#8aaabd}
+.lucky-draw-member-head h3{margin:4px 0;color:#315f85;font-size:19px}
+.lucky-draw-member-head p{margin:4px 0 0;color:#8299ad;font-size:12px;line-height:1.6}
+.lucky-draw-count{flex:0 0 auto;min-width:78px;padding:9px 12px;border-radius:13px;background:#e1f2fa;text-align:center}
+.lucky-draw-count strong,.lucky-draw-count small{display:block}
+.lucky-draw-count strong{font-size:23px;color:#397fa8}
+.lucky-draw-count small{font-size:10px;color:#7799b0}
+.lucky-draw-member-status{margin-top:10px;color:#64839b;font-size:12px;line-height:1.7}
+.lucky-draw-entry-list{display:grid;gap:9px;margin-top:12px}
+.lucky-draw-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 13px;border:1px solid #e0edf4;border-radius:13px;background:#fff}
+.lucky-draw-entry-copy{min-width:0}
+.lucky-draw-entry-copy strong,.lucky-draw-entry-copy small{display:block}
+.lucky-draw-entry-copy strong{font-size:13px;color:#315f85;overflow-wrap:anywhere}
+.lucky-draw-entry-copy small{margin-top:4px;color:#8aa0b2;font-size:10px;line-height:1.5}
+.lucky-draw-entry button{flex:0 0 auto;padding:9px 15px;border:0;border-radius:22px;background:linear-gradient(135deg,#477faf,#78b5e2);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.lucky-draw-entry button:disabled{opacity:.55;cursor:wait}
+.lucky-draw-result-pill{flex:0 0 auto;padding:7px 10px;border-radius:18px;background:#e9f6fb;color:#477fae;font-size:11px;font-weight:800}
+@media(max-width:480px){.lucky-draw-member-panel{padding:15px}.lucky-draw-member-head h3{font-size:17px}.lucky-draw-entry{align-items:flex-start}.lucky-draw-entry button{padding:9px 12px}}
+</style>
 </head>
 <body>
 
@@ -1501,6 +1524,14 @@ html{scroll-padding-top:90px}
       <a class="member-center-action" href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener noreferrer" style="text-decoration:none"><span class="member-center-action-icon" aria-hidden="true">☏</span><span><strong>聯絡客服</strong><small>透過 LINE 官方帳號聯繫客服</small></span></a>
       <a class="member-center-action" href="/faq" style="text-decoration:none"><span class="member-center-action-icon" aria-hidden="true">？</span><span><strong>常見問題</strong><small>查看下單與會員使用說明</small></span></a>
       </div>
+      <section class="lucky-draw-member-panel" id="lucky-draw-member-panel" hidden>
+        <div class="lucky-draw-member-head">
+          <div><span class="lucky-draw-eyebrow">SOBBLEKING · LUCKY ORDER</span><h3 id="lucky-draw-member-title">消費幸運抽</h3><p id="lucky-draw-member-description">每筆完成訂單，都有一次幸運機會。</p></div>
+          <div class="lucky-draw-count"><strong id="lucky-draw-available-count">0</strong><small>可抽次數</small></div>
+        </div>
+        <div class="lucky-draw-member-status" id="lucky-draw-member-status" aria-live="polite"></div>
+        <div class="lucky-draw-entry-list" id="lucky-draw-entry-list"></div>
+      </section>
     <div class="customer-order-modal" id="customer-order-modal" hidden>
       <div class="customer-order-modal-panel" role="dialog" aria-modal="true" aria-labelledby="customer-order-modal-title">
         <div class="customer-order-modal-head">
@@ -3584,7 +3615,76 @@ function renderMemberNotifications(rows,unreadCount){
 }
 document.querySelectorAll("[data-notification-filter]").forEach(button=>button.addEventListener("click",()=>{activeMemberNotificationFilter=button.dataset.notificationFilter||"all";document.querySelectorAll("[data-notification-filter]").forEach(item=>item.classList.toggle("active",item===button));renderMemberNotifications(memberNotificationRows,memberNotificationRows.filter(row=>!row.is_read).length);}));
 async function loadMemberNotifications(){if(!window.liff||!liff.isLoggedIn()||!currentCustomerId)return;const list=document.getElementById("member-notification-list");try{const data=await requestMemberNotificationCenter("list");renderMemberNotifications(data.notifications||[],data.unread_count||0);}catch(error){if(list)list.innerHTML='<div class="member-notification-empty">'+escapeOrderLookupHtml(error.message||"通知暫時無法載入。")+'</div>';}}
-function startMemberNotificationPolling(){if(memberNotificationPoller)clearInterval(memberNotificationPoller);loadMemberNotifications();memberNotificationPoller=setInterval(loadMemberNotifications,30000);}
+async function luckyDrawMemberRequest(action,extra={}){
+ if(!window.liff||!liff.isLoggedIn())throw new Error("請先使用 LINE 登入會員。");
+ const accessToken=liff.getAccessToken();
+ if(!accessToken)throw new Error("LINE 登入憑證已失效，請重新登入。");
+ const response=await fetch(SUPABASE_URL+"/functions/v1/lucky-draw-api",{
+  method:"POST",
+  headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+accessToken},
+  body:JSON.stringify({action,access_token:accessToken,...extra})
+ });
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.success)throw new Error(data.error||"幸運抽獎資料讀取失敗。");
+ return data.data;
+}
+async function loadLuckyDrawMemberPanel(){
+ const panel=document.getElementById("lucky-draw-member-panel");
+ if(!panel)return;
+ if(!window.liff||!liff.isLoggedIn()){panel.hidden=true;return;}
+ try{
+  const data=await luckyDrawMemberRequest("member_list");
+  const entries=Array.isArray(data.entries)?data.entries:[];
+  const active=data.active_campaign||null;
+  if(!active&&!entries.length){panel.hidden=true;return;}
+  panel.hidden=false;
+  const fallbackCampaign=entries.find(x=>x.campaign)?.campaign||null;
+  const campaign=active||fallbackCampaign;
+  document.getElementById("lucky-draw-member-title").textContent=campaign?.title||"消費幸運抽";
+  document.getElementById("lucky-draw-member-description").textContent=campaign?.description||"每筆完成訂單可獲得一次抽獎機會，快來試試手氣！";
+  document.getElementById("lucky-draw-available-count").textContent=String(Number(data.available_count||0));
+  const available=entries.filter(x=>x.status==="available");
+  const list=document.getElementById("lucky-draw-entry-list");
+  if(!entries.length){
+   list.innerHTML='<div class="lucky-draw-entry"><div class="lucky-draw-entry-copy"><strong>目前還沒有抽獎機會</strong><small>活動期間完成付款並且訂單狀態更新為「已完成」，即可獲得一次抽獎機會。</small></div></div>';
+  }else{
+   list.innerHTML=entries.map(entry=>{
+    const isAvailable=entry.status==="available";
+    const result=entry.result||null;
+    const sub=isAvailable
+      ?("訂單 "+escapeOrderLookupHtml(entry.order_number||"—")+" · 資格取得 "+escapeOrderLookupHtml(notificationTime(entry.issued_at)))
+      :("訂單 "+escapeOrderLookupHtml(entry.order_number||"—")+" · "+(result?("結果："+escapeOrderLookupHtml(result.prize_title||"已完成抽獎")):"已完成"));
+    const action=isAvailable
+      ?'<button type="button" data-lucky-draw-entry="'+escapeOrderLookupHtml(entry.id)+'">立即抽獎</button>'
+      :'<span class="lucky-draw-result-pill">'+(result&&Number(result.reward_amount)>0?("獲得 NT$"+Number(result.reward_amount).toLocaleString("zh-TW")):escapeOrderLookupHtml(result?.prize_title||"已抽獎"))+'</span>';
+    const expiry=result?.reward_expires_at?(" · 購物金有效至 "+escapeOrderLookupHtml(new Date(result.reward_expires_at).toLocaleDateString("zh-TW"))):"";
+    return '<article class="lucky-draw-entry"><div class="lucky-draw-entry-copy"><strong>'+escapeOrderLookupHtml(entry.campaign?.title||"消費幸運抽")+'</strong><small>'+sub+expiry+'</small></div>'+action+'</article>';
+   }).join("");
+  }
+  const status=document.getElementById("lucky-draw-member-status");
+  status.textContent=active?"活動進行中，完成訂單後系統會自動發放抽獎次數。":"活動已結束，但先前取得的抽獎機會仍可使用。";
+ }catch(error){
+  panel.hidden=false;
+  document.getElementById("lucky-draw-member-status").textContent=error.message||"幸運抽獎暫時無法載入，請稍後重新整理。";
+  document.getElementById("lucky-draw-entry-list").innerHTML="";
+ }
+}
+document.getElementById("lucky-draw-entry-list")?.addEventListener("click",async event=>{
+ const button=event.target.closest("[data-lucky-draw-entry]");
+ if(!button||button.disabled)return;
+ button.disabled=true;button.textContent="抽獎中…";
+ const status=document.getElementById("lucky-draw-member-status");
+ try{
+  const result=await luckyDrawMemberRequest("member_draw",{entry_id:button.dataset.luckyDrawEntry});
+  if(Number(result.reward_amount||0)>0)status.textContent="🎉 恭喜獲得 NT$"+Number(result.reward_amount).toLocaleString("zh-TW")+" 購物金！已存入會員錢包，有效期限 90 天。";
+  else status.textContent="🩵 本次抽獎結果："+(result.prize_title||"再接再厲")+"，謝謝參加！";
+  await loadLuckyDrawMemberPanel();
+ }catch(error){
+  status.textContent="抽獎未完成："+(error.message||"請稍後再試。");
+  button.disabled=false;button.textContent="立即抽獎";
+ }
+});
+\nfunction startMemberNotificationPolling(){if(memberNotificationPoller)clearInterval(memberNotificationPoller);loadMemberNotifications();loadLuckyDrawMemberPanel();memberNotificationPoller=setInterval(loadMemberNotifications,30000);}
 function stopMemberNotificationPolling(){if(memberNotificationPoller){clearInterval(memberNotificationPoller);memberNotificationPoller=null;}}
 function openMemberNotificationPage(){const page=document.getElementById("member-notification-page");if(!page)return;if(page.parentElement!==document.body)document.body.appendChild(page);page.hidden=false;loadMemberNotifications();}
 window.openMemberNotificationPage=openMemberNotificationPage;
