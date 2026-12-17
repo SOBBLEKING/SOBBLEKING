@@ -751,16 +751,24 @@ Deno.serve(async (req) => {
       if (orderError) throw orderError;
       if (!order || order.is_archived) return reply({ success: false, error: "order_not_found_or_archived" }, 404);
       if (order.payment_status !== "paid") return reply({ success: false, error: "payment_must_be_confirmed_first" }, 409);
-      if (order.customer_status === "processing" || order.customer_status === "completed") {
-        return reply({ success: true, data: { already_started: true, order } });
+      if (order.customer_status === "completed") {
+        return reply({ success: true, data: { already_completed: true, order } });
       }
-      const now = new Date().toISOString();
-      const { data: updated, error: updateError } = await db.from("sk_orders").update({
-        order_status: "processing", customer_status: "processing", updated_at: now,
-      }).eq("id", orderId).eq("customer_status", order.customer_status)
-        .select("id,order_number,customer_id,order_status,customer_status,updated_at").maybeSingle();
-      if (updateError) throw updateError;
-      if (!updated) return reply({ success: false, error: "order_status_changed_retry" }, 409);
+      let updated: any = order;
+      if (order.customer_status !== "processing") {
+        const now = new Date().toISOString();
+        let updateQuery = db.from("sk_orders").update({
+          order_status: "processing", customer_status: "processing", updated_at: now,
+        }).eq("id", orderId);
+        updateQuery = order.customer_status == null
+          ? updateQuery.is("customer_status", null)
+          : updateQuery.eq("customer_status", order.customer_status);
+        const { data, error: updateError } = await updateQuery
+          .select("id,order_number,customer_id,order_status,customer_status,updated_at").maybeSingle();
+        if (updateError) throw updateError;
+        if (!data) return reply({ success: false, error: "order_status_changed_retry" }, 409);
+        updated = data;
+      }
       const [{ data: items, error: itemsError }, { data: customer, error: customerError }] = await Promise.all([
         db.from("sk_order_items").select("product_name,quantity").eq("order_id", orderId),
         db.from("customers").select("line_user_id").eq("id", order.customer_id).maybeSingle(),
