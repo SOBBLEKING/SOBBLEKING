@@ -1816,7 +1816,39 @@ function openMemberDetail(member){
  overlay.querySelectorAll("[data-detail-close]").forEach(button=>button.addEventListener("click",close));
  overlay.addEventListener("click",event=>{if(event.target===overlay)close();});
  overlay.querySelectorAll("[data-detail-copy]").forEach(button=>button.addEventListener("click",()=>copyAdminValue(button,button.dataset.detailCopy)));
+ const actionRow=overlay.querySelector("[data-detail-wallet]")?.parentElement;
+ const historySection=document.createElement("section");
+ historySection.style.cssText="margin-top:18px;padding-top:16px;border-top:1px solid #e4eef6";
+ historySection.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div><h3 style="margin:0;color:#315f85;font-size:16px">歷史訂單</h3><p id="memberOrderHistorySummary" style="margin:4px 0 0;color:#7890a5;font-size:12px">正在讀取歷史訂單…</p></div></div><div id="memberOrderHistoryContent" style="color:#7890a5;font-size:13px;padding:12px 2px">正在讀取訂單資料…</div>';
+ if(actionRow)actionRow.before(historySection);
+ loadMemberOrderHistory(member,historySection);
  overlay.querySelector("[data-detail-wallet]").addEventListener("click",()=>{close();openMemberWallet(member);});
+}
+
+async function loadMemberOrderHistory(member,root){
+ const summary=root.querySelector("#memberOrderHistorySummary");
+ const content=root.querySelector("#memberOrderHistoryContent");
+ if(!summary||!content)return;
+ const money=value=>"NT$ "+Number(value||0).toLocaleString("zh-TW");
+ try{
+  const data=await adminRequest("member_detail","",{customer_id:member.id});
+  if(!root.isConnected)return;
+  const orders=Array.isArray(data?.orders)?data.orders:[];
+  const paidTotal=orders.filter(order=>order.payment_status==="paid").reduce((sum,order)=>sum+Number(order.total_amount||0),0);
+  summary.textContent="共 "+orders.length+" 筆歷史訂單｜累計已付款 "+money(paidTotal);
+  if(!orders.length){content.innerHTML='<div style="padding:16px;border:1px dashed #dceaf5;border-radius:11px;text-align:center">目前沒有歷史訂單</div>';return;}
+  const orderLabels={pending:"待確認",processing:"處理中",completed:"已完成",cancelled:"已取消",refunded:"已退款",created:"已建立訂單"};
+  const paymentLabels={pending:"待確認",paid:"已付款",unpaid:"未付款",refunded:"已退款",failed:"付款失敗"};
+  const rows=orders.map(order=>{
+   const items=Array.isArray(order.items)?order.items:[];
+   const itemText=items.map(item=>(item.product_name||"商品")+" × "+Number(item.quantity||1)).join("、")||"未提供商品明細";
+   return '<tr><td style="padding:10px 8px;border-bottom:1px solid #edf2f6;white-space:nowrap">'+esc(fmt(order.created_at))+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf2f6"><button type="button" data-history-order="'+esc(order.id)+'" style="border:0;background:none;padding:0;color:#397eae;font-weight:800;text-decoration:underline;cursor:pointer">'+esc(order.order_number||"查看訂單")+'</button></td><td style="padding:10px 8px;border-bottom:1px solid #edf2f6;min-width:150px">'+esc(itemText)+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf2f6;white-space:nowrap">'+money(order.total_amount)+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf2f6;white-space:nowrap">'+esc(orderLabels[order.order_status]||order.order_status||"—")+'</td><td style="padding:10px 8px;border-bottom:1px solid #edf2f6;white-space:nowrap">'+esc(paymentLabels[order.payment_status]||order.payment_status||"—")+'</td></tr>';
+  }).join("");
+  content.innerHTML='<div style="overflow:auto;border:1px solid #e4eef6;border-radius:11px"><table style="width:100%;min-width:680px;border-collapse:collapse;font-size:12px;text-align:left"><thead><tr style="background:#f4f9fd;color:#718ba2"><th style="padding:10px 8px">下單時間</th><th style="padding:10px 8px">訂單編號</th><th style="padding:10px 8px">商品明細</th><th style="padding:10px 8px">訂單金額</th><th style="padding:10px 8px">訂單狀態</th><th style="padding:10px 8px">付款狀態</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  content.querySelectorAll("[data-history-order]").forEach(button=>button.addEventListener("click",()=>openOrderDetail(button.dataset.historyOrder)));
+ }catch(error){
+  if(root.isConnected){summary.textContent="歷史訂單讀取失敗";content.textContent="讀取失敗："+(error?.message||"請稍後重試");}
+ }
 }
 
 
@@ -2447,11 +2479,17 @@ async function exportCurrentModuleToExcel(){
    const productCostTotal=rows.reduce((sum,row)=>sum+money(row.product_cost_total),0);
    const costMissingCount=rows.filter(row=>requiresOrderCost(row)&&!row.cost_complete).length;
    const netTotal=costMissingCount?"成本資料不完整":paidTotal-refundTotal-productCostTotal;
-   const revenueRows=[["SOBBLEKING 營業額報表"],["統計項目","金額／筆數"],["已付款營業額",paidTotal],["退款金額",refundTotal],["收款淨額（已付款－退款）",paidTotal-refundTotal],["訂單筆數",rows.length],[],["每日營業額"],["日期","已付款營業額","退款金額","收款淨額","訂單筆數"]];
-   [...daily.entries()].sort((a,b)=>b[0].localeCompare(a[0])).forEach(([day,item])=>revenueRows.push([day,item.paid,item.refunded,item.paid-item.refunded,item.count]));
+   const netRevenue=paidTotal-refundTotal;
+   const netProfit=costMissingCount?"成本資料不完整":netRevenue-productCostTotal;
+   const netProfitRate=costMissingCount||netRevenue<=0?"成本資料不完整":netProfit/netRevenue;
+   const revenueRows=[["SOBBLEKING 營業額報表"],["統計項目","金額／筆數"],["已付款營業額",paidTotal],["退款金額",refundTotal],["收款淨額（已付款－退款）",netRevenue],["訂單筆數",rows.length],["商品總成本",costMissingCount?"成本資料不完整":productCostTotal],["淨利",netProfit],["淨利率",netProfitRate],[],["每日營業額"],["日期","已付款營業額","退款金額","收款淨額","商品總成本","淨利","淨利率","訂單筆數"]];
+   [...daily.entries()].sort((a,b)=>b[0].localeCompare(a[0])).forEach(([day,item])=>{const dayNet=item.paid-item.refunded;const dayProfit=item.costComplete?dayNet-item.cost:"成本資料不完整";const dayRate=item.costComplete&&dayNet>0?dayProfit/dayNet:"成本資料不完整";revenueRows.push([day,item.paid,item.refunded,dayNet,item.costComplete?item.cost:"成本資料不完整",dayProfit,dayRate,item.count]);});
    const detailHeaders=["訂單編號","付款日期","會員名稱","商品明細","訂單金額","退款金額","商品成本","實際淨利","付款方式","付款狀態"];
     const detailRows=rows.map(row=>{const items=Array.isArray(row.items)?row.items:[];const itemNames=items.map(item=>(item.product_name||"商品")+(Number(item.quantity||0)>1?" × "+Number(item.quantity):"")).join("、");const paid=row.payment_status==="paid"?money(row.total_amount):0;const refunded=row.payment_status==="refunded"?money(row.total_amount):0;const cost=money(row.product_cost_total);const costIncomplete=requiresOrderCost(row)&&!row.cost_complete;const net=costIncomplete?"成本資料不完整":paid-refunded-cost;return [row.order_number||"",dateTime(row.paid_at),row.member_name||"",itemNames,money(row.total_amount),refunded,costIncomplete?"成本資料不完整":cost,net,row.payment_method||"",statusText(row.payment_status,{paid:"已付款",refunded:"已退款",unpaid:"未付款",failed:"付款失敗"})];});
-    const revenueSheet=XLSX.utils.aoa_to_sheet(revenueRows);revenueSheet["!cols"]=[{wch:24},{wch:22},{wch:18},{wch:22},{wch:14}];XLSX.utils.book_append_sheet(book,revenueSheet,"營業額");
+    const revenueSheet=XLSX.utils.aoa_to_sheet(revenueRows);revenueSheet["!cols"]=[{wch:24},{wch:22},{wch:18},{wch:18},{wch:18},{wch:18},{wch:16},{wch:14}];
+    if(revenueSheet["B9"]&&typeof revenueSheet["B9"].v==="number")revenueSheet["B9"].z="0.00%";
+    for(let rowIndex=12;rowIndex<revenueRows.length;rowIndex++){const rateCell=revenueSheet[XLSX.utils.encode_cell({r:rowIndex,c:6})];if(rateCell&&typeof rateCell.v==="number")rateCell.z="0.00%";}
+    XLSX.utils.book_append_sheet(book,revenueSheet,"營業額");
     const detailSheet=XLSX.utils.aoa_to_sheet([detailHeaders,...detailRows]);detailSheet["!autofilter"]={ref:"A1:J"+Math.max(1,detailRows.length+1)};detailSheet["!freeze"]={xSplit:0,ySplit:1,topLeftCell:"A2",activePane:"bottomLeft",state:"frozen"};detailSheet["!cols"]=[{wch:20},{wch:22},{wch:18},{wch:38},{wch:14},{wch:14},{wch:18},{wch:20},{wch:16},{wch:14}];XLSX.utils.book_append_sheet(book,detailSheet,"訂單明細");
   }else{
    const definitions=(columns[action]||[]).filter(([key])=>!/_action$/.test(key)&&!["unpaid_notice","topup_actions","archive_action","product_action","wallet_action","member_action"].includes(key));
