@@ -792,7 +792,7 @@ $("forgotPasswordBtn").addEventListener("click", async()=>{
   }catch(err){message("目前無法提出密碼重設申請，請稍後再試。",true);}
   finally{btn.disabled=false;}
 });
-async function authorize(session){if(!session){message("登入未建立有效工作階段，請重新登入；若持續發生，請告訴我。",true);return false}adminSession=session;message("登入成功，正在確認管理員授權…");if(!session.user?.email){message("登入工作階段缺少 Email，無法驗證管理員身份。",true);return false}let result;try{result=await client.from("sk_admin_emails").select("email").eq("email",session.user.email.toLowerCase()).eq("is_active",true).maybeSingle()}catch(e){message("已登入，但讀取管理員授權時發生錯誤："+(e.message||String(e)),true);return false}const {data,error}=result;if(error){message("已登入，但無法讀取管理員授權資料："+error.message,true);return false}if(!data){await client.auth.signOut();adminSession=null;$("authView").style.display="grid";$("dashboard").style.display="none";message("此 Email 尚未獲授權，無法進入管理後台。",true);return false}$("authView").style.display="none";$("dashboard").style.display="block";$("adminEmail").textContent=session.user.email;resetAdminIdleTimer();loadOverview();loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();loadModule("orders");loadTrafficSidebarSummary();startTrafficSummaryPolling();startOrderPolling();startWalletPolling();return true}
+async function authorize(session){if(!session){message("登入未建立有效工作階段，請重新登入；若持續發生，請告訴我。",true);return false}adminSession=session;message("登入成功，正在確認管理員授權…");if(!session.user?.email){message("登入工作階段缺少 Email，無法驗證管理員身份。",true);return false}let result;try{result=await client.from("sk_admin_emails").select("email").eq("email",session.user.email.toLowerCase()).eq("is_active",true).maybeSingle()}catch(e){message("已登入，但讀取管理員授權時發生錯誤："+(e.message||String(e)),true);return false}const {data,error}=result;if(error){message("已登入，但無法讀取管理員授權資料："+error.message,true);return false}if(!data){await client.auth.signOut();adminSession=null;$("authView").style.display="grid";$("dashboard").style.display="none";message("此 Email 尚未獲授權，無法進入管理後台。",true);return false}$("authView").style.display="none";$("dashboard").style.display="block";$("adminEmail").textContent=session.user.email;resetAdminIdleTimer();loadOverview();loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();loadOrderNotificationTemplates().catch(error=>console.warn("Order notification templates unavailable:",error));loadModule("orders");loadTrafficSidebarSummary();startTrafficSummaryPolling();startOrderPolling();startWalletPolling();return true}
 $("authForm").addEventListener("submit",async e=>{e.preventDefault();const email=$("email").value.trim().toLowerCase(),password=$("password").value;$("submitBtn").disabled=true;message("正在連線驗證，請稍候…");try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;let session=data.session;if(!session){const current=await client.auth.getSession();session=current.data?.session}if(!session){message("登入請求完成，但 Supabase 沒有回傳有效登入狀態。請稍後再試。",true);return}await authorize(session)}catch(err){const detail=err?.message||String(err||"未知錯誤");message("登入失敗："+detail,true)}finally{$("submitBtn").disabled=false}});
 
 document.querySelectorAll("[data-quick-action]").forEach(button=>button.addEventListener("click",()=>{
@@ -1229,22 +1229,108 @@ function openOrderWebsiteNotification(order){
  });
 }
 
+let orderNotificationTemplates = {
+ payment_confirmed:{title:"付款確認成功",auto_enabled:true,body:`✨SOBBLEKING💦｜付款確認成功
+
+我們已確認收到您的款項
+現在開始安排商品交付
+
+【訂單資訊】
+訂單編號｜{訂單編號}
+訂購商品｜{商品明細}
+訂單狀態｜處理中
+
+商品交付完成後
+我們會再傳送通知給您💦
+
+若您在非營業時間收到通知
+可以先留下訊息給我們📩
+我們會在營業時間依序處理
+謝謝您的支持與耐心等候💦
+
+SOBBLEKING 淚眼蜥王國`},
+ topup_started:{title:"代儲作業開始",auto_enabled:true,body:`🎮SOBBLEKING💦｜代儲作業開始
+
+您的訂單已正式開始進行代儲作業
+我們正在為您安排商品交付囉！
+
+【訂單資訊】
+訂單編號｜{訂單編號}
+訂購商品｜{商品明細}
+訂單狀態｜處理中
+
+代儲作業完成後
+我們會再傳送完成通知給您💦
+
+作業期間請暫時關閉遊戲‼️
+如有需要協助的地方
+可以透過官方 LINE 聯絡我們📩
+
+SOBBLEKING 淚眼蜥王國`},
+ completed:{title:"訂單完成通知",auto_enabled:true,body:`🎉SOBBLEKING💦｜訂單完成通知
+
+您的商品已經交付完成囉！
+感謝您選擇淚眼蜥王國🩵
+
+【訂單資訊】
+訂單編號｜{訂單編號}
+訂購商品｜{商品明細}
+訂單狀態｜已完成
+
+請您確認遊戲內商品是否正常收到
+若有任何問題
+歡迎透過官方 LINE 聯絡我們📩
+
+如果您對本次服務感到滿意
+也歡迎至脆留下寶貴評價
+您的支持是我們持續進步的動力💦
+
+脆連結🔗
+https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==
+
+期待下次再為您服務！
+
+SOBBLEKING 淚眼蜥王國`}
+};
+async function loadOrderNotificationTemplates(){
+ const data=await adminRequest("get_order_notification_templates");
+ if(data&&typeof data==="object"){
+  for(const key of ["payment_confirmed","topup_started","completed"]){
+   if(data[key])orderNotificationTemplates[key]={...orderNotificationTemplates[key],...data[key]};
+  }
+ }
+ return orderNotificationTemplates;
+}
+function renderOrderNotificationBody(key,order,items){
+ const itemText=(items||[]).map(item=>String(item.product_name||"商品")+" × "+Number(item.quantity||1)).join("、")||"—";
+ const status=key==="completed"?"已完成":"處理中";
+ return String(orderNotificationTemplates[key]?.body||"")
+  .replace(/\\{訂單編號\\}/g,String(order.order_number||"—"))
+  .replace(/\\{商品明細\\}/g,itemText)
+  .replace(/\\{訂單狀態\\}/g,status);
+}
+function openOrderNotificationSettingsModal(){
+ document.getElementById("orderNotificationSettingsModal")?.remove();
+ const overlay=document.createElement("div");overlay.id="orderNotificationSettingsModal";
+ overlay.style.cssText="position:fixed;inset:0;z-index:14000;background:rgba(20,43,65,.56);display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box";
+ const keys=[["payment_confirmed","付款確認"],["topup_started","代儲開始"],["completed","訂單完成"]];
+ overlay.innerHTML='<section role="dialog" aria-modal="true" style="width:min(760px,100%);max-height:92vh;overflow:auto;background:#fff;border:1px solid #dceaf5;border-radius:19px;padding:20px;box-shadow:0 22px 70px #173b5a44;color:#315f85;box-sizing:border-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><small style="font-size:10px;letter-spacing:.12em;color:#7b9bb5;font-weight:850">SOBBLEKING · ORDER NOTIFICATION TEMPLATES</small><h2 style="margin:5px 0;font-size:20px">訂單通知公版設定</h2><p style="margin:0;color:#71869b;font-size:12px">三份公版分開編輯；自動通知只會在對應事件實際發生時觸發。</p></div><button type="button" data-close style="width:36px;height:36px;border:1px solid #dceaf5;border-radius:50%;background:#f7fbff;color:#52718c;font-size:22px">×</button></div><div id="orderNotificationTemplateFields" style="display:grid;gap:14px;margin-top:16px"></div><p id="orderNotificationTemplateStatus" role="status" style="min-height:18px;margin:10px 0;color:#71869b;font-size:12px"></p><div style="display:flex;justify-content:flex-end;gap:8px"><button type="button" data-close style="padding:11px 16px;border:1px solid #dceaf5;border-radius:10px;background:#fff;color:#52718c;font-weight:700">取消</button><button type="button" id="saveOrderNotificationTemplatesBtn" style="padding:11px 18px;border:0;border-radius:10px;background:linear-gradient(120deg,#477fa8,#65a6ce);color:#fff;font-weight:800">儲存三份公版</button></div></section>';
+ document.body.appendChild(overlay);
+ const fields=overlay.querySelector("#orderNotificationTemplateFields");
+ fields.innerHTML=keys.map(([key,label])=>{const item=orderNotificationTemplates[key];return '<section style="padding:13px;border:1px solid #e2edf5;border-radius:13px;background:#fbfdff"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><strong style="font-size:14px">'+label+'</strong><label style="display:flex;align-items:center;gap:7px;font-size:12px;color:#52718c;font-weight:700"><input type="checkbox" data-template-auto="'+key+'" '+(item.auto_enabled!==false?'checked':'')+'>啟用自動通知</label></div><label style="display:block;margin:10px 0 5px;font-size:12px;font-weight:700">通知標題</label><input data-template-title="'+key+'" maxlength="100" value="'+esc(item.title||"")+'" style="width:100%;height:40px;padding:0 10px;border:1px solid #cbdfee;border-radius:9px;box-sizing:border-box;color:#315f85;font:inherit"><label style="display:block;margin:10px 0 5px;font-size:12px;font-weight:700">通知內容</label><textarea data-template-body="'+key+'" maxlength="2000" rows="10" style="width:100%;min-height:170px;padding:11px;border:1px solid #cbdfee;border-radius:9px;box-sizing:border-box;color:#315f85;font:13px/1.7 inherit;resize:vertical">'+esc(item.body||"")+'</textarea><small style="color:#8198ac">可用欄位：{訂單編號}、{商品明細}、{訂單狀態}</small></section>';}).join("");
+ const close=()=>overlay.remove();overlay.querySelectorAll("[data-close]").forEach(btn=>btn.addEventListener("click",close));overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
+ overlay.querySelector("#saveOrderNotificationTemplatesBtn").addEventListener("click",async()=>{
+  const btn=overlay.querySelector("#saveOrderNotificationTemplatesBtn"),status=overlay.querySelector("#orderNotificationTemplateStatus"),templates={};
+  for(const [key] of keys){templates[key]={title:overlay.querySelector('[data-template-title="'+key+'"]').value.trim(),body:overlay.querySelector('[data-template-body="'+key+'"]').value.trim(),auto_enabled:overlay.querySelector('[data-template-auto="'+key+'"]').checked};if(!templates[key].title||!templates[key].body){status.textContent="三份通知的標題與內容都必須填寫。";status.style.color="#a34d4d";return;}}
+  btn.disabled=true;btn.textContent="儲存中…";status.textContent="正在儲存公版設定…";
+  try{const saved=await adminRequest("save_order_notification_templates","",{templates});for(const key of ["payment_confirmed","topup_started","completed"])orderNotificationTemplates[key]={...orderNotificationTemplates[key],...saved[key]};status.textContent="✓ 三份通知公版與自動通知開關已儲存。";status.style.color="#28764d";btn.textContent="已儲存";setTimeout(()=>{if(overlay.isConnected)close();},700);}
+  catch(error){status.textContent="儲存失敗："+error.message;status.style.color="#a34d4d";btn.disabled=false;btn.textContent="重新儲存";}
+ });
+}
+
 function buildOrderNotificationMessage(template,order,items){
- const orderNumber=String(order.order_number||"—");
- const products=(items||[]).map(item=>String(item.product_name||"商品")+" × "+Number(item.quantity||1)).join("　")||"—";
- const status=template==="processing"?"處理中":template==="completed"?"已完成":template==="refunded"?"已退款":"待確認";
- const info=["【訂單資訊】","訂單編號｜"+orderNumber,"訂購商品｜"+products,"訂單狀態｜"+status];
- if(template==="processing"){
-  return ["✨SOBBLEKING💦｜付款確認成功","","我們已確認收到您的款項","現在開始安排商品交付","",...info,"","商品交付完成後","我們會再傳送通知給您💦","","若您在非營業時間收到通知","可以先留下訊息給我們📩","我們會在營業時間依序處理","謝謝您的支持與耐心等候💦","","SOBBLEKING 淚眼蜥王國"].join("\n");
- }
- if(template==="refunded"){
-  return ["✨SOBBLEKING💦｜退款通知","","您好，這筆訂單已完成退款處理。","","【訂單資訊】","訂單編號｜"+orderNumber,"訂購商品｜"+products,"訂單狀態｜已退款","","退款款項將依原付款方式及金融機構作業時間退回，實際入帳時間請以銀行／支付平台通知為準。","","若有任何疑問，歡迎聯繫 SOBBLEKING 官方客服。","","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
- }
- if(template==="completed"){
-  return ["✨SOBBLEKING💦｜訂單已完成","","您好～您的商品已成功交付！","","可以登入遊戲確認是否正確唷～","如果有任何問題","歡迎隨時留言聯繫客服！","祝您遊戲愉快 💙","",...info,"","如果這次購買體驗還不錯，","歡迎到我們的 Threads 貼文底下","留下您的心得或評價，給我們一點支持！","🔗 https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==","","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
- }
- const reminder=["若您在非營業時間收到通知","可以先留下訊息給我們📩","我們會在營業時間依序處理","謝謝您的支持與耐心等候💦","","SOBBLEKING 淚眼蜥王國"];
- return ["✨SOBBLEKING💦｜訂單成立通知（手動）","","我們已收到您的訂單","目前正在安排處理🔥","",...info,"","請稍候 完成確認後將另行通知您","感謝您耐心等候 如有疑問請留言","",...reminder].join("\n");
+ const key=template==="processing"?"topup_started":template;
+ return renderOrderNotificationBody(key,order,items);
 }
 async function loadLoginSurchargeSettings(){
  const status=$("loginSurchargeStatus"),enabled=$("loginSurchargeEnabled"),amount=$("loginSurchargeAmount"),notice=$("loginSurchargeNotice"),msg=$("loginSurchargeMessage");
@@ -2026,7 +2112,7 @@ function openOrderStatusMessage(order,items,template,manual){
  activeLineMessageTarget={memberId:order.customer_id,memberName,manual};
  $("lineMessageTitle").textContent=manual?"訂單狀態通知｜人工傳送":"訂單狀態通知｜官方 LINE";
  $("lineMessageRecipient").textContent="傳送給："+memberName;
- $("lineMessageOrderHint").textContent="訂單編號："+(order.order_number||"—")+"｜"+({pending:"待確認",processing:"處理中",completed:"已完成",refunded:"已退款"}[template]||"訂單通知");
+ $("lineMessageOrderHint").textContent="訂單編號："+(order.order_number||"—")+"｜"+({payment_confirmed:"付款確認",topup_started:"代儲開始",completed:"訂單完成"}[template]||"訂單通知");
  $("lineMessageTextarea").value=messageText;
  $("lineMessageStatus").textContent=manual?"訊息已自動帶入，可編輯後複製到 LINE OA 傳送。":"訊息已自動帶入，確認內容後將透過官方 LINE 傳送。";
  $("lineMessageSendBtn").disabled=false;
@@ -2148,7 +2234,7 @@ async function openOrderDetail(orderId){
    field("付款確認時間",fmt(o.paid_at))+
    field("目前錢包餘額",walletInfo.current_balance==null?"—":money(walletInfo.current_balance))+
    "</div></section>";
-  html+="<section class=\"order-detail-section\"><h3>05｜訂單狀態通知</h3><div class=\"order-notify-panel\"><p>訂單狀態變更不會自動推送 LINE。需要通知客人時，請在此手動選擇通知狀態並確認訊息；退款通知請在實際退款完成後再傳送。</p><div class=\"order-notify-buttons\"><button type=\"button\" data-order-notify=\"pending\">待確認通知</button><button type=\"button\" class=\"active\" data-order-notify=\"processing\">處理中通知</button><button type=\"button\" data-order-notify=\"completed\">完成通知</button></div><div class=\"order-notify-actions\"><button type=\"button\" class=\"line-manual-small\" data-order-notify-mode=\"manual\">人工傳送／複製</button><button type=\"button\" class=\"line-auto-small\" data-order-notify-mode=\"auto\" "+(!o.line_user_id||o.is_archived?"disabled title=\"此會員無法使用官方 LINE API 傳送\"":"")+">官方 LINE 傳送</button></div><small>只有按下傳送後才會發送 LINE 訊息；複製後可自行貼到 LINE OA。官方 LINE 傳送可能計入訊息額度。</small></div></section>";
+  html+="<section class=\"order-detail-section\"><h3>05｜訂單通知</h3><div class=\"order-notify-panel\"><p>僅提供三種通知：付款確認、代儲開始、訂單完成。自動通知依實際事件觸發，手動通知可編輯後複製或直接傳送。</p><div class=\"order-notify-buttons\"><button type=\"button\" class=\"active\" data-order-notify=\"payment_confirmed\">付款確認</button><button type=\"button\" data-order-notify=\"topup_started\">代儲開始</button><button type=\"button\" data-order-notify=\"completed\">訂單完成</button></div><div class=\"order-notify-actions\"><button type=\"button\" class=\"line-manual-small\" data-order-notify-mode=\"manual\">人工通知／複製</button><button type=\"button\" class=\"line-auto-small\" data-order-notify-mode=\"auto\" "+(!o.line_user_id||o.is_archived?"disabled title=\"此會員無法使用官方 LINE API 傳送\"":"")+">直接傳送 LINE</button></div><div style=\"display:flex;gap:8px;flex-wrap:wrap;margin-top:10px\"><button type=\"button\" class=\"copy-value-button\" id=\"editOrderNotificationTemplatesBtn\">編輯三份通知公版</button>"+(o.payment_status==="paid"&&o.customer_status!=="processing"&&o.customer_status!=="completed"&&!o.is_archived?"<button type=\"button\" class=\"primary\" id=\"startOrderTopupBtn\" style=\"width:auto;padding:0 16px;margin:0\">🎮 開始代儲作業</button>":"")+"</div><small>付款確認：管理員確認收款後觸發；代儲開始：點擊「開始代儲作業」後觸發；訂單完成：訂單狀態實際更新為已完成後觸發。自動通知開關可在公版設定中個別管理。</small></div></section>";
 
   html+="<section class=\"order-detail-section\"><h3>06｜官網會員通知</h3><div class=\"order-notify-panel\"><p>選擇預設範本後，可在小視窗編輯標題與內容，再發送至這位會員的官網通知中心。</p>"+(o.customer_id&&!o.is_archived?"<button type=\"button\" class=\"primary\" id=\"openOrderWebsiteNoticeBtn\" style=\"width:auto;min-width:150px;padding:0 18px;margin:0\">開啟官網通知視窗</button>":"<p>此訂單目前無法發送官網通知（會員資料不存在或訂單已封存）。</p>")+"</div></section>";
   html+="<section class=\"order-detail-section\"><h3>06｜訂單操作</h3><div class=\"order-notify-panel\">"+
@@ -2204,9 +2290,17 @@ async function openOrderDetail(orderId){
   content.querySelectorAll("[data-password-toggle]").forEach(btn=>btn.addEventListener("click",()=>{const value=btn.parentElement.querySelector("[data-password]");const visible=btn.dataset.visible==="1";value.textContent=visible?"••••••••":(value.dataset.password||"");btn.dataset.visible=visible?"0":"1";btn.textContent=visible?"顯示":"隱藏";}));
   const copyOrderContext=$("copyOrderLineContext");
   if(copyOrderContext)copyOrderContext.addEventListener("click",()=>copyAdminValue(copyOrderContext,"會員名稱："+(o.member_name||"未命名會員")+"\n會員編號："+(o.member_code||o.customer_code||"—")+"\n訂單編號："+(o.order_number||"—")));
-  let selectedNotifyTemplate="processing";
+  let selectedNotifyTemplate="payment_confirmed";
   content.querySelectorAll("[data-order-notify]").forEach(btn=>btn.addEventListener("click",()=>{selectedNotifyTemplate=btn.dataset.orderNotify;content.querySelectorAll("[data-order-notify]").forEach(b=>b.classList.toggle("active",b===btn));}));
   const openStatusMessage=manual=>openOrderStatusMessage(o,items,selectedNotifyTemplate,manual);
+  content.querySelector("#editOrderNotificationTemplatesBtn")?.addEventListener("click",()=>openOrderNotificationSettingsModal());
+  content.querySelector("#startOrderTopupBtn")?.addEventListener("click",async()=>{
+   const button=content.querySelector("#startOrderTopupBtn");
+   if(!confirm("確定開始這筆訂單的代儲作業？\n\n若已啟用自動通知，系統會同步傳送「代儲作業開始」通知。"))return;
+   button.disabled=true;button.textContent="開始作業中…";
+   try{await adminRequest("start_order_topup","",{order_id:orderId});alert("✓ 已開始代儲作業。");await openOrderDetail(orderId);await loadModule("orders",currentSearch);}
+   catch(error){alert("開始代儲作業失敗："+error.message);button.disabled=false;button.textContent="🎮 開始代儲作業";}
+  });
   const websiteNoticeBtn=$("openOrderWebsiteNoticeBtn");
   if(websiteNoticeBtn)websiteNoticeBtn.addEventListener("click",()=>openOrderWebsiteNotification(o));
 
