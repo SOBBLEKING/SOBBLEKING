@@ -106,7 +106,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 revoke all on function public.sk_enqueue_review_invitation_on_completion() from public, anon, authenticated;
 
 drop trigger if exists sk_orders_review_invitation_completion on public.sk_orders;
