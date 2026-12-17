@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eaf4fc"><title>SOBBLEKING｜評價邀請管理預覽</title>
+<style>
+:root{--ink:#315f85;--muted:#7892a8;--line:#dceaf5;--blue:#568fbd;--pale:#edf6fc;--white:#fff;--green:#4e927c;--gold:#ad8742;--red:#b65d68}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#e6f2fb,#f8fbfe 58%,#edf6fc);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);line-height:1.6}button{font:inherit;cursor:pointer}.wrap{max-width:900px;margin:auto;padding:22px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-weight:900;letter-spacing:2px}.brand small{display:block;font-size:10px;letter-spacing:3px;color:#8ba7bc}.tag{font-size:11px;background:#fff;border:1px solid var(--line);padding:6px 11px;border-radius:20px;color:#7892a8}.notice{padding:12px 14px;background:#fff8e9;border:1px solid #f0e3c2;border-radius:13px;color:#8b713c;font-size:12px;margin-bottom:18px}.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #315f850d}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.head h1{font-size:20px;margin:0}.head p{font-size:12px;color:var(--muted);margin:4px 0 0}.toggle{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:800;white-space:nowrap}.toggle input{width:18px;height:18px;accent-color:var(--blue)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}.stat{padding:12px;border-radius:13px;background:#f4f9fd;border:1px solid #e6f0f7}.stat small{display:block;color:#8199ad;font-size:10px}.stat strong{font-size:17px}.section-title{font-size:15px;font-weight:900;margin:0 0 12px}.order{border:1px solid var(--line);border-radius:15px;padding:14px;margin:10px 0}.order-top{display:flex;justify-content:space-between;gap:10px;align-items:center}.order-no{font-weight:900;font-size:13px}.pill{font-size:10px;padding:4px 9px;border-radius:20px;background:#eff4f7;color:#71899c;white-space:nowrap}.pill.green{background:#eaf7f1;color:var(--green)}.pill.gold{background:#fff6e5;color:var(--gold)}.pill.red{background:#fff0f0;color:var(--red)}.meta{font-size:11px;color:#7c94a8;margin:7px 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kv{padding:9px 11px;background:#f7fafc;border-radius:10px;font-size:11px}.kv small{display:block;color:#8ba0b2;margin-bottom:2px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btn{border:1px solid var(--line);background:#f4f9fd;color:#477fae;border-radius:10px;padding:9px 13px;font-size:11px;font-weight:800}.btn.primary{background:linear-gradient(135deg,#477fae,#78b6e2);border:0;color:#fff}.btn.green{background:#eaf7f1;border-color:#d5eee4;color:#438b77}.btn:disabled{opacity:.45;cursor:not-allowed}.message{white-space:pre-wrap;background:#f7fafc;border:1px solid var(--line);border-radius:12px;padding:13px;font-size:11px;color:#4c6f8d;line-height:1.8}.log{font-size:11px;color:#8198aa;margin-top:10px}.foot{font-size:10px;color:#91a6b8;text-align:center;margin-top:24px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#315f85;color:white;padding:9px 15px;border-radius:20px;font-size:12px;opacity:0;transition:.2s}.toast.show{opacity:1}
+@media(max-width:560px){.wrap{padding:14px 11px 34px}.card{padding:14px}.head{flex-direction:column}.stats{grid-template-columns:1fr 1fr 1fr;gap:6px}.stat{padding:9px}.stat strong{font-size:14px}.grid{grid-template-columns:1fr}.order-top{align-items:flex-start}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><div class="brand">SOBBLEKING<small>SOBBLE PARADISE</small></div><span class="tag">管理後台功能預覽</span></header>
+<div class="notice">此頁為介面與操作流程預覽，使用示意訂單，不會連接正式訂單、不會真的發送 LINE，也不會更動正式資料。</div>
+<section class="card">
+<div class="head"><div><h1>評價邀請設定</h1><p>訂單完成後自動排程邀請，或由管理員手動複製公版。</p></div><label class="toggle"><input id="autoSwitch" type="checkbox" checked> 啟用自動邀請</label></div>
+<div class="stats"><div class="stat"><small>自動邀請延遲</small><strong>3 小時</strong></div><div class="stat"><small>邀請限制</small><strong>每筆訂單一次</strong></div><div class="stat"><small>手動複製</small><strong>不取消排程</strong></div></div>
+<p class="log" id="settingState">自動邀請已啟用（預覽狀態）。手動複製後，仍會保留自動排程；只有確認「已人工傳送」才會取消排程。</p>
+</section>
+<section class="card">
+<h2 class="section-title">訂單評價邀請紀錄</h2>
+<div class="order" id="orderA">
+<div class="order-top"><strong class="order-no">SKD-20261217-0088</strong><span class="pill gold" id="autoStatusA">自動邀請排程中</span></div>
+<div class="meta">會員：SKM****56　｜　商品：寶可幣 5,600　｜　訂單狀態：已完成</div>
+<div class="grid"><div class="kv"><small>自動邀請時間</small><strong id="scheduleA">2026/12/18 02:30（完成後 3 小時）</strong></div><div class="kv"><small>手動邀請狀態</small><strong id="manualA">尚未複製</strong></div></div>
+<div class="actions"><button class="btn primary" id="copyA">複製邀請公版</button><button class="btn green" id="sentA">已人工傳送</button></div>
+<div class="log" id="logA">尚未執行邀請操作。</div>
+</div>
+<div class="order" id="orderB">
+<div class="order-top"><strong class="order-no">SKD-20261217-0086</strong><span class="pill green" id="autoStatusB">已人工傳送・自動排程已取消</span></div>
+<div class="meta">會員：SKM****21　｜　商品：活動通行證　｜　訂單狀態：已完成</div>
+<div class="grid"><div class="kv"><small>自動邀請時間</small><strong>已取消</strong></div><div class="kv"><small>手動邀請狀態</small><strong>已人工傳送</strong></div></div>
+<div class="log">示意紀錄：管理員已確認人工傳送，系統取消原本的自動邀請排程。</div>
+</div>
+</section>
+<section class="card">
+<h2 class="section-title">邀請公版預覽</h2>
+<p class="message" id="template">嗨嗨～🩵 感謝您這次選擇 SOBBLEKING 淚眼蜥王國！
+
+您的訂單已經完成囉！✨
+
+如果這次的服務讓您滿意，歡迎花一點時間留下評價，您的每一份回饋都是我們持續進步的動力！
+
+⭐ 點此前往留下評價：
+【專屬評價連結】
+
+感謝您的支持與信任，期待下次再為您服務！
+
+SOBBLEKING｜淚眼蜥王國 🩵</p>
+<div class="log">正式版會自動將【專屬評價連結】替換成該筆訂單專屬、安全綁定會員與訂單的評價網址；此預覽不產生真實連結。</div>
+</section>
+<p class="foot">SOBBLEKING｜淚眼蜥王國 🩵　・　預覽示意資料</p>
+</main><div class="toast" id="toast"></div>
+<script>
+const exactTemplate = `嗨嗨～🩵 感謝您這次選擇 SOBBLEKING 淚眼蜥王國！
+
+您的訂單已經完成囉！✨
+
+如果這次的服務讓您滿意，歡迎花一點時間留下評價，您的每一份回饋都是我們持續進步的動力！
+
+⭐ 點此前往留下評價：
+【專屬評價連結】
+
+感謝您的支持與信任，期待下次再為您服務！
+
+SOBBLEKING｜淚眼蜥王國 🩵`;
+const $=id=>document.getElementById(id);
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+$('autoSwitch').addEventListener('change',e=>{$('settingState').textContent=e.target.checked?'自動邀請已啟用（預覽狀態）。':'自動邀請已停用（預覽狀態），新完成訂單不會建立自動邀請排程。';toast('設定切換僅為預覽互動')});
+$('copyA').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(exactTemplate);$('manualA').textContent='已複製（尚未傳送）';$('logA').textContent='已複製邀請公版。注意：複製不等於傳送，自動邀請仍保留排程。';toast('已複製公版（預覽）')}catch(e){toast('此瀏覽器不允許複製，請手動選取公版文字')}});
+$('sentA').addEventListener('click',()=>{if($('manualA').textContent==='尚未複製'&&!confirm('尚未複製公版，仍要確認已人工傳送嗎？'))return;$('manualA').textContent='已人工傳送';$('autoStatusA').textContent='已人工傳送・自動排程已取消';$('autoStatusA').className='pill green';$('scheduleA').textContent='已取消';$('logA').textContent='已由管理員確認人工傳送；自動邀請排程已取消。';toast('預覽：已取消自動邀請排程')});
+</script></body></html>
