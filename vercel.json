@@ -1,5 +1,7 @@
 {
   "rewrites": [
+    {"source":"/review","destination":"/review.html"},
+    {"source":"/review/","destination":"/review.html"},
     {"source":"/member","destination":"/index.html"},
     {"source":"/member/","destination":"/index.html"},
     {"source":"/faq","destination":"/index.html"},
