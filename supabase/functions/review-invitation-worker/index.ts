@@ -50,14 +50,24 @@ Deno.serve(async (req: Request) => {
   if (!auth?.token_hash || presentedHash !== auth.token_hash) return reply({ success: false, error: "unauthorized" }, 401);
   if (expectedSettings?.auto_enabled === false) return reply({ success: true, skipped: "automatic_invites_disabled", processed: 0 });
 
+  const lineToken = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
+  const siteUrl = (Deno.env.get("PUBLIC_SITE_URL") || "https://sobbleking-m5kp.vercel.app").replace(/\/$/, "");
+  try {
+    const reviewPage = await fetch(siteUrl + "/review", { method: "GET" });
+    if (!reviewPage.ok || !(await reviewPage.text()).includes('data-review-page="v1"')) {
+      return reply({ success: true, skipped: "review_page_not_ready", processed: 0 });
+    }
+  } catch {
+    return reply({ success: true, skipped: "review_page_not_ready", processed: 0 });
+  }
+  if (!lineToken) return reply({ success: true, skipped: "line_channel_token_missing", processed: 0 });
+
   const { data: jobs, error: claimError } = await db.rpc("claim_due_review_invitation_jobs", { p_limit: 20 });
   if (claimError) {
     console.error("Review invite claim failed:", claimError.message);
     return reply({ success: false, error: "queue_claim_failed" }, 500);
   }
 
-  const lineToken = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
-  const siteUrl = (Deno.env.get("PUBLIC_SITE_URL") || "https://sobbleking-m5kp.vercel.app").replace(/\/$/, "");
   let sent = 0, failed = 0, rescheduled = 0;
 
   for (const job of (jobs || []) as any[]) {
