@@ -2,3 +2,6 @@ project_id = "ksellpcaecuihxjxsolr"
 
 [functions.customer-order-lookup]
 verify_jwt = false
+
+[functions.review-api]
+verify_jwt = false
