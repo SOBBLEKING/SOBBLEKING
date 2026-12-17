@@ -150,6 +150,9 @@ $$;
 revoke all on function public.claim_due_review_invitation_jobs(integer) from public, anon, authenticated;
 grant execute on function public.claim_due_review_invitation_jobs(integer) to service_role;
 
+-- pg_net is not enabled in the current project yet; install it before creating the cron HTTP call.
+create extension if not exists pg_net;
+
 -- Keep the worker credential in Vault. pg_cron reads it only at invocation time.
 do $$
 declare
