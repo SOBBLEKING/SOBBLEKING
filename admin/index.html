@@ -2043,8 +2043,6 @@ async function openTopupDetail(requestId){
   html+="<details class=\"order-detail-section order-admin-actions\"><summary>審核操作紀錄（"+logs.length+"）</summary><div class=\"order-detail-field\">"+(logs.length?logs.map(log=>"<div style=\"padding:9px 0;border-bottom:1px solid #edf2f7\"><strong>"+esc(log.action||"操作")+"</strong><small style=\"display:block;color:#8198ac;margin-top:4px\">"+esc(fmt(log.created_at))+"｜"+esc(log.admin_email||"管理員")+"</small><div style=\"font-size:12px;color:#71869b;margin-top:5px;white-space:pre-wrap\">"+esc(log.details?JSON.stringify(log.details):"")+"</div></div>").join(""):"目前沒有額外審核紀錄。")+"</div></details>";
   content.innerHTML=html;
   content.querySelectorAll("[data-facebook-verification]").forEach(btn=>btn.addEventListener("click",()=>runFacebookVerificationPrompt(btn.dataset.facebookVerification,btn.dataset.facebookMode)));
-  content.querySelectorAll("[data-google-verification]").forEach(btn=>btn.addEventListener("click",()=>runGoogleVerificationPrompt(btn.dataset.googleVerification,btn.dataset.googleMode)));
-  content.querySelectorAll("[data-facebook-verification]").forEach(btn=>btn.addEventListener("click",()=>runFacebookVerificationPrompt(btn.dataset.facebookVerification,btn.dataset.facebookMode)));
   content.querySelectorAll(".copy-value-button[data-copy-value]").forEach(btn=>btn.addEventListener("click",()=>copyAdminValue(btn,btn.dataset.copyValue)));
   const copyContext=$("copyTopupMemberContext");
   if(copyContext)copyContext.addEventListener("click",()=>copyAdminValue(copyContext,"會員名稱："+memberName+"\n會員編號："+(r.member_code||"—")+"\nLINE User ID："+(r.line_user_id||"—")+"\n儲值申請編號："+(r.display_request_id||formatTopupRequestCode(r.id))+"\n申請金額："+money(r.amount)+"\n付款方式："+(r.payment_method||"—")+"\n存款銀行："+(r.payment_bank||"—")));
@@ -2168,6 +2166,8 @@ async function openOrderDetail(orderId){
    }catch(error){status.textContent="儲存失敗："+error.message;}
    finally{saveOrderCostsBtn.disabled=false;}
   });
+  content.querySelectorAll("[data-google-verification]").forEach(btn=>btn.addEventListener("click",()=>runGoogleVerificationPrompt(btn.dataset.googleVerification,btn.dataset.googleMode)));
+  content.querySelectorAll("[data-facebook-verification]").forEach(btn=>btn.addEventListener("click",()=>runFacebookVerificationPrompt(btn.dataset.facebookVerification,btn.dataset.facebookMode)));
   content.querySelectorAll(".copy-value-button[data-copy-value]").forEach(btn=>btn.addEventListener("click",()=>copyAdminValue(btn,btn.dataset.copyValue)));
   content.querySelectorAll("[data-password-toggle]").forEach(btn=>btn.addEventListener("click",()=>{const value=btn.parentElement.querySelector("[data-password]");const visible=btn.dataset.visible==="1";value.textContent=visible?"••••••••":(value.dataset.password||"");btn.dataset.visible=visible?"0":"1";btn.textContent=visible?"顯示":"隱藏";}));
   const copyOrderContext=$("copyOrderLineContext");
