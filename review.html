@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#E5F3FC">
+<meta name="robots" content="noindex,nofollow">
+<title>留下評價｜SOBBLEKING 淚眼蜥王國</title>
+<style>
+:root{--deep:#315f85;--blue:#477faf;--muted:#71869b;--line:#dceaf5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:24px 16px;display:grid;place-items:center;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--deep);background:radial-gradient(circle at 15% 10%,#fff 0,transparent 38%),linear-gradient(160deg,#e5f3fc,#f8fbfe 58%,#e7f3fb)}
+.card{width:min(100%,520px);padding:30px 25px;border:1px solid #fff;border-radius:24px;background:#ffffffed;box-shadow:0 18px 55px #315f8518}
+.brand{text-align:center;font-size:13px;font-weight:900;letter-spacing:2px;color:#477faf}
+h1{text-align:center;font-size:25px;margin:9px 0 5px}
+.intro{text-align:center;color:var(--muted);font-size:13px;line-height:1.8;margin:0 0 24px}
+.status{padding:14px;border-radius:13px;background:#f1f8fd;color:#587b96;font-size:13px;line-height:1.7;text-align:center}
+.member{margin:0 0 18px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#f8fcff;text-align:center;font-size:12px;color:#7892a8}
+.field-label{display:block;font-size:13px;font-weight:800;margin:18px 0 10px}
+.stars{display:flex;justify-content:center;gap:8px}
+.star{width:52px;height:50px;border:1px solid #d9e8f4;border-radius:13px;background:#f8fcff;color:#b6c8d7;font-size:29px;line-height:1}
+.star[aria-pressed="true"]{color:#f0b84b;background:#fff9eb;border-color:#f2d99e}
+textarea{display:block;width:100%;min-height:132px;resize:vertical;padding:13px;border:1px solid #d6e6f2;border-radius:13px;background:#fbfdff;color:var(--deep);font:14px/1.7 inherit;outline:none}
+textarea:focus{border-color:#80b4d8;box-shadow:0 0 0 3px #80b4d822}
+.hint{margin-top:7px;color:#91a5b6;font-size:11px;text-align:right}
+.submit{width:100%;height:48px;margin-top:20px;border:0;border-radius:13px;background:linear-gradient(120deg,#477faf,#83b8df);color:white;font-size:15px;font-weight:850}
+.submit:disabled{opacity:.55}
+.note{margin-top:16px;text-align:center;color:#91a5b6;font-size:11px;line-height:1.7}
+[hidden]{display:none!important}
+@media(max-width:480px){.card{padding:25px 18px}.star{width:48px;height:48px}}
+</style>
+</head>
+<body>
+<main class="card" data-review-page="v1">
+  <div class="brand">SOBBLEKING｜淚眼蜥王國</div>
+  <h1>留下您的評價 🩵</h1>
+  <p class="intro">感謝您選擇我們！您的回饋是持續進步的重要動力。</p>
+  <div id="status" class="status" role="status">正在確認您的專屬評價連結…</div>
+  <section id="form" hidden>
+    <div id="member" class="member"></div>
+    <label class="field-label">這次的服務滿意度如何？（必填）</label>
+    <div class="stars" role="group" aria-label="評分">
+      <button class="star" type="button" data-rating="1" aria-label="1 星" aria-pressed="false">★</button>
+      <button class="star" type="button" data-rating="2" aria-label="2 星" aria-pressed="false">★</button>
+      <button class="star" type="button" data-rating="3" aria-label="3 星" aria-pressed="false">★</button>
+      <button class="star" type="button" data-rating="4" aria-label="4 星" aria-pressed="false">★</button>
+      <button class="star" type="button" data-rating="5" aria-label="5 星" aria-pressed="false">★</button>
+    </div>
+    <label class="field-label" for="reviewText">想對我們說的話（選填）</label>
+    <textarea id="reviewText" maxlength="500" placeholder="歡迎分享這次的服務體驗…"></textarea>
+    <div class="hint"><span id="count">0</span> / 500</div>
+    <button id="submit" class="submit" type="button" disabled>送出評價</button>
+  </section>
+  <p class="note">公開顯示時會以匿名方式呈現，不會公開您的姓名、LINE 資訊或完整訂單資料。評價送出後將由客服審核，通過後才會顯示於官網。</p>
+</main>
+<script>
+const API = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/review-api";
+const token = new URLSearchParams(location.search).get("token") || "";
+const statusEl = document.getElementById("status");
+const formEl = document.getElementById("form");
+const submitEl = document.getElementById("submit");
+const textEl = document.getElementById("reviewText");
+let rating = 0;
+let busy = false;
+function message(text){statusEl.textContent=text;statusEl.hidden=false;}
+function syncStars(){
+  document.querySelectorAll(".star").forEach(button=>{
+    const value=Number(button.dataset.rating);
+    button.setAttribute("aria-pressed",String(value<=rating));
+  });
+  submitEl.disabled=rating<1||busy;
+}
+document.querySelectorAll(".star").forEach(button=>button.addEventListener("click",()=>{
+  rating=Number(button.dataset.rating);syncStars();
+}));
+textEl.addEventListener("input",()=>document.getElementById("count").textContent=String(textEl.value.length));
+async function callApi(method,body){
+  const response=await fetch(API+(method==="GET"?"?token="+encodeURIComponent(token):""),{
+    method,headers:{"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})
+  });
+  const data=await response.json().catch(()=>({success:false,error:"invalid_response"}));
+  if(!response.ok||!data.success)throw new Error(data.error||"request_failed");
+  return data.data||{};
+}
+(async()=>{
+  if(!/^[a-f0-9]{64}$/i.test(token)){message("這個評價連結無效，請透過訂單完成通知中的專屬連結進入。");return;}
+  try{
+    const data=await callApi("GET");
+    if(data.already_submitted){message("這筆訂單已經留下評價囉！感謝您的支持 🩵");return;}
+    document.getElementById("member").textContent="會員編號："+data.member_code+"（公開評價將以匿名方式呈現）";
+    statusEl.hidden=true;formEl.hidden=false;
+  }catch(error){
+    message(error.message==="order_not_eligible"?"目前這筆訂單尚不符合評價資格。":"無法驗證評價連結，請確認連結完整或聯絡官方 LINE 客服。");
+  }
+})();
+submitEl.addEventListener("click",async()=>{
+  if(busy||rating<1)return;
+  busy=true;submitEl.disabled=true;submitEl.textContent="送出中…";
+  try{
+    await callApi("POST",{token,rating,review_text:textEl.value});
+    formEl.hidden=true;message("評價已成功送出！感謝您的回饋 🩵 審核通過後就會顯示於官網。");
+  }catch(error){
+    message(error.message==="review_already_submitted"?"這筆訂單已經留下評價囉！":"送出失敗，請稍後再試或聯絡官方 LINE 客服。");
+    busy=false;submitEl.textContent="重新送出";syncStars();
+  }
+});
+</script>
+</body>
+</html>
