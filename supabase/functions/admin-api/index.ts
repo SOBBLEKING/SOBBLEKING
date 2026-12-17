@@ -551,10 +551,15 @@ Deno.serve(async (req) => {
       const ensured = await ensureReviewInvitation(db, orderId);
       const siteUrl = (Deno.env.get("PUBLIC_SITE_URL") || "https://sobbleking-m5kp.vercel.app").replace(/\/$/, "");
       const reviewUrl = siteUrl + "/review?token=" + encodeURIComponent(ensured.invitation.review_token);
+      let reviewPageReady = false;
+      try {
+        const pageResponse = await fetch(siteUrl + "/review", { method: "GET" });
+        if (pageResponse.ok) reviewPageReady = (await pageResponse.text()).includes('data-review-page="v1"');
+      } catch (pageCheckError) { console.warn("Review page readiness check failed:", pageCheckError); }
       return reply({ success: true, data: {
         settings: settings || { auto_enabled: true, delay_minutes: 180 },
-        invitation: ensured.invitation, eligible: true, review_url: reviewUrl,
-        message: REVIEW_INVITATION_TEMPLATE(reviewUrl),
+        invitation: ensured.invitation, eligible: true, review_page_ready: reviewPageReady,
+        review_url: reviewUrl, message: REVIEW_INVITATION_TEMPLATE(reviewUrl),
       }});
     }
 
