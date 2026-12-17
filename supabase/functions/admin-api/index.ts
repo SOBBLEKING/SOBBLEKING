@@ -825,7 +825,8 @@ Deno.serve(async (req) => {
 
       // Notify the customer whenever an order status changes, not only when it is completed.
       let customerNotification: Record<string, unknown> | null = null;
-      const orderStatusChanged = field === "order_status" && order.order_status !== value;
+      const orderStatusChanged = (field === "order_status" && order.order_status !== value) ||
+        (field === "customer_status" && order.customer_status !== value);
       const refundStatusChanged = field === "payment_status" && order.payment_status !== value && value === "refunded";
       if ((orderStatusChanged && value === "completed") || refundStatusChanged) {
         try {
