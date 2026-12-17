@@ -54,7 +54,6 @@ grant all on public.sk_review_invitation_queue to service_role;
 create or replace function public.sk_enqueue_review_invitation_on_completion()
 returns trigger
 language plpgsql
-security definer
 set search_path = public, extensions
 as $$
 declare
@@ -107,7 +106,8 @@ begin
   end if;
   return new;
 end;
-$$;
+$;
+revoke all on function public.sk_enqueue_review_invitation_on_completion() from public, anon, authenticated;
 
 drop trigger if exists sk_orders_review_invitation_completion on public.sk_orders;
 create trigger sk_orders_review_invitation_completion
@@ -126,7 +126,6 @@ grant all on public.sk_review_invitation_worker_auth to service_role;
 create or replace function public.claim_due_review_invitation_jobs(p_limit integer default 20)
 returns setof public.sk_review_invitation_queue
 language plpgsql
-security definer
 set search_path = public
 as $$
 begin
