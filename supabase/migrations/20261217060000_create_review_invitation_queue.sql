@@ -19,6 +19,7 @@ create table if not exists public.sk_review_invitation_queue (
   customer_id uuid not null references public.customers(id) on delete cascade,
   order_number text not null,
   review_token text not null unique,
+  channel text,
   status text not null default 'scheduled'
     check (status in ('scheduled','sending','sent','manual_sent','failed','cancelled','ready')),
   scheduled_at timestamptz,
