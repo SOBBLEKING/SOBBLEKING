@@ -83,14 +83,14 @@ begin
               else public.sk_review_invitation_queue.review_token
             end,
             status = case
-              when public.sk_review_invitation_queue.status in ('cancelled','failed')
+              when public.sk_review_invitation_queue.status in ('cancelled','failed','ready')
                 and public.sk_review_invitation_queue.sent_at is null
                 and public.sk_review_invitation_queue.manual_sent_at is null
               then 'scheduled'
               else public.sk_review_invitation_queue.status
             end,
             scheduled_at = case
-              when public.sk_review_invitation_queue.status in ('cancelled','failed')
+              when public.sk_review_invitation_queue.status in ('cancelled','failed','ready')
                 and public.sk_review_invitation_queue.sent_at is null
                 and public.sk_review_invitation_queue.manual_sent_at is null
               then excluded.scheduled_at
