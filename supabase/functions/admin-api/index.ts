@@ -804,12 +804,7 @@ Deno.serve(async (req) => {
               title: templates.topup_started.title, body: message,
             }).select("id,title,body,created_at").single();
             if (notificationError) throw notificationError;
-                customerNotification = { sent: true, channel: "member_center", notification };
-                await recordOrderNotificationLog(db, {
-                  record_id: orderId, event_type: "order_completed", channel: "member_center",
-                  recipient: fullOrder.customer_id, subject: templates.completed.title,
-                  body: completedMessage, is_automatic: true, sent_by: "system",
-                });
+            customerNotification = { sent: true, channel: "member_center", notification };
             await recordOrderNotificationLog(db, {
               record_id: orderId, event_type: "order_topup_started", channel: "member_center",
               recipient: order.customer_id, subject: templates.topup_started.title,
@@ -951,6 +946,11 @@ Deno.serve(async (req) => {
                 }).select("id,title,body,created_at").single();
                 if (notificationError) throw notificationError;
                 customerNotification = { sent: true, channel: "member_center", notification };
+                await recordOrderNotificationLog(db, {
+                  record_id: orderId, event_type: "order_completed", channel: "member_center",
+                  recipient: fullOrder.customer_id, subject: templates.completed.title,
+                  body: completedMessage, is_automatic: true, sent_by: "system",
+                });
               } else {
                 customerNotification = { sent: true, duplicate: true, channel: "member_center", notification_id: existingNotice.id };
               }
@@ -1294,6 +1294,14 @@ Deno.serve(async (req) => {
       if (memberError) throw memberError;
       if (!member) return reply({ success: false, error: "member_not_found" }, 404);
       if (!member.line_user_id) return reply({ success: false, error: "member_line_user_id_missing" }, 409);
+      let orderNumber: string | null = null;
+      if (orderId) {
+        const { data: order, error: orderError } = await db.from("sk_orders")
+          .select("id,order_number,customer_id").eq("id", orderId).maybeSingle();
+        if (orderError) throw orderError;
+        if (!order || String(order.customer_id) !== memberId) return reply({ success: false, error: "order_customer_mismatch" }, 409);
+        orderNumber = String(order.order_number || "");
+      }
       const lineToken = Deno.env.get("LINE_CHANNEL_ACCESS_TOKEN") || "";
       if (!lineToken) return reply({ success: false, error: "LINE_CHANNEL_ACCESS_TOKEN_missing" }, 503);
       const lineResponse = await fetch("https://api.line.me/v2/bot/message/push", {
@@ -1305,14 +1313,6 @@ Deno.serve(async (req) => {
         const raw = (await lineResponse.text()).slice(0, 800);
         console.error("Member LINE message failed:", lineResponse.status, raw);
         return reply({ success: false, error: "line_push_failed_http_" + lineResponse.status }, 502);
-      }
-      let orderNumber: string | null = null;
-      if (orderId) {
-        const { data: order, error: orderError } = await db.from("sk_orders")
-          .select("id,order_number,customer_id").eq("id", orderId).maybeSingle();
-        if (orderError) throw orderError;
-        if (!order || String(order.customer_id) !== memberId) return reply({ success: false, error: "order_customer_mismatch" }, 409);
-        orderNumber = String(order.order_number || "");
       }
       await recordOrderNotificationLog(db, {
         record_id: orderId || memberId,
