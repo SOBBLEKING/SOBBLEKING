@@ -3359,13 +3359,13 @@ function escapeOrderLookupHtml(value){
 }
 function customerOrderProgressHtml(value){
  const status=String(value||"waiting_payment").toLowerCase();
- const labels=[["created","已建立訂單"],["waiting_payment","等待付款"],["paid_confirmed","已確認付款"],["processing","處理中"],["completed","已完成"]];
+ const labels=[["created","已建立訂單"],["waiting_payment","等待客服確認"],["paid_confirmed","已確認付款"],["processing","處理中"],["completed","已完成"]];
  if(status==="cancelled"||status==="refunded")return '<div class="customer-order-progress exceptional"><strong>'+(status==="cancelled"?"訂單已取消":"訂單已退款")+'</strong></div>';
  const current=labels.findIndex(item=>item[0]===status);
  return '<div class="customer-order-progress"><div class="customer-order-progress-title">訂單處理進度</div><ol>'+labels.map((item,index)=>'<li class="'+(index<current?"done":index===current?"current":"")+'"><span class="customer-order-progress-dot"></span><span>'+item[1]+'</span></li>').join("")+'</ol></div>';
 }
 function orderStatusLabel(value){
-  return ({created:"已建立訂單",waiting_payment:"等待付款",paid_confirmed:"已確認付款",processing:"處理中",completed:"已完成",cancelled:"已取消",refunded:"已退款",pending:"等待付款"})[value] || value || "—";
+  return ({created:"已建立訂單",waiting_payment:"等待客服確認",paid_confirmed:"已確認付款",processing:"處理中",completed:"已完成",cancelled:"已取消",refunded:"已退款",pending:"等待客服確認"})[value] || value || "—";
 }
 function paymentStatusLabel(value){
   return ({unpaid:"待付款",paid:"已付款",refunded:"已退款"})[value] || value || "—";
