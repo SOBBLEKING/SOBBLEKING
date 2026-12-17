@@ -994,6 +994,11 @@ Deno.serve(async (req) => {
         p_order_id: orderId, p_received_amount: receivedAmount, p_admin_email: email,
       });
       if (error) return reply({ success: false, error: error.message || "order_payment_confirmation_failed" }, 409);
+      // The payment RPC updates the internal payment fields; also advance the customer-facing state.
+      const { error: customerStatusUpdateError } = await db.from("sk_orders")
+        .update({ customer_status: "paid_confirmed", updated_at: new Date().toISOString() })
+        .eq("id", orderId).eq("payment_status", "paid");
+      if (customerStatusUpdateError) throw customerStatusUpdateError;
       let customerNotification: Record<string, unknown> | null = null;
       try {
         const { data: confirmedOrder, error: confirmedOrderError } = await db.from("sk_orders")
