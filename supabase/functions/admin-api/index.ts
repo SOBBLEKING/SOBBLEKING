@@ -1164,19 +1164,52 @@ Deno.serve(async (req) => {
     if (action === "member_detail") {
       const customerId = typeof body.customer_id === "string" ? body.customer_id.trim() : "";
       if (!customerId) return reply({ success: false, error: "customer_id_required" }, 400);
-      const [{ data: customer, error: customerError }, { data: wallet, error: walletError }, { data: orders, error: ordersError }, { data: transactions, error: transactionsError }] = await Promise.all([
+      const [{ data: customer, error: customerError }, { data: wallet, error: walletError }, { data: transactions, error: transactionsError }] = await Promise.all([
         db.from("customers").select("*").eq("id", customerId).maybeSingle(),
         db.from("sk_wallet_accounts").select("balance").eq("customer_id", customerId).maybeSingle(),
-        db.from("sk_orders").select("id,order_number,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,created_at,paid_at")
-          .eq("customer_id", customerId).order("created_at", { ascending: false }).limit(20),
         db.from("sk_wallet_transactions").select("id,transaction_type,amount,balance_before,balance_after,description,created_at")
           .eq("customer_id", customerId).order("created_at", { ascending: false }).limit(20),
       ]);
       if (customerError) throw customerError;
       if (walletError) throw walletError;
-      if (ordersError) throw ordersError;
       if (transactionsError) throw transactionsError;
       if (!customer) return reply({ success: false, error: "member_not_found" }, 404);
+
+      // Load the member's complete order history in bounded pages to avoid the former 20-order cap.
+      const orders: Record<string, unknown>[] = [];
+      const pageSize = 1000;
+      for (let offset = 0; ; offset += pageSize) {
+        const { data: page, error: pageError } = await db.from("sk_orders")
+          .select("id,order_number,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,created_at,paid_at,is_archived")
+          .eq("customer_id", customerId)
+          .order("created_at", { ascending: false })
+          .range(offset, offset + pageSize - 1);
+        if (pageError) throw pageError;
+        orders.push(...((page || []) as Record<string, unknown>[]));
+        if (!page || page.length < pageSize) break;
+      }
+
+      const itemsByOrder = new Map<string, Record<string, unknown>[]>();
+      const orderIds = orders.map((order) => String(order.id || "")).filter(Boolean);
+      for (let offset = 0; offset < orderIds.length; offset += 500) {
+        const batch = orderIds.slice(offset, offset + 500);
+        const { data: items, error: itemsError } = await db.from("sk_order_items")
+          .select("id,order_id,product_name,quantity,unit_price,subtotal")
+          .in("order_id", batch)
+          .order("created_at", { ascending: true });
+        if (itemsError) throw itemsError;
+        for (const item of (items || []) as Record<string, unknown>[]) {
+          const key = String(item.order_id || "");
+          const bucket = itemsByOrder.get(key) || [];
+          bucket.push(item);
+          itemsByOrder.set(key, bucket);
+        }
+      }
+      const ordersWithItems = orders.map((order) => ({
+        ...order,
+        items: itemsByOrder.get(String(order.id || "")) || [],
+      }));
+
       const member = {
         id: customer.id,
         member_code: getFrontendMemberCode(customer) || null,
@@ -1187,7 +1220,7 @@ Deno.serve(async (req) => {
         is_archived: customer.is_archived === true,
         wallet_balance: Number(wallet?.balance || 0),
       };
-      return reply({ success: true, data: { member, orders: orders || [], transactions: transactions || [] } });
+      return reply({ success: true, data: { member, orders: ordersWithItems, transactions: transactions || [] } });
     }
 
     if (action === "list_order_notifications") {
@@ -1512,15 +1545,31 @@ Deno.serve(async (req) => {
 
     if (action === "members") {
       const showArchived = body.show_archived === true;
-      const { data, error } = await db.from("customers").select("*").eq("is_archived", showArchived).order("created_at", { ascending: false }).limit(limit);
-      if (error) throw error;
-      const ids = (data || []).map((row: Record<string, unknown>) => row.id).filter(Boolean);
-      const { data: wallets, error: walletError } = ids.length
-        ? await db.from("sk_wallet_accounts").select("customer_id,balance").in("customer_id", ids)
-        : { data: [], error: null };
-      if (walletError) throw walletError;
-      const balances = new Map((wallets || []).map((w: Record<string, unknown>) => [String(w.customer_id), Number(w.balance || 0)]));
-      const safe = (data || []).map((row: Record<string, unknown>) => ({
+      // Load every matching member in bounded pages. This avoids the old 100-row cap
+      // and also avoids PostgREST's per-request maximum row count.
+      const data: Record<string, unknown>[] = [];
+      const pageSize = 1000;
+      for (let offset = 0; ; offset += pageSize) {
+        const { data: page, error } = await db.from("customers").select("*")
+          .eq("is_archived", showArchived)
+          .order("created_at", { ascending: false })
+          .range(offset, offset + pageSize - 1);
+        if (error) throw error;
+        data.push(...(page || []));
+        if (!page || page.length < pageSize) break;
+      }
+      const ids = data.map((row) => row.id).filter(Boolean).map(String);
+      const wallets: Record<string, unknown>[] = [];
+      // Keep each IN clause bounded while still retrieving every member wallet.
+      for (let offset = 0; offset < ids.length; offset += 500) {
+        const idBatch = ids.slice(offset, offset + 500);
+        const { data: walletPage, error: walletError } = await db.from("sk_wallet_accounts")
+          .select("customer_id,balance").in("customer_id", idBatch);
+        if (walletError) throw walletError;
+        wallets.push(...(walletPage || []));
+      }
+      const balances = new Map(wallets.map((w) => [String(w.customer_id), Number(w.balance || 0)]));
+      const safe = data.map((row) => ({
         id: row.id ?? null,
         is_archived: row.is_archived === true,
         member_code: getFrontendMemberCode(row) || null,
