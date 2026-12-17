@@ -318,6 +318,19 @@ function renderOrderNotificationTemplate(template: string, orderNumber: string, 
     .replace(/\{商品明細\}/g, products)
     .replace(/\{訂單狀態\}/g, status);
 }
+async function recordOrderNotificationLog(db: any, entry: {
+  record_id: string; event_type: string; channel: string; recipient: string;
+  subject: string; body: string; is_automatic: boolean; sent_by?: string | null;
+}) {
+  const { error } = await db.from("sk_customer_notification_logs").insert({
+    record_type: "order", record_id: entry.record_id, event_type: entry.event_type,
+    channel: entry.channel, recipient: entry.recipient, subject: entry.subject,
+    body: entry.body, delivery_status: "sent", is_automatic: entry.is_automatic,
+    sent_by: entry.sent_by || null,
+  });
+  if (error) console.error("Order notification delivery log failed:", error.message);
+}
+
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -791,7 +804,17 @@ Deno.serve(async (req) => {
               title: templates.topup_started.title, body: message,
             }).select("id,title,body,created_at").single();
             if (notificationError) throw notificationError;
-            customerNotification = { sent: true, channel: "member_center", notification };
+                customerNotification = { sent: true, channel: "member_center", notification };
+                await recordOrderNotificationLog(db, {
+                  record_id: orderId, event_type: "order_completed", channel: "member_center",
+                  recipient: fullOrder.customer_id, subject: templates.completed.title,
+                  body: completedMessage, is_automatic: true, sent_by: "system",
+                });
+            await recordOrderNotificationLog(db, {
+              record_id: orderId, event_type: "order_topup_started", channel: "member_center",
+              recipient: order.customer_id, subject: templates.topup_started.title,
+              body: message, is_automatic: true, sent_by: "system",
+            });
           } else {
             customerNotification = { sent: true, duplicate: true, channel: "member_center", notification_id: existingNotice.id };
           }
@@ -983,6 +1006,11 @@ Deno.serve(async (req) => {
             }).select("id,title,body,created_at").single();
             if (siteNoticeError) throw siteNoticeError;
             customerNotification = { sent: true, channel: "member_center", notification: siteNotice };
+            await recordOrderNotificationLog(db, {
+              record_id: orderId, event_type: "order_payment_confirmed", channel: "member_center",
+              recipient: confirmedOrder.customer_id, subject: templates.payment_confirmed.title,
+              body: message, is_automatic: true, sent_by: "system",
+            });
           } else {
             customerNotification = { sent: true, duplicate: true, channel: "member_center", notification_id: existingSiteNotice.id };
           }
@@ -1253,8 +1281,13 @@ Deno.serve(async (req) => {
 
     if (action === "send_member_line_message") {
       const memberId = typeof body.member_id === "string" ? body.member_id : "";
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
+      const category = typeof body.notification_category === "string" ? body.notification_category : "manual_line";
       const message = typeof body.message === "string" ? body.message.trim().slice(0, 5000) : "";
       if (!memberId || !message) return reply({ success: false, error: "member_id_and_message_required" }, 400);
+      if (orderId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
+        return reply({ success: false, error: "invalid_order_id" }, 400);
+      }
       const { data: member, error: memberError } = await db.from("customers")
         .select("id,display_name,line_user_id,member_code")
         .eq("id", memberId).maybeSingle();
@@ -1273,10 +1306,25 @@ Deno.serve(async (req) => {
         console.error("Member LINE message failed:", lineResponse.status, raw);
         return reply({ success: false, error: "line_push_failed_http_" + lineResponse.status }, 502);
       }
+      let orderNumber: string | null = null;
+      if (orderId) {
+        const { data: order, error: orderError } = await db.from("sk_orders")
+          .select("id,order_number,customer_id").eq("id", orderId).maybeSingle();
+        if (orderError) throw orderError;
+        if (!order || String(order.customer_id) !== memberId) return reply({ success: false, error: "order_customer_mismatch" }, 409);
+        orderNumber = String(order.order_number || "");
+      }
+      await recordOrderNotificationLog(db, {
+        record_id: orderId || memberId,
+        event_type: orderId ? category : "manual_line_message",
+        channel: "line", recipient: member.line_user_id,
+        subject: orderId ? ("訂單通知｜" + (orderNumber || "")) : "會員 LINE 訊息",
+        body: message, is_automatic: false, sent_by: email,
+      });
       const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
         admin_email: email, action: "send_member_line_message",
-        target_type: "member", target_id: memberId,
-        details: { member_name: member.name ?? member.display_name ?? member.line_display_name ?? member.customer_name ?? null, message_length: message.length },
+        target_type: orderId ? "order" : "member", target_id: orderId || memberId,
+        details: { member_name: member.name ?? member.display_name ?? member.line_display_name ?? member.customer_name ?? null, order_number: orderNumber, notification_category: category, message_length: message.length },
       });
       if (auditError) console.error("Member LINE message audit log failed:", auditError.message);
       return reply({ success: true, data: { sent: true } });
@@ -1453,6 +1501,19 @@ Deno.serve(async (req) => {
         wallet_balance: Number(wallet?.balance || 0),
       };
       return reply({ success: true, data: { member, orders: orders || [], transactions: transactions || [] } });
+    }
+
+    if (action === "list_order_notification_logs") {
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
+        return reply({ success: false, error: "invalid_order_id" }, 400);
+      }
+      const { data, error } = await db.from("sk_customer_notification_logs")
+        .select("id,event_type,channel,recipient,subject,body,delivery_status,is_automatic,sent_by,created_at")
+        .eq("record_type", "order").eq("record_id", orderId)
+        .order("created_at", { ascending: false }).limit(50);
+      if (error) throw error;
+      return reply({ success: true, data: data || [] });
     }
 
     if (action === "list_order_notifications") {
