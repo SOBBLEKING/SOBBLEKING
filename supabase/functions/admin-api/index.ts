@@ -152,6 +152,55 @@ async function sendTopupLineNotification(_db: any, _queueId: string) {
   return { sent: false, manual_required: true, reason: "automatic_customer_line_notifications_disabled" };
 }
 
+
+const REVIEW_INVITATION_TEMPLATE = (reviewUrl: string) => [
+  "嗨嗨～🩵 感謝您這次選擇 SOBBLEKING 淚眼蜥王國！",
+  "",
+  "您的訂單已經完成囉！✨",
+  "",
+  "如果這次的服務讓您滿意，歡迎花一點時間留下評價，您的每一份回饋都是我們持續進步的動力！",
+  "",
+  "⭐ 點此前往留下評價：",
+  reviewUrl,
+  "",
+  "感謝您的支持與信任，期待下次再為您服務！",
+  "",
+  "SOBBLEKING｜淚眼蜥王國 🩵",
+].join("\n");
+
+async function ensureReviewInvitation(db: any, orderId: string) {
+  const { data: order, error: orderError } = await db.from("sk_orders")
+    .select("id,order_number,customer_id,order_status,is_archived")
+    .eq("id", orderId).maybeSingle();
+  if (orderError) throw orderError;
+  if (!order) throw new Error("order_not_found");
+  if (order.order_status !== "completed") throw new Error("review_invitation_requires_completed_order");
+  if (!order.customer_id || order.is_archived) throw new Error("review_invitation_member_unavailable");
+
+  const { data: existing, error: existingError } = await db.from("sk_review_invitation_queue")
+    .select("*").eq("order_id", orderId).maybeSingle();
+  if (existingError) throw existingError;
+  if (existing) return { order, invitation: existing };
+
+  const token = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
+  const { data: created, error: createError } = await db.from("sk_review_invitation_queue")
+    .insert({
+      order_id: order.id, customer_id: order.customer_id,
+      order_number: order.order_number || order.id,
+      review_token: token, status: "ready", scheduled_at: null,
+    }).select("*").single();
+  if (createError) {
+    if (createError.code === "23505") {
+      const { data: raced, error: racedError } = await db.from("sk_review_invitation_queue")
+        .select("*").eq("order_id", orderId).maybeSingle();
+      if (racedError) throw racedError;
+      if (raced) return { order, invitation: raced };
+    }
+    throw createError;
+  }
+  return { order, invitation: created };
+}
+
 async function decryptOrderCredentials(encryptedPayload: string, ivBase64: string, keyHex: string) {
   const key = await crypto.subtle.importKey("raw", hexToBytes(keyHex), { name: "AES-GCM" }, false, ["decrypt"]);
   const plaintext = await crypto.subtle.decrypt(
@@ -455,6 +504,111 @@ Deno.serve(async (req) => {
       });
       if (auditError) console.error("Order item cost audit log failed:", auditError.message);
       return reply({ success: true, data: { items: savedItems || [], missing_cost_count: missingCount, product_cost_total: costTotal } });
+    }
+
+
+    if (action === "review_invitation_settings") {
+      const { data, error } = await db.from("sk_review_invitation_settings")
+        .select("auto_enabled,delay_minutes,updated_at,updated_by").eq("id", true).maybeSingle();
+      if (error) throw error;
+      return reply({ success: true, data: data || { auto_enabled: true, delay_minutes: 180 } });
+    }
+
+    if (action === "save_review_invitation_settings") {
+      if (typeof body.auto_enabled !== "boolean") return reply({ success: false, error: "invalid_auto_enabled" }, 400);
+      const { data, error } = await db.from("sk_review_invitation_settings").upsert({
+        id: true, auto_enabled: body.auto_enabled, delay_minutes: 180,
+        updated_at: new Date().toISOString(), updated_by: email,
+      }, { onConflict: "id" }).select("auto_enabled,delay_minutes,updated_at,updated_by").single();
+      if (error) throw error;
+      if (!body.auto_enabled) {
+        const { error: cancelError } = await db.from("sk_review_invitation_queue")
+          .update({ status: "cancelled", scheduled_at: null, error_message: "管理員已停用自動評價邀請。", updated_at: new Date().toISOString() })
+          .eq("status", "scheduled");
+        if (cancelError) throw cancelError;
+      }
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "update_review_invitation_settings", target_type: "setting",
+        details: { auto_enabled: body.auto_enabled, delay_minutes: 180 },
+      });
+      if (auditError) console.error("Review invitation setting audit failed:", auditError.message);
+      return reply({ success: true, data });
+    }
+
+    if (action === "review_invitation_detail") {
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
+      if (!orderId) return reply({ success: false, error: "order_id_required" }, 400);
+      const { data: settings, error: settingsError } = await db.from("sk_review_invitation_settings")
+        .select("auto_enabled,delay_minutes,updated_at").eq("id", true).maybeSingle();
+      if (settingsError) throw settingsError;
+      const { data: order, error: orderError } = await db.from("sk_orders")
+        .select("id,order_number,customer_id,order_status,is_archived").eq("id", orderId).maybeSingle();
+      if (orderError) throw orderError;
+      if (!order) return reply({ success: false, error: "order_not_found" }, 404);
+      if (order.order_status !== "completed") {
+        return reply({ success: true, data: { settings: settings || { auto_enabled: true, delay_minutes: 180 }, invitation: null, eligible: false } });
+      }
+      const ensured = await ensureReviewInvitation(db, orderId);
+      const siteUrl = (Deno.env.get("PUBLIC_SITE_URL") || "https://sobbleking-m5kp.vercel.app").replace(/\/$/, "");
+      const reviewUrl = siteUrl + "/review?token=" + encodeURIComponent(ensured.invitation.review_token);
+      return reply({ success: true, data: {
+        settings: settings || { auto_enabled: true, delay_minutes: 180 },
+        invitation: ensured.invitation, eligible: true, review_url: reviewUrl,
+        message: REVIEW_INVITATION_TEMPLATE(reviewUrl),
+      }});
+    }
+
+    if (action === "review_invitation_mark_copied") {
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
+      if (!orderId) return reply({ success: false, error: "order_id_required" }, 400);
+      const { invitation } = await ensureReviewInvitation(db, orderId);
+      const { data, error } = await db.from("sk_review_invitation_queue").update({
+        copied_at: new Date().toISOString(), copied_by: email, updated_at: new Date().toISOString(),
+      }).eq("id", invitation.id).select("id,status,copied_at,scheduled_at").single();
+      if (error) throw error;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "copy_review_invitation", target_type: "order",
+        target_id: orderId, details: { order_number: invitation.order_number, copy_is_not_send: true },
+      });
+      if (auditError) console.error("Review invitation copy audit failed:", auditError.message);
+      return reply({ success: true, data });
+    }
+
+    if (action === "review_invitation_mark_manual_sent") {
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
+      if (!orderId) return reply({ success: false, error: "order_id_required" }, 400);
+      const { invitation } = await ensureReviewInvitation(db, orderId);
+      if (invitation.status === "sent") return reply({ success: false, error: "review_invitation_already_auto_sent" }, 409);
+      if (invitation.status === "manual_sent") return reply({ success: true, data: invitation });
+      if (invitation.status === "sending") return reply({ success: false, error: "review_invitation_currently_sending" }, 409);
+      const { data, error } = await db.from("sk_review_invitation_queue").update({
+        status: "manual_sent", channel: "line_manual", manual_sent_at: new Date().toISOString(),
+        manual_sent_by: email, scheduled_at: null, error_message: null, updated_at: new Date().toISOString(),
+      }).eq("id", invitation.id).in("status", ["scheduled","ready","failed","cancelled"])
+        .select("id,status,manual_sent_at,scheduled_at").maybeSingle();
+      if (error) throw error;
+      if (!data) return reply({ success: false, error: "review_invitation_state_changed_refresh" }, 409);
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "confirm_manual_review_invitation", target_type: "order",
+        target_id: orderId, details: { order_number: invitation.order_number, auto_schedule_cancelled: true },
+      });
+      if (auditError) console.error("Manual review invitation audit failed:", auditError.message);
+      return reply({ success: true, data });
+    }
+
+    if (action === "review_invitation_retry") {
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
+      if (!orderId) return reply({ success: false, error: "order_id_required" }, 400);
+      const { invitation } = await ensureReviewInvitation(db, orderId);
+      if (invitation.status !== "failed") return reply({ success: false, error: "review_invitation_not_failed" }, 409);
+      const { data, error } = await db.from("sk_review_invitation_queue").update({
+        status: "scheduled", scheduled_at: new Date().toISOString(), attempt_count: 0,
+        error_message: null, updated_at: new Date().toISOString(),
+      }).eq("id", invitation.id).eq("status", "failed")
+        .select("id,status,scheduled_at,attempt_count").maybeSingle();
+      if (error) throw error;
+      if (!data) return reply({ success: false, error: "review_invitation_state_changed_refresh" }, 409);
+      return reply({ success: true, data });
     }
 
     if (action === "order_credentials") {
