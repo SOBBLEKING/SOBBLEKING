@@ -1189,8 +1189,8 @@ Deno.serve(async (req) => {
       const [{ data: customer, error: customerError }, { data: wallet, error: walletError }, { data: orders, error: ordersError }, { data: transactions, error: transactionsError }] = await Promise.all([
         db.from("customers").select("*").eq("id", customerId).maybeSingle(),
         db.from("sk_wallet_accounts").select("balance").eq("customer_id", customerId).maybeSingle(),
-        db.from("sk_orders").select("id,order_number,total_amount,wallet_amount_used,external_due,payment_status,order_status,payment_method,created_at,paid_at")
-          .eq("customer_id", customerId).order("created_at", { ascending: false }).limit(20),
+        db.from("sk_orders").select("id,order_number,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,created_at,paid_at,is_archived")
+          .eq("customer_id", customerId).order("created_at", { ascending: false }).limit(1000),
         db.from("sk_wallet_transactions").select("id,transaction_type,amount,balance_before,balance_after,description,created_at")
           .eq("customer_id", customerId).order("created_at", { ascending: false }).limit(20),
       ]);
@@ -1199,6 +1199,26 @@ Deno.serve(async (req) => {
       if (ordersError) throw ordersError;
       if (transactionsError) throw transactionsError;
       if (!customer) return reply({ success: false, error: "member_not_found" }, 404);
+      const orderIds = (orders || []).map((order: Record<string, unknown>) => String(order.id || "")).filter(Boolean);
+      let orderItems: Record<string, unknown>[] = [];
+      if (orderIds.length) {
+        const { data: items, error: itemsError } = await db.from("sk_order_items")
+          .select("id,order_id,product_name,quantity,unit_price,subtotal")
+          .in("order_id", orderIds).order("created_at", { ascending: true });
+        if (itemsError) throw itemsError;
+        orderItems = (items || []) as Record<string, unknown>[];
+      }
+      const itemsByOrder = new Map<string, Record<string, unknown>[]>();
+      for (const item of orderItems) {
+        const key = String(item.order_id || "");
+        const bucket = itemsByOrder.get(key) || [];
+        bucket.push(item);
+        itemsByOrder.set(key, bucket);
+      }
+      const ordersWithItems = (orders || []).map((order: Record<string, unknown>) => ({
+        ...order,
+        items: itemsByOrder.get(String(order.id || "")) || [],
+      }));
       const member = {
         id: customer.id,
         member_code: getFrontendMemberCode(customer) || null,
@@ -1209,7 +1229,7 @@ Deno.serve(async (req) => {
         is_archived: customer.is_archived === true,
         wallet_balance: Number(wallet?.balance || 0),
       };
-      return reply({ success: true, data: { member, orders: orders || [], transactions: transactions || [] } });
+      return reply({ success: true, data: { member, orders: ordersWithItems, transactions: transactions || [] } });
     }
 
     if (action === "list_order_notifications") {
