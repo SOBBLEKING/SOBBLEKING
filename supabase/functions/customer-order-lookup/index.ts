@@ -105,7 +105,7 @@ Deno.serve(async (req) => {
     // Match both the order number and verified LINE member. Do not disclose whether another member's order exists.
     const { data: order, error: orderError } = await admin
       .from("sk_orders")
-      .select("id,order_number,total_amount,payment_status,payment_method,payment_bank,note,login_method,order_status,created_at,paid_at,wallet_amount_used,external_due")
+      .select("id,order_number,total_amount,payment_status,payment_method,payment_bank,note,login_method,order_status,customer_status,created_at,paid_at,wallet_amount_used,external_due")
       .eq("order_number", orderNumber)
       .eq("customer_id", customer.id)
       .maybeSingle();
