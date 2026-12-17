@@ -319,11 +319,11 @@ function renderOrderNotificationTemplate(template: string, orderNumber: string, 
     .replace(/\{訂單狀態\}/g, status);
 }
 async function recordOrderNotificationLog(db: any, entry: {
-  record_id: string; event_type: string; channel: string; recipient: string;
+  record_id: string; record_type?: string; event_type: string; channel: string; recipient: string;
   subject: string; body: string; is_automatic: boolean; sent_by?: string | null;
 }) {
   const { error } = await db.from("sk_customer_notification_logs").insert({
-    record_type: "order", record_id: entry.record_id, event_type: entry.event_type,
+    record_type: entry.record_type || "order", record_id: entry.record_id, event_type: entry.event_type,
     channel: entry.channel, recipient: entry.recipient, subject: entry.subject,
     body: entry.body, delivery_status: "sent", is_automatic: entry.is_automatic,
     sent_by: entry.sent_by || null,
@@ -1315,7 +1315,7 @@ Deno.serve(async (req) => {
         return reply({ success: false, error: "line_push_failed_http_" + lineResponse.status }, 502);
       }
       await recordOrderNotificationLog(db, {
-        record_id: orderId || memberId,
+        record_id: orderId || memberId, record_type: orderId ? "order" : "member",
         event_type: orderId ? category : "manual_line_message",
         channel: "line", recipient: member.line_user_id,
         subject: orderId ? ("訂單通知｜" + (orderNumber || "")) : "會員 LINE 訊息",
