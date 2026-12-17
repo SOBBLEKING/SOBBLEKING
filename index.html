@@ -3684,7 +3684,8 @@ document.getElementById("lucky-draw-entry-list")?.addEventListener("click",async
   button.disabled=false;button.textContent="立即抽獎";
  }
 });
-\nfunction startMemberNotificationPolling(){if(memberNotificationPoller)clearInterval(memberNotificationPoller);loadMemberNotifications();loadLuckyDrawMemberPanel();memberNotificationPoller=setInterval(loadMemberNotifications,30000);}
+
+function startMemberNotificationPolling(){if(memberNotificationPoller)clearInterval(memberNotificationPoller);loadMemberNotifications();loadLuckyDrawMemberPanel();memberNotificationPoller=setInterval(loadMemberNotifications,30000);}
 function stopMemberNotificationPolling(){if(memberNotificationPoller){clearInterval(memberNotificationPoller);memberNotificationPoller=null;}}
 function openMemberNotificationPage(){const page=document.getElementById("member-notification-page");if(!page)return;if(page.parentElement!==document.body)document.body.appendChild(page);page.hidden=false;loadMemberNotifications();}
 window.openMemberNotificationPage=openMemberNotificationPage;
