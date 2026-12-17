@@ -1,0 +1,3 @@
+SOBBLEKING review invitation preview build.
+This branch contains the admin integration, Supabase migration, and scheduled worker source.
+No production database or production deployment is modified.
