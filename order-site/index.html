@@ -4355,10 +4355,10 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
   };
   window.backToCart=function(){navigate(1,false);};
   window.showCheckoutCompletion=function(){
-    if(!window.savedPaymentDetails){
-      try{window.savedPaymentDetails=JSON.parse(sessionStorage.getItem("sobbleking_payment_details")||"null");}catch(e){window.savedPaymentDetails=null;}
+    if(!savedPaymentDetails){
+      try{savedPaymentDetails=JSON.parse(sessionStorage.getItem("sobbleking_payment_details")||"null");}catch(e){savedPaymentDetails=null;}
     }
-    const data=window.savedPaymentDetails?.data;
+    const data=savedPaymentDetails?.data;
     if(!data){alert("目前找不到訂單資料，請先完成遊戲資料提交並取得付款資訊。");return;}
     const number=data.order_number||data.order_code||data.order_id||"—";
     const numberBox=document.getElementById("checkout-complete-order-number");
@@ -4378,14 +4378,14 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     const list=document.getElementById("checkout-final-summary");
     if(!list)return;
     list.replaceChildren();
-    const selected=(Array.isArray(window.products)?window.products:[]).filter(p=>(window.cart?.[p.id]||0)>0);
+    const selected=(Array.isArray(products)?products:[]).filter(p=>(cart?.[p.id]||0)>0);
     selected.forEach(p=>{
       const row=document.createElement("div");
       row.className="checkout-summary-row";
       const label=document.createElement("span");
-      label.textContent=p.name+" × "+window.cart[p.id];
+      label.textContent=p.name+" × "+cart[p.id];
       const amount=document.createElement("strong");
-      amount.textContent="NT$"+(Number(p.price)*Number(window.cart[p.id])).toLocaleString("zh-TW");
+      amount.textContent="NT$"+(Number(p.price)*Number(cart[p.id])).toLocaleString("zh-TW");
       row.append(label,amount);list.append(row);
     });
     if(!selected.length){
