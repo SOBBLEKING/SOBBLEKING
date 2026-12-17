@@ -1729,7 +1729,7 @@ html{scroll-padding-top:90px}
       <div class="checkout-flow-list">
         <div class="checkout-flow-step"><span class="checkout-flow-number">1</span><div><strong>購物車</strong><p>查看商品、調整數量並確認金額。</p></div></div>
         <div class="checkout-flow-step"><span class="checkout-flow-number">2</span><div><strong>會員確認</strong><p>確認 LINE 會員身分、錢包餘額並閱讀下單須知。</p></div></div>
-        <div class="checkout-flow-step"><span class="checkout-flow-number">3</span><div><strong>選擇付款方式</strong><p>選擇會員錢包、LINE Pay、銀行／郵局轉帳或 iPASS MONEY。</p></div></div>
+        <div class="checkout-flow-step"><span class="checkout-flow-number">3</span><div><strong>選擇付款方式</strong><p>選擇 LINE Pay、銀行匯款、iPASS MONEY、ATM 無卡付款或超商代碼。</p></div></div>
         <div class="checkout-flow-step"><span class="checkout-flow-number">4</span><div><strong>確認訂單</strong><p>再次核對商品、數量及應付金額。</p></div></div>
         <div class="checkout-flow-step"><span class="checkout-flow-number">5</span><div><strong>填寫遊戲資料</strong><p>填寫本筆訂單所需的遊戲帳號資料。</p></div></div>
         <div class="checkout-flow-step"><span class="checkout-flow-number">6</span><div><strong>付款資訊</strong><p>查看付款方式、金額、訂單編號及回報方式。</p></div></div>
@@ -1825,13 +1825,15 @@ html{scroll-padding-top:90px}
     </div>
     <div class="checkout-field" id="checkout-payment-field">
       <span>選擇付款方式</span>
-      <div class="payment-methods" role="radiogroup" aria-label="歐付寶付款方式">
-        <label class="payment-method-option"><input type="radio" name="payment-method" value="歐付寶 ATM" checked><span>ATM 轉帳</span></label>
+      <div class="payment-methods" role="radiogroup" aria-label="訂單付款方式">
+        <label class="payment-method-option"><input type="radio" name="payment-method" value="LINE Pay" checked><span>LINE Pay</span></label>
+        <label class="payment-method-option"><input type="radio" name="payment-method" value="銀行匯款"><span>銀行匯款</span></label>
+        <label class="payment-method-option"><input type="radio" name="payment-method" value="iPASS MONEY"><span>iPASS MONEY</span></label>
+        <label class="payment-method-option"><input type="radio" name="payment-method" value="歐付寶 ATM"><span>ATM 無卡付款</span></label>
         <label class="payment-method-option"><input type="radio" name="payment-method" value="歐付寶 超商代碼"><span>超商代碼</span></label>
-        <label class="payment-method-option"><input type="radio" name="payment-method" value="歐付寶 TWQR"><span>TWQR 行動支付</span></label>
       </div>
       <p id="opay-checkout-notice" style="margin:10px 0 0;padding:11px 13px;border:1px solid #d7e7f2;border-radius:12px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7">
-        歐付寶付款方式正在準備正式串接。正式啟用前不會產生付款代碼，也不會額外收取金流手續費；請勿依此頁資訊自行付款。
+        ATM 無卡付款與超商代碼目前顯示於新站預覽，尚未完成歐付寶正式串接；正式啟用前不會產生付款代碼，請勿選用這兩項實際付款。
       </p>
     </div>
     <label class="checkout-field">訂單備註（選填）
@@ -2584,9 +2586,11 @@ function showPaymentModal(data,payment){
   document.getElementById("payment-order-info").innerHTML="<strong>訂單編號：</strong>"+paymentCopyMarkup(data.order_number||"—","訂單編號")+"<br><strong>訂單總額：</strong>"+amount+"<br><strong>會員卡扣款：</strong>NT$"+walletUsed.toLocaleString("en-US")+"<br><strong>剩餘應付：</strong>NT$"+externalDue.toLocaleString("en-US")+opayFeeStatus+(data.verification_code?"<br><strong>驗證碼：</strong>"+escapeOrderLookupHtml(data.verification_code):"");
   let info="";
   if(externalDue<=0)info="<strong>✓ 會員卡餘額付款成功</strong><br>本筆訂單已由會員卡餘額全額支付，無須另外轉帳。";
-  else if(payment.method==="歐付寶 ATM")info="<strong>歐付寶｜ATM 轉帳</strong><br>正式串接完成後，這裡會顯示本筆訂單專屬虛擬帳號與繳費期限。<br><strong>目前尚未啟用，請勿先行轉帳。</strong>";
-  else if(payment.method==="歐付寶 超商代碼")info="<strong>歐付寶｜超商代碼</strong><br>正式串接完成後，這裡會顯示本筆訂單專屬超商繳費代碼與期限。<br><strong>目前尚未啟用，請勿先行繳費。</strong>";
-  else if(payment.method==="歐付寶 TWQR")info="<strong>歐付寶｜TWQR 行動支付</strong><br>正式串接完成後，這裡會顯示本筆訂單專屬 TWQR 付款資訊。<br><strong>目前尚未啟用，請勿先行付款。</strong>";
+  else if(payment.method==="歐付寶 ATM")info="<strong>ATM 無卡付款</strong><br>正式串接完成後，這裡才會顯示本筆訂單專屬付款資訊與期限。<br><strong>目前尚未啟用，請勿先行付款。</strong>";
+  else if(payment.method==="歐付寶 超商代碼")info="<strong>超商代碼</strong><br>正式串接完成後，這裡才會顯示本筆訂單專屬繳費代碼與期限。<br><strong>目前尚未啟用，請勿先行繳費。</strong>";
+  else if(payment.method==="LINE Pay")info="<strong>LINE Pay</strong><br>請依官方客服提供的付款方式完成付款，並回傳訂單編號及付款證明。";
+  else if(payment.method==="銀行匯款")info="<strong>銀行匯款</strong><br>請依官方客服提供的匯款資訊完成付款，並回傳訂單編號及付款證明。";
+  else if(payment.method==="iPASS MONEY")info="<strong>iPASS MONEY</strong><br>請依官方客服提供的轉帳資訊完成付款，並回傳訂單編號及付款證明。";
   else info="<strong>付款方式尚未設定</strong><br>請聯絡官方 LINE 客服確認。";
   const paymentInfo=document.getElementById("payment-method-info");paymentInfo.innerHTML=info;decoratePaymentInfo(paymentInfo);
   const items=products.filter(p=>(cart[p.id]||0)>0).map(p=>({name:p.name,quantity:cart[p.id],subtotal:p.price*cart[p.id]}));
