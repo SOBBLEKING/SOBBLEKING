@@ -1031,6 +1031,25 @@ header{width:100%;min-width:0;gap:12px;padding-left:max(16px,env(safe-area-inset
 .checkout-notice-done{width:100%;margin-top:22px;padding:12px;border:0;border-radius:24px;background:linear-gradient(135deg,#477faf,#78b5e2);color:#fff;font-size:14px;font-weight:800}
 .checkout-notice-next:disabled{opacity:.48;cursor:not-allowed}
 @media(max-width:520px){.checkout-notice-dialog{padding:23px 17px 18px}.checkout-notice-dialog h3{font-size:17px}}
+
+.payment-complete-modal{position:fixed;inset:0;z-index:25000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(28,57,82,.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.payment-complete-modal[hidden]{display:none!important}
+.payment-complete-dialog{position:relative;width:min(100%,420px);max-height:90dvh;overflow:auto;padding:27px 22px 21px;border:1px solid #fff;border-radius:24px;background:linear-gradient(160deg,#fff,#edf7fd);box-shadow:0 22px 70px rgba(25,65,98,.25);color:#315f85}
+.payment-complete-dialog h3{margin:0 30px 8px;text-align:center;font-size:21px;color:#315f85}
+.payment-complete-intro{margin:0 0 16px;text-align:center;color:#71869b;font-size:13px;line-height:1.7}
+.payment-complete-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border:1px solid #dcebf4;border-radius:50%;background:#fff;color:#6f91aa;font-size:22px;line-height:1}
+.payment-complete-order{padding:13px;border:1px solid #d6e8f4;border-radius:13px;background:#f5faff}
+.payment-complete-order>span{display:block;margin-bottom:7px;color:#71869b;font-size:12px;font-weight:700}
+.payment-complete-order .payment-account-number{color:#315f85;font-size:15px;font-weight:850;overflow-wrap:anywhere;white-space:normal}
+.payment-complete-proof{margin-top:12px;padding:13px;border-radius:13px;background:#eaf5fc;color:#58738d;font-size:13px;line-height:1.8}
+.payment-complete-proof strong{display:block;margin-bottom:4px;color:#315f85}
+.payment-complete-proof p{margin:2px 0}
+.payment-complete-line{display:block;margin-top:15px;padding:13px 12px;border-radius:24px;background:linear-gradient(135deg,#477faf,#78b5e2);color:#fff;text-align:center;text-decoration:none;font-size:14px;font-weight:850}
+.payment-complete-foot{margin:10px 0 0;color:#8299ad;text-align:center;font-size:11px;line-height:1.6}
+.checkout-payment-step-actions .checkout-step-line-complete{background:#fff;color:#477faf;border:1px solid #bcd8eb}
+.checkout-payment-step-actions .checkout-step-secondary,.checkout-payment-step-actions .checkout-step-line-complete{flex:1}
+@media(max-width:600px){.checkout-payment-step-actions{gap:7px}.checkout-payment-step-actions button{padding:9px 6px;font-size:12px}.payment-complete-dialog{padding:25px 18px 19px}}
+
 </style>
 <style id="sobbleking-policy-style">
 .policy-modal[hidden]{display:none}.policy-modal{position:fixed;inset:0;z-index:30000;display:grid;place-items:center;padding:18px}.policy-modal-backdrop{position:absolute;inset:0;background:rgba(24,49,70,.62);backdrop-filter:blur(5px)}.policy-modal-card{position:relative;z-index:1;width:min(920px,100%);max-height:88vh;overflow:auto;background:#f7fbfe;border:1px solid #d7e7f2;border-radius:22px;box-shadow:0 24px 80px #173b5a55}.policy-modal-card .policy-section{max-width:1000px;margin:auto;padding:30px 5% 38px}.policy-modal-close{position:sticky;top:10px;float:right;margin:10px 12px 0 0;z-index:2;border:1px solid #d7e7f2;background:#fff;border-radius:50%;width:36px;height:36px;font-size:24px;color:#315f85;cursor:pointer}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-intro{max-width:760px;margin:0 auto 22px;text-align:center;color:#71869B;font-size:13px}.policy-list{max-width:900px;margin:auto}.policy-list details{background:rgba(255,255,255,.9);border:1px solid #d7e7f2;border-radius:16px;padding:18px 20px;margin:12px 0}.policy-list summary{font-size:15px;color:#315F85}.policy-copy{padding-top:12px;color:#5c748b;font-size:13px;line-height:1.95}.policy-copy p{margin:8px 0}.policy-copy ul{padding-left:21px;margin:7px 0}.policy-contact{padding:15px 17px;border-radius:14px;background:#f0f8fd;border:1px solid #d7e7f2;margin-top:14px}.policy-footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:9px 18px;margin:12px 0}.policy-footer-links a{color:#477FAF;text-decoration:underline;text-underline-offset:3px;font-size:12px}
@@ -1781,7 +1800,7 @@ html{scroll-padding-top:90px}
       <div class="checkout-order-detail-card" style="margin-top:13px"><h3>購買商品</h3><div id="checkout-ordered-products" class="checkout-ordered-products"></div></div>
       <div class="checkout-order-detail-card" style="margin-top:13px"><h3>付款資訊</h3><div id="payment-method-info" class="checkout-payment-detail"></div></div>
       <div id="checkout-payment-reminder" class="checkout-payment-reminder" hidden>完成付款後，請將付款成功截圖及訂單編號一併傳送至官方 LINE 客服，方便核對款項。非營業時間請耐心等候客服確認。</div>
-      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(4)">上一步</button></div>
+      <div class="checkout-step-actions checkout-payment-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(4)">上一步</button><button type="button" class="checkout-step-line-complete" onclick="openPaymentCompleteModal()">我已付款完成</button></div>
     </div>
     <div id="checkout-step-4" class="checkout-step-panel" hidden>
       <div class="checkout-order-detail-card"><h3>填寫遊戲資料</h3><p class="checkout-hint" style="margin-top:4px">請確認資料正確，以便我們為您安排商品交付。遊戲資料僅供本筆訂單交付使用。</p></div>
@@ -1812,6 +1831,18 @@ html{scroll-padding-top:90px}
   </div>
 </section>
 
+
+<div id="payment-complete-modal" class="payment-complete-modal" hidden role="dialog" aria-modal="true" aria-labelledby="payment-complete-title">
+  <div class="payment-complete-dialog">
+    <button type="button" class="payment-complete-close" onclick="closePaymentCompleteModal()" aria-label="關閉">×</button>
+    <h3 id="payment-complete-title">回傳付款資料 🩵</h3>
+    <p class="payment-complete-intro">請透過 SOBBLEKING 官方 LINE 回傳以下資料，方便客服核對款項。</p>
+    <div class="payment-complete-order"><span>本筆訂單編號</span><div id="payment-complete-order-number"></div></div>
+    <div class="payment-complete-proof"><strong>請一併提供付款證明</strong><p>① 上方的訂單編號</p><p>② 付款成功截圖或轉帳交易明細</p></div>
+    <a class="payment-complete-line" href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener noreferrer">前往 SOBBLEKING 官方 LINE 回傳資料</a>
+    <p class="payment-complete-foot">客服確認款項後，會為您更新訂單付款狀態。</p>
+  </div>
+</div>
 
 <div id="wallet-topup-modal" class="payment-modal" hidden role="dialog" aria-modal="true" aria-labelledby="wallet-topup-title">
   <div class="payment-modal-card wallet-topup-card">
@@ -2513,6 +2544,24 @@ function openOrderCredentialsForm(){
   if(!savedPaymentDetails?.data?.order_id){alert("找不到訂單資料，請聯絡官方 LINE 客服協助。");return;}
   setCheckoutStep(4);document.getElementById("checkout").scrollIntoView({behavior:"smooth",block:"start"});
 }
+function openPaymentCompleteModal(){
+  if(!savedPaymentDetails){try{savedPaymentDetails=JSON.parse(sessionStorage.getItem("sobbleking_payment_details")||"null");}catch(error){savedPaymentDetails=null;}}
+  if(!savedPaymentDetails?.data){alert("目前找不到這筆訂單的資料，請重新開啟付款資訊或聯絡官方 LINE 客服。");return;}
+  const data=savedPaymentDetails.data;
+  const orderNumber=data.order_number||data.order_code||data.order_id||"—";
+  const orderBox=document.getElementById("payment-complete-order-number");
+  if(orderBox)orderBox.innerHTML=paymentCopyMarkup(orderNumber,"訂單編號");
+  const modal=document.getElementById("payment-complete-modal");
+  if(modal)modal.hidden=false;
+}
+function closePaymentCompleteModal(){
+  const modal=document.getElementById("payment-complete-modal");
+  if(modal)modal.hidden=true;
+}
+const paymentCompleteModal=document.getElementById("payment-complete-modal");
+if(paymentCompleteModal)paymentCompleteModal.addEventListener("click",event=>{if(event.target===paymentCompleteModal)closePaymentCompleteModal();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&paymentCompleteModal&&!paymentCompleteModal.hidden)closePaymentCompleteModal();});
+
 async function submitOrderCredentials(){
   const button=document.getElementById("credential-submit-button");
   const status=document.getElementById("credential-status");
