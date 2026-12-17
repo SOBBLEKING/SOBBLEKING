@@ -613,20 +613,81 @@ function getLuckyPrizeConfig(){
  return defs.map((x,i)=>({code:x[0],title:x[1],amount:i===0?0:Number($("luckyPrizeAmount"+i).value),probability:Number($("luckyPrizeProbability"+i).value)}));
 }
 async function renderLuckyDrawManager(){
- $("luckyCampaignList").innerHTML='<div class="pending">正在載入活動…</div>';
- $("luckyDrawRecordsTable").querySelector("tbody").innerHTML='<tr><td colspan="7">正在載入紀錄…</td></tr>';
- try{
-  const [campaigns,records]=await Promise.all([
-   luckyDrawAdminRequest("admin_campaigns"),
-   luckyDrawAdminRequest("admin_draw_records")
-  ]);
-  luckyCampaignCache=campaigns||[];
-  const allStats=luckyCampaignCache.reduce((a,c)=>({issued:a.issued+Number(c.stats?.issued||0),available:a.available+Number(c.stats?.available||0),drawn:a.drawn+Number(c.stats?.drawn||0),rewards:a.rewards+Number(c.stats?.reward_total||0)}),{issued:0,available:0,drawn:0,rewards:0});
-  $("luckyStatIssued").textContent=allStats.issued.toLocaleString("zh-TW");
-  $("luckyStatAvailable").textContent=allStats.available.toLocaleString("zh-TW");
-  $("luckyStatDrawn").textContent=allStats.drawn.toLocaleString("zh-TW");
-  $("luckyStatRewards").textContent="NT$"+allStats.rewards.toLocaleString("zh-TW");
-  $("luckyCampaignList").innerHTML=luckyCampaignCache.length?luckyCampaignCache.map(c=>'<article style="padding:14px;border:1px solid #dceaf5;border-radius:13px;background:#fff"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><strong>'+esc(c.title)+'</strong><span style="font-size:11px;color:'+(c.is_active?"#287b55":"#8396a8")+'">'+(c.is_active?"● 已啟用":"○ 已暫停")+'</span></div><p style="margin:6px 0;color:var(--muted);font-size:12px">'+esc(fmt(c.starts_at))+' ～ '+esc(fmt(c.ends_at))+'</p><p style="margin:0;color:var(--muted);font-size:11px">已發放 '+Number(c.stats?.issued||0)+' 次｜已抽 '+Number(c.stats?.drawn||0)+' 次｜購物金 NT
+  $("luckyCampaignList").innerHTML='<div class="pending">正在載入活動…</div>';
+  $("luckyDrawRecordsTable").querySelector("tbody").innerHTML='<tr><td colspan="7">正在載入紀錄…</td></tr>';
+  try{
+    const [campaigns,records]=await Promise.all([
+      luckyDrawAdminRequest("admin_campaigns"),
+      luckyDrawAdminRequest("admin_draw_records")
+    ]);
+    luckyCampaignCache=campaigns||[];
+    const stats=luckyCampaignCache.reduce((a,c)=>({
+      issued:a.issued+Number(c.stats?.issued||0),
+      available:a.available+Number(c.stats?.available||0),
+      drawn:a.drawn+Number(c.stats?.drawn||0),
+      rewards:a.rewards+Number(c.stats?.reward_total||0)
+    }),{issued:0,available:0,drawn:0,rewards:0});
+    $("luckyStatIssued").textContent=stats.issued.toLocaleString("zh-TW");
+    $("luckyStatAvailable").textContent=stats.available.toLocaleString("zh-TW");
+    $("luckyStatDrawn").textContent=stats.drawn.toLocaleString("zh-TW");
+    $("luckyStatRewards").textContent="NT$"+stats.rewards.toLocaleString("zh-TW");
+    const campaignCards=(luckyCampaignCache||[]).map(c=>{
+      const active=c.is_active===true;
+      const issued=Number(c.stats?.issued||0),drawn=Number(c.stats?.drawn||0),rewards=Number(c.stats?.reward_total||0);
+      return '<article style="padding:14px;border:1px solid #dceaf5;border-radius:13px;background:#fff">'+
+        '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">'+
+        '<strong>'+esc(c.title)+'</strong><span style="font-size:11px;color:'+(active?'#287b55':'#8396a8')+'">'+(active?'● 已啟用':'○ 已暫停')+'</span></div>'+
+        '<p style="margin:6px 0;color:var(--muted);font-size:12px">'+esc(fmt(c.starts_at))+' ～ '+esc(fmt(c.ends_at))+'</p>'+
+        '<p style="margin:0;color:var(--muted);font-size:11px">已發放 '+issued+' 次｜已抽 '+drawn+' 次｜購物金 NT$'+rewards.toLocaleString("zh-TW")+'</p>'+
+        '<button class="order-action" type="button" data-lucky-edit="'+esc(c.id)+'" style="margin-top:9px">編輯活動</button></article>';
+    });
+    $("luckyCampaignList").innerHTML=campaignCards.join("")||'<div class="pending">目前尚未建立活動，請先設定活動標題及日期。</div>';
+    const recordRows=(records||[]).map(r=>{
+      const result=r.result||null,prize=result?.prize_title||"尚未抽獎",amount=Number(result?.reward_amount||0);
+      const status=r.status==="available"?"待抽獎":r.status==="drawn"?"已抽獎":"已失效";
+      return '<tr><td>'+esc(fmt(result?.drawn_at||r.drawn_at||r.issued_at))+'</td>'+
+        '<td>'+esc(r.campaign_title)+'</td><td>'+esc((r.member_code||"")+" "+(r.member_name||""))+'</td>'+
+        '<td>'+esc(r.order_number)+'</td><td>'+esc(prize)+'</td>'+
+        '<td>'+(amount>0?"NT$"+amount.toLocaleString("zh-TW"):"—")+'</td><td>'+esc(status)+'</td></tr>';
+    });
+    $("luckyDrawRecordsTable").querySelector("tbody").innerHTML=recordRows.join("")||'<tr><td colspan="7">目前沒有抽獎紀錄</td></tr>';
+  }catch(error){
+    $("luckyCampaignList").innerHTML='<div class="pending">讀取失敗：'+esc(error.message)+'</div>';
+    $("luckyDrawRecordsTable").querySelector("tbody").innerHTML='<tr><td colspan="7">抽獎紀錄讀取失敗</td></tr>';
+  }
+}
+$("luckyCampaignForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=$("luckyCampaignSaveBtn"),message=$("luckyCampaignMessage"),prizes=getLuckyPrizeConfig();
+  const total=prizes.reduce((sum,p)=>sum+p.probability,0);
+  if(Math.abs(total-100)>0.000001){message.textContent="獎項機率總和目前為 "+total+"%，請調整至 100%。";return;}
+  if(prizes.some(p=>!Number.isSafeInteger(p.amount)||p.amount<0||!Number.isFinite(p.probability)||p.probability<=0)){
+    message.textContent="請確認獎勵金額與中獎機率皆為有效數字。";return;
+  }
+  const start=$("luckyCampaignStartsAt").value,end=$("luckyCampaignEndsAt").value;
+  if(!start||!end||new Date(end)<=new Date(start)){message.textContent="請確認活動結束時間晚於開始時間。";return;}
+  button.disabled=true;message.textContent="正在儲存活動設定…";
+  try{
+    await luckyDrawAdminRequest("admin_save_campaign",{
+      campaign_id:$("luckyCampaignId").value||null,title:$("luckyCampaignTitle").value.trim(),
+      description:$("luckyCampaignDescription").value.trim(),starts_at:new Date(start).toISOString(),
+      ends_at:new Date(end).toISOString(),is_active:$("luckyCampaignActive").checked,prize_config:prizes
+    });
+    message.textContent="✓ 活動設定已儲存。";
+    resetLuckyCampaignForm();
+    await renderLuckyDrawManager();
+  }catch(error){message.textContent="儲存失敗："+error.message;}
+  finally{button.disabled=false;}
+});
+$("luckyCampaignResetBtn").addEventListener("click",resetLuckyCampaignForm);
+$("luckyCampaignRefreshBtn").addEventListener("click",renderLuckyDrawManager);
+$("luckyCampaignList").addEventListener("click",event=>{
+  const button=event.target.closest("[data-lucky-edit]");
+  if(!button)return;
+  const campaign=luckyCampaignCache.find(c=>c.id===button.dataset.luckyEdit);
+  if(campaign)fillLuckyCampaignForm(campaign);
+});
+document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("click",()=>loadModule(b.dataset.action)));
 document.querySelectorAll("[data-quick-action]").forEach(b=>b.addEventListener("click",()=>{
  const action=b.dataset.quickAction;
  $("revenuePanel").style.display="none";
