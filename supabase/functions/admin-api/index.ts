@@ -771,13 +771,27 @@ Deno.serve(async (req) => {
       try {
         const templates = await getOrderNotificationTemplates(db);
         if (templates.topup_started.auto_enabled) {
-          const message = renderOrderNotificationTemplate(templates.topup_started.body, String(order.order_number || "—"), items || [], "處理中");
-          customerNotification = await sendCustomerLinePush(customer?.line_user_id, message, true);
+          const { data: existingNotice, error: existingError } = await db.from("sk_customer_notifications")
+            .select("id").eq("record_type", "order").eq("record_id", orderId)
+            .eq("event_type", "order_topup_started").limit(1).maybeSingle();
+          if (existingError) throw existingError;
+          if (!existingNotice) {
+            const message = renderOrderNotificationTemplate(templates.topup_started.body, String(order.order_number || "—"), items || [], "處理中");
+            const { data: notification, error: notificationError } = await db.from("sk_customer_notifications").insert({
+              customer_id: order.customer_id, record_type: "order", record_id: orderId,
+              record_number: order.order_number, event_type: "order_topup_started",
+              title: templates.topup_started.title, body: message,
+            }).select("id,title,body,created_at").single();
+            if (notificationError) throw notificationError;
+            customerNotification = { sent: true, channel: "member_center", notification };
+          } else {
+            customerNotification = { sent: true, duplicate: true, channel: "member_center", notification_id: existingNotice.id };
+          }
         } else {
           customerNotification = { sent: false, skipped: true, reason: "auto_notification_disabled" };
         }
       } catch (notifyError) {
-        console.error("Customer top-up-start LINE notification error:", notifyError);
+        console.error("Customer top-up-start notification error:", notifyError);
         customerNotification = { sent: false, error: "notification_failed" };
       }
       const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
@@ -890,8 +904,31 @@ Deno.serve(async (req) => {
             "SOBBLEKING｜淚眼蜥王國",
             ].join("\n");
           }
-          if (message) customerNotification = await sendCustomerLinePush(customer?.line_user_id, message, value === "completed");
-          else customerNotification = { sent: false, skipped: true, reason: "auto_notification_disabled" };
+          if (orderStatusChanged && value === "completed") {
+            const templates = await getOrderNotificationTemplates(db);
+            if (templates.completed.auto_enabled) {
+              const { data: existingNotice, error: existingError } = await db.from("sk_customer_notifications")
+                .select("id").eq("record_type", "order").eq("record_id", orderId)
+                .eq("event_type", "order_completed").limit(1).maybeSingle();
+              if (existingError) throw existingError;
+              if (!existingNotice) {
+                const completedMessage = renderOrderNotificationTemplate(templates.completed.body, orderNumber, items || [], "已完成");
+                const { data: notification, error: notificationError } = await db.from("sk_customer_notifications").insert({
+                  customer_id: fullOrder.customer_id, record_type: "order", record_id: orderId,
+                  record_number: orderNumber, event_type: "order_completed",
+                  title: templates.completed.title, body: completedMessage,
+                }).select("id,title,body,created_at").single();
+                if (notificationError) throw notificationError;
+                customerNotification = { sent: true, channel: "member_center", notification };
+              } else {
+                customerNotification = { sent: true, duplicate: true, channel: "member_center", notification_id: existingNotice.id };
+              }
+            } else {
+              customerNotification = { sent: false, skipped: true, reason: "auto_notification_disabled" };
+            }
+          } else {
+            customerNotification = await sendCustomerLinePush(customer?.line_user_id, message, false);
+          }
         } catch (notifyError) {
           console.error("Customer order status LINE notification error:", notifyError);
           customerNotification = { sent: false, error: "notification_failed" };
@@ -925,21 +962,25 @@ Deno.serve(async (req) => {
         const message = templates.payment_confirmed.auto_enabled
           ? renderOrderNotificationTemplate(templates.payment_confirmed.body, String(confirmedOrder.order_number || "—"), items || [], "處理中")
           : "";
-        const { data: existingSiteNotice, error: existingNoticeError } = await db.from("sk_customer_notifications")
-          .select("id").eq("record_type", "order").eq("record_id", orderId)
-          .eq("event_type", "order_status_update").eq("title", "已確認付款").limit(1).maybeSingle();
-        if (existingNoticeError) throw existingNoticeError;
-        if (!existingSiteNotice) {
-          const { error: siteNoticeError } = await db.from("sk_customer_notifications").insert({
-            customer_id: confirmedOrder.customer_id, record_type: "order", record_id: orderId,
-            record_number: confirmedOrder.order_number, event_type: "order_status_update",
-            title: "已確認付款",
-            body: "已確認收到您的款項，感謝您的支持！",
-          });
-          if (siteNoticeError) throw siteNoticeError;
+        if (templates.payment_confirmed.auto_enabled) {
+          const { data: existingSiteNotice, error: existingNoticeError } = await db.from("sk_customer_notifications")
+            .select("id").eq("record_type", "order").eq("record_id", orderId)
+            .eq("event_type", "order_payment_confirmed").limit(1).maybeSingle();
+          if (existingNoticeError) throw existingNoticeError;
+          if (!existingSiteNotice) {
+            const { data: siteNotice, error: siteNoticeError } = await db.from("sk_customer_notifications").insert({
+              customer_id: confirmedOrder.customer_id, record_type: "order", record_id: orderId,
+              record_number: confirmedOrder.order_number, event_type: "order_payment_confirmed",
+              title: templates.payment_confirmed.title, body: message,
+            }).select("id,title,body,created_at").single();
+            if (siteNoticeError) throw siteNoticeError;
+            customerNotification = { sent: true, channel: "member_center", notification: siteNotice };
+          } else {
+            customerNotification = { sent: true, duplicate: true, channel: "member_center", notification_id: existingSiteNotice.id };
+          }
+        } else {
+          customerNotification = { sent: false, skipped: true, reason: "auto_notification_disabled" };
         }
-        if (message) customerNotification = await sendCustomerLinePush(customer?.line_user_id, message, true);
-        else customerNotification = { sent: false, skipped: true, reason: "auto_notification_disabled" };
       } catch (notifyError) {
         console.error("Customer payment-confirmed LINE notification error:", notifyError);
         customerNotification = { sent: false, error: "notification_failed" };
