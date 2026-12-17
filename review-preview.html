@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#eaf5fc">
+<title>SOBBLEKING｜顧客評價功能預覽</title>
+<style>
+:root{--ink:#315f85;--muted:#7892a8;--line:#dceaf5;--blue:#5e9bc7;--pale:#eaf5fc;--white:#fff;--gold:#e8b653;--shadow:0 12px 34px rgba(49,95,133,.09)}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:linear-gradient(180deg,#e5f3fc,#f8fbfe 55%,#edf6fc);line-height:1.65}
+button,textarea{font:inherit}button{cursor:pointer}.wrap{max-width:1080px;margin:auto;padding:22px 18px 54px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.brand{font-weight:900;letter-spacing:2px}.brand small{display:block;font-size:10px;letter-spacing:3px;color:#8ca8bd}.preview-tag{font-size:11px;padding:6px 10px;border-radius:20px;background:#fff;border:1px solid var(--line);color:#6f91aa}
+.switcher{display:flex;gap:7px;padding:6px;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);position:sticky;top:8px;z-index:5}.switcher button{flex:1;padding:10px 8px;border:0;border-radius:10px;background:transparent;color:#7692a9;font-size:13px;font-weight:800}.switcher button.active{background:linear-gradient(135deg,#477fae,#78b6e2);color:#fff}
+.panel{display:none;margin-top:22px}.panel.active{display:block}.hero{text-align:center;padding:28px 14px 24px}.eyebrow{font-size:10px;letter-spacing:3px;color:#83a8c2;font-weight:800}.hero h1{font-size:clamp(25px,5vw,36px);margin:5px 0 2px;letter-spacing:1px}.hero p{margin:0;color:#829bb0;font-size:13px}.rating-summary{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:17px}.rating-number{font-size:30px;font-weight:900}.stars{color:var(--gold);letter-spacing:2px;font-size:17px}.summary-caption{font-size:11px;color:#8aa0b3}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.review-card,.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:var(--shadow)}.card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.masked{font-weight:900;font-size:13px;letter-spacing:.3px}.verified{font-size:10px;color:#438b77;background:#eaf7f1;border-radius:20px;padding:4px 8px;white-space:nowrap}.review-card .stars{font-size:14px;margin:10px 0 4px}.review-card h3{font-size:14px;margin:0 0 5px}.review-card p{font-size:13px;color:#637f96;margin:0 0 12px;min-height:44px}.meta{font-size:10px;color:#91a5b6;display:flex;justify-content:space-between;gap:8px;border-top:1px solid #edf3f8;padding-top:9px}.more{text-align:center;margin:20px 0}.primary,.secondary,.danger{border:0;border-radius:12px;padding:11px 17px;font-weight:800}.primary{background:linear-gradient(135deg,#477fae,#78b6e2);color:#fff;box-shadow:0 6px 15px #477fae2b}.secondary{background:#edf6fc;color:#477fae;border:1px solid #d8eaf5}.danger{background:#fff0f0;color:#b35d68}.notice{padding:11px 13px;border-radius:12px;background:#fff9e9;border:1px solid #f4e5bd;color:#9a7a38;font-size:11px;margin:0 0 16px}
+.section-title{display:flex;justify-content:space-between;align-items:end;margin:22px 0 13px;gap:12px}.section-title h2{margin:0;font-size:19px}.section-title p{margin:3px 0 0;color:#849db1;font-size:11px}
+.form-layout{max-width:560px;margin:24px auto}.form-layout h2{margin:0 0 5px;font-size:22px}.form-layout .sub{color:#829bb0;font-size:12px;margin:0 0 18px}.order-chip{background:#f2f8fc;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:17px;font-size:12px;display:flex;justify-content:space-between;gap:12px}.field-label{font-size:12px;font-weight:800;margin:14px 0 7px;display:block}.rate-buttons{display:flex;gap:8px}.rate-buttons button{border:0;background:transparent;color:#c7d2dc;font-size:30px;padding:0 2px}.rate-buttons button.on{color:var(--gold)}textarea{width:100%;min-height:116px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--ink);outline:none}textarea:focus{border-color:#83b5d7;box-shadow:0 0 0 3px #dff0fb}.privacy{font-size:11px;color:#8098ac;margin:11px 0 16px}.full{width:100%}
+.admin-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 14px}.admin-head h2{margin:0;font-size:20px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{padding:13px;background:#fff;border:1px solid var(--line);border-radius:15px}.stat small{display:block;color:#89a0b3;font-size:10px}.stat strong{font-size:23px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0 12px}.tabs button{padding:8px 12px;border-radius:20px;border:1px solid var(--line);background:#fff;color:#6888a2;font-size:11px;font-weight:800}.tabs button.active{background:#e8f4fb;color:#3d78a5;border-color:#cde4f3}
+.table-wrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px}.table{width:100%;border-collapse:collapse;min-width:690px;font-size:12px}.table th,.table td{text-align:left;padding:13px 12px;border-bottom:1px solid #edf3f8;white-space:nowrap}.table th{font-size:10px;color:#88a0b4;background:#f7fbfe}.status{font-size:10px;padding:4px 8px;border-radius:20px;background:#fff5df;color:#a07c32}.status.ok{background:#eaf7f1;color:#438b77}.status.off{background:#f0f2f4;color:#84919c}.actions{display:flex;gap:6px}.actions button{font-size:10px;padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:#f6fbfe;color:#477fae}.actions button.approve{background:#eaf7f1;color:#438b77}.invite-list{display:grid;gap:10px}.invite{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;background:#fff;border:1px solid var(--line);border-radius:14px}.invite strong{font-size:12px}.invite small{display:block;color:#8ba0b2;font-size:10px}
+.footer-note{text-align:center;color:#91a6b8;font-size:10px;margin:28px 0 0}.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#315f85;color:#fff;padding:10px 16px;border-radius:20px;font-size:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1}
+@media(max-width:720px){.wrap{padding:15px 12px 38px}.cards{grid-template-columns:1fr 1fr;gap:9px}.review-card{padding:13px}.review-card p{min-height:64px}.stats{grid-template-columns:repeat(2,1fr)}.switcher button{font-size:11px;padding:9px 4px}.hero{padding:24px 6px 18px}.invite{align-items:flex-start;flex-direction:column}.invite .primary{width:100%}}
+@media(max-width:420px){.cards{grid-template-columns:1fr}.review-card p{min-height:0}.section-title{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><div class="wrap">
+<header class="top"><div class="brand">SOBBLEKING<small>SOBBLE PARADISE</small></div><span class="preview-tag">功能預覽・示意資料</span></header>
+<nav class="switcher" aria-label="預覽頁面"><button class="active" data-panel="wall">首頁評價牆</button><button data-panel="form">會員評價頁</button><button data-panel="admin">後台管理</button></nav>
+<section class="panel active" id="wall">
+ <div class="hero"><div class="eyebrow">CUSTOMER REVIEWS</div><h1>顧客真實評價</h1><p>聽聽大家怎麼說，謝謝每一份支持 🩵</p><div class="rating-summary"><span class="rating-number">4.9</span><div><div class="stars">★★★★★</div><div class="summary-caption">示意平均評分・共 128 則評價</div></div></div></div>
+ <div class="notice">以下為版面示意資料，並非真實顧客評價。正式上線只會顯示經後台核准的真實評價。</div>
+ <div class="cards" id="reviewCards"></div>
+ <div class="more"><button class="secondary" id="moreBtn">查看更多評價　⌄</button></div>
+</section>
+<section class="panel" id="form">
+ <div class="form-layout box"><div class="eyebrow">YOUR EXPERIENCE MATTERS</div><h2>這次購買體驗如何？</h2><p class="sub">謝謝你選擇 SOBBLEKING，分享簡單心得，幫助我們持續進步。</p>
+ <div class="order-chip"><span>評價訂單</span><strong>SKD••••82　｜　寶可幣 5,600</strong></div>
+ <label class="field-label">整體購買體驗</label><div class="rate-buttons" id="rateButtons"><button class="on" data-rate="1">★</button><button class="on" data-rate="2">★</button><button class="on" data-rate="3">★</button><button class="on" data-rate="4">★</button><button class="on" data-rate="5">★</button></div>
+ <label class="field-label" for="reviewText">分享你的心得（選填）</label><textarea id="reviewText" maxlength="500" placeholder="例如：處理速度很快，客服也很親切！"></textarea>
+ <p class="privacy">🔒 公開時一律匿名，會員編號只顯示遮罩格式（例如 SKM****56），不公開姓名、頭像、LINE ID 或訂單編號。</p>
+ <button class="primary full" id="submitReview">送出評價（預覽互動）</button><p class="summary-caption" style="margin-top:12px">正式版將驗證登入會員、訂單完成狀態及每筆訂單一次的評價資格。</p></div>
+</section>
+<section class="panel" id="admin">
+ <div class="admin-head"><div><div class="eyebrow">ADMIN CONSOLE</div><h2>顧客評價管理</h2></div><span class="preview-tag">後台介面示意</span></div>
+ <div class="stats"><div class="stat"><small>待審核評價</small><strong id="pendingCount">3</strong></div><div class="stat"><small>已公開評價</small><strong>128</strong></div><div class="stat"><small>待邀請評價</small><strong>8</strong></div><div class="stat"><small>已完成邀請</small><strong>42</strong></div></div>
+ <div class="section-title"><div><h2>評價審核</h2><p>僅核准內容會出現在官網首頁</p></div></div>
+ <div class="tabs" id="reviewTabs"><button class="active" data-filter="pending">待審核</button><button data-filter="approved">已公開</button><button data-filter="hidden">已隱藏</button></div>
+ <div class="table-wrap"><table class="table"><thead><tr><th>會員編號（後台完整）</th><th>訂單編號</th><th>評分</th><th>評價內容</th><th>狀態</th><th>操作</th></tr></thead><tbody id="adminRows"></tbody></table></div>
+ <div class="section-title"><div><h2>人工邀請評價</h2><p>僅已完成訂單可邀請，每筆訂單最多一次；此預覽不會真的發送 LINE。</p></div></div>
+ <div class="invite-list" id="inviteList"></div>
+</section>
+<p class="footer-note">SOBBLEKING｜淚眼蜥王國　・　此頁僅供功能與視覺確認，尚未連接正式會員、訂單、資料庫或 LINE 推播。</p>
+</div><div class="toast" id="toast"></div>
+<script>
+const samples=[
+ {id:1,member:"SKM123456",order:"SKD-20261217-0082",stars:5,title:"服務速度很快！",body:"購買流程很順利，處理速度也很快，客服回覆很親切，謝謝淚眼蜥王國！",product:"寶可幣",date:"2026/12/17",status:"pending"},
+ {id:2,member:"SKM829173",order:"SKD-20261216-0076",stars:5,title:"很安心的購買體驗",body:"第一次購買也能很快找到流程，資訊清楚，整體體驗很好。",product:"活動通行證",date:"2026/12/16",status:"approved"},
+ {id:3,member:"SKM456789",order:"SKD-20261216-0071",stars:4,title:"客服回覆很有耐心",body:"有問題詢問時都能得到說明，之後有需要會再回購。",product:"寶可幣",date:"2026/12/16",status:"pending"},
+ {id:4,member:"SKM654321",order:"SKD-20261215-0065",stars:5,title:"下單簡單方便",body:"步驟很清楚，付款後也知道訂單進度，不用一直猜現在處理到哪裡。",product:"活動通行證",date:"2026/12/15",status:"approved"},
+ {id:5,member:"SKM135792",order:"SKD-20261215-0062",stars:5,title:"值得推薦",body:"商品選擇清楚，整個購買過程很順暢。",product:"寶可幣",date:"2026/12/15",status:"hidden"},
+ {id:6,member:"SKM975310",order:"SKD-20261214-0059",stars:5,title:"很棒的服務",body:"回覆速度快，處理完成也有通知，謝謝！",product:"寶可幣",date:"2026/12/14",status:"pending"}
+];
+const invites=[{order:"SKD-20261217-0085",member:"SKM****21",product:"寶可幣 2,700",status:"待邀請"},{order:"SKD-20261217-0083",member:"SKM****73",product:"活動通行證",status:"待邀請"},{order:"SKD-20261216-0078",member:"SKM****45",product:"寶可幣 1,300",status:"已邀請"}];
+let filter="pending",rating=5;
+const mask=v=>v.length>5?v.slice(0,3)+"****"+v.slice(-2):"SKM****";
+const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2200)}
+function renderCards(){document.getElementById("reviewCards").innerHTML=samples.filter(x=>x.status==="approved").slice(0,6).map(x=>'<article class="review-card"><div class="card-top"><span class="masked">'+mask(x.member)+'</span><span class="verified">✓ 已驗證購買</span></div><div class="stars">'+stars(x.stars)+'</div><h3>'+x.title+'</h3><p>'+x.body+'</p><div class="meta"><span>'+x.product+'</span><span>'+x.date+'</span></div></article>').join("")||'<div class="box">目前還沒有公開評價。</div>'}
+function renderAdmin(){const rows=samples.filter(x=>x.status===filter);document.getElementById("pendingCount").textContent=samples.filter(x=>x.status==="pending").length;document.getElementById("adminRows").innerHTML=rows.map(x=>'<tr><td>'+x.member+'</td><td>'+x.order+'</td><td><span style="color:#e8b653">'+stars(x.stars)+'</span></td><td>'+x.title+'</td><td><span class="status '+(x.status==="approved"?"ok":x.status==="hidden"?"off":"")+'">'+({pending:"待審核",approved:"已公開",hidden:"已隱藏"}[x.status])+'</span></td><td><div class="actions">'+(x.status!=="approved"?'<button class="approve" data-action="approve" data-id="'+x.id+'">核准</button>':'')+(x.status!=="hidden"?'<button data-action="hide" data-id="'+x.id+'">隱藏</button>':'')+'</div></td></tr>').join("")||'<tr><td colspan="6">目前沒有資料</td></tr>'}
+function renderInvites(){document.getElementById("inviteList").innerHTML=invites.map((x,i)=>'<div class="invite"><div><strong>'+x.order+'　·　'+x.member+'</strong><small>'+x.product+'　｜　'+x.status+'</small></div>'+(x.status==="待邀請"?'<button class="primary" data-invite="'+i+'">邀請評價</button>':'<span class="status ok">已發送（示意）</span>')+'</div>').join("")}
+document.querySelectorAll("[data-panel]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-panel]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.panel));}));
+document.getElementById("rateButtons").addEventListener("click",e=>{const b=e.target.closest("button[data-rate]");if(!b)return;rating=Number(b.dataset.rate);document.querySelectorAll("[data-rate]").forEach(x=>x.classList.toggle("on",Number(x.dataset.rate)<=rating));});
+document.getElementById("submitReview").addEventListener("click",()=>toast("預覽互動：正式版將送出並進入後台審核"));
+document.getElementById("reviewTabs").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;filter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));renderAdmin()});
+document.getElementById("adminRows").addEventListener("click",e=>{const b=e.target.closest("button[data-action]");if(!b)return;const x=samples.find(x=>x.id===Number(b.dataset.id));if(x){x.status=b.dataset.action==="approve"?"approved":"hidden";renderAdmin();renderCards();toast(x.status==="approved"?"已核准（示意）":"已隱藏（示意）")}});
+document.getElementById("inviteList").addEventListener("click",e=>{const b=e.target.closest("button[data-invite]");if(!b)return;invites[Number(b.dataset.invite)].status="已邀請";renderInvites();toast("預覽互動：正式版才會呼叫 LINE 發送")});
+document.getElementById("moreBtn").addEventListener("click",()=>toast("正式版將開啟完整評價列表"));
+renderCards();renderAdmin();renderInvites();
+</script></body></html>
