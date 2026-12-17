@@ -700,9 +700,9 @@ Deno.serve(async (req) => {
       const now = new Date().toISOString();
       // Cancellation is an order-state action only. Never alter payment, wallet, or refund ledgers here.
       const { data: updated, error: updateError } = await db.from("sk_orders").update({
-        order_status: "cancelled", updated_at: now,
+        order_status: "cancelled", customer_status: "cancelled", updated_at: now,
       }).eq("id", orderId).neq("order_status", "cancelled")
-        .select("id,order_number,payment_status,order_status,updated_at").maybeSingle();
+        .select("id,order_number,payment_status,order_status,customer_status,updated_at").maybeSingle();
       if (updateError) throw updateError;
       if (!updated) return reply({ success: false, error: "order_status_changed_retry" }, 409);
       const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
@@ -850,15 +850,31 @@ Deno.serve(async (req) => {
       if (field === "order_status" && value === "cancelled" && !cancellationReason) return reply({ success: false, error: "order_cancellation_reason_required" }, 400);
       const now = new Date().toISOString();
       const update: Record<string, unknown> = { [field]: value, updated_at: now };
+      // Keep the internal order status and the customer-facing status in sync.
+      if (field === "order_status") {
+        if (value === "pending") update.customer_status = "waiting_payment";
+        else if (value === "processing") update.customer_status = "processing";
+        else if (value === "completed") update.customer_status = "completed";
+        else if (value === "cancelled") update.customer_status = "cancelled";
+      }
       if (field === "customer_status") {
-        if (value === "processing") update.order_status = "processing";
+        if (value === "created" || value === "waiting_payment") update.order_status = "pending";
+        else if (value === "paid_confirmed" || value === "processing") update.order_status = "processing";
         else if (value === "completed") update.order_status = "completed";
         else if (value === "cancelled") update.order_status = "cancelled";
-        else if (value === "created" || value === "waiting_payment") update.order_status = "pending";
       }
-      if (field === "payment_status" && value === "paid") { update.paid_at = now; if (order.order_status === "pending") update.order_status = "processing"; update.customer_status = "paid_confirmed"; }
-      if (field === "payment_status" && value === "refunded") update.customer_status = "refunded";
-      const { data: updated, error: updateError } = await db.from("sk_orders").update(update).eq("id", orderId).eq(field, order[field]).select("id,order_number,payment_status,order_status,paid_at,updated_at").maybeSingle();
+      if (field === "payment_status" && value === "unpaid" && !["cancelled","refunded"].includes(String(order.customer_status || ""))) {
+        update.customer_status = "waiting_payment";
+      }
+      if (field === "payment_status" && value === "paid") {
+        update.paid_at = now;
+        update.order_status = "processing";
+        update.customer_status = "paid_confirmed";
+      }
+      if (field === "payment_status" && value === "refunded") {
+        update.customer_status = "refunded";
+      }
+      const { data: updated, error: updateError } = await db.from("sk_orders").update(update).eq("id", orderId).eq(field, order[field]).select("id,order_number,payment_status,order_status,customer_status,paid_at,updated_at").maybeSingle();
       if (updateError) throw updateError;
       if (!updated) return reply({ success: false, error: "order_status_changed_retry" }, 409);
       const { error: auditError } = await db.from("sk_admin_audit_logs").insert({ admin_email: email, action: "update_order_field", target_type: "order", target_id: orderId, details: { order_number: order.order_number, field, previous_value: order[field], new_value: value, ...(field === "order_status" && value === "cancelled" ? { reason: cancellationReason } : {}) } });
@@ -866,10 +882,11 @@ Deno.serve(async (req) => {
 
       // Notify the customer whenever an order status changes, not only when it is completed.
       let customerNotification: Record<string, unknown> | null = null;
+      const effectiveCustomerStatus = String(updated.customer_status || order.customer_status || "");
       const orderStatusChanged = (field === "order_status" && order.order_status !== value) ||
         (field === "customer_status" && order.customer_status !== value);
       const refundStatusChanged = field === "payment_status" && order.payment_status !== value && value === "refunded";
-      if ((orderStatusChanged && value === "completed") || refundStatusChanged) {
+      if ((orderStatusChanged && effectiveCustomerStatus === "completed") || refundStatusChanged) {
         try {
           const [{ data: fullOrder, error: fullOrderError }, { data: items, error: itemsError }] = await Promise.all([
             db.from("sk_orders").select("id,order_number,customer_id").eq("id", orderId).maybeSingle(),
@@ -894,7 +911,7 @@ Deno.serve(async (req) => {
               "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
             "SOBBLEKING｜淚眼蜥王國",
             ].join("\n");
-          } else if (value === "pending") {
+          } else if (effectiveCustomerStatus === "waiting_payment") {
             message = [
               "SOBBLEKING｜訂單等待確認", "",
               "我們已收到您的訂單，目前正在安排處理。", "",
@@ -904,7 +921,7 @@ Deno.serve(async (req) => {
               "若您於非營業時間收到此通知\n或有其他需求，請耐心等候\n我們將於營業時間依序處理及回覆。\n感謝您的體諒與理解💦", "",
             "SOBBLEKING｜淚眼蜥王國",
             ].join("\n");
-          } else if (value === "processing") {
+          } else if (effectiveCustomerStatus === "processing") {
             message = [
               "SOBBLEKING｜訂單處理中", "",
               "您的訂單已確認，目前正在安排商品交付。", "",
