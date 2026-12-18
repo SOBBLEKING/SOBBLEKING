@@ -1293,7 +1293,7 @@ async function loadOrderNotificationTemplates(){
     const saved=data[key];
     orderNotificationTemplates[key]={...orderNotificationTemplates[key],...saved};
     const stalePayment=key==="payment_confirmed"&&String(saved.body||"").includes("訂單狀態｜處理中");
-    const staleProcessing=key==="topup_started"&&(String(saved.title||"").includes("訂單處理通知")||String(saved.body||"").includes("作業期間請暫時關閉遊戲"));
+    const staleProcessing=key==="topup_started"&&String(saved.body||"").includes("作業期間請暫時關閉遊戲");
     const staleCompleted=key==="completed"&&(String(saved.body||"").includes("https://www.threads.com/@sobble.king")||String(saved.body||"").includes("脆連結🔗"));
     if(stalePayment||staleProcessing||staleCompleted){
      orderNotificationTemplates[key]={...orderNotificationTemplates[key],auto_enabled:typeof saved.auto_enabled==="boolean"?saved.auto_enabled:true};
