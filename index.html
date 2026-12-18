@@ -3358,7 +3358,7 @@ function escapeOrderLookupHtml(value){
 function customerOrderProgressHtml(record){
  const row=record&&typeof record==="object"?record:{customer_status:record};
  const rawStatus=String(row.customer_status||row.order_status||"waiting_payment").toLowerCase();
- const status=rawStatus==="pending"?"waiting_payment":rawStatus;
+ const status=rawStatus==="pending"?"waiting_payment":(rawStatus==="created"&&String(row.payment_status||"").toLowerCase()==="paid"&&row.paid_at?"paid_confirmed":rawStatus);
  const labels=[["created","已建立訂單"],["waiting_payment","等待客服確認"],["paid_confirmed","已確認付款"],["processing","處理中"],["completed","已完成"]];
  if(status==="cancelled"||status==="refunded")return '<div class="customer-order-progress exceptional"><strong>'+(status==="cancelled"?"訂單已取消":"訂單已退款")+'</strong></div>';
  const current=labels.findIndex(item=>item[0]===status);
