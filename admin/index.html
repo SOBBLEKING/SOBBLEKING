@@ -1523,7 +1523,7 @@ function orderStatusCell(field,value,orderId){
  const stages=[["created","已建立訂單"],["waiting_payment","等待客服確認"],["paid_confirmed","已確認付款"],["processing","處理中"],["completed","已完成"]];
  const current=isCustomerStatus?(stages.some(([v])=>v===value)?value:"created"):value;
  const options=isCustomerStatus
-  ? stages.filter(([v],i)=>i>=stages.findIndex(([key])=>key===current))
+  ? stages
   : (value==="unpaid"?[["unpaid","待付款"]]:value==="paid"?[["paid","已付款"],["refunded","已退款"]]:[["refunded","已退款"]]);
  const optionHtml=options.map(([v,label])=>"<option value=\""+v+"\""+(current===v?" selected":"")+(isCustomerStatus&&v==="paid_confirmed"?" disabled":"")+">"+label+"</option>").join("");
  return "<td><select class=\"order-status-select\" data-order-field=\""+(isCustomerStatus?"customer_status":field)+"\" data-order-id=\""+esc(orderId)+"\" style=\"max-width:145px;padding:7px 8px;border:1px solid #cfe1ef;border-radius:8px;background:#fff;color:#315f85;font-weight:700\">"+optionHtml+"</select></td>";
