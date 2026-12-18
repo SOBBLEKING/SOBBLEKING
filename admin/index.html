@@ -1429,8 +1429,10 @@ function requiresOrderCost(row){const status=String(row?.order_status||"").toLow
 function orderStatusCell(field,value,orderId){
  const options=field==="payment_status"
   ? (value==="unpaid"?[["unpaid","待付款"]]:value==="paid"?[["paid","已付款"],["refunded","已退款"]]:[["refunded","已退款"]])
-  : [["created","已建立訂單"],["waiting_payment","等待客服確認"],["paid_confirmed","已確認付款"],["processing","處理中"],["completed","已完成"]];
- const optionHtml=options.map(([v,label])=>"<option value=\\""+v+"\\""+(value===v?" selected":"")+(v==="paid_confirmed"&&value!=="paid_confirmed"?" disabled":"")+">"+label+"</option>").join("");
+  : (["cancelled","refunded"].includes(value)
+    ? [[value,value==="cancelled"?"已取消":"已退款"]]
+    : (()=>{const stages=[["created","已建立訂單"],["waiting_payment","等待客服確認"],["paid_confirmed","已確認付款"],["processing","處理中"],["completed","已完成"]];const index=Math.max(0,stages.findIndex(x=>x[0]===value));return stages.slice(index).map(([v,label])=>[v,label,v==="paid_confirmed"&&value!=="paid_confirmed"]);})());
+ const optionHtml=options.map(([v,label,disabled])=>"<option value=\\""+v+"\\""+(value===v?" selected":"")+(disabled?" disabled":"")+">"+label+"</option>").join("");
  return "<td><select class=\\"order-status-select\\" data-order-field=\\""+field+"\\" data-order-id=\\""+esc(orderId)+"\\" style=\\"max-width:145px;padding:7px 8px;border:1px solid #cfe1ef;border-radius:8px;background:#fff;color:#315f85;font-weight:700\\">"+optionHtml+"</select></td>";
 }
 
