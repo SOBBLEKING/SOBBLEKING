@@ -969,10 +969,12 @@ Deno.serve(async (req) => {
               customerNotification = { sent: false, skipped: true, reason: "auto_notification_disabled" };
             }
           } else {
-            customerNotification = await sendCustomerLinePush(customer?.line_user_id, message, false);
+            // Order status automation is member-center only. LINE messages are sent
+            // exclusively after an explicit administrator action from the order detail UI.
+            customerNotification = { sent: false, skipped: true, reason: "line_requires_manual_admin_action" };
           }
         } catch (notifyError) {
-          console.error("Customer order status LINE notification error:", notifyError);
+          console.error("Customer order status member-center notification error:", notifyError);
           customerNotification = { sent: false, error: "notification_failed" };
         }
       }
