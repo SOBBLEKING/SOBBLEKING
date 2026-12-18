@@ -1089,19 +1089,18 @@ function openOrderWebsiteNotification(order){
 function buildOrderNotificationMessage(template,order,items){
  const orderNumber=String(order.order_number||"—");
  const products=(items||[]).map(item=>String(item.product_name||"商品")+" × "+Number(item.quantity||1)).join("　")||"—";
- const status=template==="processing"?"處理中":template==="completed"?"已完成":template==="refunded"?"已退款":"待確認";
+ const status=template==="paid_confirmed"?"已確認付款":template==="processing"?"處理中":template==="completed"?"已完成":"—";
  const info=["【訂單資訊】","訂單編號｜"+orderNumber,"訂購商品｜"+products,"訂單狀態｜"+status];
- if(template==="processing"){
+ if(template==="paid_confirmed"){
   return ["✨SOBBLEKING💦｜付款確認成功","","我們已確認收到您的款項","現在開始安排商品交付","",...info,"","商品交付完成後","我們會再傳送通知給您💦","","若您在非營業時間收到通知","可以先留下訊息給我們📩","我們會在營業時間依序處理","謝謝您的支持與耐心等候💦","","SOBBLEKING 淚眼蜥王國"].join("\n");
  }
- if(template==="refunded"){
-  return ["✨SOBBLEKING💦｜退款通知","","您好，這筆訂單已完成退款處理。","","【訂單資訊】","訂單編號｜"+orderNumber,"訂購商品｜"+products,"訂單狀態｜已退款","","退款款項將依原付款方式及金融機構作業時間退回，實際入帳時間請以銀行／支付平台通知為準。","","若有任何疑問，歡迎聯繫 SOBBLEKING 官方客服。","","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
+ if(template==="processing"){
+  return ["💦 SOBBLEKING｜訂單處理通知","","您的訂單目前正在處理中囉！","請暫時關閉寶可夢遊戲🎮","",...info,"","我們正在為您安排商品交付","完成後會再通知您！","","感謝您的耐心等候與支持🩵","","SOBBLEKING｜淚眼蜥王國"].join("\n");
  }
  if(template==="completed"){
-  return ["✨SOBBLEKING💦｜訂單已完成","","您好～您的商品已成功交付！","","可以登入遊戲確認是否正確唷～","如果有任何問題","歡迎隨時留言聯繫客服！","祝您遊戲愉快 💙","",...info,"","如果這次購買體驗還不錯，","歡迎到我們的 Threads 誠文底下","留下您的心得或評價，給我們一點支持！","🔗 https://www.threads.com/@sobble.king?igshid=NTc4MTIwNjQ2YQ==","","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
+  return ["🎉 SOBBLEKING💦｜訂單完成通知","","您的商品已經交付完成囉！","感謝您選擇淚眼蜥王國🩵","",...info,"","請確認商品是否已正常收到","若有任何問題","歡迎留下問題描述","","💬 喜歡這次的服務嗎？","歡迎到我們的 Threads 貼文底下留言分享您的消費體驗，讓更多人認識淚眼蜥王國！","Threads 評價貼文｜https://www.threads.com/share/GbR05JDdH","","期待下次再為您服務💦","","SOBBLEKING｜淚眼蜥王國"].join("\n");
  }
- const reminder=["若您在非營業時間收到通知","可以先留下訊息給我們📩","我們會在營業時間依序處理","謝謝您的支持與耐心等候💦","","SOBBLEKING 淚眼蜥王國"];
- return ["✨SOBBLEKING💦｜訂單成立通知（手動）","","我們已收到您的訂單","目前正在安排處理🔥","",...info,"","請稍候 完成確認後將另行通知您","感謝您耐心等候 如有疑問請留言","",...reminder].join("\n");
+ return "";
 }
 async function loadLoginSurchargeSettings(){
  const status=$("loginSurchargeStatus"),enabled=$("loginSurchargeEnabled"),amount=$("loginSurchargeAmount"),notice=$("loginSurchargeNotice"),msg=$("loginSurchargeMessage");
@@ -1858,7 +1857,7 @@ function openOrderStatusMessage(order,items,template,manual){
  activeLineMessageTarget={memberId:order.customer_id,memberName,manual};
  $("lineMessageTitle").textContent=manual?"訂單狀態通知｜人工傳送":"訂單狀態通知｜官方 LINE";
  $("lineMessageRecipient").textContent="傳送給："+memberName;
- $("lineMessageOrderHint").textContent="訂單編號："+(order.order_number||"—")+"｜"+({pending:"待確認",processing:"處理中",completed:"已完成",refunded:"已退款"}[template]||"訂單通知");
+ $("lineMessageOrderHint").textContent="訂單編號："+(order.order_number||"—")+"｜"+({paid_confirmed:"已確認付款",processing:"處理中",completed:"已完成"}[template]||"訂單通知");
  $("lineMessageTextarea").value=messageText;
  $("lineMessageStatus").textContent=manual?"訊息已自動帶入，可編輯後複製到 LINE OA 傳送。":"訊息已自動帶入，確認內容後將透過官方 LINE 傳送。";
  $("lineMessageSendBtn").disabled=false;
@@ -1977,7 +1976,7 @@ async function openOrderDetail(orderId){
    field("付款確認時間",fmt(o.paid_at))+
    field("目前錢包餘額",walletInfo.current_balance==null?"—":money(walletInfo.current_balance))+
    "</div></section>";
-  html+="<section class=\"order-detail-section\"><h3>05｜訂單狀態通知</h3><div class=\"order-notify-panel\"><p>訂單狀態變更不會自動推送 LINE。需要通知客人時，請在此手動選擇通知狀態並確認訊息；退款通知請在實際退款完成後再傳送。</p><div class=\"order-notify-buttons\"><button type=\"button\" data-order-notify=\"pending\">待確認通知</button><button type=\"button\" class=\"active\" data-order-notify=\"processing\">處理中通知</button><button type=\"button\" data-order-notify=\"completed\">完成通知</button></div><div class=\"order-notify-actions\"><button type=\"button\" class=\"line-manual-small\" data-order-notify-mode=\"manual\">人工傳送／複製</button><button type=\"button\" class=\"line-auto-small\" data-order-notify-mode=\"auto\" "+(!o.line_user_id||o.is_archived?"disabled title=\"此會員無法使用官方 LINE API 傳送\"":"")+">官方 LINE 傳送</button></div><small>只有按下傳送後才會發送 LINE 訊息；複製後可自行貼到 LINE OA。官方 LINE 傳送可能計入訊息額度。</small></div></section>";
+  html+="<section class=\"order-detail-section\"><h3>05｜訂單狀態通知</h3><div class=\"order-notify-panel\"><p>訂單狀態變更不會自動推送 LINE。需要通知客人時，請在此手動選擇通知狀態並確認訊息；退款通知請在實際退款完成後再傳送。</p><div class=\"order-notify-buttons\"><button type=\"button\" class=\"active\" data-order-notify=\"paid_confirmed\">付款確認通知</button><button type=\"button\" data-order-notify=\"processing\">處理中通知</button><button type=\"button\" data-order-notify=\"completed\">完成通知</button></div><div class=\"order-notify-actions\"><button type=\"button\" class=\"line-manual-small\" data-order-notify-mode=\"manual\">人工傳送／複製</button><button type=\"button\" class=\"line-auto-small\" data-order-notify-mode=\"auto\" "+(!o.line_user_id||o.is_archived?"disabled title=\"此會員無法使用官方 LINE API 傳送\"":"")+">官方 LINE 傳送</button></div><small>只有按下傳送後才會發送 LINE 訊息；複製後可自行貼到 LINE OA。官方 LINE 傳送可能計入訊息額度。</small></div></section>";
 
   html+="<section class=\"order-detail-section\"><h3>06｜官網會員通知</h3><div class=\"order-notify-panel\"><p>選擇預設範本後，可在小視窗編輯標題與內容，再發送至這位會員的官網通知中心。</p>"+(o.customer_id&&!o.is_archived?"<button type=\"button\" class=\"primary\" id=\"openOrderWebsiteNoticeBtn\" style=\"width:auto;min-width:150px;padding:0 18px;margin:0\">開啟官網通知視窗</button>":"<p>此訂單目前無法發送官網通知（會員資料不存在或訂單已封存）。</p>")+"</div></section>";
   html+="<section class=\"order-detail-section\"><h3>06｜訂單操作</h3><div class=\"order-notify-panel\">"+
@@ -1997,7 +1996,7 @@ async function openOrderDetail(orderId){
   content.querySelectorAll("[data-password-toggle]").forEach(btn=>btn.addEventListener("click",()=>{const value=btn.parentElement.querySelector("[data-password]");const visible=btn.dataset.visible==="1";value.textContent=visible?"••••••••":(value.dataset.password||"");btn.dataset.visible=visible?"0":"1";btn.textContent=visible?"顯示":"隱藏";}));
   const copyOrderContext=$("copyOrderLineContext");
   if(copyOrderContext)copyOrderContext.addEventListener("click",()=>copyAdminValue(copyOrderContext,"會員名稱："+(o.member_name||"未命名會員")+"\n會員編號："+(o.member_code||o.customer_code||"—")+"\n訂單編號："+(o.order_number||"—")));
-  let selectedNotifyTemplate="processing";
+  let selectedNotifyTemplate="paid_confirmed";
   content.querySelectorAll("[data-order-notify]").forEach(btn=>btn.addEventListener("click",()=>{selectedNotifyTemplate=btn.dataset.orderNotify;content.querySelectorAll("[data-order-notify]").forEach(b=>b.classList.toggle("active",b===btn));}));
   const openStatusMessage=manual=>openOrderStatusMessage(o,items,selectedNotifyTemplate,manual);
   const websiteNoticeBtn=$("openOrderWebsiteNoticeBtn");
