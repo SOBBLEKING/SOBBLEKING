@@ -4281,6 +4281,50 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     <button id="productInfoConfirm" class="product-info-done" type="button">我知道了</button>
   </div>
 </div>
+
+<script id="sobbleking-traffic-tracker">
+/* SOBBLEKING traffic tracking: isolated pageview beacon; no customer identity data. */
+(function(){
+  try {
+    var storageKey = "sobbleking_traffic_visitor_v1";
+    var visitorId = localStorage.getItem(storageKey);
+    var uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+    if (!uuidPattern.test(visitorId || "")) {
+      visitorId = (window.crypto && typeof window.crypto.randomUUID === "function")
+        ? window.crypto.randomUUID()
+        : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c) {
+            var r = Math.random() * 16 | 0;
+            return (c === "x" ? r : (r & 3 | 8)).toString(16);
+          });
+      localStorage.setItem(storageKey, visitorId);
+    }
+    var ua = navigator.userAgent || "";
+    var deviceType = /iPad|Tablet|PlayBook|Silk/i.test(ua) ? "tablet"
+      : /Mobile|iPhone|Android|iPod/i.test(ua) ? "mobile" : "desktop";
+    fetch("https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/site-traffic", {
+      method: "POST",
+      keepalive: true,
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": "sb_publishable_a9RhpMmIROPkSD6Vp0bVvg_rcRYGE_s"
+      },
+      body: JSON.stringify({
+        action: "track",
+        visitor_id: visitorId,
+        page_path: location.pathname || "/",
+        referrer: document.referrer || "",
+        device_type: deviceType
+      })
+    }).then(function(response) {
+      if (!response.ok) console.warn("SOBBLEKING traffic tracking failed:", response.status);
+    }).catch(function(error) {
+      console.warn("SOBBLEKING traffic tracking unavailable:", error);
+    });
+  } catch (error) {
+    console.warn("SOBBLEKING traffic tracking skipped:", error);
+  }
+})();
+</script>
 </body>
 </html>
 
