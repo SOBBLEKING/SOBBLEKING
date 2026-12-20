@@ -452,6 +452,15 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 @media(max-width:700px){#revenueQuickButtons{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#revenueQuickButtons button{min-height:58px;font-size:13px;padding:9px 6px}}
 </style>
 <!-- Admin deployment trigger 2026-11-27 -->
+<style id="luckyDrawResponsiveStyles">
+@media(max-width:620px){
+ #luckyPrizeRows .lucky-prize-row{grid-template-columns:48px minmax(0,1fr) 36px!important}
+ #luckyPrizeRows .lucky-prize-row input[data-field="amount"],
+ #luckyPrizeRows .lucky-prize-row input[data-field="probability"],
+ #luckyPrizeRows .lucky-prize-row input[data-field="qty"],
+ #luckyPrizeRows .lucky-prize-row input[data-field="days"]{min-width:0}
+}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -2211,8 +2220,8 @@ function luckyDate(value){return value?new Date(value).toLocaleString("zh-TW",{t
 function luckyStatus(value){return ({open:"開放中",paused:"已暫停",closed:"已關閉"})[value]||value||"—";}
 function luckyPrizeRow(item={}){
  const row=document.createElement("div");row.className="lucky-prize-row";
- row.style.cssText="display:grid;grid-template-columns:58px minmax(100px,1fr) minmax(70px,.6fr) minmax(70px,.6fr) minmax(80px,.7fr) 38px;gap:7px;align-items:center;padding:10px;border:1px solid #dceaf5;border-radius:12px;background:#fff";
- row.innerHTML='<input data-field="emoji" maxlength="8" placeholder="🎁" value="'+luckyEsc(item.emoji||"🎁")+'" aria-label="獎項圖示" style="width:100%;min-width:0;height:40px;text-align:center;border:1px solid #dceaf5;border-radius:8px"><input data-field="title" maxlength="40" required placeholder="獎項名稱" value="'+luckyEsc(item.title||"")+'" style="width:100%;min-width:0;height:40px;padding:6px;border:1px solid #dceaf5;border-radius:8px"><input data-field="amount" type="number" min="0" step="1" value="'+Number(item.amount||0)+'" aria-label="購物金金額" style="width:100%;min-width:0;height:40px;padding:6px;border:1px solid #dceaf5;border-radius:8px"><input data-field="probability" type="number" min="0.01" max="100" step="0.01" value="'+Number(item.probability||0)+'" aria-label="中獎機率" style="width:100%;min-width:0;height:40px;padding:6px;border:1px solid #dceaf5;border-radius:8px"><input data-field="qty" type="number" min="0" step="1" value="'+(item.qty===undefined?"":Number(item.qty))+'" placeholder="不限量" aria-label="庫存" style="width:100%;min-width:0;height:40px;padding:6px;border:1px solid #dceaf5;border-radius:8px"><button type="button" data-remove-prize title="刪除獎項" style="height:38px;border:1px solid #f0d7d7;border-radius:9px;background:#fff7f7;color:#b85d67;font-size:18px">×</button>';
+ row.style.cssText="display:grid;grid-template-columns:52px minmax(110px,1fr) 78px 78px 86px 78px 38px;gap:7px;align-items:center;padding:10px;border:1px solid #dceaf5;border-radius:12px;background:#fff";
+ row.innerHTML='<input data-field="emoji" maxlength="8" placeholder="🎁" value="'+luckyEsc(item.emoji||"🎁")+'" aria-label="獎項圖示" style="width:100%;min-width:0;height:40px;text-align:center;border:1px solid #dceaf5;border-radius:8px"><input data-field="title" maxlength="40" required placeholder="獎項名稱" value="'+luckyEsc(item.title||"")+'" style="width:100%;min-width:0;height:40px;padding:6px;border:1px solid #dceaf5;border-radius:8px"><input data-field="amount" type="number" min="0" step="1" value="'+Number(item.amount||0)+'" aria-label="購物金金額" placeholder="金額" style="width:100%;min-width:0;height:40px;padding:6px;border:1px solid #dceaf5;border-radius:8px"><input data-field="probability" type="number" min="0.01" max="100" step="0.01" value="'+Number(item.probability||0)+'" aria-label="中獎機率" placeholder="機率%" style="width:100%;min-width:0;height:40px;padding:6px;border:1px solid #dceaf5;border-radius:8px"><input data-field="qty" type="number" min="0" step="1" value="'+(item.qty===undefined?"":Number(item.qty))+'" placeholder="不限量" aria-label="庫存" style="width:100%;min-width:0;height:40px;padding:6px;border:1px solid #dceaf5;border-radius:8px"><input data-field="days" type="number" min="1" max="3650" step="1" value="'+Number(item.days||90)+'" placeholder="天數" aria-label="有效天數" style="width:100%;min-width:0;height:40px;padding:6px;border:1px solid #dceaf5;border-radius:8px"><button type="button" data-remove-prize title="刪除獎項" style="height:38px;border:1px solid #f0d7d7;border-radius:9px;background:#fff7f7;color:#b85d67;font-size:18px">×</button>';
  row.dataset.code=String(item.code||"").trim();
  row.dataset.color=String(item.color||"");
  row.dataset.days=String(item.days??"");
@@ -2230,7 +2239,7 @@ function luckyGetPrizeConfig(){
  return [...$("luckyPrizeRows").querySelectorAll(".lucky-prize-row")].map((row,index)=>{
   const val=field=>row.querySelector('[data-field="'+field+'"]').value.trim();
   const qty=val("qty");
-  return {code:row.dataset.code||("prize_"+(index+1)),title:val("title"),emoji:val("emoji")||"🎁",amount:Number(val("amount")||0),probability:Number(val("probability")||0),...(qty===""?{}:{qty:Number(qty)}),...(row.dataset.color?{color:row.dataset.color}:{}),...(row.dataset.days?{days:Number(row.dataset.days)}:{})};
+  return {code:row.dataset.code||("prize_"+(index+1)),title:val("title"),emoji:val("emoji")||"🎁",amount:Number(val("amount")||0),probability:Number(val("probability")||0),...(qty===""?{}:{qty:Number(qty)}),days:Number(val("days")||90),...(row.dataset.color?{color:row.dataset.color}:{})};
  });
 }
 function luckyResetCampaignForm(){
