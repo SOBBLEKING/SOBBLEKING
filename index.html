@@ -1404,6 +1404,20 @@ html{scroll-padding-top:90px}
 @media(max-width:480px){.checkout-agreements-intro{font-size:11px}.checkout-agreement-card{grid-template-columns:38px minmax(0,1fr);gap:9px;padding:13px;border-radius:16px}.checkout-agreement-symbol{width:38px;height:38px;border-radius:12px}.checkout-agreement-view{grid-column:2;justify-self:start;padding:7px 11px}.checkout-agreement-check{font-size:12px}.checkout-agreement-modal{padding:10px}.checkout-agreement-dialog{max-height:90dvh;border-radius:22px}.checkout-agreement-head{padding:21px 17px 15px}.checkout-agreement-dialog h3{font-size:18px}.checkout-agreement-body{padding:13px 16px 16px;font-size:12px}.checkout-agreement-section{grid-template-columns:27px minmax(0,1fr);gap:8px;padding:10px 0}.checkout-agreement-number{width:26px;height:26px}.checkout-agreement-footer{padding:11px 15px 14px}}
 </style>
 
+
+<style id="sobbleking-jkopay-checkout">
+.jkopay-checkout-info{display:grid;gap:10px;color:#405d76;line-height:1.75}
+.jkopay-checkout-info>strong{display:block;color:#315f85;font-size:17px;text-align:center}
+.jkopay-checkout-info>p{margin:0;color:#71869b;font-size:12px;text-align:center}
+.jkopay-qr{display:block;box-sizing:border-box;width:min(100%,300px);height:auto;margin:8px auto;padding:10px;border:1px solid #dce8f1;border-radius:14px;background:#fff;image-rendering:pixelated}
+.jkopay-account-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #dceaf4;border-radius:12px;background:#f7fbfe}
+.jkopay-account-row>span:first-child{flex:0 0 auto;color:#8299ad;font-size:12px}
+.jkopay-account-row .payment-copy-inline{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.jkopay-account-row .payment-account-number{color:#315f85;font-size:17px;font-weight:850}
+.jkopay-payment-note{padding:11px 13px;border-radius:12px;background:#eef7fc;color:#5d7c95!important;text-align:left!important}
+.jkopay-history-qr{width:min(100%,220px);margin:8px 0}
+@media(max-width:420px){.jkopay-account-row{gap:7px;padding:9px}.jkopay-account-row .payment-account-number{font-size:15px}}
+</style>
 </head>
 <body>
 
@@ -1825,6 +1839,7 @@ html{scroll-padding-top:90px}
         <label class="payment-method-option"><input type="radio" name="payment-method" value="銀行匯款" checked><span>銀行匯款</span></label>
         <label class="payment-method-option"><input type="radio" name="payment-method" value="LINE Pay"><span>LINE Pay 轉帳</span></label>
         <label class="payment-method-option"><input type="radio" name="payment-method" value="iPASS MONEY"><span>iPASS MONEY 轉帳</span></label>
+        <label class="payment-method-option"><input type="radio" name="payment-method" value="街口支付"><span>街口支付</span></label>
       </div>
     </div>
     <label class="checkout-field">訂單備註（選填）
@@ -2564,6 +2579,7 @@ function showPaymentModal(data,payment){
   if(externalDue<=0)info="<strong>✓ 會員卡餘額付款成功</strong><br>本筆訂單已由會員卡餘額全額支付，無須另外轉帳。";
   else if(payment.method==="iPASS MONEY")info="<strong>iPASS MONEY 轉帳</strong><br><span>銀行代碼：391</span><br><span>轉帳帳號：</span>"+paymentCopyMarkup(paymentBankAccounts["iPASS MONEY"],"轉帳帳號");
   else if(payment.method==="銀行匯款")info="<strong>付款資訊</strong><br><strong>銀行匯款｜郵局（700）</strong><br>銀行代碼：700<br>匯款帳號：<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts["郵局（700）"]||"").replace(/[,，\\s]/g,"")+"</strong>";
+  else if(payment.method==="街口支付")info='<div class="jkopay-checkout-info"><strong>街口支付｜SOBBLEKING</strong><p>請使用街口支付 App 掃描下方 QR Code，並輸入本筆訂單應付金額。</p><img class="jkopay-qr" src="'+getJkoPayQrDataUri()+'" alt="SOBBLEKING 街口支付 QR Code"><div class="jkopay-account-row"><span>街口代碼</span>'+paymentCopyMarkup("396","街口代碼")+'</div><div class="jkopay-account-row"><span>街口帳號</span>'+paymentCopyMarkup("911641167","街口帳號")+'</div><p class="jkopay-payment-note">付款完成後，請將交易成功截圖及訂單編號傳送至官方 LINE，等待客服人工確認。</p></div>';
   else info="<strong>LINE Pay 轉帳</strong><br>LINE 名稱：<strong>Wei.</strong><br>請在 LINE 搜尋手機號碼：<br><strong class=\"payment-account-number\">0905302886</strong><br>找到帳號後加入好友，再依畫面指示完成轉帳。";
   const paymentInfo=document.getElementById("payment-method-info");paymentInfo.innerHTML=info;decoratePaymentInfo(paymentInfo);
   const items=products.filter(p=>(cart[p.id]||0)>0).map(p=>({name:p.name,quantity:cart[p.id],subtotal:p.price*cart[p.id]}));
@@ -3422,6 +3438,8 @@ function renderCustomerOrderHistory(orders,topups){
       accountInfo='<p>iPASS MONEY 轉帳</p><p>銀行代碼：391</p><p>轉帳帳號：'+paymentCopyMarkup(paymentBankAccounts["iPASS MONEY"],"轉帳帳號")+"</p>";
     }else if(method==="銀行匯款"){
       accountInfo='<p><strong>付款資訊</strong></p><p>銀行匯款｜郵局（700）</p><p>銀行代碼：700</p><p>匯款帳號：</p><p>'+paymentCopyMarkup(paymentBankAccounts["郵局（700）"],"匯款帳號")+"</p>";
+    }else if(method==="街口支付"){
+      accountInfo='<p><strong>街口支付｜SOBBLEKING</strong></p><img class="jkopay-qr jkopay-history-qr" src="'+getJkoPayQrDataUri()+'" alt="街口支付 QR Code"><p>街口代碼：'+paymentCopyMarkup("396","街口代碼")+'</p><p>街口帳號：'+paymentCopyMarkup("911641167","街口帳號")+'</p><p>掃描後請輸入本筆訂單應付金額，付款完成後將交易明細傳送至官方 LINE。</p>';
     }else if(method==="LINE 好友轉帳"||method==="LINE好友轉帳"){
       accountInfo='<p>LINE 好友轉帳｜Wei.</p><p>請在 LINE 搜尋手機號碼：<strong class="payment-account-number">0905302886</strong></p>';
     }else{
@@ -4324,6 +4342,29 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     console.warn("SOBBLEKING traffic tracking skipped:", error);
   }
 })();
+</script>
+
+<script id="sobbleking-jkopay-qr">
+const SOBBLEKING_JKOPAY_QR_BITS="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP6Q5OONI/gEEv3t7x+QQC6TnsWtVLoBdZsGtmXV0AupbK+J4i6AQUSSRXYxBAP6qqqqqq/gABJhsc4hAACL5rT+CG/IBATlA0jxh4AaqL9yfq1KAfnt4ArgGrAJIzmMYOfdAAQwsVnUdHABWTyuose14AqZogIJInoAFhzLF48y2AWkOhdf9cIAC6nOYtxtVACrkUpr0+0QCjC9+Bj9TAAu/vxhjB/8AJvhDB0T3mANKPlS2phRAN+fMPuTr/AARMb8SFbFQCa3KKuU/roB0XMdFEqxkAv72p/4sfsAMGO/btf8WANJhd/j/9QgE73rR04qcQBHfueBzxXQBqOoD2x57cA/+8eVbC/iADCT2rEYIhAB/i5yPKHZgFItE+GAluACHpIeWIutQBOfRHkX2qUAs3rA7sr1KAUkzmoY8aNAN59+VIAxhgDDDpjVSzIQAThYb40r/wAAdPDEx6R0A/slxqob62AQQDexLwEbALq3Rvm8H6gF0dqNl9nZgC6ddlPUvtIBBPRhGSLJMA/rOsZ24ukAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
+let sobblekingJkoPayQrUri="";
+function getJkoPayQrDataUri(){
+  if(sobblekingJkoPayQrUri)return sobblekingJkoPayQrUri;
+  const bytes=atob(SOBBLEKING_JKOPAY_QR_BITS),size=61,commands=[];
+  for(let y=0;y<size;y++){
+    let x=0;
+    while(x<size){
+      const bitIndex=y*size+x,byte=bytes.charCodeAt(bitIndex>>3),mask=1<<(7-(bitIndex&7));
+      if(byte&mask){
+        const start=x;x++;
+        while(x<size){const k=y*size+x,b=bytes.charCodeAt(k>>3),m=1<<(7-(k&7));if(!(b&m))break;x++;}
+        commands.push("M"+start+","+y+"h"+(x-start)+"v1h-"+(x-start)+"z");
+      }else x++;
+    }
+  }
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 61 61" shape-rendering="crispEdges"><rect width="61" height="61" fill="#fff"/><path d="'+commands.join("")+'" fill="#000"/></svg>';
+  sobblekingJkoPayQrUri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+  return sobblekingJkoPayQrUri;
+}
 </script>
 </body>
 </html>
