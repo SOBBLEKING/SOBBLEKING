@@ -2215,7 +2215,37 @@ function luckyRenderRecords(){const list=$("luckyRecordsList");const q=$("luckyR
 }
 function luckyRenderChances(){const list=$("luckyChancesList");list.replaceChildren();if(!luckyChanceRows.length){list.innerHTML='<div class="pending">目前沒有抽獎機會紀錄。</div>';return;}luckyChanceRows.forEach(e=>{const card=document.createElement("article");card.style.cssText="padding:12px;border:1px solid #dceaf5;border-radius:12px;background:#fff";card.innerHTML='<strong>'+luckyEsc(e.member_code)+' '+luckyEsc(e.member_name)+'</strong><p style="margin:5px 0;color:#71869b;font-size:12px">訂單｜'+luckyEsc(e.order_number)+'　活動｜'+luckyEsc(e.campaign_title)+'</p><p style="margin:5px 0;color:#71869b;font-size:12px">狀態｜'+({available:"可抽獎",drawn:"已抽獎",voided:"已失效"}[e.status]||e.status)+'　到期｜'+luckyDate(e.expires_at)+'</p>';list.append(card);});}
 
-function luckyRenderWalletRewards(){const list=$("luckyWalletRewardsList");list.replaceChildren();if(!luckyWalletRewardRows.length){list.innerHTML='<div class="pending">目前沒有實際購物金發放紀錄。</div>';return;}luckyWalletRewardRows.forEach(r=>{const card=document.createElement("article");card.style.cssText="padding:12px;border:1px solid #dceaf5;border-radius:12px;background:#fff";const status=({active:"使用中",consumed:"已使用",expired:"已到期",voided:"已作廢"})[r.status]||r.status||"—";card.innerHTML='<strong>'+luckyEsc(r.draw_number)+'｜'+luckyEsc(r.prize_title)+'</strong><p style="margin:5px 0;color:#71869b;font-size:12px">會員｜'+luckyEsc(r.member_code)+' '+luckyEsc(r.member_name)+'　訂單｜'+luckyEsc(r.order_number)+'</p><p style="margin:5px 0;color:#71869b;font-size:12px">活動｜'+luckyEsc(r.campaign_title)+'　狀態｜'+luckyEsc(status)+'</p><p style="margin:5px 0;color:#71869b;font-size:12px">發放 NTluckyActiveTab=tab;$("luckyCampaignTab").hidden=tab!=="campaigns";$("luckyRecordsTab").hidden=tab!=="records";$("luckyChancesTab").hidden=tab!=="chances";$("luckyWalletTab").hidden=tab!=="wallet";$("luckyLookupTab").hidden=tab!=="lookup";document.querySelectorAll("[data-lucky-tab]").forEach(b=>{b.style.background=b.dataset.luckyTab===tab?"#e5f2fb":"#fff";b.style.borderColor=b.dataset.luckyTab===tab?"#9fc5e1":"#dceaf5";});}
+function luckyRenderWalletRewards(){
+ const list=$("luckyWalletRewardsList");
+ list.replaceChildren();
+ if(!luckyWalletRewardRows.length){
+  list.innerHTML='<div class="pending">正式資料庫目前沒有購物金發放紀錄。</div>';
+  return;
+ }
+ luckyWalletRewardRows.forEach(r=>{
+  const card=document.createElement("article");
+  card.style.cssText="padding:12px;border:1px solid #dceaf5;border-radius:12px;background:#fff";
+  const status=({active:"使用中",consumed:"已使用",expired:"已到期",voided:"已作廢"})[r.status]||r.status||"—";
+  card.innerHTML='<strong>'+luckyEsc(r.draw_number)+'｜'+luckyEsc(r.prize_title)+'</strong>'
+   +'<p style="margin:5px 0;color:#71869b;font-size:12px">會員｜'+luckyEsc(r.member_code)+' '+luckyEsc(r.member_name)+'　訂單｜'+luckyEsc(r.order_number)+'</p>'
+   +'<p style="margin:5px 0;color:#71869b;font-size:12px">活動｜'+luckyEsc(r.campaign_title)+'　狀態｜'+luckyEsc(status)+'</p>'
+   +'<p style="margin:5px 0;color:#71869b;font-size:12px">發放｜NT$'+Number(r.original_amount||0).toLocaleString("zh-TW")+'　剩餘｜NT$'+Number(r.remaining_amount||0).toLocaleString("zh-TW")+'</p>'
+   +'<small style="color:#91a8bc">建立時間｜'+luckyDate(r.created_at)+'　有效期限｜'+luckyDate(r.expires_at)+'</small>';
+  list.append(card);
+ });
+}
+function luckyShowTab(tab){
+ luckyActiveTab=tab;
+ $("luckyCampaignTab").hidden=tab!=="campaigns";
+ $("luckyRecordsTab").hidden=tab!=="records";
+ $("luckyChancesTab").hidden=tab!=="chances";
+ $("luckyWalletTab").hidden=tab!=="wallet";
+ $("luckyLookupTab").hidden=tab!=="lookup";
+ document.querySelectorAll("[data-lucky-tab]").forEach(b=>{
+  b.style.background=b.dataset.luckyTab===tab?"#e5f2fb":"#fff";
+  b.style.borderColor=b.dataset.luckyTab===tab?"#9fc5e1":"#dceaf5";
+ });
+}
 async function loadLuckyDrawAdmin(){if(!$("luckyDrawAdminPanel")||$("luckyDrawAdminPanel").hidden)return;$("luckyDrawMessage").textContent="正在同步正式資料庫…";$("luckyDrawStats").textContent="正在讀取真實統計…";try{const [campaigns,records,chances,walletRewards,summary]=await Promise.all([luckyDrawRequest("admin_campaigns"),luckyDrawRequest("admin_draw_records"),luckyDrawRequest("admin_chances"),luckyDrawRequest("admin_wallet_rewards"),luckyDrawRequest("admin_summary")]);luckyCampaignRows=campaigns||[];luckyRecordRows=records||[];luckyChanceRows=chances||[];luckyWalletRewardRows=walletRewards||[];const totalDraws=Number(summary?.total_draws||0),totalRecords=Number(summary?.total_records||0),totalParticipants=Number(summary?.participant_count||0),totalReward=Number(summary?.reward_total||0);$("luckyDrawStats").innerHTML=[["累計抽獎筆數",totalDraws+" 筆"],["目前紀錄筆數",totalRecords+" 筆"],["參與會員數",totalParticipants+" 位"],["購物金發放","NT$"+totalReward.toLocaleString("zh-TW")]].map(([k,v])=>'<div style="padding:12px;border:1px solid #dceaf5;border-radius:12px;background:#fff"><small style="color:#71869b">'+k+'</small><strong style="display:block;font-size:21px;margin-top:5px">'+v+'</strong></div>').join("");$("luckyAdjustCampaign").innerHTML=luckyCampaignRows.map(c=>'<option value="'+luckyEsc(c.id)+'">'+luckyEsc(c.title)+'（'+luckyStatus(c.status)+'）</option>').join("");luckyRenderCampaigns();luckyRenderRecords();luckyRenderChances();luckyRenderWalletRewards();$("luckyDrawMessage").textContent="已連線正式資料庫｜最後同步："+new Date().toLocaleTimeString("zh-TW");}catch(e){$("luckyDrawStats").textContent="真實統計讀取失敗，請重新整理。";$("luckyDrawMessage").textContent="資料庫同步失敗："+e.message;}}
 $("luckyDrawRefreshBtn").addEventListener("click",loadLuckyDrawAdmin);
 $("luckyNewCampaignBtn").addEventListener("click",()=>{luckyResetCampaignForm();luckyEditCampaign(null);});
