@@ -1378,31 +1378,45 @@ html{scroll-padding-top:90px}
 </style>
 
 <style id="checkout-agreement-modal-styles">
-.checkout-agreements{display:grid;gap:10px;margin:0 0 18px}
-.checkout-agreements-intro{margin:0;color:#71869b;font-size:12px;line-height:1.7}
-.checkout-agreement-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:13px 14px;border:1px solid #d7e7f2;border-radius:14px;background:linear-gradient(145deg,#fff,#f5faff)}
-.checkout-agreement-copy{display:grid;gap:3px;min-width:0}
-.checkout-agreement-copy strong{color:#315f85;font-size:13px}
-.checkout-agreement-copy span{color:#8299ad;font-size:11px;line-height:1.5}
-.checkout-agreement-view{padding:8px 11px;border:1px solid #cfe1ee;border-radius:20px;background:#fff;color:#477faf;font-size:11px;font-weight:800;white-space:nowrap}
-.checkout-agreement-check{grid-column:1/-1;display:flex;align-items:center;gap:8px;color:#527894;font-size:12px;font-weight:700}
-.checkout-agreement-check input{width:17px;height:17px;margin:0;accent-color:#477faf}
-.checkout-agreement-check input:disabled{opacity:.45}
-.checkout-agreement-read{grid-column:1/-1;color:#91a6b8;font-size:10px}
-.checkout-agreement-read.is-read{color:#54836c}
-.checkout-agreement-modal[hidden]{display:none!important}
-.checkout-agreement-modal{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(24,53,76,.55);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-.checkout-agreement-dialog{position:relative;display:flex;flex-direction:column;width:min(100%,520px);max-height:min(82dvh,720px);padding:24px 20px 18px;border:1px solid rgba(255,255,255,.96);border-radius:22px;background:linear-gradient(150deg,#fff,#edf7fd);box-shadow:0 22px 65px rgba(35,75,108,.3);color:#58738d}
-.checkout-agreement-dialog h3{margin:0 34px 5px 0;text-align:center;color:#315f85;font-size:18px}
-.checkout-agreement-subtitle{margin:0 0 13px;text-align:center;color:#8299ad;font-size:11px}
-.checkout-agreement-body{overflow:auto;overscroll-behavior:contain;padding:0 3px 4px;color:#687f95;font-size:12px;line-height:1.8}
-.checkout-agreement-body h4{margin:12px 0 3px;color:#315f85;font-size:13px}
-.checkout-agreement-body p{margin:0}
-.checkout-agreement-x{position:absolute;top:10px;right:11px;width:31px;height:31px;border:1px solid #d7e7f2;border-radius:50%;background:#fff;color:#527894;font-size:21px;line-height:1}
-.checkout-agreement-done{flex:0 0 auto;width:100%;margin-top:13px;padding:11px 14px;border:0;border-radius:24px;background:linear-gradient(135deg,#477faf,#78b5e2);color:#fff;font-size:13px;font-weight:850}
-@media(max-width:480px){.checkout-agreements{gap:8px}.checkout-agreement-card{padding:12px}.checkout-agreement-dialog{max-height:84dvh;padding:22px 16px 15px;border-radius:20px}.checkout-agreement-body{font-size:12px}}
+.checkout-agreements{margin:0 0 20px}.checkout-agreements-intro{margin:0 0 12px;color:#8296a8;font-size:12px;line-height:1.7}
+.checkout-agreement-card{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:10px;align-items:center;padding:15px;border:1px solid #dceaf2;border-radius:18px;background:linear-gradient(145deg,#fff,#f4faff);box-shadow:0 5px 18px rgba(80,133,166,.07)}
+.checkout-agreement-symbol{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#e4f4fc,#cfe9f7);color:#4f8db4;font-size:20px}
+.checkout-agreement-copy{display:grid;gap:4px;min-width:0}.checkout-agreement-copy strong{color:#315f7e;font-size:14px}.checkout-agreement-copy span{color:#8499aa;font-size:11px;line-height:1.55}
+.checkout-agreement-view{padding:9px 12px;border:1px solid #d1e5f1;border-radius:999px;background:#fff;color:#477fa5;font-size:11px;font-weight:800;white-space:nowrap}
+.checkout-agreement-check{grid-column:1/-1;display:flex;align-items:center;gap:9px;margin-top:3px;padding-top:12px;border-top:1px solid #e6eff5;color:#426e8d;font-size:13px;font-weight:750}
+.checkout-agreement-check input{width:18px;height:18px;margin:0;accent-color:#5799c2}.checkout-agreement-check input:disabled{opacity:.5}
+.checkout-agreement-read{grid-column:1/-1;color:#92a6b5;font-size:10px}.checkout-agreement-read.is-read{color:#4e927d}
+.checkout-agreement-warning{display:block;margin:10px 2px 0;padding:10px 12px;border:1px solid #e0edf4;border-radius:12px;background:#f7fbfe;color:#71889b;font-size:11px;line-height:1.75}
+.checkout-agreement-modal[hidden]{display:none!important}.checkout-agreement-modal{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(28,55,76,.48);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.checkout-agreement-dialog{position:relative;display:flex;flex-direction:column;width:min(100%,540px);max-height:min(86dvh,780px);overflow:hidden;border:1px solid rgba(255,255,255,.95);border-radius:26px;background:#f8fcff;box-shadow:0 24px 70px rgba(29,68,96,.25);color:#58738a}
+.checkout-agreement-head{position:relative;flex:0 0 auto;padding:24px 22px 18px;background:linear-gradient(135deg,#eaf7fd,#d8edf8 55%,#eff9fd);border-bottom:1px solid #dcecf5}
+.checkout-agreement-kicker{display:inline-flex;margin-bottom:9px;padding:5px 9px;border:1px solid rgba(117,169,198,.25);border-radius:999px;background:rgba(255,255,255,.68);color:#5f91ae;font-size:10px;font-weight:800;letter-spacing:.08em}
+.checkout-agreement-dialog h3{margin:0 38px 5px 0;text-align:left;color:#315f7e;font-size:20px;font-weight:850}
+.checkout-agreement-subtitle{margin:0;color:#7792a6;font-size:12px;line-height:1.65}
+.checkout-agreement-x{position:absolute;top:17px;right:16px;display:grid;place-items:center;width:34px;height:34px;border:1px solid #d5e7f1;border-radius:50%;background:rgba(255,255,255,.9);color:#547d98;font-size:22px;line-height:1}
+.checkout-agreement-body{overflow:auto;overscroll-behavior:contain;padding:17px 20px 20px;color:#617b90;font-size:12px;line-height:1.85}
+.checkout-agreement-section{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid #e8f0f5}.checkout-agreement-section:first-child{padding-top:2px}.checkout-agreement-section:last-child{border-bottom:0;padding-bottom:4px}
+.checkout-agreement-number{display:grid;place-items:center;width:28px;height:28px;border-radius:10px;background:#e7f3fa;color:#5b91b2;font-size:11px;font-weight:850}
+.checkout-agreement-section h4{margin:1px 0 3px;color:#315f7e;font-size:13px;font-weight:800}.checkout-agreement-section p{margin:0;color:#687f91}
+.checkout-agreement-footer{flex:0 0 auto;padding:13px 20px 17px;border-top:1px solid #e3edf3;background:#fff}
+.checkout-agreement-footer-note{margin:0 0 10px;color:#8196a6;font-size:10px;line-height:1.6;text-align:center}
+.checkout-agreement-done{width:100%;padding:12px 16px;border:0;border-radius:999px;background:linear-gradient(135deg,#5c9fc5,#83bddb);color:#fff;font-size:13px;font-weight:850;box-shadow:0 5px 14px rgba(92,159,197,.2)}
+@media(max-width:480px){.checkout-agreements-intro{font-size:11px}.checkout-agreement-card{grid-template-columns:38px minmax(0,1fr);gap:9px;padding:13px;border-radius:16px}.checkout-agreement-symbol{width:38px;height:38px;border-radius:12px}.checkout-agreement-view{grid-column:2;justify-self:start;padding:7px 11px}.checkout-agreement-check{font-size:12px}.checkout-agreement-modal{padding:10px}.checkout-agreement-dialog{max-height:90dvh;border-radius:22px}.checkout-agreement-head{padding:21px 17px 15px}.checkout-agreement-dialog h3{font-size:18px}.checkout-agreement-body{padding:13px 16px 16px;font-size:12px}.checkout-agreement-section{grid-template-columns:27px minmax(0,1fr);gap:8px;padding:10px 0}.checkout-agreement-number{width:26px;height:26px}.checkout-agreement-footer{padding:11px 15px 14px}}
 </style>
 
+<style id="sobbleking-jkopay-checkout">
+.jkopay-checkout-info{display:grid;gap:10px;color:#405d76;line-height:1.75}
+.jkopay-checkout-info>strong{display:block;color:#315f85;font-size:17px;text-align:center}
+.jkopay-checkout-info>p{margin:0;color:#71869b;font-size:12px;text-align:center}
+.jkopay-qr{display:block;box-sizing:border-box;width:min(100%,300px);height:auto;margin:8px auto;padding:10px;border:1px solid #dce8f1;border-radius:14px;background:#fff;image-rendering:pixelated}
+.jkopay-account-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #dceaf4;border-radius:12px;background:#f7fbfe}
+.jkopay-account-row>span:first-child{flex:0 0 auto;color:#8299ad;font-size:12px}
+.jkopay-account-row .payment-copy-inline{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.jkopay-account-row .payment-account-number{color:#315f85;font-size:17px;font-weight:850}
+.jkopay-payment-note{padding:11px 13px;border-radius:12px;background:#eef7fc;color:#5d7c95!important;text-align:left!important}
+.jkopay-history-qr{width:min(100%,220px);margin:8px 0}
+@media(max-width:420px){.jkopay-account-row{gap:7px;padding:9px}.jkopay-account-row .payment-account-number{font-size:15px}}
+</style>
 </head>
 <body>
 
@@ -1752,57 +1766,44 @@ html{scroll-padding-top:90px}
         <div id="checkout-wait-estimate" class="checkout-wait-estimate" role="status">正在更新預計處理時間⋯</div>
     <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 建立訂單</span><i></i><span data-checkout-progress="4">4. 填寫遊戲資料</span><i></i><span data-checkout-progress="5">5. 付款資訊</span></div>
     <div id="checkout-step-1" class="checkout-step-panel">
-    <div class="checkout-agreements" aria-label="下單條款確認">
-      <p class="checkout-agreements-intro">建立訂單前，請分別閱讀並同意以下兩項條款。</p>
+    <div class="checkout-agreements" aria-label="下單須知確認">
+      <p class="checkout-agreements-intro">建立訂單前，請先閱讀並同意以下下單須知。</p>
       <div class="checkout-agreement-card">
-        <div class="checkout-agreement-copy"><strong>交易規範與服務約定</strong><span>下單流程、付款核對、帳號資料與訂單處理規範</span></div>
-        <button type="button" class="checkout-agreement-view" data-agreement-open="transaction">查看條款 ↗</button>
-        <label class="checkout-agreement-check"><input type="checkbox" id="checkout-consent-transaction" disabled> 我已閱讀並同意</label>
-        <small class="checkout-agreement-read" id="checkout-consent-transaction-read">請先開啟並閱讀完整條款</small>
+        <div class="checkout-agreement-symbol" aria-hidden="true">💧</div>
+        <div class="checkout-agreement-copy"><strong>SOBBLEKING 下單須知</strong></div>
+        <button type="button" class="checkout-agreement-view" data-agreement-open="order-notice">閱讀條款 ↗</button>
+        <label class="checkout-agreement-check"><input type="checkbox" id="checkout-consent-order-notice" disabled> 我已閱讀並同意下單須知</label>
+        <small class="checkout-agreement-read" id="checkout-consent-order-notice-read">請先開啟並閱讀完整條款</small>
       </div>
-      <div class="checkout-agreement-card">
-        <div class="checkout-agreement-copy"><strong>數位商品與消費者權益確認</strong><span>數位商品特性、資料使用、退款及消費者權益</span></div>
-        <button type="button" class="checkout-agreement-view" data-agreement-open="digital">查看條款 ↗</button>
-        <label class="checkout-agreement-check"><input type="checkbox" id="checkout-consent-digital" disabled> 我已閱讀並同意</label>
-        <small class="checkout-agreement-read" id="checkout-consent-digital-read">請先開啟並閱讀完整條款</small>
-      </div>
+      <small class="checkout-agreement-warning">勾選「我已閱讀並同意下單須知」，即表示您已閱讀、理解並同意本頁所列之下單須知及相關交易約定。</small>
     </div>
-    <div class="checkout-agreement-modal" id="checkout-agreement-transaction-modal" hidden>
+    <div class="checkout-agreement-modal" id="checkout-agreement-order-notice-modal" hidden>
       <div class="checkout-agreement-backdrop" data-agreement-close></div>
-      <div class="checkout-agreement-dialog" role="dialog" aria-modal="true" aria-labelledby="checkout-agreement-transaction-title">
-        <button type="button" class="checkout-agreement-x" data-agreement-close aria-label="關閉">×</button>
-        <h3 id="checkout-agreement-transaction-title">交易規範與服務約定</h3>
-        <p class="checkout-agreement-subtitle">請完整閱讀後關閉視窗，再自行勾選同意。</p>
-        <div class="checkout-agreement-body">
-          <h4>一、下單前確認</h4><p>請於下單前確認商品名稱、規格、數量、價格、遊戲登入方式及訂單資料正確。每筆訂單限使用一組遊戲帳號；不同帳號請分開建立訂單。</p>
-          <h4>二、遊戲資料提交</h4><p>請依網站流程提供完成訂單所需的遊戲暱稱及登入資料，並確認資料正確。資料有誤或需要修改時，請儘速聯絡官方客服。</p>
-          <h4>三、付款與核對</h4><p>請依訂單顯示的應付金額及付款方式完成付款。付款完成不代表款項已核實入帳，須由客服核對實際收款紀錄後，才會更新付款狀態。</p>
-          <h4>四、多筆訂單合併付款</h4><p>如需合併支付多筆訂單，請提供所有訂單編號及完整付款證明，以利客服核對。未提供完整資訊可能延長核帳時間。</p>
-          <h4>五、處理時間與訂單進度</h4><p>訂單依實際成立順序及作業狀況安排。遊戲官方維護、活動期間、訂單量或系統異常可能影響處理時間；可於會員中心查詢訂單狀態。</p>
-          <h4>六、取消、修改及客服</h4><p>如需取消、修改訂單或反映付款問題，請透過 SOBBLEKING 官方 LINE 聯絡客服，並提供訂單編號。實際處理方式依訂單進度、交易紀錄及適用法令辦理。</p>
-          <h4>七、帳號及合法使用</h4><p>請確認您有權提供相關遊戲帳號資料，並遵守遊戲官方服務條款及相關法令。請勿提供未經授權或涉及違法行為的帳號資料。</p>
-          <h4>八、交易紀錄</h4><p>如有交易爭議，雙方得以訂單、付款、客服往來及服務處理紀錄釐清事實，並依中華民國相關法令處理。</p>
+      <div class="checkout-agreement-dialog" role="dialog" aria-modal="true" aria-labelledby="checkout-agreement-order-notice-title">
+        <div class="checkout-agreement-head">
+          <span class="checkout-agreement-kicker">SOBBLEKING · CHECKOUT NOTICE</span>
+          <button type="button" class="checkout-agreement-x" data-agreement-close aria-label="關閉">×</button>
+          <h3 id="checkout-agreement-order-notice-title">💧 下單須知</h3>
+          <p class="checkout-agreement-subtitle">請花一點時間閱讀以下內容，確認後即可返回勾選同意。</p>
         </div>
-        <button type="button" class="checkout-agreement-done" data-agreement-close>已閱讀，關閉視窗</button>
-      </div>
-    </div>
-    <div class="checkout-agreement-modal" id="checkout-agreement-digital-modal" hidden>
-      <div class="checkout-agreement-backdrop" data-agreement-close></div>
-      <div class="checkout-agreement-dialog" role="dialog" aria-modal="true" aria-labelledby="checkout-agreement-digital-title">
-        <button type="button" class="checkout-agreement-x" data-agreement-close aria-label="關閉">×</button>
-        <h3 id="checkout-agreement-digital-title">數位商品與消費者權益確認</h3>
-        <p class="checkout-agreement-subtitle">請完整閱讀後關閉視窗，再自行勾選同意。</p>
         <div class="checkout-agreement-body">
-          <h4>一、商品性質</h4><p>SOBBLEKING 提供數位遊戲商品及相關代儲服務，非實體商品寄送。商品內容、交付方式及服務範圍以商品頁面與訂單資訊為準。</p>
-          <h4>二、遊戲資料正確性</h4><p>您應確認所提供的遊戲帳號、暱稱及登入方式正確。因資料錯誤造成延誤或無法交付時，請立即聯絡客服協助確認。</p>
-          <h4>三、遊戲服務因素</h4><p>商品交付可能受遊戲官方政策、版本更新、伺服器狀態、帳號限制或其他非本網站可控制因素影響；如遇異常，客服將協助確認可行處理方式。</p>
-          <h4>四、個人資料使用</h4><p>您提供的會員及遊戲資料，將於處理訂單、完成交付、客服聯繫、交易核對及法令要求的必要範圍內使用，並依隱私權政策及相關法令處理。</p>
-          <h4>五、退款與消費者權益</h4><p>退款或解除契約申請，將依商品交付狀態、實際服務情形及適用法令辦理。本條款不排除或限制依法不得拋棄的消費者權利。</p>
-          <h4>六、數位內容及解除權</h4><p>如特定數位內容或線上服務依法符合合理例外情事，是否適用解除權例外，仍須依法律規定及個別交易情況判斷；如法律要求事前告知及取得同意，將於提供服務前另行明確告知並取得同意。本條款本身不代表一概排除七日解除權。</p>
-          <h4>七、會員錢包及優惠</h4><p>會員錢包本金、活動贈送金及其他優惠回饋，依各自公告的使用範圍、期限及規則辦理；如有疑問，請於使用前聯絡客服確認。</p>
-          <h4>八、權益保留</h4><p>如本條款部分內容與強制或禁止規定牴觸，應以相關法令規定為準，其餘內容仍於合法範圍內適用。</p>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">01</span><div><h4>遊戲帳號資料確認</h4><p>請於下單前確認商品名稱、規格、數量、價格，以及遊戲帳號、玩家名稱、登入方式等資料正確無誤。若因資料填寫錯誤導致交付異常，請立即聯繫官方客服協助處理。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">02</span><div><h4>每筆訂單帳號限制</h4><p>每筆訂單限填寫一組遊戲帳號。如有多組帳號需要代儲，請分別建立訂單，以確保交付資料正確。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">03</span><div><h4>付款與訂單確認</h4><p>請依訂單顯示的應付金額及付款方式完成付款，並依網站指示回報付款資訊及付款證明。付款完成不代表款項已核實入帳，須經客服核對實際收款紀錄後，才會更新付款狀態。如需合併支付多筆訂單，請提供所有訂單編號及完整付款證明。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">04</span><div><h4>商品交付時間</h4><p>本店採人工代儲方式處理訂單，依實際成立順序及作業狀況安排。實際交付時間可能受到訂單數量、遊戲官方政策、版本更新、伺服器狀況或系統維護影響。如有延遲，請透過官方 LINE 聯繫客服。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">05</span><div><h4>訂單取消與修改</h4><p>如需取消訂單或修改訂購資料，請盡早聯繫官方客服並提供訂單編號。已開始處理或完成交付的訂單，將依實際履約情況、交易紀錄及相關法令處理。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">06</span><div><h4>商品交付確認</h4><p>商品交付完成後，請確認遊戲內商品是否正確收到。如有異常，請保留相關畫面及訂單編號，並聯繫官方客服協助查詢。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">07</span><div><h4>退款與消費者權益</h4><p>如有退款或解除契約需求，請聯繫官方客服，並依商品交付狀態、實際服務情形及適用法令辦理。本店提供數位遊戲商品及相關代儲服務，非實體商品寄送；數位內容或線上服務是否適用解除權例外，仍須依法律規定及個別交易情況判斷，本條款不代表一概排除法定解除權。會員錢包本金、活動贈送金及其他優惠回饋，依各自公告的使用範圍、期限及規則辦理。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">08</span><div><h4>未成年消費提醒</h4><p>未成年人進行消費前，應事先取得法定代理人同意。若未經法定代理人同意而進行交易，相關事宜將依適用法律規定處理。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">09</span><div><h4>個人資料保護</h4><p>本店僅於提供商品及服務、訂單管理、會員管理、客服聯繫、交易核對及法令要求等必要範圍內使用消費者提供的個人資料，並依隱私權政策及相關法令採取適當保護措施。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">10</span><div><h4>遊戲帳號安全</h4><p>請確保所提供的遊戲帳號資料為本人合法使用，並確認具有提供相關資料及進行交易的權限。請遵守遊戲官方服務條款；如遇帳號異常或安全疑慮，請立即聯繫官方客服。</p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">11</span><div><h4>官方客服與交易聯繫</h4><p>訂單相關問題、付款確認、商品交付及售後服務，請透過 SOBBLEKING 官方 LINE 聯繫。官方 LINE｜<a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener noreferrer">@864gylln</a></p></div></section>
+          <section class="checkout-agreement-section"><span class="checkout-agreement-number">12</span><div><h4>消費爭議處理</h4><p>如對訂單、付款或商品交付有任何疑問，請提供訂單編號及相關證明，透過官方客服提出。雙方將依實際訂單、付款、客服往來及服務處理紀錄釐清事實，並依適用法令協調處理。</p></div></section>
         </div>
-        <button type="button" class="checkout-agreement-done" data-agreement-close>已閱讀，關閉視窗</button>
+        <div class="checkout-agreement-footer">
+          <p class="checkout-agreement-footer-note">閱讀完成後，請關閉此視窗並勾選同意，才能繼續下單。</p>
+          <button type="button" class="checkout-agreement-done" data-agreement-close>已閱讀，返回勾選同意</button>
+        </div>
       </div>
     </div>
     <script>
@@ -1838,6 +1839,7 @@ html{scroll-padding-top:90px}
         <label class="payment-method-option"><input type="radio" name="payment-method" value="銀行匯款" checked><span>銀行匯款</span></label>
         <label class="payment-method-option"><input type="radio" name="payment-method" value="LINE Pay"><span>LINE Pay 轉帳</span></label>
         <label class="payment-method-option"><input type="radio" name="payment-method" value="iPASS MONEY"><span>iPASS MONEY 轉帳</span></label>
+        <label class="payment-method-option"><input type="radio" name="payment-method" value="街口支付"><span>街口支付</span></label>
       </div>
     </div>
     <label class="checkout-field">訂單備註（選填）
@@ -2577,6 +2579,7 @@ function showPaymentModal(data,payment){
   if(externalDue<=0)info="<strong>✓ 會員卡餘額付款成功</strong><br>本筆訂單已由會員卡餘額全額支付，無須另外轉帳。";
   else if(payment.method==="iPASS MONEY")info="<strong>iPASS MONEY 轉帳</strong><br><span>銀行代碼：391</span><br><span>轉帳帳號：</span>"+paymentCopyMarkup(paymentBankAccounts["iPASS MONEY"],"轉帳帳號");
   else if(payment.method==="銀行匯款")info="<strong>付款資訊</strong><br><strong>銀行匯款｜郵局（700）</strong><br>銀行代碼：700<br>匯款帳號：<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts["郵局（700）"]||"").replace(/[,，\\s]/g,"")+"</strong>";
+  else if(payment.method==="街口支付")info='<div class="jkopay-checkout-info"><strong>街口支付｜SOBBLEKING</strong><p>請使用街口支付 App 掃描下方 QR Code，並輸入本筆訂單應付金額。</p><img class="jkopay-qr" src="'+getJkoPayQrDataUri()+'" alt="SOBBLEKING 街口支付 QR Code"><div class="jkopay-account-row"><span>街口代碼</span>'+paymentCopyMarkup("396","街口代碼")+'</div><div class="jkopay-account-row"><span>街口帳號</span>'+paymentCopyMarkup("911641167","街口帳號")+'</div><p class="jkopay-payment-note">付款完成後，請將交易成功截圖及訂單編號傳送至官方 LINE，等待客服人工確認。</p></div>';
   else info="<strong>LINE Pay 轉帳</strong><br>LINE 名稱：<strong>Wei.</strong><br>請在 LINE 搜尋手機號碼：<br><strong class=\"payment-account-number\">0905302886</strong><br>找到帳號後加入好友，再依畫面指示完成轉帳。";
   const paymentInfo=document.getElementById("payment-method-info");paymentInfo.innerHTML=info;decoratePaymentInfo(paymentInfo);
   const items=products.filter(p=>(cart[p.id]||0)>0).map(p=>({name:p.name,quantity:cart[p.id],subtotal:p.price*cart[p.id]}));
@@ -2849,8 +2852,8 @@ async function refreshSiteOrderStatus(){
 
 
 async function submitOrder(){
-  if(!document.getElementById("checkout-consent-transaction")?.checked||!document.getElementById("checkout-consent-digital")?.checked){
-    const box=document.getElementById("checkout-result");if(box)box.textContent="請先完成兩項條款閱讀及同意，再建立訂單。";return;
+  if(!document.getElementById("checkout-consent-order-notice")?.checked){
+    const box=document.getElementById("checkout-result");if(box)box.textContent="請先閱讀並勾選同意 SOBBLEKING 下單須知，再建立訂單。";return;
   }
   if(window.SOBBLEKING_ACCEPTING_ORDERS===false){
     const box=document.getElementById("checkout-result");
@@ -3021,7 +3024,7 @@ function setCheckoutStep(step){
   window.SOBBLEKING_CHECKOUT_STEP=target;
 }
 function advanceCheckoutStep(step){
-  if(step===2){const transaction=document.getElementById("checkout-consent-transaction"),digital=document.getElementById("checkout-consent-digital");if(!transaction?.checked||!digital?.checked){alert("請先分別閱讀並勾選同意「交易規範與服務約定」及「數位商品與消費者權益確認」，才能繼續下單。");if(!transaction?.checked){const modal=document.getElementById("checkout-agreement-transaction-modal");if(transaction?.disabled&&modal){modal.hidden=false;document.body.style.overflow="hidden";}}else if(digital?.disabled){const modal=document.getElementById("checkout-agreement-digital-modal");if(modal){modal.hidden=false;document.body.style.overflow="hidden";}}return;}}
+  if(step===2){const orderNotice=document.getElementById("checkout-consent-order-notice");if(!orderNotice?.checked){alert("請先閱讀並勾選同意 SOBBLEKING 下單須知，才能繼續下單。");if(orderNotice?.disabled){const modal=document.getElementById("checkout-agreement-order-notice-modal");if(modal){modal.hidden=false;document.body.style.overflow="hidden";document.documentElement.style.overflow="hidden";}}return;}}
   if(step>=2&&!(window.liff&&liff.isLoggedIn())){alert("請先使用 LINE 登入會員，再繼續結帳。");document.getElementById("checkout-line-login-button")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
   if(step===4&&!savedPaymentDetails?.data?.order_id){alert("請先完成訂單建立，再填寫遊戲資料。");return;}
   setCheckoutStep(step);
@@ -3407,6 +3410,8 @@ function renderCustomerOrderHistory(orders,topups){
       accountInfo='<p>iPASS MONEY 轉帳</p><p>銀行代碼：391</p><p>轉帳帳號：'+paymentCopyMarkup(paymentBankAccounts["iPASS MONEY"],"轉帳帳號")+"</p>";
     }else if(method==="銀行匯款"){
       accountInfo='<p><strong>付款資訊</strong></p><p>銀行匯款｜郵局（700）</p><p>銀行代碼：700</p><p>匯款帳號：</p><p>'+paymentCopyMarkup(paymentBankAccounts["郵局（700）"],"匯款帳號")+"</p>";
+    }else if(method==="街口支付"){
+      accountInfo='<p><strong>街口支付｜SOBBLEKING</strong></p><img class="jkopay-qr jkopay-history-qr" src="'+getJkoPayQrDataUri()+'" alt="街口支付 QR Code"><p>街口代碼：'+paymentCopyMarkup("396","街口代碼")+'</p><p>街口帳號：'+paymentCopyMarkup("911641167","街口帳號")+'</p><p>掃描後請輸入本筆訂單應付金額，付款完成後將交易明細傳送至官方 LINE。</p>';
     }else if(method==="LINE 好友轉帳"||method==="LINE好友轉帳"){
       accountInfo='<p>LINE 好友轉帳｜Wei.</p><p>請在 LINE 搜尋手機號碼：<strong class="payment-account-number">0905302886</strong></p>';
     }else{
@@ -3838,11 +3843,10 @@ if(memberGuideClose)memberGuideClose.addEventListener("click",closeMemberGuide);
 if(memberGuideCloseBottom)memberGuideCloseBottom.addEventListener("click",closeMemberGuide);
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&memberGuideModal&&!memberGuideModal.hidden)closeMemberGuide();});
 
-/* 雙條款獨立彈出視窗：閱讀與勾選分開，兩項均完成才可繼續 */
+/* 單一下單須知視窗：閱讀與勾選分開，完成後只需同意一次 */
 (()=>{
  const agreements=[
-  {key:"transaction",modal:"checkout-agreement-transaction-modal",checkbox:"checkout-consent-transaction",read:"checkout-consent-transaction-read"},
-  {key:"digital",modal:"checkout-agreement-digital-modal",checkbox:"checkout-consent-digital",read:"checkout-consent-digital-read"}
+  {key:"order-notice",modal:"checkout-agreement-order-notice-modal",checkbox:"checkout-consent-order-notice",read:"checkout-consent-order-notice-read"}
  ];
  const closeModal=(modal)=>{if(!modal)return;modal.hidden=true;document.body.style.overflow="";document.documentElement.style.overflow="";};
  const openModal=(modal)=>{if(!modal)return;modal.hidden=false;document.body.style.overflow="hidden";document.documentElement.style.overflow="hidden";};
@@ -4277,6 +4281,9 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     <button id="productInfoConfirm" class="product-info-done" type="button">我知道了</button>
   </div>
 </div>
+<script id="sobbleking-jkopay-qr">
+function getJkoPayQrDataUri(){return "data:image/png;base64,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";}
+</script>
 </body>
 </html>
 
