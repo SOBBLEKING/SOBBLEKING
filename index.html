@@ -3993,6 +3993,7 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
   <button type="button" id="member-menu-profile">會員資料</button>
   <button type="button" id="member-menu-orders">我的訂單</button>
   <button type="button" id="member-menu-wallet">錢包紀錄</button>
+  <a href="/raffle.html" id="member-menu-raffle">活動抽獎中心</a>
   <button type="button" id="nav-member-logout" hidden>登出會員</button>
   <a href="/member" id="nav-member-login-link">登入／加入會員</a>
 </div></div>`;}
@@ -4000,7 +4001,16 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     document.body.classList.add("faq-page-mode");
     document.title = "常見問題｜SOBBLEKING";
     if(logo) logo.href = "/";
-    if(nav) { nav.classList.add("site-icon-nav"); nav.innerHTML = '<a href="/" class="nav-home-link">返回官網</a><a href="/member" class="nav-icon nav-member" aria-label="會員中心" title="會員中心"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span></a>'; }
+    if(nav){nav.classList.add("site-icon-nav");nav.innerHTML=`<a href="/" class="nav-home-link">返回官網</a><div class="nav-member-menu-wrap"><button type="button" class="nav-icon nav-member" id="nav-member-menu-button" aria-label="會員選單" aria-haspopup="true" aria-expanded="false"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span><span class="nav-member-notification-dot" id="nav-member-notification-dot" aria-label="有未讀通知" hidden></span></button><div class="nav-member-dropdown member-account-popover" id="nav-member-dropdown" hidden>
+   <div class="member-account-popover-head"><span class="member-account-popover-avatar"><span id="member-menu-avatar-fallback">💧</span><img id="member-menu-avatar" alt="會員頭像" hidden></span><span class="member-account-popover-identity"><strong id="member-menu-name">SOBBSTARS 會員</strong><span class="member-account-popover-code-row"><small id="member-menu-code">會員編號載入中</small><button type="button" class="member-menu-copy" onclick="copyNavMemberCode(event)" aria-label="複製會員編號" title="複製會員編號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></span><small id="member-menu-copy-status" class="member-menu-copy-status" aria-live="polite"></small></span></div>
+   <button type="button" id="nav-member-notifications" hidden>通知中心</button>
+   <button type="button" id="member-menu-profile">會員資料</button>
+   <button type="button" id="member-menu-orders">我的訂單</button>
+   <button type="button" id="member-menu-wallet">錢包紀錄</button>
+   <a href="/raffle.html" id="member-menu-raffle">活動抽獎中心</a>
+   <button type="button" id="nav-member-logout" hidden>登出會員</button>
+   <a href="/member" id="nav-member-login-link">登入／加入會員</a>
+ </div></div>`;}
   }
 })();
 /* FAQ 搜尋與分類互動 */
