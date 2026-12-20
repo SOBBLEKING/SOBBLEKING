@@ -476,7 +476,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
     <aside id="adminSidebar" aria-label="後台功能選單"><div class="side-title">SOBBLEKING MENU</div><nav class="module-nav" id="moduleNav">
       <div class="nav-group"><div class="nav-group-title">工作總覽</div><button data-action="overview">工作總覽</button></div><div class="nav-group"><div class="nav-group-title">營運總覽</div><button data-action="operations_overview">營運數據總覽</button></div>
       <div class="nav-group"><div class="nav-group-title">主要功能</div><button data-action="orders">訂單管理</button><button data-action="completed_orders">已完成訂單</button><button data-action="pending_orders" id="pendingOrdersNavBtn">待處理訂單 <span id="pendingOrdersCount" class="nav-count">0</span></button><button data-action="topups">儲值管理</button><button data-action="members">會員管理</button></div>
-      <div class="nav-group"><div class="nav-group-title">營運管理</div><button data-action="revenue">營業額報表</button><button data-action="topup_campaigns">儲值活動</button><button data-action="wallet_transactions">會員餘額異動 <span id="walletTransactionsCount" class="nav-count" hidden>0</span></button><button data-action="products">商品管理</button></div>
+      <div class="nav-group"><div class="nav-group-title">營運管理</div><button data-action="revenue">營業額報表</button><button data-action="topup_campaigns">儲值活動</button><button data-action="lucky_draw">活動抽獎管理</button><button data-action="wallet_transactions">會員餘額異動 <span id="walletTransactionsCount" class="nav-count" hidden>0</span></button><button data-action="products">商品管理</button></div>
       <div class="nav-group"><div class="nav-group-title">系統設定</div><button data-action="member_settings">SOBBSTARS 會員制度</button><button data-action="payment_settings">付款設定</button><button data-action="website_settings">網站設定</button><button data-action="announcements">公告管理</button><button data-action="audit_logs">管理員紀錄</button></div>
     </nav></aside><div id="adminSidebarBackdrop"></div>
 
@@ -676,7 +676,62 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
     </div><div id="panelMessage" class="pending">正在讀取資料…</div>
       <div class="table-wrap"><table id="dataTable"><thead></thead><tbody></tbody></table></div>
     </section>
-  </main>
+  
+<section class="data-panel" id="luckyDrawAdminPanel" hidden style="margin-top:0">
+  <div class="panel-head">
+    <div><h2>活動抽獎管理</h2><p>資料直接讀取 SOBBLEKING 正式資料庫；前台不會取得中獎機率。</p></div>
+    <button class="logout" id="luckyDrawRefreshBtn" type="button">重新整理</button>
+  </div>
+  <div id="luckyDrawMessage" class="pending" role="status" style="margin:12px 0">正在讀取抽獎資料…</div>
+  <div id="luckyDrawStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin:14px 0"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0">
+    <button class="logout" type="button" data-lucky-tab="campaigns">活動總覽</button>
+    <button class="logout" type="button" data-lucky-tab="records">抽獎紀錄</button>
+    <button class="logout" type="button" data-lucky-tab="chances">抽獎機會</button>
+    <button class="logout" type="button" data-lucky-tab="lookup">抽獎編號查詢</button>
+  </div>
+  <section id="luckyCampaignTab">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0">
+      <h3 style="margin:0">活動列表</h3><button class="primary" id="luckyNewCampaignBtn" type="button" style="width:auto;padding:0 18px;margin:0">＋ 新增活動</button>
+    </div>
+    <div id="luckyCampaignList" style="display:grid;gap:10px"></div>
+    <form id="luckyCampaignForm" hidden style="margin-top:18px;padding:17px;border:1px solid var(--line);border-radius:16px;background:#f7fbfe">
+      <div class="panel-head"><div><h3 id="luckyFormTitle">新增抽獎活動</h3><p>新活動預設關閉；儲存後可再手動開啟。</p></div></div>
+      <input id="luckyCampaignId" type="hidden">
+      <div class="field"><label for="luckyTitle">活動名稱</label><input id="luckyTitle" maxlength="100" required placeholder="例如：聖誕幸運抽"></div>
+      <div class="field"><label for="luckyDescription">活動說明</label><textarea id="luckyDescription" rows="3" maxlength="2000" style="width:100%;padding:12px;border:1px solid var(--line);border-radius:11px"></textarea></div>
+      <div class="grid" style="gap:10px"><div class="field"><label for="luckyStartsAt">開始時間</label><input id="luckyStartsAt" type="datetime-local" required style="width:100%;height:44px;padding:8px;border:1px solid var(--line);border-radius:11px"></div><div class="field"><label for="luckyEndsAt">結束時間</label><input id="luckyEndsAt" type="datetime-local" required style="width:100%;height:44px;padding:8px;border:1px solid var(--line);border-radius:11px"></div></div>
+      <div class="field"><label for="luckyStatus">活動狀態</label><select id="luckyStatus" style="width:100%;height:44px;padding:8px;border:1px solid var(--line);border-radius:11px"><option value="closed">關閉</option><option value="paused">暫停</option><option value="open">開放</option></select></div>
+      <div class="field"><label for="luckyCenterImage">轉盤中央圖片網址（選填）</label><input id="luckyCenterImage" type="url" placeholder="https://..." style="width:100%;height:44px;padding:8px;border:1px solid var(--line);border-radius:11px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:20px 0 10px"><div><h3 style="margin:0">獎項管理</h3><small style="color:var(--muted)">前台不顯示機率；庫存留空代表不限量。</small></div><button class="logout" id="luckyAddPrizeBtn" type="button">＋ 新增獎項</button></div>
+      <div id="luckyPrizeRows" style="display:grid;gap:9px"></div>
+      <p id="luckyPrizeTotal" style="font-size:12px;font-weight:800;color:#477fae;margin:10px 0">機率合計：0%</p>
+      <p style="font-size:12px;color:var(--muted);line-height:1.7">「再接再厲」不計入實際獎項庫存。所有有限庫存的實際獎項發完後，活動會自動關閉，未使用抽獎機會同步失效。購物金有效期限固定 90 天。</p>
+      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:14px"><button class="primary" id="luckySaveCampaignBtn" type="submit" style="width:auto;padding:0 22px;margin:0">儲存活動</button><button class="logout" id="luckyCancelCampaignBtn" type="button">取消</button></div>
+      <p id="luckyFormMessage" role="status" style="font-size:12px;color:var(--muted)"></p>
+    </form>
+  </section>
+  <section id="luckyRecordsTab" hidden>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><input id="luckyRecordSearch" type="search" placeholder="搜尋抽獎編號、會員編號、訂單編號" style="flex:1;min-width:180px;height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:11px"><button class="logout" id="luckyRecordSearchBtn" type="button">搜尋</button></div>
+    <div id="luckyRecordsList" style="display:grid;gap:8px"></div>
+  </section>
+  <section id="luckyChancesTab" hidden>
+    <form id="luckyAdjustChanceForm" style="padding:15px;border:1px solid var(--line);border-radius:14px;background:#f7fbfe;margin:12px 0">
+      <h3 style="margin:0 0 10px">人工調整抽獎機會</h3>
+      <div class="grid" style="gap:9px"><div class="field"><label for="luckyAdjustMember">會員編號</label><input id="luckyAdjustMember" required placeholder="SKM..."></div><div class="field"><label for="luckyAdjustOrder">訂單編號</label><input id="luckyAdjustOrder" required placeholder="SKD..."></div></div>
+      <div class="field"><label for="luckyAdjustCampaign">活動</label><select id="luckyAdjustCampaign" required style="width:100%;height:44px;padding:8px;border:1px solid var(--line);border-radius:11px"></select></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" type="submit" data-operation="grant" style="width:auto;padding:0 16px;margin:0">補發一次</button><button class="logout" type="button" id="luckyDeductChanceBtn">扣除未使用機會</button></div>
+      <p id="luckyAdjustMessage" style="font-size:12px;color:var(--muted)"></p>
+    </form>
+    <div id="luckyChancesList" style="display:grid;gap:8px"></div>
+  </section>
+  <section id="luckyLookupTab" hidden>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><input id="luckyDrawNumberInput" type="text" placeholder="SKR-YYYYMMDD-000001" style="flex:1;min-width:210px;height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:11px"><button class="primary" id="luckyLookupBtn" type="button" style="width:auto;padding:0 20px;margin:0">查詢</button></div>
+    <div id="luckyLookupResult" class="pending">輸入完整抽獎編號即可查詢中獎紀錄。</div>
+  </section>
+</section>
+
+</main>
 </div>
 <div id="orderDetailModal" class="order-detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="orderDetailTitle">
   <section class="order-detail-card">
@@ -769,7 +824,7 @@ function resetAdminIdleTimer(){
  },ADMIN_IDLE_LIMIT);
 }
 ["pointerdown","keydown","touchstart","scroll","click"].forEach(type=>window.addEventListener(type,resetAdminIdleTimer,{passive:true}));
-const labels={orders:"訂單管理",completed_orders:"已完成訂單",pending_orders:"待處理訂單",revenue:"已收款營業額報表",topups:"儲值管理",topup_campaigns:"儲值活動",members:"會員管理",member_settings:"SOBBSTARS 會員制度",wallet_transactions:"會員餘額異動",audit_logs:"管理員操作紀錄",products:"商品管理",announcements:"公告管理"};
+const labels={orders:"訂單管理",completed_orders:"已完成訂單",pending_orders:"待處理訂單",revenue:"已收款營業額報表",topups:"儲值管理",topup_campaigns:"儲值活動",members:"會員管理",member_settings:"SOBBSTARS 會員制度",wallet_transactions:"會員餘額異動",audit_logs:"管理員操作紀錄",products:"商品管理",lucky_draw:"活動抽獎管理",announcements:"公告管理"};
 const columns={
  orders:[["order_number","訂單編號"],["member_name","會員名稱"],["member_code","會員編號"],["total_amount","金額"],["wallet_amount_used","會員卡折抵"],["external_due","尚需付款"],["payment_method","付款方式"],["payment_status","付款狀態"],["order_status","訂單狀態"],["created_at","建立時間"],["unpaid_notice","未付款提醒"],["archive_action","訂單管理"]],
  revenue:[["order_number","訂單編號"],["total_amount","訂單金額"],["payment_method","付款方式"],["payment_status","付款狀態"],["paid_at","付款時間"]],
@@ -2135,13 +2190,78 @@ $("saveMemberSystemBtn").addEventListener("click",async()=>{
  finally{btn.disabled=false;btn.textContent="儲存會員制度";}
 });
 
-function setAdminView(action){
- const overview=action==="overview",operationsOverview=action==="operations_overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings";
+
+const LUCKY_DRAW_ENDPOINT=SUPABASE_URL+"/functions/v1/lucky-draw-api";
+let luckyCampaignRows=[];
+let luckyRecordRows=[];
+let luckyChanceRows=[];
+let luckyCurrentAppearance={};
+let luckyActiveTab="campaigns";
+async function luckyDrawRequest(action,payload={}){
+ const {data:{session}}=await client.auth.getSession();
+ if(!session?.access_token)throw new Error("登入已逾時，請重新登入。");
+ const response=await fetch(LUCKY_DRAW_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...payload})});
+ const json=await response.json().catch(()=>({}));
+ if(!response.ok||!json.success)throw new Error(json.error||"抽獎資料讀取失敗");
+ return json.data;
+}
+function luckyEsc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function luckyLocalDate(value){if(!value)return "";const d=new Date(value);if(Number.isNaN(d.getTime()))return "";return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);}
+function luckyDate(value){return value?new Date(value).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false}):"—";}
+function luckyStatus(value){return ({open:"開放中",paused:"已暫停",closed:"已關閉"})[value]||value||"—";}
+function luckyPrizeRow(item={}){
+ const row=document.createElement("div");row.className="lucky-prize-row";
+ row.style.cssText="display:grid;grid-template-columns:58px minmax(100px,1fr) minmax(70px,.6fr) minmax(70px,.6fr) minmax(80px,.7fr) 38px;gap:7px;align-items:center;padding:10px;border:1px solid #dceaf5;border-radius:12px;background:#fff";
+ row.innerHTML='<input data-field="emoji" maxlength="8" placeholder="🎁" value="'+luckyEsc(item.emoji||"🎁")+'" aria-label="獎項圖示" style="width:100%;min-width:0;height:40px;text-align:center;border:1px solid #dceaf5;border-radius:8px"><input data-field="title" maxlength="40" required placeholder="獎項名稱" value="'+luckyEsc(item.title||"")+'" style="width:100%;min-width:0;height:40px;padding:6px;border:1px solid #dceaf5;border-radius:8px"><input data-field="amount" type="number" min="0" step="1" value="'+Number(item.amount||0)+'" aria-label="購物金金額" style="width:100%;min-width:0;height:40px;padding:6px;border:1px solid #dceaf5;border-radius:8px"><input data-field="probability" type="number" min="0.01" max="100" step="0.01" value="'+Number(item.probability||0)+'" aria-label="中獎機率" style="width:100%;min-width:0;height:40px;padding:6px;border:1px solid #dceaf5;border-radius:8px"><input data-field="qty" type="number" min="0" step="1" value="'+(item.qty===undefined?"":Number(item.qty))+'" placeholder="不限量" aria-label="庫存" style="width:100%;min-width:0;height:40px;padding:6px;border:1px solid #dceaf5;border-radius:8px"><button type="button" data-remove-prize title="刪除獎項" style="height:38px;border:1px solid #f0d7d7;border-radius:9px;background:#fff7f7;color:#b85d67;font-size:18px">×</button>';
+ row.dataset.code=String(item.code||"").trim();
+ row.dataset.color=String(item.color||"");
+ row.dataset.days=String(item.days??"");
+ row.addEventListener("input",luckyUpdatePrizeTotal);
+ row.querySelector("[data-remove-prize]").addEventListener("click",()=>{row.remove();luckyUpdatePrizeTotal();});
+ $("luckyPrizeRows").append(row);luckyUpdatePrizeTotal();
+}
+function luckyUpdatePrizeTotal(){
+ const rows=[...$("luckyPrizeRows").querySelectorAll(".lucky-prize-row")];
+ const total=rows.reduce((sum,row)=>sum+Number(row.querySelector('[data-field="probability"]').value||0),0);
+ $("luckyPrizeTotal").textContent="機率合計："+(Math.round(total*100)/100).toFixed(2)+"%";
+ $("luckyPrizeTotal").style.color=Math.abs(total-100)<0.000001?"#28764d":"#b56a42";
+}
+function luckyGetPrizeConfig(){
+ return [...$("luckyPrizeRows").querySelectorAll(".lucky-prize-row")].map((row,index)=>{
+  const val=field=>row.querySelector('[data-field="'+field+'"]').value.trim();
+  const qty=val("qty");
+  return {code:row.dataset.code||("prize_"+(index+1)),title:val("title"),emoji:val("emoji")||"🎁",amount:Number(val("amount")||0),probability:Number(val("probability")||0),...(qty===""?{}:{qty:Number(qty)}),...(row.dataset.color?{color:row.dataset.color}:{}),...(row.dataset.days?{days:Number(row.dataset.days)}:{})};
+ });
+}
+function luckyResetCampaignForm(){
+ $("luckyCampaignForm").hidden=true;$("luckyCampaignForm").reset();$("luckyCampaignId").value="";$("luckyPrizeRows").replaceChildren();luckyCurrentAppearance={};$("luckyFormTitle").textContent="新增抽獎活動";$("luckyPrizeTotal").textContent="機率合計：0%";
+}
+function luckyEditCampaign(campaign){
+ $("luckyCampaignForm").hidden=false;$("luckyCampaignId").value=campaign?.id||"";
+ $("luckyTitle").value=campaign?.title||"";$("luckyDescription").value=campaign?.description||"";
+ $("luckyStartsAt").value=luckyLocalDate(campaign?.starts_at);$("luckyEndsAt").value=luckyLocalDate(campaign?.ends_at);
+ $("luckyStatus").value=campaign?.status||"closed";
+ luckyCurrentAppearance=campaign?.appearance_config&&typeof campaign.appearance_config==="object"?campaign.appearance_config:{};
+ $("luckyCenterImage").value=luckyCurrentAppearance.center_image_url||"";
+ $("luckyPrizeRows").replaceChildren();
+ (campaign?.prize_config||[{code:"no_prize",title:"再接再厲",amount:0,probability:70},{code:"reward_1",title:"幸運購物金",amount:10,probability:30}]).forEach(luckyPrizeRow);
+ $("luckyFormTitle").textContent=campaign?"編輯活動｜"+campaign.title:"新增抽獎活動";
+ $("luckyCampaignForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function luckyRenderCampaigns(){
+ const list=$("luckyCampaignList");list.replaceChildren();
+ if(!luckyCampaignRows.length){list.innerHTML='<div class="pending">目前沒有活動。新增活動後，請先檢查獎項與日期；活動預設為關閉。</div>';return;}
+ luckyCampaignRows.forEach(c=>{
+  const s=c.stats||{};
+  const card=document.createElement("article");card.style.cssText="padding:14px;border:1px solid #dceaf5;border-radius:14px;background:#fff";
+  card.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><div style="flex:1;min-width:180px"><strong>'+luckyEsc(c.title)+'</strong><span style="display:inline-block;margin-left:8px;padding:3px 8px;border-radius:20px;background:'+(c.status==="open"?"#e8f5ed":c.status==="paused"?"#fff4e6":"#eef3f7")+';color:#456b88;font-size:11px">'+luckyStatus(c.status)+'</span><p style="margin:6px 0;color:#71869b;font-size:12px">活動期間｜'+luckyDate(c.starts_at)+' ～ '+luckyDate(c.ends_at)+'</p><p style="margin:4px 0;color:#71869b;font-size:12px">抽獎機會 '+Number(s.issued||0)+'｜可使用 '+Number(s.available||0)+'｜已抽 '+Number(s.drawn||0)+'｜已失效 '+Number(s.expired||0)+'｜參與會員 '+Number(s.participants||0)+'</p><p style="margin:4px 0;color:#71869b;font-size:12px">已發放購物金 NT
+ const overview=action==="overview",operationsOverview=action==="operations_overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings",raffle=action==="lucky_draw";
  const show=(id,value)=>{const el=$(id);if(el)el.hidden=!value;};
  show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);show("newOrderToast",overview);
  show("operationsOverviewPanel",operationsOverview);
  show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
- show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("moduleDataPanel",!overview&&!operationsOverview&&!website&&!payment&&!memberSettings);
+ show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("moduleDataPanel",!overview&&!operationsOverview&&!website&&!payment&&!memberSettings&&!raffle);
+ show("luckyDrawAdminPanel",raffle);
  const title=overview?"工作總覽":operationsOverview?"營運總覽":website?"網站設定":payment?"付款設定":(labels[action]||"管理後台");
  const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
@@ -2149,6 +2269,650 @@ function setAdminView(action){
  if(action==="wallet_transactions")markWalletNotificationsRead();
  if(overview){loadModule("orders");document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action==="overview"));}
  else if(operationsOverview)loadModule("operations_overview");
+ else if(raffle)loadLuckyDrawAdmin();
+ else if(!website&&!payment&&!memberSettings)loadModule(action);
+}
+document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("click",()=>{setAdminView(b.dataset.action);closeAdminMenu();}));
+const adminMenuBtn=document.getElementById("adminMenuBtn");
+const adminSidebarBackdrop=document.getElementById("adminSidebarBackdrop");
+function closeAdminMenu(){document.body.classList.remove("admin-menu-open");adminMenuBtn?.setAttribute("aria-expanded","false")}
+adminMenuBtn?.addEventListener("click",()=>{const open=!document.body.classList.contains("admin-menu-open");document.body.classList.toggle("admin-menu-open",open);adminMenuBtn.setAttribute("aria-expanded",String(open))});
+adminSidebarBackdrop?.addEventListener("click",closeAdminMenu);
+/* Sidebar close is handled by the navigation router above. */
+
+async function runQuickSearch(action){const q=$("quickSearchInput").value.trim();if(!q){$("quickSearchInput").focus();return;}await loadModule(action,q);document.querySelector(".data-panel:last-of-type")?.scrollIntoView({behavior:"smooth",block:"start"});}
+$("quickSearchOrdersBtn").addEventListener("click",()=>runQuickSearch("orders"));
+$("quickSearchTopupsBtn").addEventListener("click",()=>runQuickSearch("topups"));
+$("quickSearchMembersBtn").addEventListener("click",()=>runQuickSearch("members"));
+$("toggleArchivedOrdersBtn").addEventListener("click",async()=>{
+ showArchivedOrders=!showArchivedOrders;
+ $("toggleArchivedOrdersBtn").textContent=showArchivedOrders?"返回一般訂單":"封存訂單";
+ $("quickSearchInput").placeholder=showArchivedOrders?"搜尋封存訂單編號、會員名稱或會員編號":"訂單編號、儲值申請編號、會員名稱／編號或 LINE User ID";
+ await loadModule("orders",$("quickSearchInput").value.trim());
+});
+$("toggleArchivedTopupsBtn").addEventListener("click",async()=>{showArchivedTopups=!showArchivedTopups;await loadModule("topups", $("quickSearchInput").value.trim());});
+$("toggleArchivedMembersBtn").addEventListener("click",async()=>{showArchivedMembers=!showArchivedMembers;await loadModule("members", $("quickSearchInput").value.trim());});
+$("quickWalletAdjustBtn").addEventListener("click",async()=>{
+ const q=$("quickSearchInput").value.trim();
+ if(!q){alert("請先在快速查詢欄輸入會員名稱、LINE User ID 或會員編號。");$("quickSearchInput").focus();return;}
+ const btn=$("quickWalletAdjustBtn");btn.disabled=true;btn.textContent="正在查詢會員…";
+ try{
+  const rows=await adminRequest("search_members",q);
+  if(!rows?.length){alert("找不到符合的會員，請確認搜尋內容。");return;}
+  if(rows.length===1){window.openMemberWallet(rows[0]);return;}
+  await loadModule("members",q);
+  $("panelMessage").style.display="block";
+  $("panelMessage").textContent="找到 "+rows.length+" 位會員，請在下方列表選擇正確會員，再點擊「調整餘額」。";
+  $("dataTable").scrollIntoView({behavior:"smooth",block:"center"});
+ }catch(error){alert("查詢會員失敗："+error.message);}
+ finally{btn.disabled=false;btn.textContent="💰 查詢會員並直接調整餘額";}
+});
+$("quickSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("quickSearchOrdersBtn").click()});
+
+$("refreshBtn").addEventListener("click",()=>{loadOverview();loadModule(currentAction,currentSearch)});
+$("refreshOverviewBtn").addEventListener("click",loadOverview);
+document.querySelectorAll("[data-revenue-jump]").forEach(button=>button.addEventListener("click",()=>{const target=$(button.dataset.revenueJump);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});target.style.transition="box-shadow .2s";target.style.boxShadow="0 0 0 3px #b8d8ee";setTimeout(()=>{target.style.boxShadow="";},1100);}}));
+function syncRevenueDateDisplay(id){const input=$(id),display=$(id+"Display");if(!input||!display)return;const value=input.value;display.textContent=value?value.replace(/-/g," / "):"選擇日期";display.classList.toggle("is-empty",!value);}
+ ["revenueDateFrom","revenueDateTo"].forEach(id=>{const input=$(id);if(input){input.addEventListener("input",()=>syncRevenueDateDisplay(id));input.addEventListener("change",()=>syncRevenueDateDisplay(id));syncRevenueDateDisplay(id);}});
+ $("applyRevenueDateBtn").addEventListener("click",()=>{const from=$("revenueDateFrom").value,to=$("revenueDateTo").value;if(from&&to&&from>to){alert("開始日期不可晚於結束日期。");return;}loadModule("revenue");});
+$("resetRevenueDateBtn").addEventListener("click",()=>{$("revenueDateFrom").value="";$("revenueDateTo").value="";syncRevenueDateDisplay("revenueDateFrom");syncRevenueDateDisplay("revenueDateTo");loadModule("revenue");});
+async function checkForNewOrders(initial=false){
+ try{
+   const rows=await adminRequest("orders");
+   const newest=rows?.[0];
+   if(!newest?.id){if(!orderPollReady){lastSeenOrderId=null;orderPollReady=true;}return;}
+   if(!orderPollReady||initial){lastSeenOrderId=newest.id;orderPollReady=true;return;}
+   if(newest.id!==lastSeenOrderId){
+     lastSeenOrderId=newest.id;
+     const toast=$("newOrderToast");
+     toast.textContent="🛎️ 有新訂單！訂單編號："+(newest.order_number||"新訂單")+"　點此查看訂單";
+     toast.style.display="block";
+     toast.onclick=()=>{loadModule("orders");$("panelTitle").scrollIntoView({behavior:"smooth",block:"center"});};
+     adminRequest("notify_admin_new_order","",{order_id:newest.id}).then(result=>{const channels=result?.channels||{};if(!channels.line?.sent&&!channels.email?.sent)console.warn("新訂單營運通知未送出：",channels);}).catch(error=>console.warn("新訂單營運通知失敗：",error));
+     if("Notification" in window && Notification.permission==="granted"){
+       new Notification("SOBBLEKING｜收到新訂單",{body:"訂單編號："+(newest.order_number||"新訂單")});
+     }
+     if(toastHideTimer)clearTimeout(toastHideTimer);
+     toastHideTimer=setTimeout(()=>{if(toast)toast.style.display="none";},15000);
+   }
+ }catch(e){console.warn("new order polling failed",e);}
+}
+function startOrderPolling(){
+ if(orderPollTimer)clearInterval(orderPollTimer);
+ orderPollReady=false;lastSeenOrderId=null;
+ checkForNewOrders(true);
+ orderPollTimer=setInterval(()=>checkForNewOrders(false),30000);
+}
+$("testLineBtn").addEventListener("click",async()=>{
+ const btn=$("testLineBtn");btn.disabled=true;btn.textContent="正在測試…";
+ try{await adminRequest("test_line");alert("LINE 測試通知已送出！請查看你的 LINE。");}
+ catch(e){alert("LINE 測試失敗："+e.message+"。請確認 Supabase Secrets 與 LINE Channel 設定。");}
+ finally{btn.disabled=false;btn.textContent="💬 測試 LINE 通知";}
+});
+function syncDesktopNotificationState(){
+ const btn=$("enableNotificationsBtn");
+ if(!btn)return;
+ if(!("Notification" in window)){btn.textContent="此瀏覽器不支援桌面通知";btn.disabled=true;return;}
+ const permission=Notification.permission;
+ btn.disabled=permission==="denied";
+ btn.textContent=permission==="granted"?"✓ 桌面通知已開啟":permission==="denied"?"桌面通知已被瀏覽器封鎖":"🔔 開啟桌面通知";
+}
+$("enableNotificationsBtn").addEventListener("click",async()=>{
+ if(!("Notification" in window)){alert("此瀏覽器不支援桌面通知，仍會在管理後台顯示新訂單提醒。");return;}
+ if(Notification.permission==="denied"){alert("桌面通知目前被瀏覽器封鎖。請到網址列左側的網站設定，將「通知」改為允許，再重新整理頁面。");return;}
+ const permission=await Notification.requestPermission();
+ syncDesktopNotificationState();
+ if(permission!=="granted")alert("尚未允許桌面通知；管理後台內的新訂單提醒仍會正常運作。");
+});
+syncDesktopNotificationState();
+document.addEventListener("visibilitychange",syncDesktopNotificationState);
+
+$("logoutBtn").addEventListener("click",async()=>{if(idleLogoutTimer)clearTimeout(idleLogoutTimer);idleLogoutTimer=null;adminSession=null;if(orderPollTimer)clearInterval(orderPollTimer);await client.auth.signOut();$("dashboard").style.display="none";$("authView").style.display="grid";$("password").value="";message("已安全登出。")});
+client.auth.getSession().then(({data})=>{if(data.session)authorize(data.session)});
+
+function exportCurrentModuleToExcel(){
+ if(typeof XLSX==="undefined"){alert("Excel 元件載入失敗，請重新整理後再試。");return;}
+ const action=currentModuleAction, rows=currentModuleRows||[];
+ if(!rows.length){alert("目前沒有可匯出的資料。");return;}
+ const book=XLSX.utils.book_new();
+ if(action==="revenue"){
+  const money=value=>Number(value||0);
+  const dateTime=value=>{if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false});};
+  const statusText=(value,map)=>map[value]||value||"";
+  const daily=new Map();
+  rows.forEach(row=>{
+   const day=getTaipeiDateKey(row.paid_at);
+   if(!day)return;
+   const item=daily.get(day)||{paid:0,refunded:0,count:0};
+   if(row.payment_status==="paid")item.paid+=money(row.total_amount);
+   else if(row.payment_status==="refunded")item.refunded+=money(row.total_amount);
+   item.count+=1;
+   daily.set(day,item);
+  });
+  const dailyRows=[["日期","官網已付款","官網退款","官網淨營業額","總營業額","官網訂單筆數"]];
+  [...daily.entries()].sort((a,b)=>b[0].localeCompare(a[0])).forEach(([day,item])=>{
+   const net=item.paid-item.refunded;
+   dailyRows.push([day,item.paid,item.refunded,net,net,item.count]);
+  });
+  const detailHeaders=["訂單編號","會員姓名","會員編號","訂單建立日期","付款日期","商品明細","商品件數","商品小計","訂單總額","實際收款","付款方式","付款銀行","付款狀態","訂單處理狀態","最後更新日期","錢包折抵","外部應付金額","優惠折扣","登入方式","登入加價","超額收款","訂單備註"];
+  const detailRows=rows.map(row=>{
+   const items=Array.isArray(row.items)?row.items:[];
+   const itemNames=items.map(item=>(item.product_name||"商品")+(Number(item.quantity||0)>1?" × "+Number(item.quantity):"")).join("、");
+   const itemCount=items.reduce((sum,item)=>sum+Number(item.quantity||0),0);
+   const itemSubtotal=items.reduce((sum,item)=>sum+money(item.subtotal),0);
+   return [
+    row.order_number||"",row.member_name||"",row.member_code||"",dateTime(row.created_at),dateTime(row.paid_at),itemNames,itemCount,itemSubtotal,
+    money(row.total_amount),row.received_amount==null?"":money(row.received_amount),row.payment_method||"",row.payment_bank||"",
+    statusText(row.payment_status,{paid:"已付款",refunded:"已退款",unpaid:"未付款",failed:"付款失敗"}),
+    statusText(row.order_status,{pending:"待處理",processing:"處理中",completed:"已完成",cancelled:"已取消"}),
+    dateTime(row.updated_at),money(row.wallet_amount_used),money(row.external_due),
+    row.discount_amount??row.coupon_discount_amount??row.discount_total??"",row.login_method||"",money(row.login_surcharge_amount),money(row.excess_amount),row.note||""
+   ];
+  });
+  const paidTotal=rows.filter(row=>row.payment_status==="paid").reduce((sum,row)=>sum+money(row.total_amount),0);
+  const refundTotal=rows.filter(row=>row.payment_status==="refunded").reduce((sum,row)=>sum+money(row.total_amount),0);
+  const netTotal=paidTotal-refundTotal;
+  const statsRows=[["統計項目","金額／筆數"],["官網已付款訂單金額",paidTotal],["官網已退款金額",refundTotal],["官網淨營業額",netTotal],["總營業額",netTotal],["匯出官網訂單筆數",rows.length]];
+  const dailySheet=XLSX.utils.aoa_to_sheet(dailyRows);
+  dailySheet["!cols"]=[{wch:16},{wch:18},{wch:18},{wch:20},{wch:18},{wch:18}];
+  XLSX.utils.book_append_sheet(book,dailySheet,"每日營業額");
+
+  const detailSheet=XLSX.utils.aoa_to_sheet([detailHeaders,...detailRows]);
+  detailSheet["!autofilter"]={ref:"A1:V"+Math.max(1,detailRows.length+1)};
+  detailSheet["!freeze"]={xSplit:0,ySplit:1,topLeftCell:"A2",activePane:"bottomLeft",state:"frozen"};
+  detailSheet["!cols"]=[
+   {wch:20},{wch:18},{wch:18},{wch:22},{wch:22},{wch:42},{wch:12},{wch:14},{wch:14},{wch:14},{wch:16},
+   {wch:14},{wch:14},{wch:16},{wch:22},{wch:14},{wch:16},{wch:14},{wch:16},{wch:14},{wch:14},{wch:36}
+  ];
+  XLSX.utils.book_append_sheet(book,detailSheet,"訂單明細");
+
+  const statsSheet=XLSX.utils.aoa_to_sheet(statsRows);
+  statsSheet["!cols"]=[{wch:30},{wch:20}];
+  XLSX.utils.book_append_sheet(book,statsSheet,"統計總覽");
+ }else{
+  const definitions=(columns[action]||[]).filter(([key])=>!/_action$/.test(key)&&!["unpaid_notice","topup_actions","archive_action","product_action","wallet_action","member_action"].includes(key));
+  const data=rows.map(row=>{const item={};definitions.forEach(([key,label])=>{let value=row[key];if(key==="id"&&action==="topups")value=formatTopupRequestCode(row.display_request_id||row.id);if(typeof value==="boolean")value=value?"是":"否";if(value===null||value===undefined)value="";item[label]=value;});return item;});
+  const sheet=XLSX.utils.json_to_sheet(data);
+  sheet["!cols"]=definitions.map(([key,label])=>({wch:Math.max(14,Math.min(30,label.length*2+4))}));
+  XLSX.utils.book_append_sheet(book,sheet,(labels[action]||"資料").slice(0,31));
+ }
+ const now=new Date(),stamp=now.toLocaleDateString("sv-SE",{timeZone:"Asia/Taipei"}).replace(/-/g,"");
+ XLSX.writeFile(book,"SOBBLEKING_"+(labels[action]||action)+"_"+stamp+".xlsx");
+}
+document.getElementById("exportExcelBtn")?.addEventListener("click",exportCurrentModuleToExcel);
+</script>
+<!-- Admin frontend deployment refresh: wallet top-up review controls -->
+</body>
+</html>+Number(s.reward_total||0).toLocaleString("zh-TW")+'</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-start"><button class="logout" type="button" data-lucky-edit="'+luckyEsc(c.id)+'">編輯</button><button class="logout" type="button" data-lucky-open="'+luckyEsc(c.id)+'">'+(c.status==="open"?"暫停":"開啟")+'</button><button class="logout" type="button" data-lucky-close="'+luckyEsc(c.id)+'" style="color:#b35b65">關閉</button></div></div>';
+  list.append(card);
+ });
+ list.querySelectorAll("[data-lucky-edit]").forEach(b=>b.addEventListener("click",()=>luckyEditCampaign(luckyCampaignRows.find(c=>c.id===b.dataset.luckyEdit))));
+ list.querySelectorAll("[data-lucky-open]").forEach(b=>b.addEventListener("click",()=>luckyChangeCampaignStatus(b.dataset.luckyOpen,luckyCampaignRows.find(c=>c.id===b.dataset.luckyOpen)?.status==="open"?"paused":"open")));
+ list.querySelectorAll("[data-lucky-close]").forEach(b=>b.addEventListener("click",()=>{if(confirm("關閉活動後，所有尚未使用的抽獎機會將失效。確定關閉？"))luckyChangeCampaignStatus(b.dataset.luckyClose,"closed");}));
+}
+async function luckyChangeCampaignStatus(id,status){
+ const c=luckyCampaignRows.find(x=>x.id===id);if(!c)return;
+ try{await luckyDrawRequest("admin_save_campaign",{campaign_id:c.id,title:c.title,description:c.description,starts_at:c.starts_at,ends_at:c.ends_at,status,prize_config:c.prize_config,appearance_config:c.appearance_config||{}});await loadLuckyDrawAdmin();}
+ catch(e){alert("活動狀態更新失敗："+e.message);}
+}
+function luckyRenderRecords(){
+ const list=$("luckyRecordsList");const q=$("luckyRecordSearch").value.trim().toLowerCase();list.replaceChildren();
+ const rows=luckyRecordRows.filter(e=>!q||[e.draw_number,e.member_code,e.member_name,e.order_number,e.campaign_title,e.result?.prize_title].some(v=>String(v||"").toLowerCase().includes(q)));
+ if(!rows.length){list.innerHTML='<div class="pending">目前沒有符合條件的抽獎紀錄。</div>';return;}
+ rows.forEach(e=>{const r=e.result||{};const card=document.createElement("article");card.style.cssText="padding:12px;border:1px solid #dceaf5;border-radius:12px;background:#fff";card.innerHTML='<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><strong>'+luckyEsc(r.draw_number||"尚未抽獎")+'</strong><p style="margin:5px 0;color:#71869b;font-size:12px">會員｜'+luckyEsc(e.member_code)+' '+luckyEsc(e.member_name)+'　訂單｜'+luckyEsc(e.order_number)+'</p><p style="margin:5px 0;color:#71869b;font-size:12px">活動｜'+luckyEsc(e.campaign_title)+'　結果｜'+luckyEsc(r.prize_title||e.status)+'　購物金｜NT
+ const overview=action==="overview",operationsOverview=action==="operations_overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings",raffle=action==="lucky_draw";
+ const show=(id,value)=>{const el=$(id);if(el)el.hidden=!value;};
+ show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);show("newOrderToast",overview);
+ show("operationsOverviewPanel",operationsOverview);
+ show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
+ show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("moduleDataPanel",!overview&&!operationsOverview&&!website&&!payment&&!memberSettings&&!raffle);
+ show("luckyDrawAdminPanel",raffle);
+ const title=overview?"工作總覽":operationsOverview?"營運總覽":website?"網站設定":payment?"付款設定":(labels[action]||"管理後台");
+ const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
+ document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
+ if(website){loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();}
+ if(action==="wallet_transactions")markWalletNotificationsRead();
+ if(overview){loadModule("orders");document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action==="overview"));}
+ else if(operationsOverview)loadModule("operations_overview");
+ else if(raffle)loadLuckyDrawAdmin();
+ else if(!website&&!payment&&!memberSettings)loadModule(action);
+}
+document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("click",()=>{setAdminView(b.dataset.action);closeAdminMenu();}));
+const adminMenuBtn=document.getElementById("adminMenuBtn");
+const adminSidebarBackdrop=document.getElementById("adminSidebarBackdrop");
+function closeAdminMenu(){document.body.classList.remove("admin-menu-open");adminMenuBtn?.setAttribute("aria-expanded","false")}
+adminMenuBtn?.addEventListener("click",()=>{const open=!document.body.classList.contains("admin-menu-open");document.body.classList.toggle("admin-menu-open",open);adminMenuBtn.setAttribute("aria-expanded",String(open))});
+adminSidebarBackdrop?.addEventListener("click",closeAdminMenu);
+/* Sidebar close is handled by the navigation router above. */
+
+async function runQuickSearch(action){const q=$("quickSearchInput").value.trim();if(!q){$("quickSearchInput").focus();return;}await loadModule(action,q);document.querySelector(".data-panel:last-of-type")?.scrollIntoView({behavior:"smooth",block:"start"});}
+$("quickSearchOrdersBtn").addEventListener("click",()=>runQuickSearch("orders"));
+$("quickSearchTopupsBtn").addEventListener("click",()=>runQuickSearch("topups"));
+$("quickSearchMembersBtn").addEventListener("click",()=>runQuickSearch("members"));
+$("toggleArchivedOrdersBtn").addEventListener("click",async()=>{
+ showArchivedOrders=!showArchivedOrders;
+ $("toggleArchivedOrdersBtn").textContent=showArchivedOrders?"返回一般訂單":"封存訂單";
+ $("quickSearchInput").placeholder=showArchivedOrders?"搜尋封存訂單編號、會員名稱或會員編號":"訂單編號、儲值申請編號、會員名稱／編號或 LINE User ID";
+ await loadModule("orders",$("quickSearchInput").value.trim());
+});
+$("toggleArchivedTopupsBtn").addEventListener("click",async()=>{showArchivedTopups=!showArchivedTopups;await loadModule("topups", $("quickSearchInput").value.trim());});
+$("toggleArchivedMembersBtn").addEventListener("click",async()=>{showArchivedMembers=!showArchivedMembers;await loadModule("members", $("quickSearchInput").value.trim());});
+$("quickWalletAdjustBtn").addEventListener("click",async()=>{
+ const q=$("quickSearchInput").value.trim();
+ if(!q){alert("請先在快速查詢欄輸入會員名稱、LINE User ID 或會員編號。");$("quickSearchInput").focus();return;}
+ const btn=$("quickWalletAdjustBtn");btn.disabled=true;btn.textContent="正在查詢會員…";
+ try{
+  const rows=await adminRequest("search_members",q);
+  if(!rows?.length){alert("找不到符合的會員，請確認搜尋內容。");return;}
+  if(rows.length===1){window.openMemberWallet(rows[0]);return;}
+  await loadModule("members",q);
+  $("panelMessage").style.display="block";
+  $("panelMessage").textContent="找到 "+rows.length+" 位會員，請在下方列表選擇正確會員，再點擊「調整餘額」。";
+  $("dataTable").scrollIntoView({behavior:"smooth",block:"center"});
+ }catch(error){alert("查詢會員失敗："+error.message);}
+ finally{btn.disabled=false;btn.textContent="💰 查詢會員並直接調整餘額";}
+});
+$("quickSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("quickSearchOrdersBtn").click()});
+
+$("refreshBtn").addEventListener("click",()=>{loadOverview();loadModule(currentAction,currentSearch)});
+$("refreshOverviewBtn").addEventListener("click",loadOverview);
+document.querySelectorAll("[data-revenue-jump]").forEach(button=>button.addEventListener("click",()=>{const target=$(button.dataset.revenueJump);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});target.style.transition="box-shadow .2s";target.style.boxShadow="0 0 0 3px #b8d8ee";setTimeout(()=>{target.style.boxShadow="";},1100);}}));
+function syncRevenueDateDisplay(id){const input=$(id),display=$(id+"Display");if(!input||!display)return;const value=input.value;display.textContent=value?value.replace(/-/g," / "):"選擇日期";display.classList.toggle("is-empty",!value);}
+ ["revenueDateFrom","revenueDateTo"].forEach(id=>{const input=$(id);if(input){input.addEventListener("input",()=>syncRevenueDateDisplay(id));input.addEventListener("change",()=>syncRevenueDateDisplay(id));syncRevenueDateDisplay(id);}});
+ $("applyRevenueDateBtn").addEventListener("click",()=>{const from=$("revenueDateFrom").value,to=$("revenueDateTo").value;if(from&&to&&from>to){alert("開始日期不可晚於結束日期。");return;}loadModule("revenue");});
+$("resetRevenueDateBtn").addEventListener("click",()=>{$("revenueDateFrom").value="";$("revenueDateTo").value="";syncRevenueDateDisplay("revenueDateFrom");syncRevenueDateDisplay("revenueDateTo");loadModule("revenue");});
+async function checkForNewOrders(initial=false){
+ try{
+   const rows=await adminRequest("orders");
+   const newest=rows?.[0];
+   if(!newest?.id){if(!orderPollReady){lastSeenOrderId=null;orderPollReady=true;}return;}
+   if(!orderPollReady||initial){lastSeenOrderId=newest.id;orderPollReady=true;return;}
+   if(newest.id!==lastSeenOrderId){
+     lastSeenOrderId=newest.id;
+     const toast=$("newOrderToast");
+     toast.textContent="🛎️ 有新訂單！訂單編號："+(newest.order_number||"新訂單")+"　點此查看訂單";
+     toast.style.display="block";
+     toast.onclick=()=>{loadModule("orders");$("panelTitle").scrollIntoView({behavior:"smooth",block:"center"});};
+     adminRequest("notify_admin_new_order","",{order_id:newest.id}).then(result=>{const channels=result?.channels||{};if(!channels.line?.sent&&!channels.email?.sent)console.warn("新訂單營運通知未送出：",channels);}).catch(error=>console.warn("新訂單營運通知失敗：",error));
+     if("Notification" in window && Notification.permission==="granted"){
+       new Notification("SOBBLEKING｜收到新訂單",{body:"訂單編號："+(newest.order_number||"新訂單")});
+     }
+     if(toastHideTimer)clearTimeout(toastHideTimer);
+     toastHideTimer=setTimeout(()=>{if(toast)toast.style.display="none";},15000);
+   }
+ }catch(e){console.warn("new order polling failed",e);}
+}
+function startOrderPolling(){
+ if(orderPollTimer)clearInterval(orderPollTimer);
+ orderPollReady=false;lastSeenOrderId=null;
+ checkForNewOrders(true);
+ orderPollTimer=setInterval(()=>checkForNewOrders(false),30000);
+}
+$("testLineBtn").addEventListener("click",async()=>{
+ const btn=$("testLineBtn");btn.disabled=true;btn.textContent="正在測試…";
+ try{await adminRequest("test_line");alert("LINE 測試通知已送出！請查看你的 LINE。");}
+ catch(e){alert("LINE 測試失敗："+e.message+"。請確認 Supabase Secrets 與 LINE Channel 設定。");}
+ finally{btn.disabled=false;btn.textContent="💬 測試 LINE 通知";}
+});
+function syncDesktopNotificationState(){
+ const btn=$("enableNotificationsBtn");
+ if(!btn)return;
+ if(!("Notification" in window)){btn.textContent="此瀏覽器不支援桌面通知";btn.disabled=true;return;}
+ const permission=Notification.permission;
+ btn.disabled=permission==="denied";
+ btn.textContent=permission==="granted"?"✓ 桌面通知已開啟":permission==="denied"?"桌面通知已被瀏覽器封鎖":"🔔 開啟桌面通知";
+}
+$("enableNotificationsBtn").addEventListener("click",async()=>{
+ if(!("Notification" in window)){alert("此瀏覽器不支援桌面通知，仍會在管理後台顯示新訂單提醒。");return;}
+ if(Notification.permission==="denied"){alert("桌面通知目前被瀏覽器封鎖。請到網址列左側的網站設定，將「通知」改為允許，再重新整理頁面。");return;}
+ const permission=await Notification.requestPermission();
+ syncDesktopNotificationState();
+ if(permission!=="granted")alert("尚未允許桌面通知；管理後台內的新訂單提醒仍會正常運作。");
+});
+syncDesktopNotificationState();
+document.addEventListener("visibilitychange",syncDesktopNotificationState);
+
+$("logoutBtn").addEventListener("click",async()=>{if(idleLogoutTimer)clearTimeout(idleLogoutTimer);idleLogoutTimer=null;adminSession=null;if(orderPollTimer)clearInterval(orderPollTimer);await client.auth.signOut();$("dashboard").style.display="none";$("authView").style.display="grid";$("password").value="";message("已安全登出。")});
+client.auth.getSession().then(({data})=>{if(data.session)authorize(data.session)});
+
+function exportCurrentModuleToExcel(){
+ if(typeof XLSX==="undefined"){alert("Excel 元件載入失敗，請重新整理後再試。");return;}
+ const action=currentModuleAction, rows=currentModuleRows||[];
+ if(!rows.length){alert("目前沒有可匯出的資料。");return;}
+ const book=XLSX.utils.book_new();
+ if(action==="revenue"){
+  const money=value=>Number(value||0);
+  const dateTime=value=>{if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false});};
+  const statusText=(value,map)=>map[value]||value||"";
+  const daily=new Map();
+  rows.forEach(row=>{
+   const day=getTaipeiDateKey(row.paid_at);
+   if(!day)return;
+   const item=daily.get(day)||{paid:0,refunded:0,count:0};
+   if(row.payment_status==="paid")item.paid+=money(row.total_amount);
+   else if(row.payment_status==="refunded")item.refunded+=money(row.total_amount);
+   item.count+=1;
+   daily.set(day,item);
+  });
+  const dailyRows=[["日期","官網已付款","官網退款","官網淨營業額","總營業額","官網訂單筆數"]];
+  [...daily.entries()].sort((a,b)=>b[0].localeCompare(a[0])).forEach(([day,item])=>{
+   const net=item.paid-item.refunded;
+   dailyRows.push([day,item.paid,item.refunded,net,net,item.count]);
+  });
+  const detailHeaders=["訂單編號","會員姓名","會員編號","訂單建立日期","付款日期","商品明細","商品件數","商品小計","訂單總額","實際收款","付款方式","付款銀行","付款狀態","訂單處理狀態","最後更新日期","錢包折抵","外部應付金額","優惠折扣","登入方式","登入加價","超額收款","訂單備註"];
+  const detailRows=rows.map(row=>{
+   const items=Array.isArray(row.items)?row.items:[];
+   const itemNames=items.map(item=>(item.product_name||"商品")+(Number(item.quantity||0)>1?" × "+Number(item.quantity):"")).join("、");
+   const itemCount=items.reduce((sum,item)=>sum+Number(item.quantity||0),0);
+   const itemSubtotal=items.reduce((sum,item)=>sum+money(item.subtotal),0);
+   return [
+    row.order_number||"",row.member_name||"",row.member_code||"",dateTime(row.created_at),dateTime(row.paid_at),itemNames,itemCount,itemSubtotal,
+    money(row.total_amount),row.received_amount==null?"":money(row.received_amount),row.payment_method||"",row.payment_bank||"",
+    statusText(row.payment_status,{paid:"已付款",refunded:"已退款",unpaid:"未付款",failed:"付款失敗"}),
+    statusText(row.order_status,{pending:"待處理",processing:"處理中",completed:"已完成",cancelled:"已取消"}),
+    dateTime(row.updated_at),money(row.wallet_amount_used),money(row.external_due),
+    row.discount_amount??row.coupon_discount_amount??row.discount_total??"",row.login_method||"",money(row.login_surcharge_amount),money(row.excess_amount),row.note||""
+   ];
+  });
+  const paidTotal=rows.filter(row=>row.payment_status==="paid").reduce((sum,row)=>sum+money(row.total_amount),0);
+  const refundTotal=rows.filter(row=>row.payment_status==="refunded").reduce((sum,row)=>sum+money(row.total_amount),0);
+  const netTotal=paidTotal-refundTotal;
+  const statsRows=[["統計項目","金額／筆數"],["官網已付款訂單金額",paidTotal],["官網已退款金額",refundTotal],["官網淨營業額",netTotal],["總營業額",netTotal],["匯出官網訂單筆數",rows.length]];
+  const dailySheet=XLSX.utils.aoa_to_sheet(dailyRows);
+  dailySheet["!cols"]=[{wch:16},{wch:18},{wch:18},{wch:20},{wch:18},{wch:18}];
+  XLSX.utils.book_append_sheet(book,dailySheet,"每日營業額");
+
+  const detailSheet=XLSX.utils.aoa_to_sheet([detailHeaders,...detailRows]);
+  detailSheet["!autofilter"]={ref:"A1:V"+Math.max(1,detailRows.length+1)};
+  detailSheet["!freeze"]={xSplit:0,ySplit:1,topLeftCell:"A2",activePane:"bottomLeft",state:"frozen"};
+  detailSheet["!cols"]=[
+   {wch:20},{wch:18},{wch:18},{wch:22},{wch:22},{wch:42},{wch:12},{wch:14},{wch:14},{wch:14},{wch:16},
+   {wch:14},{wch:14},{wch:16},{wch:22},{wch:14},{wch:16},{wch:14},{wch:16},{wch:14},{wch:14},{wch:36}
+  ];
+  XLSX.utils.book_append_sheet(book,detailSheet,"訂單明細");
+
+  const statsSheet=XLSX.utils.aoa_to_sheet(statsRows);
+  statsSheet["!cols"]=[{wch:30},{wch:20}];
+  XLSX.utils.book_append_sheet(book,statsSheet,"統計總覽");
+ }else{
+  const definitions=(columns[action]||[]).filter(([key])=>!/_action$/.test(key)&&!["unpaid_notice","topup_actions","archive_action","product_action","wallet_action","member_action"].includes(key));
+  const data=rows.map(row=>{const item={};definitions.forEach(([key,label])=>{let value=row[key];if(key==="id"&&action==="topups")value=formatTopupRequestCode(row.display_request_id||row.id);if(typeof value==="boolean")value=value?"是":"否";if(value===null||value===undefined)value="";item[label]=value;});return item;});
+  const sheet=XLSX.utils.json_to_sheet(data);
+  sheet["!cols"]=definitions.map(([key,label])=>({wch:Math.max(14,Math.min(30,label.length*2+4))}));
+  XLSX.utils.book_append_sheet(book,sheet,(labels[action]||"資料").slice(0,31));
+ }
+ const now=new Date(),stamp=now.toLocaleDateString("sv-SE",{timeZone:"Asia/Taipei"}).replace(/-/g,"");
+ XLSX.writeFile(book,"SOBBLEKING_"+(labels[action]||action)+"_"+stamp+".xlsx");
+}
+document.getElementById("exportExcelBtn")?.addEventListener("click",exportCurrentModuleToExcel);
+</script>
+<!-- Admin frontend deployment refresh: wallet top-up review controls -->
+</body>
+</html>+Number(r.reward_amount||0)+'</p><small style="color:#91a8bc">抽獎時間｜'+luckyDate(r.drawn_at||e.drawn_at)+'　有效期限｜'+luckyDate(r.reward_expires_at)+'</small></div><button class="logout" type="button" data-copy-draw="'+luckyEsc(r.draw_number||"")+'" '+(r.draw_number?"":"disabled")+' title="複製抽獎編號">複製編號</button></div>';list.append(card);});
+ list.querySelectorAll("[data-copy-draw]").forEach(b=>b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(b.dataset.copyDraw);b.textContent="已複製";}catch(e){prompt("請複製抽獎編號",b.dataset.copyDraw);}}));
+}
+function luckyRenderChances(){
+ const list=$("luckyChancesList");list.replaceChildren();
+ if(!luckyChanceRows.length){list.innerHTML='<div class="pending">目前沒有抽獎機會紀錄。</div>';return;}
+ luckyChanceRows.forEach(e=>{const card=document.createElement("article");card.style.cssText="padding:12px;border:1px solid #dceaf5;border-radius:12px;background:#fff";card.innerHTML='<strong>'+luckyEsc(e.member_code)+' '+luckyEsc(e.member_name)+'</strong><p style="margin:5px 0;color:#71869b;font-size:12px">訂單｜'+luckyEsc(e.order_number)+'　活動｜'+luckyEsc(e.campaign_title)+'</p><p style="margin:5px 0;color:#71869b;font-size:12px">狀態｜'+({available:"可抽獎",drawn:"已抽獎",voided:"已失效"}[e.status]||e.status)+'　到期｜'+luckyDate(e.expires_at)+'</p>';list.append(card);});
+}
+function luckyShowTab(tab){
+ luckyActiveTab=tab;
+ $("luckyCampaignTab").hidden=tab!=="campaigns";$("luckyRecordsTab").hidden=tab!=="records";$("luckyChancesTab").hidden=tab!=="chances";$("luckyLookupTab").hidden=tab!=="lookup";
+ document.querySelectorAll("[data-lucky-tab]").forEach(b=>{b.style.background=b.dataset.luckyTab===tab?"#e5f2fb":"#fff";b.style.borderColor=b.dataset.luckyTab===tab?"#9fc5e1":"#dceaf5";});
+}
+async function loadLuckyDrawAdmin(){
+ if(!$("luckyDrawAdminPanel")||$("luckyDrawAdminPanel").hidden)return;
+ $("luckyDrawMessage").textContent="正在同步正式資料庫…";
+ try{
+  const [campaigns,records,chances]=await Promise.all([luckyDrawRequest("admin_campaigns"),luckyDrawRequest("admin_draw_records"),luckyDrawRequest("admin_chances")]);
+  luckyCampaignRows=campaigns||[];luckyRecordRows=records||[];luckyChanceRows=chances||[];
+  const totalIssued=luckyCampaignRows.reduce((n,c)=>n+Number(c.stats?.issued||0),0),totalAvailable=luckyCampaignRows.reduce((n,c)=>n+Number(c.stats?.available||0),0),totalDrawn=luckyCampaignRows.reduce((n,c)=>n+Number(c.stats?.drawn||0),0),totalExpired=luckyCampaignRows.reduce((n,c)=>n+Number(c.stats?.expired||0),0);
+  $("luckyDrawStats").innerHTML=[["活動數",luckyCampaignRows.length],["已發抽獎機會",totalIssued],["尚可抽獎",totalAvailable],["已完成抽獎",totalDrawn],["已失效",totalExpired]].map(([k,v])=>'<div style="padding:12px;border:1px solid #dceaf5;border-radius:12px;background:#fff"><small style="color:#71869b">'+k+'</small><strong style="display:block;font-size:21px;margin-top:5px">'+Number(v).toLocaleString("zh-TW")+'</strong></div>').join("");
+  $("luckyAdjustCampaign").innerHTML=luckyCampaignRows.map(c=>'<option value="'+luckyEsc(c.id)+'">'+luckyEsc(c.title)+'（'+luckyStatus(c.status)+'）</option>').join("");
+  luckyRenderCampaigns();luckyRenderRecords();luckyRenderChances();
+  $("luckyDrawMessage").textContent="已連線正式資料庫｜最後同步："+new Date().toLocaleTimeString("zh-TW");
+ }catch(e){$("luckyDrawMessage").textContent="資料庫同步失敗："+e.message;}
+}
+$("luckyDrawRefreshBtn").addEventListener("click",loadLuckyDrawAdmin);
+$("luckyNewCampaignBtn").addEventListener("click",()=>{luckyResetCampaignForm();luckyEditCampaign(null);});
+$("luckyCancelCampaignBtn").addEventListener("click",luckyResetCampaignForm);
+$("luckyAddPrizeBtn").addEventListener("click",()=>luckyPrizeRow({code:"",title:"",amount:0,probability:0}));
+$("luckyPrizeRows").addEventListener("click",e=>{if(e.target.closest("[data-remove-prize]"))luckyUpdatePrizeTotal();});
+$("luckyCampaignForm").addEventListener("submit",async e=>{
+ e.preventDefault();const btn=$("luckySaveCampaignBtn");btn.disabled=true;
+ try{
+  const prizes=luckyGetPrizeConfig();const total=prizes.reduce((n,p)=>n+p.probability,0);
+  if(prizes.length<2||Math.abs(total-100)>0.000001)throw new Error("至少需要 2 個獎項，且機率總和必須為 100%。");
+  const start=new Date($("luckyStartsAt").value),end=new Date($("luckyEndsAt").value);if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start)throw new Error("請確認活動開始與結束時間。");
+  const status=$("luckyStatus").value;
+  const appearance={...luckyCurrentAppearance,center_image_url:$("luckyCenterImage").value.trim()};
+  const payload={campaign_id:$("luckyCampaignId").value||undefined,title:$("luckyTitle").value.trim(),description:$("luckyDescription").value.trim(),starts_at:start.toISOString(),ends_at:end.toISOString(),status,prize_config:prizes,appearance_config:appearance};
+  await luckyDrawRequest("admin_save_campaign",payload);$("luckyFormMessage").textContent="活動已儲存至正式資料庫。";luckyResetCampaignForm();await loadLuckyDrawAdmin();
+ }catch(err){$("luckyFormMessage").textContent="儲存失敗："+err.message;}finally{btn.disabled=false;}
+});
+document.querySelectorAll("[data-lucky-tab]").forEach(b=>b.addEventListener("click",()=>luckyShowTab(b.dataset.luckyTab)));
+$("luckyRecordSearchBtn").addEventListener("click",luckyRenderRecords);
+$("luckyRecordSearch").addEventListener("input",luckyRenderRecords);
+$("luckyAdjustChanceForm").addEventListener("submit",async e=>{
+ e.preventDefault();const msg=$("luckyAdjustMessage");try{await luckyDrawRequest("admin_adjust_chance",{operation:"grant",member_code:$("luckyAdjustMember").value.trim(),order_number:$("luckyAdjustOrder").value.trim(),campaign_id:$("luckyAdjustCampaign").value});msg.textContent="已補發抽獎機會。";await loadLuckyDrawAdmin();}catch(err){msg.textContent="補發失敗："+err.message;}
+});
+$("luckyDeductChanceBtn").addEventListener("click",async()=>{
+ const msg=$("luckyAdjustMessage");try{await luckyDrawRequest("admin_adjust_chance",{operation:"deduct",member_code:$("luckyAdjustMember").value.trim(),order_number:$("luckyAdjustOrder").value.trim(),campaign_id:$("luckyAdjustCampaign").value});msg.textContent="已扣除尚未使用的抽獎機會。";await loadLuckyDrawAdmin();}catch(err){msg.textContent="扣除失敗："+err.message;}
+});
+$("luckyLookupBtn").addEventListener("click",async()=>{
+ const box=$("luckyLookupResult");box.textContent="查詢中…";
+ try{const result=await luckyDrawRequest("admin_lookup_draw",{draw_number:$("luckyDrawNumberInput").value.trim()});if(!result){box.textContent="查無此抽獎編號。";return;}
+ box.innerHTML='<strong>'+luckyEsc(result.draw_number)+'</strong><p>活動｜'+luckyEsc(result.campaign_title)+'</p><p>會員｜'+luckyEsc(result.member_code)+' '+luckyEsc(result.member_name)+'</p><p>訂單｜'+luckyEsc(result.order_number)+'</p><p>獎項｜'+luckyEsc(result.prize_title)+'　購物金｜NT
+ const overview=action==="overview",operationsOverview=action==="operations_overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings",raffle=action==="lucky_draw";
+ const show=(id,value)=>{const el=$(id);if(el)el.hidden=!value;};
+ show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);show("newOrderToast",overview);
+ show("operationsOverviewPanel",operationsOverview);
+ show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
+ show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("moduleDataPanel",!overview&&!operationsOverview&&!website&&!payment&&!memberSettings&&!raffle);
+ show("luckyDrawAdminPanel",raffle);
+ const title=overview?"工作總覽":operationsOverview?"營運總覽":website?"網站設定":payment?"付款設定":(labels[action]||"管理後台");
+ const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
+ document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
+ if(website){loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();}
+ if(action==="wallet_transactions")markWalletNotificationsRead();
+ if(overview){loadModule("orders");document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action==="overview"));}
+ else if(operationsOverview)loadModule("operations_overview");
+ else if(raffle)loadLuckyDrawAdmin();
+ else if(!website&&!payment&&!memberSettings)loadModule(action);
+}
+document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("click",()=>{setAdminView(b.dataset.action);closeAdminMenu();}));
+const adminMenuBtn=document.getElementById("adminMenuBtn");
+const adminSidebarBackdrop=document.getElementById("adminSidebarBackdrop");
+function closeAdminMenu(){document.body.classList.remove("admin-menu-open");adminMenuBtn?.setAttribute("aria-expanded","false")}
+adminMenuBtn?.addEventListener("click",()=>{const open=!document.body.classList.contains("admin-menu-open");document.body.classList.toggle("admin-menu-open",open);adminMenuBtn.setAttribute("aria-expanded",String(open))});
+adminSidebarBackdrop?.addEventListener("click",closeAdminMenu);
+/* Sidebar close is handled by the navigation router above. */
+
+async function runQuickSearch(action){const q=$("quickSearchInput").value.trim();if(!q){$("quickSearchInput").focus();return;}await loadModule(action,q);document.querySelector(".data-panel:last-of-type")?.scrollIntoView({behavior:"smooth",block:"start"});}
+$("quickSearchOrdersBtn").addEventListener("click",()=>runQuickSearch("orders"));
+$("quickSearchTopupsBtn").addEventListener("click",()=>runQuickSearch("topups"));
+$("quickSearchMembersBtn").addEventListener("click",()=>runQuickSearch("members"));
+$("toggleArchivedOrdersBtn").addEventListener("click",async()=>{
+ showArchivedOrders=!showArchivedOrders;
+ $("toggleArchivedOrdersBtn").textContent=showArchivedOrders?"返回一般訂單":"封存訂單";
+ $("quickSearchInput").placeholder=showArchivedOrders?"搜尋封存訂單編號、會員名稱或會員編號":"訂單編號、儲值申請編號、會員名稱／編號或 LINE User ID";
+ await loadModule("orders",$("quickSearchInput").value.trim());
+});
+$("toggleArchivedTopupsBtn").addEventListener("click",async()=>{showArchivedTopups=!showArchivedTopups;await loadModule("topups", $("quickSearchInput").value.trim());});
+$("toggleArchivedMembersBtn").addEventListener("click",async()=>{showArchivedMembers=!showArchivedMembers;await loadModule("members", $("quickSearchInput").value.trim());});
+$("quickWalletAdjustBtn").addEventListener("click",async()=>{
+ const q=$("quickSearchInput").value.trim();
+ if(!q){alert("請先在快速查詢欄輸入會員名稱、LINE User ID 或會員編號。");$("quickSearchInput").focus();return;}
+ const btn=$("quickWalletAdjustBtn");btn.disabled=true;btn.textContent="正在查詢會員…";
+ try{
+  const rows=await adminRequest("search_members",q);
+  if(!rows?.length){alert("找不到符合的會員，請確認搜尋內容。");return;}
+  if(rows.length===1){window.openMemberWallet(rows[0]);return;}
+  await loadModule("members",q);
+  $("panelMessage").style.display="block";
+  $("panelMessage").textContent="找到 "+rows.length+" 位會員，請在下方列表選擇正確會員，再點擊「調整餘額」。";
+  $("dataTable").scrollIntoView({behavior:"smooth",block:"center"});
+ }catch(error){alert("查詢會員失敗："+error.message);}
+ finally{btn.disabled=false;btn.textContent="💰 查詢會員並直接調整餘額";}
+});
+$("quickSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")$("quickSearchOrdersBtn").click()});
+
+$("refreshBtn").addEventListener("click",()=>{loadOverview();loadModule(currentAction,currentSearch)});
+$("refreshOverviewBtn").addEventListener("click",loadOverview);
+document.querySelectorAll("[data-revenue-jump]").forEach(button=>button.addEventListener("click",()=>{const target=$(button.dataset.revenueJump);if(target){target.scrollIntoView({behavior:"smooth",block:"start"});target.style.transition="box-shadow .2s";target.style.boxShadow="0 0 0 3px #b8d8ee";setTimeout(()=>{target.style.boxShadow="";},1100);}}));
+function syncRevenueDateDisplay(id){const input=$(id),display=$(id+"Display");if(!input||!display)return;const value=input.value;display.textContent=value?value.replace(/-/g," / "):"選擇日期";display.classList.toggle("is-empty",!value);}
+ ["revenueDateFrom","revenueDateTo"].forEach(id=>{const input=$(id);if(input){input.addEventListener("input",()=>syncRevenueDateDisplay(id));input.addEventListener("change",()=>syncRevenueDateDisplay(id));syncRevenueDateDisplay(id);}});
+ $("applyRevenueDateBtn").addEventListener("click",()=>{const from=$("revenueDateFrom").value,to=$("revenueDateTo").value;if(from&&to&&from>to){alert("開始日期不可晚於結束日期。");return;}loadModule("revenue");});
+$("resetRevenueDateBtn").addEventListener("click",()=>{$("revenueDateFrom").value="";$("revenueDateTo").value="";syncRevenueDateDisplay("revenueDateFrom");syncRevenueDateDisplay("revenueDateTo");loadModule("revenue");});
+async function checkForNewOrders(initial=false){
+ try{
+   const rows=await adminRequest("orders");
+   const newest=rows?.[0];
+   if(!newest?.id){if(!orderPollReady){lastSeenOrderId=null;orderPollReady=true;}return;}
+   if(!orderPollReady||initial){lastSeenOrderId=newest.id;orderPollReady=true;return;}
+   if(newest.id!==lastSeenOrderId){
+     lastSeenOrderId=newest.id;
+     const toast=$("newOrderToast");
+     toast.textContent="🛎️ 有新訂單！訂單編號："+(newest.order_number||"新訂單")+"　點此查看訂單";
+     toast.style.display="block";
+     toast.onclick=()=>{loadModule("orders");$("panelTitle").scrollIntoView({behavior:"smooth",block:"center"});};
+     adminRequest("notify_admin_new_order","",{order_id:newest.id}).then(result=>{const channels=result?.channels||{};if(!channels.line?.sent&&!channels.email?.sent)console.warn("新訂單營運通知未送出：",channels);}).catch(error=>console.warn("新訂單營運通知失敗：",error));
+     if("Notification" in window && Notification.permission==="granted"){
+       new Notification("SOBBLEKING｜收到新訂單",{body:"訂單編號："+(newest.order_number||"新訂單")});
+     }
+     if(toastHideTimer)clearTimeout(toastHideTimer);
+     toastHideTimer=setTimeout(()=>{if(toast)toast.style.display="none";},15000);
+   }
+ }catch(e){console.warn("new order polling failed",e);}
+}
+function startOrderPolling(){
+ if(orderPollTimer)clearInterval(orderPollTimer);
+ orderPollReady=false;lastSeenOrderId=null;
+ checkForNewOrders(true);
+ orderPollTimer=setInterval(()=>checkForNewOrders(false),30000);
+}
+$("testLineBtn").addEventListener("click",async()=>{
+ const btn=$("testLineBtn");btn.disabled=true;btn.textContent="正在測試…";
+ try{await adminRequest("test_line");alert("LINE 測試通知已送出！請查看你的 LINE。");}
+ catch(e){alert("LINE 測試失敗："+e.message+"。請確認 Supabase Secrets 與 LINE Channel 設定。");}
+ finally{btn.disabled=false;btn.textContent="💬 測試 LINE 通知";}
+});
+function syncDesktopNotificationState(){
+ const btn=$("enableNotificationsBtn");
+ if(!btn)return;
+ if(!("Notification" in window)){btn.textContent="此瀏覽器不支援桌面通知";btn.disabled=true;return;}
+ const permission=Notification.permission;
+ btn.disabled=permission==="denied";
+ btn.textContent=permission==="granted"?"✓ 桌面通知已開啟":permission==="denied"?"桌面通知已被瀏覽器封鎖":"🔔 開啟桌面通知";
+}
+$("enableNotificationsBtn").addEventListener("click",async()=>{
+ if(!("Notification" in window)){alert("此瀏覽器不支援桌面通知，仍會在管理後台顯示新訂單提醒。");return;}
+ if(Notification.permission==="denied"){alert("桌面通知目前被瀏覽器封鎖。請到網址列左側的網站設定，將「通知」改為允許，再重新整理頁面。");return;}
+ const permission=await Notification.requestPermission();
+ syncDesktopNotificationState();
+ if(permission!=="granted")alert("尚未允許桌面通知；管理後台內的新訂單提醒仍會正常運作。");
+});
+syncDesktopNotificationState();
+document.addEventListener("visibilitychange",syncDesktopNotificationState);
+
+$("logoutBtn").addEventListener("click",async()=>{if(idleLogoutTimer)clearTimeout(idleLogoutTimer);idleLogoutTimer=null;adminSession=null;if(orderPollTimer)clearInterval(orderPollTimer);await client.auth.signOut();$("dashboard").style.display="none";$("authView").style.display="grid";$("password").value="";message("已安全登出。")});
+client.auth.getSession().then(({data})=>{if(data.session)authorize(data.session)});
+
+function exportCurrentModuleToExcel(){
+ if(typeof XLSX==="undefined"){alert("Excel 元件載入失敗，請重新整理後再試。");return;}
+ const action=currentModuleAction, rows=currentModuleRows||[];
+ if(!rows.length){alert("目前沒有可匯出的資料。");return;}
+ const book=XLSX.utils.book_new();
+ if(action==="revenue"){
+  const money=value=>Number(value||0);
+  const dateTime=value=>{if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false});};
+  const statusText=(value,map)=>map[value]||value||"";
+  const daily=new Map();
+  rows.forEach(row=>{
+   const day=getTaipeiDateKey(row.paid_at);
+   if(!day)return;
+   const item=daily.get(day)||{paid:0,refunded:0,count:0};
+   if(row.payment_status==="paid")item.paid+=money(row.total_amount);
+   else if(row.payment_status==="refunded")item.refunded+=money(row.total_amount);
+   item.count+=1;
+   daily.set(day,item);
+  });
+  const dailyRows=[["日期","官網已付款","官網退款","官網淨營業額","總營業額","官網訂單筆數"]];
+  [...daily.entries()].sort((a,b)=>b[0].localeCompare(a[0])).forEach(([day,item])=>{
+   const net=item.paid-item.refunded;
+   dailyRows.push([day,item.paid,item.refunded,net,net,item.count]);
+  });
+  const detailHeaders=["訂單編號","會員姓名","會員編號","訂單建立日期","付款日期","商品明細","商品件數","商品小計","訂單總額","實際收款","付款方式","付款銀行","付款狀態","訂單處理狀態","最後更新日期","錢包折抵","外部應付金額","優惠折扣","登入方式","登入加價","超額收款","訂單備註"];
+  const detailRows=rows.map(row=>{
+   const items=Array.isArray(row.items)?row.items:[];
+   const itemNames=items.map(item=>(item.product_name||"商品")+(Number(item.quantity||0)>1?" × "+Number(item.quantity):"")).join("、");
+   const itemCount=items.reduce((sum,item)=>sum+Number(item.quantity||0),0);
+   const itemSubtotal=items.reduce((sum,item)=>sum+money(item.subtotal),0);
+   return [
+    row.order_number||"",row.member_name||"",row.member_code||"",dateTime(row.created_at),dateTime(row.paid_at),itemNames,itemCount,itemSubtotal,
+    money(row.total_amount),row.received_amount==null?"":money(row.received_amount),row.payment_method||"",row.payment_bank||"",
+    statusText(row.payment_status,{paid:"已付款",refunded:"已退款",unpaid:"未付款",failed:"付款失敗"}),
+    statusText(row.order_status,{pending:"待處理",processing:"處理中",completed:"已完成",cancelled:"已取消"}),
+    dateTime(row.updated_at),money(row.wallet_amount_used),money(row.external_due),
+    row.discount_amount??row.coupon_discount_amount??row.discount_total??"",row.login_method||"",money(row.login_surcharge_amount),money(row.excess_amount),row.note||""
+   ];
+  });
+  const paidTotal=rows.filter(row=>row.payment_status==="paid").reduce((sum,row)=>sum+money(row.total_amount),0);
+  const refundTotal=rows.filter(row=>row.payment_status==="refunded").reduce((sum,row)=>sum+money(row.total_amount),0);
+  const netTotal=paidTotal-refundTotal;
+  const statsRows=[["統計項目","金額／筆數"],["官網已付款訂單金額",paidTotal],["官網已退款金額",refundTotal],["官網淨營業額",netTotal],["總營業額",netTotal],["匯出官網訂單筆數",rows.length]];
+  const dailySheet=XLSX.utils.aoa_to_sheet(dailyRows);
+  dailySheet["!cols"]=[{wch:16},{wch:18},{wch:18},{wch:20},{wch:18},{wch:18}];
+  XLSX.utils.book_append_sheet(book,dailySheet,"每日營業額");
+
+  const detailSheet=XLSX.utils.aoa_to_sheet([detailHeaders,...detailRows]);
+  detailSheet["!autofilter"]={ref:"A1:V"+Math.max(1,detailRows.length+1)};
+  detailSheet["!freeze"]={xSplit:0,ySplit:1,topLeftCell:"A2",activePane:"bottomLeft",state:"frozen"};
+  detailSheet["!cols"]=[
+   {wch:20},{wch:18},{wch:18},{wch:22},{wch:22},{wch:42},{wch:12},{wch:14},{wch:14},{wch:14},{wch:16},
+   {wch:14},{wch:14},{wch:16},{wch:22},{wch:14},{wch:16},{wch:14},{wch:16},{wch:14},{wch:14},{wch:36}
+  ];
+  XLSX.utils.book_append_sheet(book,detailSheet,"訂單明細");
+
+  const statsSheet=XLSX.utils.aoa_to_sheet(statsRows);
+  statsSheet["!cols"]=[{wch:30},{wch:20}];
+  XLSX.utils.book_append_sheet(book,statsSheet,"統計總覽");
+ }else{
+  const definitions=(columns[action]||[]).filter(([key])=>!/_action$/.test(key)&&!["unpaid_notice","topup_actions","archive_action","product_action","wallet_action","member_action"].includes(key));
+  const data=rows.map(row=>{const item={};definitions.forEach(([key,label])=>{let value=row[key];if(key==="id"&&action==="topups")value=formatTopupRequestCode(row.display_request_id||row.id);if(typeof value==="boolean")value=value?"是":"否";if(value===null||value===undefined)value="";item[label]=value;});return item;});
+  const sheet=XLSX.utils.json_to_sheet(data);
+  sheet["!cols"]=definitions.map(([key,label])=>({wch:Math.max(14,Math.min(30,label.length*2+4))}));
+  XLSX.utils.book_append_sheet(book,sheet,(labels[action]||"資料").slice(0,31));
+ }
+ const now=new Date(),stamp=now.toLocaleDateString("sv-SE",{timeZone:"Asia/Taipei"}).replace(/-/g,"");
+ XLSX.writeFile(book,"SOBBLEKING_"+(labels[action]||action)+"_"+stamp+".xlsx");
+}
+document.getElementById("exportExcelBtn")?.addEventListener("click",exportCurrentModuleToExcel);
+</script>
+<!-- Admin frontend deployment refresh: wallet top-up review controls -->
+</body>
+</html>+Number(result.reward_amount||0)+'</p><p>抽獎時間｜'+luckyDate(result.drawn_at)+'　有效期限｜'+luckyDate(result.reward_expires_at)+'</p>';
+ }catch(err){box.textContent="查詢失敗："+err.message;}
+});
+luckyShowTab("campaigns");
+
+function setAdminView(action){
+ const overview=action==="overview",operationsOverview=action==="operations_overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings",raffle=action==="lucky_draw";
+ const show=(id,value)=>{const el=$(id);if(el)el.hidden=!value;};
+ show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);show("newOrderToast",overview);
+ show("operationsOverviewPanel",operationsOverview);
+ show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
+ show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("moduleDataPanel",!overview&&!operationsOverview&&!website&&!payment&&!memberSettings&&!raffle);
+ show("luckyDrawAdminPanel",raffle);
+ const title=overview?"工作總覽":operationsOverview?"營運總覽":website?"網站設定":payment?"付款設定":(labels[action]||"管理後台");
+ const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
+ document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
+ if(website){loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();}
+ if(action==="wallet_transactions")markWalletNotificationsRead();
+ if(overview){loadModule("orders");document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action==="overview"));}
+ else if(operationsOverview)loadModule("operations_overview");
+ else if(raffle)loadLuckyDrawAdmin();
  else if(!website&&!payment&&!memberSettings)loadModule(action);
 }
 document.querySelectorAll("#moduleNav button").forEach(b=>b.addEventListener("click",()=>{setAdminView(b.dataset.action);closeAdminMenu();}));
