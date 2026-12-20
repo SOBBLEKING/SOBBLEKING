@@ -105,8 +105,8 @@ $("drawBtn").addEventListener("click",async()=>{
   const wonTitle=String(resultData.prize_title||resultData.title||"");
   let index=prizes.findIndex(p=>String(p.title||"")===wonTitle||String(p.code||"")===String(resultData.prize_code||""));
   if(index<0)index=0;
-  const slice=360/Math.max(prizes.length,1),target=360*5+(360-(index*slice+slice/2));
-  rotation+=target; $("wheel").style.transform="rotate("+rotation+"deg)";
+  const slice=360/Math.max(prizes.length,1),target=360-((index+0.5)*slice),current=((rotation%360)+360)%360;
+  rotation+=360*5+((target-current+360)%360); $("wheel").style.transform="rotate("+rotation+"deg)";
   await new Promise(resolve=>setTimeout(resolve,5350));
   const noPrize=Number(resultData.reward_amount||0)<=0;
   $("resultTitle").textContent=noPrize?"再接再厲":"恭喜獲得獎項";
