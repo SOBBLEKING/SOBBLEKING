@@ -1417,7 +1417,40 @@ html{scroll-padding-top:90px}
 .jkopay-history-qr{width:min(100%,220px);margin:8px 0}
 @media(max-width:420px){.jkopay-account-row{gap:7px;padding:9px}.jkopay-account-row .payment-account-number{font-size:15px}}
 </style>
-\n<style id="checkout-step-grid-polish">\n.checkout-step-progress{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:stretch;overflow:visible!important;text-align:center;margin-bottom:22px}\n.checkout-step-progress span{display:flex;align-items:center;justify-content:center;min-width:0;min-height:58px;padding:9px 6px;box-sizing:border-box;white-space:normal!important;text-align:center;line-height:1.4;font-size:12px;border-radius:13px;background:#f1f7fb;color:#71899b;overflow-wrap:anywhere}\n.checkout-step-progress span.active{background:linear-gradient(145deg,#e5f3fc,#d7ebf8);border:1px solid #b9d9ed;color:#315f85;box-shadow:0 3px 10px rgba(71,127,175,.10)}\n.checkout-step-progress i{display:none!important}\n.checkout-payment-popup-note a{color:#397eaf;font-weight:850;text-decoration:underline;text-underline-offset:2px}\n@media(max-width:600px){.checkout-step-progress{gap:5px}.checkout-step-progress span{min-height:54px;padding:7px 3px;font-size:10px;border-radius:11px}}\n@media(max-width:390px){.checkout-step-progress{gap:4px}.checkout-step-progress span{min-height:50px;padding:6px 2px;font-size:9px}}\n</style>\n</head>
+\n<style id="checkout-step-grid-polish">\n.checkout-step-progress{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:stretch;overflow:visible!important;text-align:center;margin-bottom:22px}\n.checkout-step-progress span{display:flex;align-items:center;justify-content:center;min-width:0;min-height:58px;padding:9px 6px;box-sizing:border-box;white-space:normal!important;text-align:center;line-height:1.4;font-size:12px;border-radius:13px;background:#f1f7fb;color:#71899b;overflow-wrap:anywhere}\n.checkout-step-progress span.active{background:linear-gradient(145deg,#e5f3fc,#d7ebf8);border:1px solid #b9d9ed;color:#315f85;box-shadow:0 3px 10px rgba(71,127,175,.10)}\n.checkout-step-progress i{display:none!important}\n.checkout-payment-popup-note a{color:#397eaf;font-weight:850;text-decoration:underline;text-underline-offset:2px}\n@media(max-width:600px){.checkout-step-progress{gap:5px}.checkout-step-progress span{min-height:54px;padding:7px 3px;font-size:10px;border-radius:11px}}\n@media(max-width:390px){.checkout-step-progress{gap:4px}.checkout-step-progress span{min-height:50px;padding:6px 2px;font-size:9px}}\n</style>\n
+<style id="sobbleking-payment-tabs-copy-colors">
+.checkout-payment-popup-card{--payment-accent:#477faf}
+.checkout-payment-popup-card.has-payment-pages .checkout-payment-steps{display:none}
+.checkout-payment-popup-card .checkout-payment-order-row .payment-copy-inline,
+.checkout-payment-popup-card .checkout-payment-amount .payment-copy-inline{display:inline-flex;align-items:center;gap:7px}
+.checkout-payment-popup-card .checkout-payment-order-row .payment-copy-inline button,
+.checkout-payment-popup-card .checkout-payment-amount .payment-copy-inline button{width:30px;height:30px;flex:0 0 30px;border:1px solid color-mix(in srgb,var(--payment-accent) 28%,white);border-radius:9px;background:#fff;color:var(--payment-accent)}
+.checkout-payment-popup-card .checkout-payment-amount .payment-copy-inline{font-size:inherit;font-weight:inherit;color:var(--payment-accent)}
+.checkout-payment-popup-card .checkout-payment-amount .payment-copy-inline strong{color:var(--payment-accent)}
+.checkout-payment-popup-info{padding:13px!important;border-color:color-mix(in srgb,var(--payment-accent) 22%,white)!important}
+.payment-popup-tabs{display:flex;gap:7px;margin-bottom:12px}
+.payment-popup-tab{flex:1;min-width:0;padding:10px 5px;border:1px solid color-mix(in srgb,var(--payment-accent) 25%,white);border-radius:12px;background:#fff;color:var(--payment-accent);font-size:12px;font-weight:800}
+.payment-popup-tab.is-active{background:var(--payment-accent);border-color:var(--payment-accent);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--payment-accent) 20%,transparent)}
+.payment-popup-page{padding:13px;border:1px solid color-mix(in srgb,var(--payment-accent) 18%,white);border-radius:14px;background:linear-gradient(150deg,#fff,color-mix(in srgb,var(--payment-accent) 6%,white));}
+.payment-popup-page[hidden]{display:none!important}
+.payment-popup-page>strong:first-child{display:block;margin-bottom:10px;color:var(--payment-accent);font-size:15px}
+.payment-popup-page .payment-data-item{display:flex;flex-direction:column;gap:3px;padding:9px 0;border-bottom:1px solid rgba(110,140,160,.13)}
+.payment-popup-page .payment-data-item:last-child{border-bottom:0}
+.payment-popup-page .payment-data-item>span{font-size:11px;color:#8198aa}
+.payment-popup-page .payment-copy-inline{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.payment-popup-page .payment-copy-inline strong{font-size:16px;color:var(--payment-accent)}
+.payment-popup-page .payment-copy-inline button{width:34px;height:34px;flex:0 0 34px;border:1px solid color-mix(in srgb,var(--payment-accent) 28%,white);border-radius:10px;background:#fff;color:var(--payment-accent)}
+.payment-popup-page .payment-copy-inline svg{width:16px;height:16px}
+.payment-popup-page .payment-copy-status{color:var(--payment-accent);font-size:11px}
+.payment-popup-page .jkopay-qr{display:block;width:min(220px,100%);height:auto;margin:10px auto;border-radius:12px;background:#fff}
+.payment-page-hint,.payment-guide-warning{font-size:12px;color:#71899b;text-align:center}
+.payment-popup-page ol{padding-left:21px;color:#526f86;font-size:13px;line-height:1.9}
+.payment-guide-warning{margin-top:12px;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--payment-accent) 8%,white);color:var(--payment-accent);text-align:left}
+.checkout-payment-popup-done{background:linear-gradient(120deg,var(--payment-accent),color-mix(in srgb,var(--payment-accent) 68%,white))!important}
+.checkout-payment-popup-line{border-color:color-mix(in srgb,var(--payment-accent) 30%,white)!important;color:var(--payment-accent)!important}
+</style>
+
+</head>
 <body>
 
 <!-- 背景泡泡 -->
@@ -2585,6 +2618,48 @@ function scrollCheckoutIntoView(){
   const top=checkout.getBoundingClientRect().top+window.scrollY-offset;
   window.scrollTo({top:Math.max(0,top),behavior:"smooth"});
 }
+
+function paymentGuidePageMarkup(method){
+  const guides={
+    "LINE Pay":'<strong>LINE Pay 好友轉帳步驟</strong><ol><li>開啟 LINE，搜尋指定電話號碼。</li><li>確認收款人名稱為 Wei.。</li><li>使用 LINE Pay 好友轉帳本筆應付金額。</li><li>返回官網，等待客服人工確認。</li></ol><p class="payment-guide-warning">提醒：此方式為 LINE 好友轉帳，並非 LINE Pay 商家金流。轉帳前請核對收款人及金額。</p>',
+    "街口支付":'<strong>街口支付步驟</strong><ol><li>開啟街口支付 App。</li><li>選擇 QR Code 掃描或帳號付款。</li><li>核對收款名稱 SOBBLEKING、代碼及金額。</li><li>完成付款後返回官網，等待客服人工確認。</li></ol><p class="payment-guide-warning">提醒：請勿轉帳至非指定帳號，付款完成不代表訂單已確認。</p>',
+    "銀行匯款":'<strong>銀行轉帳步驟</strong><ol><li>開啟網路銀行或郵局行動 App。</li><li>輸入銀行代碼 700 及指定帳號。</li><li>確認收款資訊及本筆應付金額。</li><li>完成轉帳後返回官網，等待客服人工確認。</li></ol><p class="payment-guide-warning">提醒：請核對帳號與金額，勿轉帳至其他帳戶。</p>',
+    "iPASS MONEY":'<strong>iPASS MONEY 付款步驟</strong><ol><li>開啟 iPASS MONEY App。</li><li>依照 App 支援的轉帳方式輸入收款資訊。</li><li>核對代碼、帳號及本筆應付金額。</li><li>完成付款後返回官網，等待客服人工確認。</li></ol><p class="payment-guide-warning">提醒：請先確認 App 支援該收款方式，並核對所有資料。</p>'
+  };
+  return guides[method]||'<strong>付款步驟</strong><p>請依照收款資訊完成付款，並等待客服人工確認。</p>';
+}
+function renderPaymentPopupPages(popupInfo,method){
+  if(!popupInfo)return;
+  const colors={"LINE Pay":"#16864A","街口支付":"#D96E2E","銀行匯款":"#6555A6","iPASS MONEY":"#2589A8"};
+  const accent=colors[method]||"#477FAF";
+  const page=(id,label,content,active=false)=>'<button type="button" class="payment-popup-tab'+(active?' is-active':'')+'" data-payment-page="'+id+'" aria-selected="'+(active?'true':'false')+'">'+label+'</button><section class="payment-popup-page'+(active?' is-active':'')+'" data-payment-content="'+id+'" '+(active?'':'hidden')+'>'+content+'</section>';
+  let pages="";
+  if(method==="街口支付"){
+    const qr='<strong>街口 QR Code</strong><img class="jkopay-qr" src="'+getJkoPayQrDataUri()+'" alt="SOBBLEKING 街口支付 QR Code"><p class="payment-page-hint">請使用街口支付 App 掃描收款 QR Code。</p>';
+    const account='<strong>街口收款帳號</strong><div class="payment-data-item"><span>街口名稱</span>'+paymentCopyMarkup("SOBBLEKING","街口名稱")+'</div><div class="payment-data-item"><span>街口代碼</span>'+paymentCopyMarkup("396","街口代碼")+'</div><div class="payment-data-item"><span>街口帳號</span>'+paymentCopyMarkup("911641167","街口帳號")+'</div>';
+    pages=page("qr","QR Code",qr,true)+page("account","街口帳號",account)+page("guide","付款說明",paymentGuidePageMarkup(method));
+  }else{
+    let content="";
+    if(method==="LINE Pay")content='<strong>LINE Pay 好友轉帳收款資訊</strong><div class="payment-data-item"><span>收款人名稱</span>'+paymentCopyMarkup("Wei.","收款人名稱")+'</div><div class="payment-data-item"><span>LINE 搜尋電話</span>'+paymentCopyMarkup("0905-302-886","LINE 搜尋電話")+'</div>';
+    else if(method==="銀行匯款")content='<strong>銀行轉帳收款資訊</strong><div class="payment-data-item"><span>銀行名稱</span>'+paymentCopyMarkup("中華郵政","銀行名稱")+'</div><div class="payment-data-item"><span>銀行代碼</span>'+paymentCopyMarkup("700","銀行代碼")+'</div><div class="payment-data-item"><span>轉帳帳號</span>'+paymentCopyMarkup(String(paymentBankAccounts["郵局（700）"]||"03111570559974").replace(/[,，\s]/g,""),"轉帳帳號")+'</div>';
+    else if(method==="iPASS MONEY")content='<strong>iPASS MONEY 收款資訊</strong><div class="payment-data-item"><span>轉帳代碼</span>'+paymentCopyMarkup("391","轉帳代碼")+'</div><div class="payment-data-item"><span>轉帳帳號</span>'+paymentCopyMarkup(paymentBankAccounts["iPASS MONEY"]||"2556674761","轉帳帳號")+'</div>';
+    pages=page("info","收款資訊",content,true)+page("guide","付款說明",paymentGuidePageMarkup(method));
+  }
+  popupInfo.innerHTML='<div class="payment-popup-tabs" role="tablist" aria-label="付款資訊頁面">'+pages.replace(/<section[\s\S]*?<\/section>/g,"")+'</div>'+pages.replace(/<button[\s\S]*?<\/button>/g,"");
+  popupInfo.style.setProperty("--payment-accent",accent);
+  const card=popupInfo.closest(".checkout-payment-popup-card");
+  if(card){card.style.setProperty("--payment-accent",accent);card.classList.add("has-payment-pages");}
+}
+document.addEventListener("click",event=>{
+  const tab=event.target.closest("[data-payment-page]");
+  if(!tab)return;
+  const root=tab.closest("#checkout-payment-modal-info");
+  if(!root)return;
+  const selected=tab.getAttribute("data-payment-page");
+  root.querySelectorAll("[data-payment-page]").forEach(item=>{const active=item===tab;item.classList.toggle("is-active",active);item.setAttribute("aria-selected",active?"true":"false");});
+  root.querySelectorAll("[data-payment-content]").forEach(panel=>{const active=panel.getAttribute("data-payment-content")===selected;panel.hidden=!active;panel.classList.toggle("is-active",active);});
+});
+
 function showPaymentModal(data,payment){
   const amount="NT$"+Number(data.total_amount||0).toLocaleString("en-US"),walletUsed=Number(data.wallet_amount_used||0),externalDue=Number(data.external_due??data.total_amount??0);
   document.getElementById("payment-order-info").innerHTML="<strong>訂單編號：</strong>"+paymentCopyMarkup(data.order_number||"—","訂單編號")+"<br><strong>訂單總額：</strong>"+amount+"<br><strong>會員卡扣款：</strong>NT$"+walletUsed.toLocaleString("en-US")+"<br><strong>剩餘應付：</strong>NT$"+externalDue.toLocaleString("en-US")+(data.verification_code?"<br><strong>驗證碼：</strong>"+escapeOrderLookupHtml(data.verification_code):"");
@@ -2608,13 +2683,13 @@ function showPaymentModal(data,payment){
   const paymentPopup=document.getElementById("checkout-payment-modal");
   if(paymentPopup){
     const popupInfo=document.getElementById("checkout-payment-modal-info");
-    if(popupInfo){popupInfo.innerHTML=paymentInfo.innerHTML;decoratePaymentInfo(popupInfo);}
+    if(popupInfo){renderPaymentPopupPages(popupInfo,payment.method);decoratePaymentInfo(popupInfo);}
     const popupMethod=document.getElementById("checkout-payment-modal-method");
     if(popupMethod)popupMethod.textContent=payment.method==="銀行匯款"?"銀行轉帳":payment.method==="LINE Pay"?"LINE 好友轉帳":payment.method||"付款方式";
     const popupOrder=document.getElementById("checkout-payment-modal-order");
     const popupAmount=document.getElementById("checkout-payment-modal-amount");
-    if(popupOrder)popupOrder.textContent=data.order_number||data.order_code||"—";
-    if(popupAmount)popupAmount.textContent="NT$"+externalDue.toLocaleString("en-US");
+    if(popupOrder)popupOrder.innerHTML=paymentCopyMarkup(data.order_number||data.order_code||"—","訂單編號");
+    if(popupAmount)popupAmount.innerHTML=paymentCopyMarkup("NT$"+externalDue.toLocaleString("en-US"),"應付金額");
     const popupLine=document.getElementById("checkout-payment-modal-line");
     if(popupLine)popupLine.hidden=externalDue<=0;
     const popupDone=document.getElementById("checkout-payment-modal-done");
