@@ -2194,17 +2194,41 @@ async function runGoogleVerificationPrompt(orderId,mode){
   if(o.is_archived)throw new Error("此訂單已封存，無法進行 Google 驗證詢問。");
   const method=[o.login_method,g?.login_method].filter(Boolean).join(" ").trim().toLowerCase();
   if(!method.includes("google"))throw new Error("此訂單不是 Google 登入方式，無需使用 Google 驗證詢問。");
-  const askText=["✨SOBBLEKING💦｜Google 登入驗證","","您好！我們正在處理您的訂單 💙","","登入時可能需要您協助完成 Google 安全驗證，請使用自己的手機點擊 Google 登入確認通知，並選擇與我們畫面相符的數字。","","請問您目前方便配合嗎？","方便請回覆「可以」","若不方便也請告知可配合的時間。","","🔐 提醒：請勿將密碼或驗證碼提供給客服，只需自行在手機上完成官方驗證。","","訂單編號｜"+(o.order_number||"—"),"登入方式｜"+(o.login_method||g?.login_method||"Google"),"","感謝您的配合","SOBBLEKING 淚眼蜥王國 💦"].join("\
-");
+  const askText=[
+   "✨ SOBBLEKING 💦｜Google 登入驗證通知",
+   "",
+   "您好！我們正在處理您的訂單 💙",
+   "",
+   "登入過程中可能需要您協助完成 Google 安全驗證。",
+   "",
+   "請使用自己的手機，點擊 Google 官方登入確認通知，並選擇與我們登入畫面相符的數字，即可完成驗證。",
+   "",
+   "請問您目前方便配合嗎？",
+   "",
+   "方便的話，請回覆「可以」；若目前不方便，也請告知您方便配合的時間。",
+   "",
+   "訂單編號｜"+(o.order_number||""),
+   "登入方式｜"+(o.login_method||g?.login_method||"Google"),
+   "",
+   "感謝您的配合與支持 💙",
+   "",
+   "SOBBLEKING｜淚眼蜥王國 💦"
+  ].join("\n");
   if(mode==="auto"){
    if(!o.customer_id||!o.line_user_id)throw new Error("此會員尚未綁定官方 LINE，無法自動傳送，請改用人工詢問。");
    if(!confirm("確定透過 SOBBLEKING 官方 LINE 自動詢問客人是否方便配合 Google 驗證？"))return;
    await adminRequest("send_member_line_message","",{member_id:o.customer_id,message:askText});
    alert("✓ 已成功透過官方 LINE 詢問客人。");
   }else{
-   const copied=copyLineMessageText(askText);
-   window.open("https://manager.line.biz/","_blank","noopener");
-   alert(copied?"✓ 已複製 Google 驗證詢問訊息並開啟 LINE OA Manager。請選擇客人聊天室，貼上後傳送。":"已開啟 LINE OA Manager，但複製失敗，請自行複製詢問訊息後傳送。");
+   // Open synchronously during the click gesture so mobile browsers do not block the official LINE deep link.
+   const lineWindow=window.open("https://lin.ee/6OE6Tqo","_blank");
+   const copied=await copyLineMessageText(askText);
+   if(lineWindow)lineWindow.opener=null;
+   if(copied){
+    alert("✓ 已複製 Google 驗證通知，並已開啟 SOBBLEKING 官方 LINE。請進入客人聊天室貼上訊息。");
+   }else{
+    alert("已開啟 SOBBLEKING 官方 LINE，但自動複製未成功。請返回後台重新複製通知內容。");
+   }
   }
  }catch(error){
   const hints={member_line_user_id_missing:"此會員尚未取得 LINE User ID",LINE_CHANNEL_ACCESS_TOKEN_missing:"官方 LINE 尚未設定 Messaging API Channel Access Token",line_push_failed_http_429:"LINE 訊息額度或頻率限制，請稍後再試",line_push_failed_http_400:"LINE 拒絕傳送，請確認會員已加入官方帳號並允許接收訊息"};
