@@ -1,75 +1,76 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SK 泡泡管家｜介面預覽</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SK 泡泡管家｜互動預覽</title>
 <style>
 :root{--sky:#eaf6fd;--blue:#76add2;--deep:#315f85;--ink:#49657e;--muted:#8299ad;--line:#dfedf6;--white:#fff;--shadow:0 22px 65px rgba(49,95,133,.18)}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 12%,#fff 0,transparent 30%),linear-gradient(145deg,#e8f5fc,#f8fcff 55%,#e5f2fa)}
 .preview{max-width:1120px;margin:auto;padding:56px 24px}.eyebrow{font-size:12px;letter-spacing:3px;color:#91a9bd;font-weight:800}.preview h1{font-size:clamp(30px,5vw,48px);color:var(--deep);margin:12px 0 10px}.preview p{max-width:610px;line-height:1.9;color:#71899f}.preview-note{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #dcecf6;border-radius:30px;background:#ffffffb8;font-size:12px;color:#6d8ba3;margin-top:12px}
-.bubble-launch{position:fixed;right:28px;bottom:26px;z-index:5;width:66px;height:66px;border-radius:50%;border:1px solid #fff;background:radial-gradient(circle at 30% 23%,#fff 0 9%,#e6f7ff 20%,#9ccce9 60%,#75afd6 100%);box-shadow:inset 3px 4px 10px #fff,0 8px 25px #6c9fc455;display:grid;place-items:center;cursor:pointer;transition:.2s}
-.bubble-launch:hover{transform:translateY(-3px) scale(1.03)}.bubble-launch span{font-size:29px;filter:drop-shadow(0 2px 2px #fff)}
-.chat{position:fixed;right:28px;bottom:105px;z-index:6;width:min(390px,calc(100vw - 28px));height:min(640px,calc(100dvh - 135px));min-height:480px;border:1px solid #fff;border-radius:25px;background:#fafdff;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;transform-origin:bottom right;animation:pop .22s ease-out}
-@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
-.chat[hidden]{display:none}.head{padding:18px 18px 15px;background:linear-gradient(125deg,#dff1fc,#f4faff 72%);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
-.avatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#fff,#c5e6f7 62%,#9dcce7);box-shadow:inset 2px 2px 5px #fff,0 3px 10px #80b5d433;font-size:23px}
-.headcopy{min-width:0;flex:1}.headcopy strong{display:block;color:#315f85;font-size:16px;letter-spacing:.5px}.headcopy small{display:block;color:#829caf;font-size:11px;margin-top:2px}.online{display:inline-block;width:7px;height:7px;background:#7bc6a6;border-radius:50%;margin-right:5px}
-.close{border:0;background:#ffffffbd;color:#6b8ba4;width:32px;height:32px;border-radius:50%;font-size:20px;cursor:pointer}
-.messages{flex:1;overflow:auto;padding:18px 15px 14px;background:radial-gradient(ellipse at 90% 0%,#eff8fd 0,transparent 38%),#fafdff;display:flex;flex-direction:column;gap:12px}
-.msg{max-width:88%;padding:11px 13px;border-radius:16px;font-size:13px;line-height:1.8;white-space:pre-line;overflow-wrap:anywhere}.bot{align-self:flex-start;background:#fff;border:1px solid #e7f0f6;border-top-left-radius:5px;box-shadow:0 3px 10px #6386a00b}.user{align-self:flex-end;background:linear-gradient(130deg,#77afd5,#9bc9e6);color:#fff;border-top-right-radius:5px;box-shadow:0 4px 12px #77afd52b}
-.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}.quick button{border:1px solid #d9eaf5;border-radius:13px;background:#fff;padding:10px 8px;color:#557a98;font-size:12px;font-weight:700;cursor:pointer;transition:.15s}.quick button:hover{background:#edf7fd;border-color:#a9d0e9}.quick button span{display:block;font-size:17px;margin-bottom:3px}
-.composer{padding:11px 12px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff;display:flex;gap:8px}.composer input{flex:1;min-width:0;border:1px solid #e0edf5;border-radius:24px;padding:11px 14px;font-size:13px;outline:none;color:#49657e}.composer input:focus{border-color:#9dc8e4}.send{width:42px;height:42px;border:0;border-radius:50%;background:linear-gradient(135deg,#5d9cc8,#8fc2e2);color:#fff;font-size:18px;cursor:pointer}
-.footer{text-align:center;font-size:10px;color:#9aafbf;padding:0 10px 9px;background:#fff}
-.line-link{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:9px 15px;border-radius:22px;background:#e9f5fc;color:#477fa7;text-decoration:none;font-weight:800;font-size:12px}
-@media(max-width:520px){.preview{padding:32px 20px}.bubble-launch{right:17px;bottom:17px;width:60px;height:60px}.chat{right:10px;bottom:88px;width:calc(100vw - 20px);height:min(690px,calc(100dvh - 108px));min-height:430px;border-radius:22px}}
+.bubble-launch{position:fixed;right:28px;bottom:26px;z-index:5;width:66px;height:66px;border-radius:50%;border:1px solid #fff;background:radial-gradient(circle at 30% 23%,#fff 0 9%,#e6f7ff 20%,#9ccce9 60%,#75afd6 100%);box-shadow:inset 3px 4px 10px #fff,0 8px 25px #6c9fc455;display:grid;place-items:center;cursor:pointer;transition:.2s}.bubble-launch:hover{transform:translateY(-3px) scale(1.03)}.bubble-launch span{font-size:29px;filter:drop-shadow(0 2px 2px #fff)}
+.chat{position:fixed;right:28px;bottom:105px;z-index:6;width:min(410px,calc(100vw - 28px));height:min(700px,calc(100dvh - 135px));min-height:480px;border:1px solid #fff;border-radius:25px;background:#fafdff;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;transform-origin:bottom right;animation:pop .22s ease-out}@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}.chat[hidden]{display:none}
+.head{padding:16px 18px;background:linear-gradient(125deg,#dff1fc,#f4faff 72%);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.avatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#fff,#c5e6f7 62%,#9dcce7);box-shadow:inset 2px 2px 5px #fff,0 3px 10px #80b5d433;font-size:23px}.headcopy{min-width:0;flex:1}.headcopy strong{display:block;color:#315f85;font-size:16px;letter-spacing:.5px}.headcopy small{display:block;color:#829caf;font-size:11px;margin-top:2px}.online{display:inline-block;width:7px;height:7px;background:#7bc6a6;border-radius:50%;margin-right:5px}.close{border:0;background:#ffffffbd;color:#6b8ba4;width:32px;height:32px;border-radius:50%;font-size:20px;cursor:pointer}
+.messages{flex:1;overflow:auto;padding:16px 14px;background:radial-gradient(ellipse at 90% 0%,#eff8fd 0,transparent 38%),#fafdff;display:flex;flex-direction:column;gap:11px}.msg{max-width:91%;padding:10px 13px;border-radius:16px;font-size:13px;line-height:1.8;white-space:pre-line;overflow-wrap:anywhere}.bot{align-self:flex-start;background:#fff;border:1px solid #e7f0f6;border-top-left-radius:5px;box-shadow:0 3px 10px #6386a00b}.user{align-self:flex-end;background:linear-gradient(130deg,#77afd5,#9bc9e6);color:#fff;border-top-right-radius:5px;box-shadow:0 4px 12px #77afd52b}
+.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}.quick button{border:1px solid #d9eaf5;border-radius:13px;background:#fff;padding:10px 8px;color:#557a98;font-size:12px;font-weight:700;cursor:pointer}.quick button:hover,.order-card:hover{background:#f2f9fd;border-color:#a9d0e9}.quick button span{display:block;font-size:17px;margin-bottom:3px}
+.composer{padding:11px 12px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#fff;display:flex;gap:8px}.composer input{flex:1;min-width:0;border:1px solid #e0edf5;border-radius:24px;padding:11px 14px;font-size:13px;outline:none;color:#49657e}.composer input:focus{border-color:#9dc8e4}.send{width:42px;height:42px;border:0;border-radius:50%;background:linear-gradient(135deg,#5d9cc8,#8fc2e2);color:#fff;font-size:18px;cursor:pointer}.footer{text-align:center;font-size:10px;color:#9aafbf;padding:0 10px 9px;background:#fff}.line-link{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:9px 15px;border-radius:22px;background:#e9f5fc;color:#477fa7;text-decoration:none;font-weight:800;font-size:12px}
+.order-panel{width:100%;display:flex;flex-direction:column;gap:9px}.order-panel-head{display:flex;justify-content:space-between;align-items:center;color:#456d89;font-size:12px;font-weight:800}.demo-tag{font-size:10px;color:#8c9eaa;background:#f0f5f8;border-radius:20px;padding:4px 8px}.order-filters{display:flex;gap:6px;flex-wrap:wrap}.order-filter{border:1px solid #dceaf3;border-radius:18px;background:#fff;color:#64829a;padding:6px 10px;font-size:11px;cursor:pointer}.order-filter.active{background:#e7f4fb;border-color:#8bbbd9;color:#356d94;font-weight:800}.order-card{width:100%;text-align:left;border:1px solid #e0edf5;border-radius:14px;background:#fff;padding:11px 12px;color:#49657e;cursor:pointer;transition:.15s}.order-card-top,.order-card-bottom{display:flex;justify-content:space-between;align-items:center;gap:8px}.order-card-top strong{font-size:12px;color:#3e6888}.order-card-bottom{margin-top:8px;font-size:11px;color:#8299ad}.status{font-size:10px;font-weight:800;border-radius:20px;padding:4px 8px;white-space:nowrap}.status.wait{background:#fff4df;color:#a47732}.status.work{background:#e7f2fc;color:#477da7}.status.done{background:#e8f6ef;color:#43866a}.order-detail{width:100%;border:1px solid #dcebf4;border-radius:15px;background:#fff;padding:13px;display:flex;flex-direction:column;gap:9px}.detail-title{font-size:13px;font-weight:900;color:#3e6888}.detail-row{display:flex;justify-content:space-between;gap:12px;font-size:11px;line-height:1.6}.detail-row span{color:#8399a9}.detail-row strong{text-align:right;color:#506d83}.detail-items{border-top:1px solid #edf2f6;border-bottom:1px solid #edf2f6;padding:8px 0;display:flex;flex-direction:column;gap:6px}.detail-back{border:1px solid #dceaf3;border-radius:20px;background:#f5fafe;color:#527d9a;padding:8px 12px;font-size:11px;font-weight:800;cursor:pointer}.empty-state{padding:14px;border:1px dashed #d5e6f0;border-radius:12px;background:#fff;color:#8299ad;font-size:12px;line-height:1.7}
+@media(max-width:520px){.preview{padding:32px 20px}.bubble-launch{right:17px;bottom:17px;width:60px;height:60px}.chat{right:10px;bottom:88px;width:calc(100vw - 20px);height:min(720px,calc(100dvh - 108px));min-height:430px;border-radius:22px}}
 </style>
 </head>
 <body>
-<main class="preview">
- <div class="eyebrow">SOBBLEKING · CUSTOMER EXPERIENCE</div>
- <h1>SK 泡泡管家</h1>
- <p>讓會員查詢訂單、了解付款與商品資訊時，有一個親切又可靠的智慧入口。點擊右下角泡泡，即可體驗第一版對話介面。</p>
- <div class="preview-note">✦ 互動介面原型｜目前不連接正式會員資料或付款系統</div>
-</main>
+<main class="preview"><div class="eyebrow">SOBBLEKING · CUSTOMER EXPERIENCE</div><h1>SK 泡泡管家</h1><p>讓會員查詢訂單、了解付款與商品資訊時，有一個親切又可靠的智慧入口。點擊右下角泡泡，體驗訂單自動整理與選擇流程。</p><div class="preview-note">✦ 互動介面原型｜訂單清單使用示意資料，不會讀取真實會員資料</div></main>
 <section class="chat" id="chat" aria-label="SK 泡泡管家聊天視窗">
- <header class="head">
-  <div class="avatar" aria-hidden="true">💧</div>
-  <div class="headcopy"><strong>SK 泡泡管家</strong><small><i class="online"></i>BUBBLE BUDDY · 隨時為你解答</small></div>
-  <button class="close" id="close" aria-label="收合聊天視窗">×</button>
- </header>
- <div class="messages" id="messages" aria-live="polite">
-  <div class="msg bot">嗨！歡迎來到 SOBBLEKING 淚眼蜥王國 💧\n我是你的 SK 泡泡管家。無論是訂單進度、付款問題、錢包紀錄，或商品資訊，都可以問我。\n\n先選一個服務，或直接輸入你想了解的事吧！</div>
-  <div class="quick" id="quick">
-   <button data-action="orders"><span>📦</span>訂單查詢</button>
-   <button data-action="wallet"><span>🫧</span>錢包與交易</button>
-   <button data-action="payment"><span>💳</span>付款方式</button>
-   <button data-action="products"><span>🎮</span>商品資訊</button>
-   <button data-action="member"><span>👤</span>會員資料</button>
-   <button data-action="support"><span>💬</span>真人客服</button>
-  </div>
- </div>
- <form class="composer" id="form"><input id="input" autocomplete="off" placeholder="輸入想詢問的內容…" aria-label="輸入訊息"><button class="send" aria-label="傳送訊息">➤</button></form>
- <div class="footer">SOBBLEKING｜淚眼蜥王國</div>
-</section>
-<button class="bubble-launch" id="launcher" aria-label="開啟 SK 泡泡管家"><span>💧</span></button>
+<header class="head"><div class="avatar" aria-hidden="true">💧</div><div class="headcopy"><strong>SK 泡泡管家</strong><small><i class="online"></i>BUBBLE BUDDY · 隨時為你解答</small></div><button class="close" id="close" aria-label="收合聊天視窗">×</button></header>
+<div class="messages" id="messages" aria-live="polite">
+<div class="msg bot">嗨！歡迎來到 SOBBLEKING 淚眼蜥王國 💧\n我是你的 SK 泡泡管家。無論是訂單進度、付款問題、錢包紀錄，或商品資訊，都可以問我。\n\n先選一個服務，或直接輸入你想了解的事吧！</div>
+<div class="quick" id="quick"><button data-action="orders"><span>📦</span>訂單查詢</button><button data-action="wallet"><span>🫧</span>錢包與交易</button><button data-action="payment"><span>💳</span>付款方式</button><button data-action="products"><span>🎮</span>商品資訊</button><button data-action="member"><span>👤</span>會員資料</button><button data-action="support"><span>💬</span>真人客服</button></div>
+</div>
+<form class="composer" id="form"><input id="input" autocomplete="off" placeholder="輸入想詢問的內容…" aria-label="輸入訊息"><button class="send" aria-label="傳送訊息">➤</button></form><div class="footer">SOBBLEKING｜淚眼蜥王國</div>
+</section><button class="bubble-launch" id="launcher" aria-label="開啟 SK 泡泡管家"><span>💧</span></button>
 <script>
 const chat=document.getElementById('chat'),launcher=document.getElementById('launcher'),messages=document.getElementById('messages'),quick=document.getElementById('quick'),input=document.getElementById('input');
+const demoOrders=[
+ {number:'SKD-DEMO-001',created_at:'2026-12-21T10:30:00+08:00',total_amount:1000,payment_status:'待確認',customer_status:'等待付款',payment_method:'街口支付',items:[{product_name:'寶可夢代儲方案',quantity:1,subtotal:1000}]},
+ {number:'SKD-DEMO-002',created_at:'2026-12-20T16:20:00+08:00',total_amount:450,payment_status:'已確認',customer_status:'處理中',payment_method:'銀行轉帳',credentials_submitted:true,items:[{product_name:'寶可夢代儲方案',quantity:1,subtotal:450}]},
+ {number:'SKD-DEMO-003',created_at:'2026-12-18T12:05:00+08:00',total_amount:250,payment_status:'已確認',customer_status:'已完成',payment_method:'LINE Pay',credentials_submitted:true,items:[{product_name:'寶可夢代儲方案',quantity:1,subtotal:250}]},
+ {number:'SKD-DEMO-004',created_at:'2026-12-15T09:10:00+08:00',total_amount:150,payment_status:'已確認',customer_status:'已完成',payment_method:'iPASS MONEY',credentials_submitted:true,items:[{product_name:'寶可夢代儲方案',quantity:1,subtotal:150}]}
+];
 const answers={
- orders:'📦【訂單查詢】\n想確認訂單目前到哪個階段嗎？正式服務會在完成會員驗證後，協助你查看自己的訂單編號、成立時間、商品內容、金額、付款狀態與處理進度。\n\n常見狀態包含：已建立訂單、等待付款、已確認付款、處理中及已完成。若顯示「等待付款」，但你已經完成轉帳，請先不用重複付款，等待客服核對即可。\n\n🔒 為保障帳戶安全，僅能查詢本人訂單；泡泡管家不會替你取消、修改或確認訂單。此預覽尚未連接會員資料。',
- wallet:'🫧【會員錢包】\n錢包內的款項會分開記錄，避免不同用途混在一起：\n・儲值本金\n・儲值贈送金\n・消費幸運抽取得的購物金\n\n目前既有餘額仍可依原有規則使用，但暫停受理新的錢包儲值。錢包款項不可提領，也不可轉讓給其他會員，僅限購買 SOBBLEKING 商品。\n\n若你想確認某筆入帳或扣款，正式版會在登入驗證後提供本人交易紀錄。這個預覽不會讀取真實錢包資料。',
- payment:'💳【付款方式】\n目前提供以下付款方式：\n・LINE Pay\n・銀行轉帳\n・iPASS MONEY\n・街口支付\n\n完成付款後，請依訂單頁面的指示提供付款資訊，並等待客服核對。款項尚未經人工確認前，訂單狀態不一定會立即更新。\n\n如果你已經付款但訂單仍顯示等待付款，請保留交易明細，不需要因此重複付款。泡泡管家不會判定收款成功，也不會代替客服確認款項。',
- products:'🎮【商品與價格】\n商品方案、品項與售價可能依官網上架內容調整，請以 SOBBLEKING 正式商品頁當下顯示的資訊為準。\n\n下單前建議先確認商品名稱、數量與遊戲適用資訊；若商品頁沒有列出你需要的方案，先別急著下單，可以詢問真人客服。\n\n我不會猜測價格、承諾未上架商品，也不會提供未經確認的優惠。',
- member:'👤【會員資料】\n正式版可在完成 LINE 會員驗證後，協助你查看自己的基本會員資料、會員編號、歷史訂單與消費紀錄。為保護隱私，不會向其他人揭露你的個人資料。\n\n請勿在聊天中傳送 LINE 密碼、驗證碼或遊戲帳號密碼。SK 泡泡管家不會要求你提供這些資訊，也不會讀取或解密訂單中的遊戲登入密碼。\n\n目前這是介面預覽，尚未連接會員帳戶。',
- support:'💬【真人客服】\n遇到訂單、付款或商品上的特殊狀況，需要專人協助嗎？\n\n官方客服服務時間為每日 10:30－23:00。請透過官方 LINE 聯繫，並提供訂單編號及問題說明，方便客服加快確認。\n\n提醒你：請勿提供任何密碼或簡訊驗證碼。'
+ wallet:'🫧【會員錢包】\n錢包內的款項會分開記錄：儲值本金、儲值贈送金及消費幸運抽取得的購物金。既有餘額仍可依原有規則使用，目前暫停受理新的錢包儲值。錢包款項不可提領或轉讓，僅限購買 SOBBLEKING 商品。正式版會在會員驗證後提供本人交易紀錄。',
+ payment:'💳【付款方式】\n目前提供 LINE Pay、銀行／郵局轉帳、iPASS MONEY 及街口支付。街口支付依正式訂單付款頁顯示 QR Code 或收款帳號。完成付款後請等待客服確認；泡泡管家不會自行判定收款成功，也不會代替客服確認款項。',
+ products:'🎮【商品與價格】\n商品方案與售價請以 SOBBLEKING 正式商品頁當下顯示為準。我不會猜測價格、承諾未上架商品或提供未經確認的優惠。',
+ member:'👤【會員資料】\n正式版可在完成 LINE 會員驗證後，協助你查看自己的基本會員資料、會員編號、歷史訂單與消費紀錄。請勿在聊天中傳送 LINE 密碼、驗證碼或遊戲帳號密碼。',
+ support:'💬【真人客服】\n官方客服服務時間為每日 10:30－23:00。請透過官方 LINE 聯繫，並提供訂單編號及問題說明。請勿提供任何密碼或簡訊驗證碼。'
 };
-function add(text,who='bot'){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;}
-function answer(key){const labels={orders:'我想查訂單',wallet:'我想了解錢包',payment:'我有付款問題',products:'我想看商品資訊',member:'會員資料怎麼查',support:'我要找真人客服'};add(labels[key],'user');add(answers[key]);if(key==='support'){const a=document.createElement('a');a.className='line-link';a.href='https://lin.ee/6OE6Tqo';a.target='_blank';a.rel='noopener noreferrer';a.textContent='前往官方 LINE 客服';messages.appendChild(a);messages.scrollTop=messages.scrollHeight;}}
+const priority=s=>s==='等待付款'?0:s==='處理中'?1:s==='已確認付款'?2:s==='已建立訂單'?3:4;
+let currentOrders=demoOrders,activeFilter='all',selectedOrder=null;
+function add(text,who='bot'){const el=document.createElement('div');el.className='msg '+who;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el;}
+function formatDate(value){return new Date(value).toLocaleString('zh-TW',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});}
+function statusClass(status){return status==='已完成'?'done':status==='處理中'||status==='已確認付款'?'work':'wait';}
+function make(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
+function showOrderList(){
+ const panel=make('div','order-panel');const sorted=[...currentOrders].sort((a,b)=>priority(a.customer_status||a.order_status)-priority(b.customer_status||b.order_status)||new Date(b.created_at)-new Date(a.created_at));
+ const head=make('div','order-panel-head');head.append(make('span','',`找到 ${sorted.length} 筆訂單｜請選擇要詢問的訂單`));head.append(make('span','demo-tag','示意資料'));panel.append(head);
+ const filters=make('div','order-filters');
+ [['all','全部'],['open','未完成'],['done','已完成']].forEach(([key,label])=>{const b=make('button','order-filter'+(activeFilter===key?' active':''),label);b.type='button';b.addEventListener('click',()=>{activeFilter=key;panel.remove();showOrderList();});filters.append(b);});panel.append(filters);
+ const visible=sorted.filter(o=>activeFilter==='all'||(activeFilter==='done'?(o.customer_status||o.order_status)==='已完成':(o.customer_status||o.order_status)!=='已完成'));
+ if(!visible.length)panel.append(make('div','empty-state','目前沒有符合條件的訂單。'));
+ visible.forEach(o=>{const status=o.customer_status||o.order_status||'處理中';const card=make('button','order-card');card.type='button';const top=make('div','order-card-top');top.append(make('strong','',o.number));top.append(make('span','status '+statusClass(status),status));const bottom=make('div','order-card-bottom');bottom.append(make('span','',formatDate(o.created_at)));bottom.append(make('strong','',`NT$ ${Number(o.total_amount||0).toLocaleString('en-US')}`));card.append(top,bottom);card.addEventListener('click',()=>showOrderDetail(o));panel.append(card);});
+ const note=make('div','empty-state','未付款及處理中的訂單會優先顯示。選擇一筆後，泡泡管家會以該筆訂單作為後續對話脈絡。');panel.append(note);messages.append(panel);messages.scrollTop=messages.scrollHeight;
+}
+function showOrderDetail(order){
+ selectedOrder=order;add('我要詢問 '+order.number,'user');add('收到！我已切換到這筆訂單。以下是目前可查詢的訂單資訊：');
+ const panel=make('div','order-detail');panel.append(make('div','detail-title',order.number));
+ const rows=[['訂單成立',formatDate(order.created_at)],['訂單狀態',order.customer_status||order.order_status||'處理中'],['付款狀態',order.payment_status||'依訂單紀錄'],['付款方式',order.payment_method||'依訂單紀錄']];
+ rows.forEach(([k,v])=>{const row=make('div','detail-row');row.append(make('span','',k),make('strong','',v));panel.append(row);});
+ const items=make('div','detail-items');(order.items||[]).forEach(item=>{const row=make('div','detail-row');row.append(make('span','',`${item.product_name} × ${item.quantity}`),make('strong','',`NT$ ${Number(item.subtotal||0).toLocaleString('en-US')}`));items.append(row);});panel.append(items);
+ const total=make('div','detail-row');total.append(make('span','','訂單總額'),make('strong','',`NT$ ${Number(order.total_amount||0).toLocaleString('en-US')}`));panel.append(total);
+ const game=make('div','empty-state',order.credentials_submitted?'遊戲資料：已提交（不顯示帳號或密碼）':'遊戲資料：尚未提交或等待確認');panel.append(game);
+ const back=make('button','detail-back','← 返回訂單列表');back.type='button';back.addEventListener('click',showOrderList);panel.append(back);messages.append(panel);messages.scrollTop=messages.scrollHeight;
+}
+function answer(key){const labels={orders:'我想查詢訂單',wallet:'我想了解錢包',payment:'我有付款問題',products:'我想看商品資訊',member:'會員資料怎麼查',support:'我要找真人客服'};add(labels[key],'user');if(key==='orders'){add('我先幫你整理目前的訂單。未付款及處理中的訂單會排在前面，請選擇你想詢問的那一筆。');activeFilter='all';showOrderList();return;}add(answers[key]);if(key==='support'){const a=make('a','line-link','前往官方 LINE 客服');a.href='https://lin.ee/6OE6Tqo';a.target='_blank';a.rel='noopener noreferrer';messages.append(a);}}
 function replyTo(text){const q=text.toLowerCase();if(/訂單|進度|出貨|處理/.test(q))return'orders';if(/錢包|餘額|購物金|儲值/.test(q))return'wallet';if(/付款|轉帳|街口|line pay|ipass|一卡通/.test(q))return'payment';if(/商品|價格|價錢|皮幣|通行證/.test(q))return'products';if(/會員|編號|消費紀錄|資料/.test(q))return'member';if(/客服|真人|聯絡|line/.test(q))return'support';return null;}
 quick.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(b)answer(b.dataset.action);});
-document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;add(value,'user');input.value='';const key=replyTo(value);if(key)add(answers[key]);else add('收到你的問題了 💧\n\n這個情況我目前沒有足夠的官方資訊可以準確判斷，為了避免提供錯誤資訊，我不會自行猜答案。\n\n請點選「真人客服」，由官方客服進一步確認。');});
-launcher.addEventListener('click',()=>{chat.hidden=!chat.hidden;launcher.setAttribute('aria-expanded',String(!chat.hidden));if(!chat.hidden)input.focus();});
-document.getElementById('close').addEventListener('click',()=>{chat.hidden=true;launcher.setAttribute('aria-expanded','false');launcher.focus();});
-</script>
-</body>
-</html>
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;add(value,'user');input.value='';const key=replyTo(value);if(key){if(key==='orders'){add('我幫你整理訂單囉，請選擇想詢問的那一筆。');activeFilter='all';showOrderList();}else add(answers[key]);}else add('收到你的問題了 💧\n\n為避免提供錯誤資訊，我不會自行猜答案。請點選「真人客服」，由官方客服進一步確認。');});
+launcher.addEventListener('click',()=>{chat.hidden=!chat.hidden;launcher.setAttribute('aria-expanded',String(!chat.hidden));if(!chat.hidden)input.focus();});document.getElementById('close').addEventListener('click',()=>{chat.hidden=true;launcher.setAttribute('aria-expanded','false');launcher.focus();});
+</script></body></html>
