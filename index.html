@@ -1838,7 +1838,7 @@ html{scroll-padding-top:90px}
       <div class="payment-methods">
         <label class="payment-method-option"><input type="radio" name="payment-method" value="銀行匯款" checked><span>銀行轉帳</span></label>
         <label class="payment-method-option"><input type="radio" name="payment-method" value="LINE Pay"><span>LINE Pay 轉帳</span></label>
-        <label class="payment-method-option"><input type="radio" name="payment-method" value="iPASS MONEY"><span>iPASS MONEY 轉帳</span></label>
+        <label class="payment-method-option"><input type="radio" name="payment-method" value="iPASS MONEY"><span>iPASS MONEY（一卡通）轉帳</span></label>
         <label class="payment-method-option"><input type="radio" name="payment-method" value="街口支付"><span>街口支付</span></label>
       </div>
     </div>
@@ -2590,7 +2590,7 @@ function showPaymentModal(data,payment){
   document.getElementById("payment-order-info").innerHTML="<strong>訂單編號：</strong>"+paymentCopyMarkup(data.order_number||"—","訂單編號")+"<br><strong>訂單總額：</strong>"+amount+"<br><strong>會員卡扣款：</strong>NT$"+walletUsed.toLocaleString("en-US")+"<br><strong>剩餘應付：</strong>NT$"+externalDue.toLocaleString("en-US")+(data.verification_code?"<br><strong>驗證碼：</strong>"+escapeOrderLookupHtml(data.verification_code):"");
   let info="";
   if(externalDue<=0)info="<strong>✓ 會員卡餘額付款成功</strong><br>本筆訂單已由會員卡餘額全額支付，無須另外轉帳。";
-  else if(payment.method==="iPASS MONEY")info="<strong>iPASS MONEY 轉帳</strong><br><span>銀行代碼：391</span><br><span>轉帳帳號：</span>"+paymentCopyMarkup(paymentBankAccounts["iPASS MONEY"],"轉帳帳號");
+  else if(payment.method==="iPASS MONEY")info="<strong>iPASS MONEY（一卡通）轉帳</strong><br><span>銀行代碼：391</span><br><span>轉帳帳號：</span>"+paymentCopyMarkup(paymentBankAccounts["iPASS MONEY"],"轉帳帳號");
   else if(payment.method==="銀行匯款")info="<strong>銀行轉帳</strong><br><span>銀行名稱：中華郵政</span><br><span>銀行代碼：700</span><br><span>銀行帳號：</span>"+paymentCopyMarkup(String(paymentBankAccounts["郵局（700）"]||"").replace(/[,，\s]/g,""),"銀行帳號");
   else if(payment.method==="街口支付")info='<div class="jkopay-checkout-info"><strong>街口支付</strong><p>請使用街口支付 App 掃描下方 QR Code，並輸入本筆訂單應付金額。</p><img class="jkopay-qr" src="'+getJkoPayQrDataUri()+'" alt="SOBBLEKING 街口支付 QR Code"><div class="jkopay-account-row"><span>街口收款帳號</span>'+paymentCopyMarkup("911641167","街口收款帳號")+'</div></div>';
   else info="<strong>LINE 好友轉帳</strong><br>收款人名稱：<strong>Wei.</strong><br>請開啟 LINE 搜尋電話號碼：<br>"+paymentCopyMarkup("0905-302-886","LINE 搜尋電話")+"<br>確認收款人顯示為 Wei. 後，再轉帳本筆應付金額。";
