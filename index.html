@@ -4338,8 +4338,9 @@ function getJkoPayQrDataUri(){return "data:image/png;base64,iVBORw0KGgoAAAANSUhE
 </style>
 
 <!-- SK Bubble Buddy floating storefront widget -->
-<style id="sk-bubble-buddy-frame-style">#sk-bubble-buddy-frame{position:fixed;right:0;bottom:0;width:450px;height:820px;border:0;background:transparent;z-index:9998;pointer-events:auto}@media(max-width:520px){#sk-bubble-buddy-frame{width:100vw;height:100dvh;right:0;bottom:0}}</style>
+<style id="sk-bubble-buddy-frame-style">#sk-bubble-buddy-frame{position:fixed;right:0;bottom:0;width:100px;height:100px;border:0;background:transparent;z-index:9998;pointer-events:auto}@media(max-width:520px){#sk-bubble-buddy-frame{right:0;bottom:0;width:100px;height:100px}}#sk-bubble-buddy-frame.sk-bubble-open{width:450px;height:820px}@media(max-width:520px){#sk-bubble-buddy-frame.sk-bubble-open{width:100vw;height:100dvh}}</style>
 <iframe id="sk-bubble-buddy-frame" title="SK 泡泡管家" src="/preview/sk-bubble-buddy.html" allow="clipboard-write"></iframe>
+<script id="sk-bubble-buddy-host-bridge">(()=>{const frame=document.getElementById("sk-bubble-buddy-frame");if(!frame)return;window.addEventListener("message",event=>{if(event.origin!==window.location.origin||event.source!==frame.contentWindow||event.data?.type!=="sk-bubble-buddy-resize")return;frame.classList.toggle("sk-bubble-open",event.data.open===true);});})();</script>
 </body>
 </html>
 
