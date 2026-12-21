@@ -1417,7 +1417,7 @@ html{scroll-padding-top:90px}
 .jkopay-history-qr{width:min(100%,220px);margin:8px 0}
 @media(max-width:420px){.jkopay-account-row{gap:7px;padding:9px}.jkopay-account-row .payment-account-number{font-size:15px}}
 </style>
-</head>
+\n<style id="checkout-step-grid-polish">\n.checkout-step-progress{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:stretch;overflow:visible!important;text-align:center;margin-bottom:22px}\n.checkout-step-progress span{display:flex;align-items:center;justify-content:center;min-width:0;min-height:58px;padding:9px 6px;box-sizing:border-box;white-space:normal!important;text-align:center;line-height:1.4;font-size:12px;border-radius:13px;background:#f1f7fb;color:#71899b;overflow-wrap:anywhere}\n.checkout-step-progress span.active{background:linear-gradient(145deg,#e5f3fc,#d7ebf8);border:1px solid #b9d9ed;color:#315f85;box-shadow:0 3px 10px rgba(71,127,175,.10)}\n.checkout-step-progress i{display:none!important}\n.checkout-payment-popup-note a{color:#397eaf;font-weight:850;text-decoration:underline;text-underline-offset:2px}\n@media(max-width:600px){.checkout-step-progress{gap:5px}.checkout-step-progress span{min-height:54px;padding:7px 3px;font-size:10px;border-radius:11px}}\n@media(max-width:390px){.checkout-step-progress{gap:4px}.checkout-step-progress span{min-height:50px;padding:6px 2px;font-size:9px}}\n</style>\n</head>
 <body>
 
 <!-- 背景泡泡 -->
@@ -2599,7 +2599,7 @@ function showPaymentModal(data,payment){
   if(externalDue<=0)info="<strong>✓ 會員卡餘額付款成功</strong><br>本筆訂單已由會員卡餘額全額支付，無須另外轉帳。";
   else if(payment.method==="iPASS MONEY")info="<strong>iPASS MONEY 轉帳</strong><br><span>銀行代碼：391</span><br><span>轉帳帳號：</span>"+paymentCopyMarkup(paymentBankAccounts["iPASS MONEY"],"轉帳帳號");
   else if(payment.method==="銀行匯款")info="<strong>付款資訊</strong><br><strong>銀行匯款｜郵局（700）</strong><br>銀行代碼：700<br>匯款帳號：<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts["郵局（700）"]||"").replace(/[,，\\s]/g,"")+"</strong>";
-  else if(payment.method==="街口支付")info='<div class="jkopay-checkout-info"><strong>街口支付｜SOBBLEKING</strong><p>請使用街口支付 App 掃描下方 QR Code，並輸入本筆訂單應付金額。</p><img class="jkopay-qr" src="'+getJkoPayQrDataUri()+'" alt="SOBBLEKING 街口支付 QR Code"><div class="jkopay-account-row"><span>街口代碼</span>'+paymentCopyMarkup("396","街口代碼")+'</div><div class="jkopay-account-row"><span>街口帳號</span>'+paymentCopyMarkup("911641167","街口帳號")+'</div><p class="jkopay-payment-note">付款完成後，請將交易成功截圖及訂單編號傳送至官方 LINE，等待客服人工確認。</p></div>';
+  else if(payment.method==="街口支付")info='<div class="jkopay-checkout-info"><strong>街口支付｜SOBBLEKING</strong><p>請使用街口支付 App 掃描下方 QR Code，並輸入本筆訂單應付金額。</p><img class="jkopay-qr" src="'+getJkoPayQrDataUri()+'" alt="SOBBLEKING 街口支付 QR Code"><div class="jkopay-account-row"><span>街口代碼</span>'+paymentCopyMarkup("396","街口代碼")+'</div><div class="jkopay-account-row"><span>街口帳號</span>'+paymentCopyMarkup("911641167","街口帳號")+'</div></div>';
   else info="<strong>LINE Pay 轉帳</strong><br>LINE 名稱：<strong>Wei.</strong><br>請在 LINE 搜尋手機號碼：<br><strong class=\"payment-account-number\">0905302886</strong><br>找到帳號後加入好友，再依畫面指示完成轉帳。";
   const paymentInfo=document.getElementById("payment-method-info");paymentInfo.innerHTML=info;decoratePaymentInfo(paymentInfo);
   const items=products.filter(p=>(cart[p.id]||0)>0).map(p=>({name:p.name,quantity:cart[p.id],subtotal:p.price*cart[p.id]}));
@@ -4344,7 +4344,7 @@ function getJkoPayQrDataUri(){return "data:image/png;base64,iVBORw0KGgoAAAANSUhE
     <div class="checkout-payment-popup-summary"><span>訂單編號</span><strong id="checkout-payment-modal-order">—</strong></div>
     <div class="checkout-payment-popup-summary"><span>本次應付金額</span><strong id="checkout-payment-modal-amount">NT$—</strong></div>
     <div id="checkout-payment-modal-info" class="checkout-payment-popup-info"></div>
-    <p class="checkout-payment-popup-note">付款完成後，請依頁面指示提供交易證明。客服核對實際收款後，才會更新付款狀態。</p>
+    <p class="checkout-payment-popup-note">付款完成後，請將<strong>付款截圖＋訂單編號</strong>回傳至 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener noreferrer">官方 LINE</a>，等待客服確認。</p>
     <button class="checkout-payment-popup-done" type="button" onclick="closeCheckoutPaymentPopup()">我知道了</button>
   </div>
 </div>
