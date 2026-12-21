@@ -5,8 +5,8 @@
 <title>SK 泡泡管家｜互動預覽</title>
 <style>
 :root{--sky:#eaf6fd;--blue:#76add2;--deep:#315f85;--ink:#49657e;--muted:#8299ad;--line:#dfedf6;--white:#fff;--shadow:0 22px 65px rgba(49,95,133,.18)}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 12%,#fff 0,transparent 30%),linear-gradient(145deg,#e8f5fc,#f8fcff 55%,#e5f2fa)}
-.preview{max-width:1120px;margin:auto;padding:56px 24px}.eyebrow{font-size:12px;letter-spacing:3px;color:#91a9bd;font-weight:800}.preview h1{font-size:clamp(30px,5vw,48px);color:var(--deep);margin:12px 0 10px}.preview p{max-width:610px;line-height:1.9;color:#71899f}.preview-note{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #dcecf6;border-radius:30px;background:#ffffffb8;font-size:12px;color:#6d8ba3;margin-top:12px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:transparent;overflow:hidden}
+.preview{display:none!important}.eyebrow{font-size:12px;letter-spacing:3px;color:#91a9bd;font-weight:800}.preview h1{font-size:clamp(30px,5vw,48px);color:var(--deep);margin:12px 0 10px}.preview p{max-width:610px;line-height:1.9;color:#71899f}.preview-note{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #dcecf6;border-radius:30px;background:#ffffffb8;font-size:12px;color:#6d8ba3;margin-top:12px}
 .bubble-launch{position:fixed;right:28px;bottom:26px;z-index:5;width:66px;height:66px;border-radius:50%;border:1px solid #fff;background:radial-gradient(circle at 30% 23%,#fff 0 9%,#e6f7ff 20%,#9ccce9 60%,#75afd6 100%);box-shadow:inset 3px 4px 10px #fff,0 8px 25px #6c9fc455;display:grid;place-items:center;cursor:pointer;transition:.2s}.bubble-launch:hover{transform:translateY(-3px) scale(1.03)}.bubble-launch span{font-size:29px;filter:drop-shadow(0 2px 2px #fff)}
 .chat{position:fixed;right:28px;bottom:105px;z-index:6;width:min(410px,calc(100vw - 28px));height:min(700px,calc(100dvh - 135px));min-height:480px;border:1px solid #fff;border-radius:25px;background:#fafdff;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;transform-origin:bottom right;animation:pop .22s ease-out}@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}.chat[hidden]{display:none}
 .head{padding:16px 18px;background:linear-gradient(125deg,#dff1fc,#f4faff 72%);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}.avatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#fff,#c5e6f7 62%,#9dcce7);box-shadow:inset 2px 2px 5px #fff,0 3px 10px #80b5d433;font-size:23px}.headcopy{min-width:0;flex:1}.headcopy strong{display:block;color:#315f85;font-size:16px;letter-spacing:.5px}.headcopy small{display:block;color:#829caf;font-size:11px;margin-top:2px}.online{display:inline-block;width:7px;height:7px;background:#7bc6a6;border-radius:50%;margin-right:5px}.close{border:0;background:#ffffffbd;color:#6b8ba4;width:32px;height:32px;border-radius:50%;font-size:20px;cursor:pointer}
@@ -19,7 +19,7 @@
 </head>
 <body>
 <main class="preview"><div class="eyebrow">SOBBLEKING · CUSTOMER EXPERIENCE</div><h1>SK 泡泡管家</h1><p>讓會員查詢訂單、了解付款與商品資訊時，有一個親切又可靠的智慧入口。點擊右下角泡泡，體驗訂單自動整理與選擇流程。</p><div class="preview-note">✦ 互動介面原型｜訂單清單使用示意資料，不會讀取真實會員資料</div></main>
-<section class="chat" id="chat" aria-label="SK 泡泡管家聊天視窗">
+<section class="chat" id="chat" aria-label="SK 泡泡管家聊天視窗" hidden>
 <header class="head"><div class="avatar" aria-hidden="true">💧</div><div class="headcopy"><strong>SK 泡泡管家</strong><small><i class="online"></i>BUBBLE BUDDY · 隨時為你解答</small></div><button class="close" id="close" aria-label="收合聊天視窗">×</button></header>
 <div class="messages" id="messages" aria-live="polite">
 <div class="msg bot">嗨！歡迎來到 SOBBLEKING 淚眼蜥王國 💧\n我是你的 SK 泡泡管家。無論是訂單進度、付款問題、錢包紀錄，或商品資訊，都可以問我。\n\n先選一個服務，或直接輸入你想了解的事吧！</div>
@@ -29,6 +29,7 @@
 </section><button class="bubble-launch" id="launcher" aria-label="開啟 SK 泡泡管家"><span>💧</span></button>
 <script>
 const chat=document.getElementById('chat'),launcher=document.getElementById('launcher'),messages=document.getElementById('messages'),quick=document.getElementById('quick'),input=document.getElementById('input');
+launcher.addEventListener('click',()=>{chat.hidden=false;launcher.hidden=true;});document.getElementById('close').addEventListener('click',()=>{chat.hidden=true;launcher.hidden=false;});
 const demoOrders=[
  {number:'SKD-DEMO-001',created_at:'2026-12-21T10:30:00+08:00',total_amount:1000,payment_status:'待確認',customer_status:'等待付款',payment_method:'街口支付',items:[{product_name:'寶可夢代儲方案',quantity:1,subtotal:1000}]},
  {number:'SKD-DEMO-002',created_at:'2026-12-20T16:20:00+08:00',total_amount:450,payment_status:'已確認',customer_status:'處理中',payment_method:'銀行轉帳',credentials_submitted:true,items:[{product_name:'寶可夢代儲方案',quantity:1,subtotal:450}]},
