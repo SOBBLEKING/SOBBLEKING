@@ -2326,7 +2326,7 @@ function setAdminView(action){
  show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);show("newOrderToast",overview);
  show("operationsOverviewPanel",operationsOverview);
  show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
- show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("moduleDataPanel",!overview&&!operationsOverview&&!website&&!payment&&!memberSettings&&!raffle);
+ show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("moduleDataPanel",!overview&&!operationsOverview&&!website&&!payment&&!memberSettings&&!raffle&&!traffic);
  show("luckyDrawAdminPanel",raffle);show("siteTrafficPanel",traffic);
  const title=overview?"工作總覽":operationsOverview?"營運總覽":website?"網站設定":payment?"付款設定":(labels[action]||"管理後台");
  const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
