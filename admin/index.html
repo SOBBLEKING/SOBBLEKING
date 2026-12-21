@@ -504,7 +504,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
     <aside id="adminSidebar" aria-label="後台功能選單"><div class="side-title">SOBBLEKING MENU</div><nav class="module-nav" id="moduleNav">
       <div class="nav-group"><div class="nav-group-title">工作總覽</div><button data-action="overview">工作總覽</button></div><div class="nav-group"><div class="nav-group-title">營運總覽</div><button data-action="operations_overview">營運數據總覽</button></div>
       <div class="nav-group"><div class="nav-group-title">主要功能</div><button data-action="orders">訂單管理</button><button data-action="completed_orders">已完成訂單</button><button data-action="pending_orders" id="pendingOrdersNavBtn">待處理訂單 <span id="pendingOrdersCount" class="nav-count">0</span></button><button data-action="topups">儲值管理</button><button data-action="members">會員管理</button></div>
-      <div class="nav-group"><div class="nav-group-title">營運管理</div><button data-action="revenue">營業額報表</button><button data-action="topup_campaigns">儲值活動</button><button data-action="lucky_draw">活動抽獎管理</button><button data-action="wallet_transactions">會員餘額異動 <span id="walletTransactionsCount" class="nav-count" hidden>0</span></button><button data-action="products">商品管理</button></div>
+      <div class="nav-group"><div class="nav-group-title">營運管理</div><button data-action="revenue">營業額報表</button><button data-action="topup_campaigns">儲值活動</button><button data-action="lucky_draw">活動抽獎管理</button><button data-action="site_traffic">網站瀏覽紀錄</button><button data-action="wallet_transactions">會員餘額異動 <span id="walletTransactionsCount" class="nav-count" hidden>0</span></button><button data-action="products">商品管理</button></div>
       <div class="nav-group"><div class="nav-group-title">系統設定</div><button data-action="member_settings">SOBBSTARS 會員制度</button><button data-action="payment_settings">付款設定</button><button data-action="website_settings">網站設定</button><button data-action="announcements">公告管理</button><button data-action="audit_logs">管理員紀錄</button></div>
     </nav></aside><div id="adminSidebarBackdrop"></div>
 
@@ -744,6 +744,16 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 
 
 
+<section class="data-panel" id="siteTrafficPanel" hidden style="margin-top:0">
+  <div class="panel-head"><div><h2>網站瀏覽紀錄</h2><p>讀取官網匿名瀏覽資料；訪客以每日瀏覽器識別碼計算，不收集會員密碼或個人資料。</p></div><button class="logout" id="siteTrafficRefreshBtn" type="button">重新整理</button></div>
+  <div id="siteTrafficMessage" class="pending" role="status" style="margin:12px 0">準備讀取網站流量資料…</div>
+  <div id="siteTrafficSummary" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0"></div>
+  <section style="margin-top:18px"><h3 style="font-size:16px">近 7 日每日瀏覽</h3><div id="siteTrafficDaily" style="display:grid;gap:9px"></div></section>
+  <div class="grid" style="margin-top:18px;gap:12px">
+    <section class="data-panel" style="margin:0;padding:14px"><h3 style="font-size:15px;margin:0 0 10px">熱門頁面</h3><div id="siteTrafficPages" style="display:grid;gap:8px"></div></section>
+    <section class="data-panel" style="margin:0;padding:14px"><h3 style="font-size:15px;margin:0 0 10px">流量來源</h3><div id="siteTrafficSources" style="display:grid;gap:8px"></div></section>
+  </div>
+</section>
 </main>
 </div>
 <div id="orderDetailModal" class="order-detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="orderDetailTitle">
@@ -837,7 +847,7 @@ function resetAdminIdleTimer(){
  },ADMIN_IDLE_LIMIT);
 }
 ["pointerdown","keydown","touchstart","scroll","click"].forEach(type=>window.addEventListener(type,resetAdminIdleTimer,{passive:true}));
-const labels={orders:"訂單管理",completed_orders:"已完成訂單",pending_orders:"待處理訂單",revenue:"已收款營業額報表",topups:"儲值管理",topup_campaigns:"儲值活動",members:"會員管理",member_settings:"SOBBSTARS 會員制度",wallet_transactions:"會員餘額異動",audit_logs:"管理員操作紀錄",products:"商品管理",lucky_draw:"活動抽獎管理",announcements:"公告管理"};
+const labels={orders:"訂單管理",completed_orders:"已完成訂單",pending_orders:"待處理訂單",revenue:"已收款營業額報表",topups:"儲值管理",topup_campaigns:"儲值活動",members:"會員管理",member_settings:"SOBBSTARS 會員制度",wallet_transactions:"會員餘額異動",audit_logs:"管理員操作紀錄",products:"商品管理",lucky_draw:"活動抽獎管理",site_traffic:"網站瀏覽紀錄",announcements:"公告管理"};
 const columns={
  orders:[["order_number","訂單編號"],["member_name","會員名稱"],["member_code","會員編號"],["total_amount","金額"],["wallet_amount_used","會員卡折抵"],["external_due","尚需付款"],["payment_method","付款方式"],["payment_status","付款狀態"],["order_status","訂單狀態"],["created_at","建立時間"],["unpaid_notice","未付款提醒"],["archive_action","訂單管理"]],
  revenue:[["order_number","訂單編號"],["total_amount","訂單金額"],["payment_method","付款方式"],["payment_status","付款狀態"],["paid_at","付款時間"]],
@@ -2289,14 +2299,44 @@ $("luckyDeductChanceBtn").addEventListener("click",async()=>{const msg=$("luckyA
 $("luckyLookupBtn").addEventListener("click",async()=>{const box=$("luckyLookupResult");box.textContent="查詢中…";try{const result=await luckyDrawRequest("admin_lookup_draw",{draw_number:$("luckyDrawNumberInput").value.trim()});if(!result){box.textContent="查無此抽獎編號。";return;}box.innerHTML='<strong>'+luckyEsc(result.draw_number)+'</strong><p>活動｜'+luckyEsc(result.campaign_title)+'</p><p>會員｜'+luckyEsc(result.member_code)+' '+luckyEsc(result.member_name)+'</p><p>訂單｜'+luckyEsc(result.order_number)+'</p><p>獎項｜'+luckyEsc(result.prize_title)+'　購物金｜NT$'+Number(result.reward_amount||0)+'</p><p>抽獎時間｜'+luckyDate(result.drawn_at)+'　有效期限｜'+luckyDate(result.reward_expires_at)+'</p>';}catch(err){box.textContent="查詢失敗："+err.message;}});
 luckyShowTab("campaigns");
 
+async function loadSiteTrafficStats(){
+ const message=$("siteTrafficMessage"),summary=$("siteTrafficSummary"),daily=$("siteTrafficDaily"),pages=$("siteTrafficPages"),sources=$("siteTrafficSources");
+ if(!message||!summary)return;
+ message.textContent="正在向正式資料庫讀取最近 7 日紀錄…";
+ summary.innerHTML="";daily.innerHTML="";pages.innerHTML="";sources.innerHTML="";
+ try{
+  const {data:{session}}=await client.auth.getSession();
+  if(!session?.access_token)throw new Error("登入已逾時，請重新登入。");
+  const response=await fetch(SUPABASE_URL+"/functions/v1/site-traffic",{
+   method:"POST",
+   headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},
+   body:JSON.stringify({action:"stats"})
+  });
+  const json=await response.json().catch(()=>({}));
+  if(!response.ok||!json.success)throw new Error(json.error||"網站瀏覽資料讀取失敗");
+  const data=json.data||{},money=n=>Number(n||0).toLocaleString("zh-TW");
+  const cards=[["今日訪客",data.today_visitors],["今日瀏覽量",data.today_pageviews],["近 7 日訪客",data.week_visitors],["近 7 日瀏覽量",data.week_pageviews]];
+  summary.innerHTML=cards.map(([label,value])=>'<div style="padding:15px;border:1px solid #dceaf5;border-radius:14px;background:#fff"><small style="color:#71869b">'+label+'</small><strong style="display:block;font-size:25px;margin-top:6px;color:#315f85">'+money(value)+'</strong></div>').join("");
+  const rows=Array.isArray(data.daily)?data.daily:[],max=Math.max(1,...rows.map(r=>Number(r.pageviews||0)));
+  daily.innerHTML=rows.map(r=>'<div style="display:grid;grid-template-columns:92px minmax(0,1fr) 70px;gap:9px;align-items:center;font-size:12px"><span>'+esc(r.date)+'</span><div style="height:12px;border-radius:20px;background:#edf4f9;overflow:hidden"><div style="height:100%;width:'+Math.max(0,Math.min(100,Number(r.pageviews||0)/max*100))+'%;background:linear-gradient(90deg,#6ca6d0,#9bc9e8);border-radius:20px"></div></div><strong style="text-align:right">'+money(r.pageviews)+' 次</strong></div>').join("")||'<div class="empty">目前沒有每日瀏覽資料。</div>';
+  const renderList=rows=>Array.isArray(rows)&&rows.length?rows.map(r=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #edf2f7;font-size:12px"><span style="overflow-wrap:anywhere">'+esc(r.label)+'</span><strong>'+money(r.count)+'</strong></div>').join(""):'<div style="font-size:12px;color:#91a6b8">目前沒有資料。</div>';
+  pages.innerHTML=renderList(data.top_pages);sources.innerHTML=renderList(data.referrers);
+  message.textContent="已成功同步官網正式瀏覽紀錄｜統計期間："+(rows[0]?.date||"—")+" 至 "+(rows[rows.length-1]?.date||"—");
+ }catch(error){
+  message.textContent="讀取失敗："+(error?.message||String(error));
+  summary.innerHTML='<div class="pending">目前無法讀取統計資料，請確認管理員權限與追蹤服務狀態。</div>';
+ }
+}
+$("siteTrafficRefreshBtn").addEventListener("click",loadSiteTrafficStats);
+
 function setAdminView(action){
- const overview=action==="overview",operationsOverview=action==="operations_overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings",raffle=action==="lucky_draw";
+ const overview=action==="overview",operationsOverview=action==="operations_overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings",raffle=action==="lucky_draw",traffic=action==="site_traffic";
  const show=(id,value)=>{const el=$(id);if(el)el.hidden=!value;};
  show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);show("newOrderToast",overview);
  show("operationsOverviewPanel",operationsOverview);
  show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
- show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("moduleDataPanel",!overview&&!operationsOverview&&!website&&!payment&&!memberSettings&&!raffle);
- show("luckyDrawAdminPanel",raffle);
+ show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("moduleDataPanel",!overview&&!operationsOverview&&!website&&!payment&&!memberSettings&&!raffle&&!traffic);
+ show("luckyDrawAdminPanel",raffle);show("siteTrafficPanel",traffic);
  const title=overview?"工作總覽":operationsOverview?"營運總覽":website?"網站設定":payment?"付款設定":(labels[action]||"管理後台");
  const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
