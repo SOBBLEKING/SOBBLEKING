@@ -114,7 +114,7 @@ const host=window.parent;
 const chat=document.getElementById("chat"),launcher=document.getElementById("launcher");
 const messages=document.getElementById("messages"),quick=document.getElementById("quick"),input=document.getElementById("input");
 let lineApi=null,memberSnapshot=null,orders=[],selectedOrder=null,products=[],orderFilter="all",busy=false;
-window.addEventListener("message",event=>{if(event.origin===window.location.origin&&event.source===host&&event.data?.type==="sk-bubble-buddy-member-snapshot"){memberSnapshot=event.data.payload||null;}});
+window.addEventListener("message",event=>{if(event.origin!==window.location.origin||event.source!==host)return;if(event.data?.type==="sk-bubble-buddy-member-snapshot")memberSnapshot=event.data.payload||null;if(event.data?.type==="sk-bubble-buddy-member-logout"){memberSnapshot=null;orders=[];selectedOrder=null;}});
 const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const money=value=>"NT$"+Number(value||0).toLocaleString("zh-TW");
 const date=value=>{if(!value)return"—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleString("zh-TW",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});};
