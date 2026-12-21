@@ -2590,10 +2590,10 @@ function showPaymentModal(data,payment){
   document.getElementById("payment-order-info").innerHTML="<strong>訂單編號：</strong>"+paymentCopyMarkup(data.order_number||"—","訂單編號")+"<br><strong>訂單總額：</strong>"+amount+"<br><strong>會員卡扣款：</strong>NT$"+walletUsed.toLocaleString("en-US")+"<br><strong>剩餘應付：</strong>NT$"+externalDue.toLocaleString("en-US")+(data.verification_code?"<br><strong>驗證碼：</strong>"+escapeOrderLookupHtml(data.verification_code):"");
   let info="";
   if(externalDue<=0)info="<strong>✓ 會員卡餘額付款成功</strong><br>本筆訂單已由會員卡餘額全額支付，無須另外轉帳。";
-  else if(payment.method==="iPASS MONEY")info="<strong>iPASS MONEY（一卡通）轉帳</strong><br><span>銀行代碼：391</span><br><span>轉帳帳號：</span>"+paymentCopyMarkup(paymentBankAccounts["iPASS MONEY"],"轉帳帳號");
-  else if(payment.method==="銀行匯款")info="<strong>銀行轉帳</strong><br><span>銀行名稱：中華郵政</span><br><span>銀行代碼：700</span><br><span>銀行帳號：</span>"+paymentCopyMarkup(String(paymentBankAccounts["郵局（700）"]||"").replace(/[,，\s]/g,""),"銀行帳號");
-  else if(payment.method==="街口支付")info='<div class="jkopay-checkout-info"><strong>街口支付</strong><p>請使用街口支付 App 掃描下方 QR Code，並輸入本筆訂單應付金額。</p><img class="jkopay-qr" src="'+getJkoPayQrDataUri()+'" alt="SOBBLEKING 街口支付 QR Code"><div class="jkopay-account-row"><span>街口收款帳號</span>'+paymentCopyMarkup("911641167","街口收款帳號")+'</div></div>';
-  else if(payment.method==="LINE Pay")info="<strong>LINE 好友轉帳</strong><br>收款人名稱：<strong>Wei.</strong><br>請開啟 LINE 搜尋電話號碼：<br>"+paymentCopyMarkup("0905-302-886","LINE 搜尋電話")+"<br>確認收款人顯示為 Wei. 後，再轉帳本筆應付金額。";
+  else if(payment.method==="iPASS MONEY")info='<div class="payment-data-grid"><strong class="payment-data-title">iPASS MONEY（一卡通）轉帳</strong><div class="payment-data-item"><span>轉帳代碼</span>'+paymentCopyMarkup("391","轉帳代碼")+'</div><div class="payment-data-item"><span>轉帳帳號</span>'+paymentCopyMarkup(paymentBankAccounts["iPASS MONEY"],"轉帳帳號")+'</div></div>';
+  else if(payment.method==="銀行匯款")info='<div class="payment-data-grid"><strong class="payment-data-title">銀行轉帳</strong><div class="payment-data-item"><span>銀行名稱</span><strong>中華郵政</strong></div><div class="payment-data-item"><span>銀行代碼</span><strong>700</strong></div><div class="payment-data-item"><span>轉帳帳號</span>'+paymentCopyMarkup(String(paymentBankAccounts["郵局（700）"]||"").replace(/[,，\s]/g,""),"銀行帳號")+'</div></div>';
+  else if(payment.method==="街口支付")info='<div class="jkopay-checkout-info"><strong>街口支付</strong><p>請選擇一種方式查看本筆訂單的街口付款資訊。</p><div class="jkopay-payment-tabs" role="tablist" aria-label="街口付款資訊"><button type="button" class="jkopay-payment-tab is-active" data-jko-tab="qr" role="tab" aria-selected="true">掃描 QR Code</button><button type="button" class="jkopay-payment-tab" data-jko-tab="account" role="tab" aria-selected="false">街口帳號</button></div><section class="jkopay-payment-panel is-active" data-jko-panel="qr" role="tabpanel"><img class="jkopay-qr" src="'+getJkoPayQrDataUri()+'" alt="SOBBLEKING 街口支付 QR Code"><p>開啟街口支付 App 掃描，並輸入本筆訂單應付金額。</p></section><section class="jkopay-payment-panel" data-jko-panel="account" role="tabpanel" hidden><div class="payment-data-item"><span>街口代碼</span>'+paymentCopyMarkup("396","街口代碼")+'</div><div class="payment-data-item"><span>街口帳號</span>'+paymentCopyMarkup("911641167","街口帳號")+'</div></section></div>';
+  else if(payment.method==="LINE Pay")info='<div class="payment-data-grid"><strong class="payment-data-title">LINE 好友轉帳</strong><div class="payment-data-item"><span>收款人名稱</span><strong>Wei.</strong></div><div class="payment-data-item"><span>LINE 搜尋電話</span>'+paymentCopyMarkup("0905-302-886","LINE 搜尋電話")+'</div><p class="payment-data-hint">請確認收款人名稱顯示為 Wei.，再轉帳本筆訂單應付金額。</p><p class="payment-data-footnote">此方式為 LINE 好友轉帳，非 LINE Pay 商家金流。</p></div>';
   else info="<strong>付款方式資料異常</strong><br>請勿自行轉帳，請聯絡官方 LINE 客服協助確認。";
   const paymentInfo=document.getElementById("payment-method-info");paymentInfo.innerHTML=info;decoratePaymentInfo(paymentInfo);
   const items=products.filter(p=>(cart[p.id]||0)>0).map(p=>({name:p.name,quantity:cart[p.id],subtotal:p.price*cart[p.id]}));
@@ -2609,6 +2609,8 @@ function showPaymentModal(data,payment){
   if(paymentPopup){
     const popupInfo=document.getElementById("checkout-payment-modal-info");
     if(popupInfo){popupInfo.innerHTML=paymentInfo.innerHTML;decoratePaymentInfo(popupInfo);}
+    const popupMethod=document.getElementById("checkout-payment-modal-method");
+    if(popupMethod)popupMethod.textContent=payment.method==="銀行匯款"?"銀行轉帳":payment.method==="LINE Pay"?"LINE 好友轉帳":payment.method||"付款方式";
     const popupOrder=document.getElementById("checkout-payment-modal-order");
     const popupAmount=document.getElementById("checkout-payment-modal-amount");
     if(popupOrder)popupOrder.textContent=data.order_number||data.order_code||"—";
@@ -4331,18 +4333,87 @@ function getJkoPayQrDataUri(){return "data:image/png;base64,iVBORw0KGgoAAAANSUhE
 .checkout-payment-popup-info .payment-copy-inline button{width:34px;height:34px;flex-basis:34px;border-radius:10px}
 .checkout-payment-popup-info .payment-account-number{overflow-wrap:anywhere;white-space:normal;letter-spacing:.6px}
 </style>
+<style id="sobbleking-payment-popup-premium-v2">
+.checkout-payment-popup-card{width:min(460px,100%);max-height:calc(100dvh - 28px);padding:20px 18px 18px;border:1px solid rgba(255,255,255,.96);border-radius:28px;background:radial-gradient(circle at 90% 0%,rgba(198,231,248,.55),transparent 34%),linear-gradient(160deg,#fff 0%,#f5fbff 58%,#eaf5fb 100%);box-shadow:0 26px 75px rgba(25,61,91,.32)}
+.checkout-payment-popup-heading{padding:5px 38px 14px}
+.checkout-payment-popup-heading .icon{width:48px;height:48px;border-radius:17px;background:linear-gradient(145deg,#fff,#d9eef9);color:#4c8bb7;box-shadow:0 8px 22px rgba(71,127,175,.15)}
+.checkout-payment-brand{margin:0 0 5px!important;color:#82a3b9!important;font-size:10px!important;font-weight:800;letter-spacing:1.5px}
+.checkout-payment-popup-heading h3{font-size:19px;letter-spacing:.2px}
+.checkout-payment-order-card{margin:0 0 13px;padding:15px 16px;border:1px solid #dcebf5;border-radius:19px;background:linear-gradient(135deg,rgba(255,255,255,.98),rgba(231,245,252,.92));box-shadow:inset 0 1px 0 #fff}
+.checkout-payment-order-row{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#8298aa;font-size:11px}
+.checkout-payment-order-row strong{max-width:70%;color:#52718b;font-size:11px;overflow-wrap:anywhere;text-align:right}
+.checkout-payment-amount-label{margin-top:12px;color:#8298aa;font-size:11px}
+.checkout-payment-amount{display:block;margin-top:1px;color:#286f9b;font-size:30px;line-height:1.35;font-weight:900;letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.checkout-payment-method-chip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #dcebf5;font-size:11px}
+.checkout-payment-method-chip span{color:#8298aa}
+.checkout-payment-method-chip strong{padding:5px 11px;border-radius:999px;background:#e2f1f9;color:#347da8;font-size:11px}
+.checkout-payment-popup-info{padding:15px;border:1px solid #dcebf5;border-radius:19px;background:rgba(255,255,255,.88);box-shadow:0 6px 18px rgba(49,95,133,.045);font-size:13px;line-height:1.75}
+.payment-data-grid{display:grid;gap:10px}
+.payment-data-title{display:block;margin-bottom:2px;color:#315f85;font-size:16px;font-weight:850}
+.payment-data-item{display:grid;gap:5px;padding:11px 12px;border:1px solid #e0edf5;border-radius:13px;background:linear-gradient(135deg,#f8fcff,#eef7fc)}
+.payment-data-item>span:first-child{color:#8298aa;font-size:11px}
+.payment-data-item>strong:not(.payment-account-number){color:#315f85;font-size:15px}
+.payment-data-item .payment-copy-inline{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.payment-data-item .payment-account-number{min-width:0;color:#315f85;font-size:17px;font-weight:850;letter-spacing:.5px;overflow-wrap:anywhere}
+.payment-data-item .payment-copy-inline button,.checkout-payment-popup-info .payment-copy-inline button{display:grid;place-items:center;flex:0 0 36px;width:36px;height:34px;border:1px solid #cfe3f0;border-radius:11px;background:#fff;color:#397fa9}
+.payment-data-hint,.payment-data-footnote{margin:0;color:#71899b;font-size:11px;line-height:1.7}
+.payment-data-footnote{padding-top:8px;border-top:1px solid #e4eef4}
+.checkout-payment-steps{margin-top:12px;padding:13px 14px;border-radius:16px;background:linear-gradient(135deg,#eef7fb,#f7fbfd)}
+.checkout-payment-steps>strong{color:#416f8d;font-size:12px}
+.checkout-payment-steps ol{margin:7px 0 0;padding-left:19px;color:#688399;font-size:11px;line-height:1.8}
+.checkout-payment-popup-note{margin:10px 2px 0;font-size:10px}
+.checkout-payment-popup-line{margin-top:12px;border-color:#d3e7f3;background:#edf7fc;box-shadow:0 4px 12px rgba(71,127,175,.07)}
+.checkout-payment-popup-done{margin-top:10px;border-radius:14px;background:linear-gradient(120deg,#477faf,#83b8df);box-shadow:0 7px 16px rgba(71,127,175,.18)}
+.jkopay-payment-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:13px;background:#edf5fa}
+.jkopay-payment-tab{min-height:39px;padding:8px 6px;border:1px solid transparent;border-radius:10px;background:transparent;color:#7892a5;font-size:12px;font-weight:800}
+.jkopay-payment-tab.is-active{border-color:#d5e9f5;background:#fff;color:#347da8;box-shadow:0 3px 10px rgba(49,95,133,.08)}
+.jkopay-payment-panel[hidden]{display:none!important}
+.jkopay-payment-panel{padding:10px 8px 2px}
+.jkopay-payment-panel .jkopay-qr{width:min(220px,100%);padding:9px;border-color:#e1edf4;box-shadow:0 5px 18px rgba(49,95,133,.06)}
+.jkopay-payment-panel>p{margin:4px 0 0;color:#71899b;font-size:11px;text-align:center}
+.jkopay-payment-panel .payment-data-item{margin-top:9px}
+@media(max-width:420px){.checkout-payment-popup-card{padding:18px 14px 15px;border-radius:24px}.checkout-payment-amount{font-size:27px}.checkout-payment-popup-info{padding:12px}.payment-data-item .payment-account-number{font-size:15px}}
+@media(prefers-reduced-motion:no-preference){.checkout-payment-popup-card{animation:paymentPopupIn .24s ease-out both}.checkout-payment-popup-info{animation:paymentInfoIn .28s ease-out both}}
+@keyframes paymentPopupIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes paymentInfoIn{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+</style>
+<script id="sobbleking-jkopay-payment-tabs">
+document.addEventListener("click",event=>{
+  const tab=event.target.closest("[data-jko-tab]");
+  if(!tab)return;
+  const root=tab.closest(".jkopay-checkout-info");
+  if(!root)return;
+  const target=tab.getAttribute("data-jko-tab");
+  root.querySelectorAll("[data-jko-tab]").forEach(button=>{
+    const active=button===tab;
+    button.classList.toggle("is-active",active);
+    button.setAttribute("aria-selected",active?"true":"false");
+  });
+  root.querySelectorAll("[data-jko-panel]").forEach(panel=>{
+    const active=panel.getAttribute("data-jko-panel")===target;
+    panel.hidden=!active;
+    panel.classList.toggle("is-active",active);
+  });
+});
+</script>
 <div id="checkout-payment-modal" class="checkout-payment-modal" hidden role="dialog" aria-modal="true" aria-labelledby="checkout-payment-modal-title">
   <div class="checkout-payment-popup-card">
     <button class="checkout-payment-popup-close" type="button" onclick="closeCheckoutPaymentPopup()" aria-label="關閉付款資訊">×</button>
     <div class="checkout-payment-popup-heading">
       <div class="icon" aria-hidden="true">💧</div>
-      <h3 id="checkout-payment-modal-title">訂單已建立，請完成付款</h3>
-      <p>請核對訂單與收款資訊，再依照所選方式付款</p>
+      <p class="checkout-payment-brand">SOBBLEKING｜淚眼蜥王國</p>
+      <h3 id="checkout-payment-modal-title">訂單已成立，請完成付款</h3>
+      <p>請依照本筆訂單所選方式完成付款</p>
     </div>
-    <div class="checkout-payment-popup-summary"><span>訂單編號</span><strong id="checkout-payment-modal-order">—</strong></div>
-    <div class="checkout-payment-popup-summary"><span>本次應付金額</span><strong id="checkout-payment-modal-amount">NT$—</strong></div>
+    <div class="checkout-payment-order-card">
+      <div class="checkout-payment-order-row"><span>訂單編號</span><strong id="checkout-payment-modal-order">—</strong></div>
+      <div class="checkout-payment-amount-label">本次應付金額</div>
+      <strong id="checkout-payment-modal-amount" class="checkout-payment-amount">NT$—</strong>
+      <div class="checkout-payment-method-chip"><span>付款方式</span><strong id="checkout-payment-modal-method">—</strong></div>
+    </div>
     <div id="checkout-payment-modal-info" class="checkout-payment-popup-info"></div>
-    <p class="checkout-payment-popup-note">付款完成後，請將<strong>付款截圖及訂單編號</strong>傳送至官方 LINE，等待客服人工確認。</p>
+    <div class="checkout-payment-steps"><strong>付款流程</strong><ol><li>依照上方資訊完成付款。</li><li>核對付款金額與本筆訂單一致。</li><li>將付款截圖及訂單編號傳送至官方 LINE，等待客服人工確認。</li></ol></div>
+    <p class="checkout-payment-popup-note">複製帳號或掃描 QR Code 不代表付款成功；實際入帳仍以管理員確認為準。</p>
     <a id="checkout-payment-modal-line" class="checkout-payment-popup-line" href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener noreferrer">前往 SOBBLEKING 官方 LINE</a>
     <button id="checkout-payment-modal-done" class="checkout-payment-popup-done" type="button" onclick="closeCheckoutPaymentPopup()">我知道了</button>
   </div>
