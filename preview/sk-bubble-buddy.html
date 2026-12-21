@@ -13,13 +13,21 @@
 html,body{margin:0;width:100%;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:transparent;overflow:hidden}
 button,input{font:inherit}
 button{cursor:pointer}
-.bubble-launch{position:fixed;right:28px;bottom:26px;z-index:5;width:66px;height:66px;border-radius:50%;border:1px solid #fff;background:radial-gradient(circle at 30% 23%,#fff 0 9%,#e6f7ff 20%,#9ccce9 60%,#75afd6 100%);box-shadow:inset 3px 4px 10px #fff,0 8px 25px #6c9fc455;display:grid;place-items:center;cursor:pointer;transition:.2s}
-.bubble-launch:hover{transform:translateY(-3px) scale(1.03)}
-.bubble-launch span{font-size:29px;filter:drop-shadow(0 2px 2px #fff)}
+.bubble-launch{position:fixed;right:14px;bottom:14px;z-index:5;min-width:206px;height:70px;padding:7px 17px 7px 8px;border:1px solid rgba(255,255,255,.98);border-radius:38px;background:linear-gradient(135deg,rgba(255,255,255,.97),rgba(231,246,255,.96));box-shadow:0 9px 28px rgba(73,133,174,.24),inset 0 1px 0 #fff;display:flex;align-items:center;gap:11px;cursor:pointer;transition:transform .22s,box-shadow .22s;backdrop-filter:blur(12px)}
+.bubble-launch:hover{transform:translateY(-3px);box-shadow:0 13px 32px rgba(73,133,174,.3),inset 0 1px 0 #fff}
+.launch-bubbles{position:relative;width:52px;height:52px;flex:0 0 52px;display:block}
+.launch-bubbles i{position:absolute;display:block;border:1px solid rgba(255,255,255,.98);border-radius:50%;background:radial-gradient(circle at 28% 22%,#fff 0 8%,rgba(255,255,255,.82) 15%,rgba(192,226,248,.72) 48%,rgba(191,177,235,.38) 72%,rgba(255,255,255,.55) 100%);box-shadow:inset 2px 2px 5px #fff, inset -2px -3px 6px rgba(102,154,195,.18),0 2px 8px rgba(139,183,218,.2)}
+.launch-bubbles i:nth-child(1){width:34px;height:34px;left:8px;top:10px}
+.launch-bubbles i:nth-child(2){width:23px;height:23px;left:25px;top:3px;background:radial-gradient(circle at 28% 22%,#fff 0 9%,rgba(255,255,255,.78) 18%,rgba(190,225,247,.7) 55%,rgba(202,184,239,.42) 100%)}
+.launch-bubbles i:nth-child(3){width:18px;height:18px;left:1px;top:2px}
+.launch-label{display:flex;flex-direction:column;align-items:flex-start;gap:1px;white-space:nowrap}
+.launch-label strong{color:#315f85;font-size:14px;font-weight:900;letter-spacing:.3px;line-height:1.35}
+.launch-label small{color:#819bb0;font-size:9px;letter-spacing:.5px;line-height:1.3}
+.bubble-launch:focus-visible{outline:3px solid #9bc9e5;outline-offset:3px}
 .chat{position:fixed;right:28px;bottom:105px;z-index:6;width:min(410px,calc(100vw - 28px));height:min(700px,calc(100dvh - 150px));min-height:420px;border:1px solid rgba(255,255,255,.95);border-radius:25px;background:rgba(250,253,255,.98);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
 .chat[hidden],.bubble-launch[hidden]{display:none!important}
 .head{height:72px;flex:0 0 72px;padding:12px 15px;display:flex;align-items:center;gap:11px;background:linear-gradient(120deg,#e5f4fc,#f8fcff);border-bottom:1px solid var(--line)}
-.avatar{width:43px;height:43px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,#c7e7f8 70%);font-size:23px;box-shadow:inset 0 2px 7px #fff,0 3px 10px #6c9fc422}
+.avatar{width:43px;height:43px;position:relative;flex:0 0 43px;border-radius:50%;background:linear-gradient(145deg,#f7fcff,#e3f3fc);box-shadow:inset 0 2px 7px #fff,0 3px 10px #6c9fc422}.avatar:before,.avatar:after{content:"";position:absolute;border:1px solid #fff;border-radius:50%;background:radial-gradient(circle at 28% 22%,#fff 0 9%,rgba(255,255,255,.78) 18%,rgba(190,225,247,.7) 55%,rgba(202,184,239,.42) 100%);box-shadow:inset 1px 1px 4px #fff}.avatar:before{width:25px;height:25px;left:8px;top:12px}.avatar:after{width:17px;height:17px;left:21px;top:6px}.avatar .mini-bubble{position:absolute;width:12px;height:12px;left:5px;top:7px;border:1px solid #fff;border-radius:50%;background:#e7f6ff}
 .headcopy{min-width:0;flex:1}
 .headcopy strong{display:block;color:var(--deep);font-size:15px;letter-spacing:.4px}
 .headcopy small{display:block;margin-top:2px;color:#8ba2b5;font-size:10px;letter-spacing:.4px}
@@ -71,7 +79,7 @@ button{cursor:pointer}
 .primary-link{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;margin-top:5px;padding:9px 14px;border-radius:22px;background:#e9f5fc;color:#477fa7;text-decoration:none;font-weight:850;font-size:11px}
 .login-button,.retry-button{padding:9px 13px;border:1px solid #cfe4f2;border-radius:20px;background:#f0f8fd;color:#477fa7;font-size:11px;font-weight:800}
 @media(max-width:420px){
- .bubble-launch{right:17px;bottom:17px;width:60px;height:60px}
+ .bubble-launch{right:10px;bottom:10px;min-width:190px;height:64px;padding:6px 14px 6px 6px}.launch-bubbles{width:48px;height:48px;flex-basis:48px}.launch-label strong{font-size:13px}.launch-label small{font-size:8px}
  .chat{right:0;bottom:0;width:100vw;height:100dvh;min-height:0;border:0;border-radius:0;padding-bottom:env(safe-area-inset-bottom)}
  .head{padding-top:max(12px,env(safe-area-inset-top))}
  .messages{padding-left:12px;padding-right:12px}
@@ -83,7 +91,7 @@ button{cursor:pointer}
 <body>
 <section class="chat" id="chat" aria-label="SK 泡泡管家聊天視窗" hidden>
 <header class="head">
- <div class="avatar" aria-hidden="true">💧</div>
+ <div class="avatar" aria-hidden="true"><i class="mini-bubble"></i></div>
  <div class="headcopy"><strong>SK 泡泡管家</strong><small><i class="online"></i>BUBBLE BUDDY · 陪你解決問題</small></div>
  <div class="head-actions"><button id="clear" type="button" aria-label="清除對話" title="清除對話">↺</button><button class="close" id="close" type="button" aria-label="收合聊天視窗">×</button></div>
 </header>
@@ -101,7 +109,7 @@ button{cursor:pointer}
 <form class="composer" id="form"><input id="input" autocomplete="off" placeholder="輸入想詢問的問題⋯" aria-label="輸入問題"><button class="send" type="submit" aria-label="傳送訊息">➤</button></form>
 <div class="footer">SOBBLEKING｜淚眼蜥王國</div>
 </section>
-<button class="bubble-launch" id="launcher" type="button" aria-label="開啟 SK 泡泡管家"><span>💧</span></button>
+<button class="bubble-launch" id="launcher" type="button" aria-label="開啟 SK 智能客服"><span class="launch-bubbles" aria-hidden="true"><i></i><i></i><i></i></span><span class="launch-label"><strong>SK 智能客服</strong><small>泡泡管家｜隨時為你解答</small></span></button>
 <script>
 (function(){
 "use strict";
