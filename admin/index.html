@@ -2302,9 +2302,9 @@ $("luckyLookupBtn").addEventListener("click",async()=>{const box=$("luckyLookupR
 luckyShowTab("campaigns");
 
 async function loadSiteTraffic(){
- const message=$("siteTrafficMessage"),stats=$("siteTrafficStats");
- if(!message||!stats)return;
- message.textContent="正在讀取最近 7 天的實際瀏覽紀錄…";stats.replaceChildren();
+ const statusEl=$("siteTrafficMessage"),stats=$("siteTrafficStats");
+ if(!statusEl||!stats)return;
+ statusEl.textContent="正在讀取最近 7 天的實際瀏覽紀錄…";stats.replaceChildren();
  try{
   const {data,error}=await client.functions.invoke("site-traffic",{body:{action:"stats"}});
   if(error)throw error;
@@ -2313,11 +2313,11 @@ async function loadSiteTraffic(){
   const cards=[["今日訪客",d.today_visitors],["今日瀏覽量",d.today_pageviews],["近 7 天不重複訪客",d.week_visitors],["近 7 天瀏覽量",d.week_pageviews]];
   stats.innerHTML=cards.map(([label,value])=>'<div style="padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff"><small style="color:var(--muted)">'+esc(label)+'</small><strong style="display:block;font-size:24px;margin-top:5px">'+Number(value||0).toLocaleString("zh-TW")+'</strong></div>').join("");
   const daily=Array.isArray(d.daily)?d.daily:[];
-  $("siteTrafficDaily").innerHTML=daily.length?'<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:7px;border-bottom:1px solid var(--line)">日期</th><th style="text-align:right;padding:7px;border-bottom:1px solid var(--line)">訪客</th><th style="text-align:right;padding:7px;border-bottom:1px solid var(--line)">瀏覽量</th></tr></thead><tbody>'+daily.map(row=>'<tr><td style="padding:7px;border-bottom:1px solid #edf3f8">'+esc(row.date)</td><td style="text-align:right;padding:7px;border-bottom:1px solid #edf3f8">'+Number(row.visitors||0).toLocaleString("zh-TW")+'</td><td style="text-align:right;padding:7px;border-bottom:1px solid #edf3f8">'+Number(row.pageviews||0).toLocaleString("zh-TW")+'</td></tr>').join("")+'</tbody></table>':'<p style="color:var(--muted)">目前沒有每日資料。</p>';
+  $("siteTrafficDaily").innerHTML=daily.length?'<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left;padding:7px;border-bottom:1px solid var(--line)">日期</th><th style="text-align:right;padding:7px;border-bottom:1px solid var(--line)">訪客</th><th style="text-align:right;padding:7px;border-bottom:1px solid var(--line)">瀏覽量</th></tr></thead><tbody>'+daily.map(row=>'<tr><td style="padding:7px;border-bottom:1px solid #edf3f8">'+esc(row.date)+'</td><td style="text-align:right;padding:7px;border-bottom:1px solid #edf3f8">'+Number(row.visitors||0).toLocaleString("zh-TW")+'</td><td style="text-align:right;padding:7px;border-bottom:1px solid #edf3f8">'+Number(row.pageviews||0).toLocaleString("zh-TW")+'</td></tr>').join("")+'</tbody></table>':'<p style="color:var(--muted)">目前沒有每日資料。</p>';
   const renderList=(id,rows,empty)=>{$(id).innerHTML=Array.isArray(rows)&&rows.length?rows.map(row=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #edf3f8;font-size:13px"><span style="overflow-wrap:anywhere">'+esc(row.label)+'</span><strong>'+Number(row.count||0).toLocaleString("zh-TW")+'</strong></div>').join(""):'<p style="color:var(--muted)">'+empty+'</p>';};
   renderList("siteTrafficPages",d.top_pages,"目前沒有頁面瀏覽資料。");renderList("siteTrafficReferrers",d.referrers,"目前沒有來源資料。");
   message("資料同步成功｜統計區間："+(daily[0]?.date||"—")+" 至 "+(d.today||"—"));
- }catch(error){message.textContent="流量統計讀取失敗："+(error?.message||String(error));console.error("網站流量統計載入失敗",error);}
+ }catch(error){statusEl.textContent="流量統計讀取失敗："+(error?.message||String(error));console.error("網站流量統計載入失敗",error);}
 }
 $("refreshSiteTrafficBtn")?.addEventListener("click",loadSiteTraffic);
 function setAdminView(action){
