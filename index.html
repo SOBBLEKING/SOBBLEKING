@@ -3813,6 +3813,8 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){try{syncN
 logoutButton.addEventListener("click",()=>{
   if(!window.liff || !liff.isLoggedIn()) return;
   liff.logout();
+  window.__skBubbleBuddyMemberSnapshot=null;
+  document.getElementById("sk-bubble-buddy-frame")?.contentWindow?.postMessage({type:"sk-bubble-buddy-member-logout"},window.location.origin);
   /* 登出後立即同步官網會員視窗：顯示登入、隱藏登出 */
   try{syncNavMemberMenu();}catch(menuError){console.warn("登出後會員導覽列同步失敗：",menuError);}
   currentCustomerId = null;
