@@ -108,13 +108,13 @@ button{cursor:pointer}
 const SUPABASE_URL="https://ksellpcaecuihxjxsolr.supabase.co";
 const SUPABASE_KEY="sb_publishable_a9RhpMmIROPkSD6Vp0bVvg_rcRYGE_S";
 const LIFF_ID="2012790935-6gudcqo6";
-const MEMBER_LOGIN_URL=SUPABASE_URL+"/functions/v1/line-member-login";
 const ORDER_LOOKUP_URL=SUPABASE_URL+"/functions/v1/customer-order-lookup";
 const OFFICIAL_LINE="https://lin.ee/6OE6Tqo";
 const host=window.parent;
 const chat=document.getElementById("chat"),launcher=document.getElementById("launcher");
 const messages=document.getElementById("messages"),quick=document.getElementById("quick"),input=document.getElementById("input");
 let lineApi=null,memberSnapshot=null,orders=[],selectedOrder=null,products=[],orderFilter="all",busy=false;
+window.addEventListener("message",event=>{if(event.origin===window.location.origin&&event.source===host&&event.data?.type==="sk-bubble-buddy-member-snapshot"){memberSnapshot=event.data.payload||null;}});
 const esc=value=>String(value==null?"":value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const money=value=>"NT$"+Number(value||0).toLocaleString("zh-TW");
 const date=value=>{if(!value)return"—";const d=new Date(value);return Number.isNaN(d.getTime())?"—":d.toLocaleString("zh-TW",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false});};
@@ -180,10 +180,10 @@ async function requireMember(){
 }
 async function fetchMemberSnapshot(){
  const auth=await requireMember();if(!auth)return null;
- const response=await fetch(MEMBER_LOGIN_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+auth.token},body:JSON.stringify({access_token:auth.token})});
- const data=await response.json().catch(()=>({}));
- if(!response.ok||!data.success)throw new Error(data.error==="member_record_not_found"?"目前找不到這組 LINE 帳號的會員資料，請聯繫官方客服。":data.error==="line_authentication_failed"?"LINE 登入已失效，請重新登入會員。":"會員資料讀取失敗，請稍後再試。");
- memberSnapshot=data;return data;
+ if(memberSnapshot)return memberSnapshot;
+ if(window.parent!==window){host.postMessage({type:"sk-bubble-buddy-request-member-snapshot"},"*");await new Promise(resolve=>setTimeout(resolve,900));}
+ if(!memberSnapshot)throw new Error("會員資料尚未同步，請重新整理官網或重新登入會員後再試。");
+ return memberSnapshot;
 }
 async function fetchOrders(){
  const auth=await requireMember();if(!auth)return null;
