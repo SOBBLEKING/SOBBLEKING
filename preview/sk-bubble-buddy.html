@@ -239,7 +239,7 @@ function showOrderDetail(order){
  if(order.payment_bank){const row=make("div","data-row");row.append(make("span","","付款銀行"),make("strong","",order.payment_bank));panel.append(row);}
  panel.append(make("div","data-divider"));
  const timestamps=order.status_timestamps||{};
- const timeline=[["訂單建立",order.created_at],["等待付款",timestamps.waiting_payment],["已確認付款",timestamps.paid_confirmed],["處理中",timestamps.processing],["已完成",timestamps.completed]].filter((step,index)=>step[1]&&(index===0||index>0));
+ const timeline=[["已建立訂單／等待付款",timestamps.waiting_payment||order.created_at],["已確認付款",timestamps.paid_confirmed],["處理中",timestamps.processing],["已完成",timestamps.completed]].filter(step=>!!step[1]);
  if(timeline.length){panel.append(make("strong","","訂單進度紀錄"));timeline.forEach(([label,when])=>{const row=make("div","data-row");row.append(make("span","",label),make("strong","",date(when)));panel.append(row);});panel.append(make("div","data-divider"));}
  panel.append(make("strong","","商品明細"));
  const items=make("div","item-list");
