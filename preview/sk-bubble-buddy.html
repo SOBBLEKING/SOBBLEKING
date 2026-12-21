@@ -88,7 +88,7 @@ button{cursor:pointer}
  <div class="head-actions"><button id="clear" type="button" aria-label="清除對話" title="清除對話">↺</button><button class="close" id="close" type="button" aria-label="收合聊天視窗">×</button></div>
 </header>
 <div class="messages" id="messages" aria-live="polite">
- <div class="msg bot">嗨！歡迎來到 SOBBLEKING 淚眼蜥王國 💧\n我是 SK 泡泡管家。你可以直接輸入問題，也可以先選擇下方分類。\n\n我會依照官網目前的會員、訂單及商品資料協助查詢；需要人工確認的事項，會幫你轉接官方客服。</div>
+ <div class="msg bot">嗨！歡迎來到 SOBBLEKING 淚眼蜥王國 💧\n我是 SK 泡泡管家。你可以直接輸入問題，也可以先選擇下方分類。\n\n我會依照官網目前的會員、訂單及商品資料協助查詢；需要人工確認的事項，會幫你轉接官方客服。\n\n聊天內容只保留在目前頁面工作階段，不會寫入訂單資料；你也可以隨時清除對話。</div>
  <div class="quick" id="quick">
   <button data-action="orders"><span>📦</span>訂單問題</button>
   <button data-action="wallet"><span>🫧</span>錢包問題</button>
@@ -233,7 +233,7 @@ function showOrderDetail(order){
   ["付款方式",order.payment_method||"依訂單紀錄"],
   ["訂單總額",money(order.total_amount)],
   ["錢包折抵",money(order.wallet_amount_used)],
-  ["尚需外部付款",money(order.external_due)]
+  ["尚需外部付款",order.external_due==null?"依訂單紀錄":money(order.external_due)]
  ];
  rows.forEach(([label,value])=>{const row=make("div","data-row");row.append(make("span","",label),make("strong","",value));panel.append(row);});
  if(order.payment_bank){const row=make("div","data-row");row.append(make("span","","付款銀行"),make("strong","",order.payment_bank));panel.append(row);}
@@ -275,7 +275,7 @@ async function showWallet(){
   const balanceRow=make("div","data-row");balanceRow.append(make("span","","目前錢包餘額"),make("strong","",money(wallet.balance)));card.append(balanceRow);
   const breakdown=[["本金",wallet.principal_balance??wallet.principal],["贈送金",wallet.bonus_balance??wallet.bonus],["購物金",wallet.shopping_credit_balance??wallet.shopping_credit]];
   breakdown.forEach(([label,value])=>{if(value!==undefined&&value!==null){const row=make("div","data-row");row.append(make("span","",label),make("strong","",money(value)));card.append(row);}});
-  if(breakdown.every(x=>x[1]===undefined||x[1]===null))card.append(make("div","panel-hint","錢包分項若未由會員資料提供，請以會員中心顯示為準。"));
+  if(breakdown.every(x=>x[1]===undefined||x[1]===null))card.append(make("div","panel-hint","目前資料服務僅回傳錢包總餘額，尚未提供本金、贈送金及購物金的個別餘額；我不會自行拆算或推估。"));
   card.append(make("div","data-divider"));
   card.append(make("strong","","近期儲值紀錄"));
   topups.slice(0,5).forEach(row=>{const line=make("div","item-row");line.append(make("span","",date(row.created_at)+"｜"+(row.payment_method||"儲值")+"｜"+statusLabel(row.status)),make("strong","",money(row.amount)));card.append(line);});
@@ -346,7 +346,7 @@ async function answer(key){
 }
 function classify(text){
  const q=String(text||"").toLowerCase();
- if(/訂單|訂購|進度|處理|完成|取消|退款|訂單編號/.test(q))return"orders";
+ if(/訂單|訂購|下單|下單流程|如何購買|怎麼買|進度|處理|完成|取消|退款|訂單編號|遊戲資料/.test(q))return"orders";
  if(/錢包|餘額|購物金|儲值紀錄|交易紀錄|本金|贈送金/.test(q))return"wallet";
  if(/付款|轉帳|街口|line\s?pay|ipass|一卡通|銀行|郵局|收款|匯款/.test(q))return"payment";
  if(/商品|價格|價錢|售價|皮幣|通行證|上架/.test(q))return"products";
