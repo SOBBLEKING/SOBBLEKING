@@ -2593,7 +2593,8 @@ function showPaymentModal(data,payment){
   else if(payment.method==="iPASS MONEY")info="<strong>iPASS MONEY（一卡通）轉帳</strong><br><span>銀行代碼：391</span><br><span>轉帳帳號：</span>"+paymentCopyMarkup(paymentBankAccounts["iPASS MONEY"],"轉帳帳號");
   else if(payment.method==="銀行匯款")info="<strong>銀行轉帳</strong><br><span>銀行名稱：中華郵政</span><br><span>銀行代碼：700</span><br><span>銀行帳號：</span>"+paymentCopyMarkup(String(paymentBankAccounts["郵局（700）"]||"").replace(/[,，\s]/g,""),"銀行帳號");
   else if(payment.method==="街口支付")info='<div class="jkopay-checkout-info"><strong>街口支付</strong><p>請使用街口支付 App 掃描下方 QR Code，並輸入本筆訂單應付金額。</p><img class="jkopay-qr" src="'+getJkoPayQrDataUri()+'" alt="SOBBLEKING 街口支付 QR Code"><div class="jkopay-account-row"><span>街口收款帳號</span>'+paymentCopyMarkup("911641167","街口收款帳號")+'</div></div>';
-  else info="<strong>LINE 好友轉帳</strong><br>收款人名稱：<strong>Wei.</strong><br>請開啟 LINE 搜尋電話號碼：<br>"+paymentCopyMarkup("0905-302-886","LINE 搜尋電話")+"<br>確認收款人顯示為 Wei. 後，再轉帳本筆應付金額。";
+  else if(payment.method==="LINE Pay")info="<strong>LINE 好友轉帳</strong><br>收款人名稱：<strong>Wei.</strong><br>請開啟 LINE 搜尋電話號碼：<br>"+paymentCopyMarkup("0905-302-886","LINE 搜尋電話")+"<br>確認收款人顯示為 Wei. 後，再轉帳本筆應付金額。";
+  else info="<strong>付款方式資料異常</strong><br>請勿自行轉帳，請聯絡官方 LINE 客服協助確認。";
   const paymentInfo=document.getElementById("payment-method-info");paymentInfo.innerHTML=info;decoratePaymentInfo(paymentInfo);
   const items=products.filter(p=>(cart[p.id]||0)>0).map(p=>({name:p.name,quantity:cart[p.id],subtotal:p.price*cart[p.id]}));
   document.getElementById("checkout-ordered-products").innerHTML=items.length?items.map(item=>'<div class="checkout-ordered-product"><span>'+escapeOrderLookupHtml(item.name)+' × '+Number(item.quantity)+'</span><strong>NT$'+Number(item.subtotal).toLocaleString("en-US")+'</strong></div>').join(""):"<p>商品明細請於會員中心訂單紀錄查看。</p>";
