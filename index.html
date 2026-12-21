@@ -1881,7 +1881,7 @@ html{scroll-padding-top:90px}
 
       <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(1)">上一步</button><button type="button" class="checkout-step-primary" onclick="advanceCheckoutStep(3)">下一步</button></div>
     </div>
-    <div id="checkout-step-4" class="checkout-step-panel" hidden>
+    <div id="checkout-step-5" class="checkout-step-panel" hidden>
       <div class="checkout-final-review"><strong>最後確認｜正式建立訂單</strong><p>遊戲資料與付款資訊已確認。按下下方按鈕後，系統才會正式建立訂單、產生 SKD 編號，並安全加密儲存遊戲資料。</p><div id="checkout-final-total"></div></div>
       <div class="notification-choice-card"><strong class="notification-choice-title">🔔 訂單通知提醒</strong><p class="notification-email-hint">訂單成立後可在會員中心通知中心查看；付款確認及後續訂單進度也會同步透過官方 LINE 通知。</p><div style="display:block;width:100%;max-width:none;box-sizing:border-box;margin-top:12px;padding:11px 12px;border-radius:11px;background:#eaf5fc;color:#456783;font-size:12px;line-height:1.7;white-space:normal;overflow-wrap:anywhere">💙 請先加入 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener" style="font-weight:850;text-decoration:underline;color:#315f85">SOBBLEKING 官方 LINE</a>，避免漏接重要進度。</div></div>
     <p id="checkout-result" class="checkout-hint">請確認付款方式，再建立訂單。</p>
@@ -1892,7 +1892,7 @@ html{scroll-padding-top:90px}
     </div>
 
     </div>
-    <div id="checkout-step-5" class="checkout-step-panel" hidden>
+    <div id="checkout-step-4" class="checkout-step-panel" hidden>
       <div class="checkout-order-detail-card"><h3>付款資訊預覽</h3><p class="checkout-hint">已依照您選擇的付款方式顯示專屬收款資訊。此時尚未建立正式訂單，也不會產生 SKD 訂單編號。</p><div id="payment-method-info" class="checkout-payment-detail"></div></div>
       <div class="checkout-order-detail-card" style="margin-top:13px"><h3>訂單明細</h3><div id="payment-order-info" class="checkout-order-detail-info"></div></div>
       <div class="checkout-order-detail-card" style="margin-top:13px"><h3>購買商品</h3><div id="checkout-ordered-products" class="checkout-ordered-products"></div></div>
@@ -2690,7 +2690,7 @@ function showPaymentModal(data,payment){
   document.getElementById("credential-login-method").value=data.login_method||selectedCheckoutLoginMethod();document.getElementById("credential-login-method").disabled=true;
   document.getElementById("credential-status").textContent=data.credentials_submitted?"✓ 遊戲資料已送出。":"";
   document.getElementById("credential-submit-button")?.setAttribute("disabled","disabled");
-  setCheckoutStep(5);requestAnimationFrame(()=>scrollCheckoutIntoView());
+  setCheckoutStep(4);requestAnimationFrame(()=>scrollCheckoutIntoView());
   const paymentPopup=document.getElementById("checkout-payment-modal");
   if(paymentPopup){
     const popupInfo=document.getElementById("checkout-payment-modal-info");
@@ -2718,7 +2718,7 @@ function reopenPaymentModal(){
     return;
   }
   showPaymentModal(savedPaymentDetails.data,savedPaymentDetails.payment);
-  setCheckoutStep(5);
+  setCheckoutStep(4);
 }
 function closePaymentModal(){closeCheckoutPaymentPopup();}
 function openOrderCredentialsForm(){
@@ -3067,7 +3067,7 @@ function setCheckoutStep(step){
  let target=Math.max(1,Math.min(5,Number(step)||1));if(target===5&&!checkoutCredentialsDraft)target=3;
  [1,2,3,4,5].forEach(n=>{const panel=document.getElementById("checkout-step-"+n);if(panel)panel.hidden=n!==target;const marker=document.querySelector('[data-checkout-progress="'+n+'"]');if(marker)marker.classList.toggle("active",n===target);});
  if(target===3){const method=document.getElementById("credential-login-method");if(method){method.value=selectedCheckoutLoginMethod();method.disabled=true;}}
- if(target===4)renderPreOrderPaymentPreview();
+ if(target===4&&!orderWasCreated)renderPreOrderPaymentPreview();
  if(target===5){const a=checkoutAmounts(),final=document.getElementById("checkout-final-total");if(final)final.textContent="訂單總額：NT$"+a.total.toLocaleString("zh-TW")+"｜錢包折抵：NT$"+a.walletAmount.toLocaleString("zh-TW")+"｜本次應付：NT$"+a.due.toLocaleString("zh-TW");const submit=document.getElementById("checkout-submit-button");if(submit)submit.disabled=!(window.liff&&liff.isLoggedIn())||orderWasCreated||window.SOBBLEKING_ACCEPTING_ORDERS===false;}
  window.SOBBLEKING_CHECKOUT_STEP=target;
 }
