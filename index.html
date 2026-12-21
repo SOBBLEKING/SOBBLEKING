@@ -32,7 +32,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;border:0
 .bubble:nth-child(1){top:12%}.bubble:nth-child(2){top:58%}.bubble:nth-child(3){top:28%}.bubble:nth-child(4){top:76%}.bubble:nth-child(5){top:43%}.bubble:nth-child(6){top:18%}.bubble:nth-child(7){top:67%}.bubble:nth-child(8){top:34%}.bubble:nth-child(9){top:82%}.bubble:nth-child(10){top:48%}.bubble:nth-child(11){top:8%}.bubble:nth-child(12){top:62%}.bubble:nth-child(13){top:25%}.bubble:nth-child(14){top:72%}
 @media(prefers-reduced-motion:reduce){.bubble{animation:none;opacity:.55}}
 header{width:100%;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:18px;border-bottom:1px solid var(--line);background:rgba(248,251,254,.86);backdrop-filter:blur(16px);position:sticky;top:0;z-index:10}
-.logo{color:#315F85;font-weight:900;letter-spacing:2px;font-size:20px;white-space:nowrap;text-shadow:0 1px 0 #fff}
+.logo{color:#315F85;font-family:Arial,Helvetica,sans-serif;font-weight:900;letter-spacing:1px;font-size:20px;white-space:nowrap;text-shadow:0 1px 0 #fff;font-variant-ligatures:none;unicode-bidi:isolate}
 nav{display:flex;gap:10px;align-items:center;justify-content:flex-end;white-space:nowrap}
 nav a{color:#58738D;font-size:13px;padding:8px 13px;border-radius:30px;transition:.2s}
 nav a:hover{background:#E5F3FC;color:#315F85}.nav-cart{background:linear-gradient(135deg,#477FAF,#78B5E2);color:white}.nav-cart:hover{background:#315F85;color:white}
@@ -870,8 +870,8 @@ body.faq-page-mode .site-icon-nav .nav-member-fallback{width:100%;height:100%;di
 .checkout-payment-reminder,.checkout-credential-safety{margin-top:13px;padding:13px 15px;border:1px solid #d7e7f2;border-radius:13px;background:#f1f8fd;color:#58738d;font-size:12px;line-height:1.8}
 .checkout-credential-safety strong{display:block;color:#315f85;margin-bottom:4px}
 .checkout-credential-safety p{margin:0}
-#checkout-step-4 .credentials-entry{display:block!important;margin-top:14px;padding:16px;border:1px solid #d7e7f2;border-radius:15px;background:#fff}
-#checkout-step-5 .credentials-entry h4{color:#315f85;font-size:16px}
+#checkout-step-3 .credentials-entry{display:block!important;margin-top:14px;padding:16px;border:1px solid #d7e7f2;border-radius:15px;background:#fff}
+#checkout-step-3 .credentials-entry h4{color:#315f85;font-size:16px}
 .checkout-step-progress{overflow-x:auto;scrollbar-width:none}
 .checkout-step-progress::-webkit-scrollbar{display:none}
 .checkout-step-progress span{flex:0 0 auto}
@@ -2662,6 +2662,7 @@ document.addEventListener("click",event=>{
 
 function renderPreOrderPaymentPreview(){
  const stageTitle=document.getElementById("checkout-payment-stage-title"),stageNote=document.getElementById("checkout-payment-stage-note");if(stageTitle)stageTitle.textContent="付款資訊預覽";if(stageNote)stageNote.textContent="已依照您選擇的付款方式顯示專屬收款資訊。此時尚未建立正式訂單，也不會產生 SKD 訂單編號。";
+ const modalTitle=document.getElementById("checkout-payment-modal-title"),modalIntro=document.getElementById("checkout-payment-modal-intro");if(modalTitle)modalTitle.textContent="付款資訊預覽";if(modalIntro)modalIntro.textContent="請先核對您選擇的付款方式與收款資訊。此時尚未建立正式訂單，也不會產生 SKD 訂單編號。";
  const a=checkoutAmounts(),p=a.payment,methodName=p.method==="銀行匯款"?"銀行轉帳":p.method==="LINE Pay"?"LINE 好友轉帳":p.method||"會員錢包";
  const method=document.getElementById("payment-method-info");if(method)method.textContent=a.due<=0?"本筆訂單將全額使用會員錢包折抵，無須另外轉帳。":"已選擇「"+p.method+"」。請在付款資訊視窗核對收款人及帳號，尚未建立正式訂單。";
  const info=document.getElementById("payment-order-info");if(info)info.innerHTML="<strong>訂單編號：</strong>正式建立訂單後產生<br><strong>商品總額：</strong>NT$"+a.total.toLocaleString("zh-TW")+"<br><strong>會員錢包折抵：</strong>NT$"+a.walletAmount.toLocaleString("zh-TW")+"<br><strong>本次應付：</strong>"+paymentCopyMarkup("NT$"+a.due.toLocaleString("zh-TW"),"本次應付金額");
@@ -2674,6 +2675,7 @@ function renderPreOrderPaymentPreview(){
 }
 function showPaymentModal(data,payment){
   const stageTitle=document.getElementById("checkout-payment-stage-title"),stageNote=document.getElementById("checkout-payment-stage-note");if(stageTitle)stageTitle.textContent="付款資訊";if(stageNote)stageNote.textContent="正式訂單已建立，請依下方資訊完成付款。款項仍由客服人工核對，關閉視窗不代表付款完成。";
+  const modalTitle=document.getElementById("checkout-payment-modal-title"),modalIntro=document.getElementById("checkout-payment-modal-intro");if(modalTitle)modalTitle.textContent="訂單已建立，請完成付款";if(modalIntro)modalIntro.textContent="正式訂單已建立，請依照本筆訂單所選方式完成付款，款項仍由客服人工核對。";
   const amount="NT$"+Number(data.total_amount||0).toLocaleString("en-US"),walletUsed=Number(data.wallet_amount_used||0),externalDue=Number(data.external_due??data.total_amount??0);
   document.getElementById("payment-order-info").innerHTML="<strong>訂單編號：</strong>"+paymentCopyMarkup(data.order_number||"—","訂單編號")+"<br><strong>訂單總額：</strong>"+amount+"<br><strong>會員卡扣款：</strong>NT$"+walletUsed.toLocaleString("en-US")+"<br><strong>剩餘應付：</strong>NT$"+externalDue.toLocaleString("en-US")+(data.verification_code?"<br><strong>驗證碼：</strong>"+escapeOrderLookupHtml(data.verification_code):"");
   let info="";
@@ -4428,8 +4430,8 @@ document.addEventListener("click",event=>{
     <div class="checkout-payment-popup-heading">
       <div class="icon" aria-hidden="true">💧</div>
       <p class="checkout-payment-brand">SOBBLEKING｜淚眼蜥王國</p>
-      <h3 id="checkout-payment-modal-title">訂單已成立，請完成付款</h3>
-      <p>請依照本筆訂單所選方式完成付款</p>
+      <h3 id="checkout-payment-modal-title">付款資訊預覽</h3>
+      <p id="checkout-payment-modal-intro">請先核對您選擇的付款方式與收款資訊。此時尚未建立正式訂單。</p>
     </div>
     <div class="checkout-payment-order-card">
       <div class="checkout-payment-order-row"><span>訂單編號</span><strong id="checkout-payment-modal-order">—</strong></div>
