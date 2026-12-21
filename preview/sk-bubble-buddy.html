@@ -244,7 +244,7 @@ function showOrderDetail(order){
  if(!items.children.length)items.append(make("span","panel-hint","目前沒有可顯示的商品明細。"));
  panel.append(items);
  panel.append(make("div","data-divider"));
- panel.append(make("div","data-row").append(make("span","","遊戲資料狀態"),make("strong","",order.credentials_submitted?"已提交（不顯示帳號或密碼）":"尚未提交或等待確認")));
+ const gameRow=make("div","data-row");gameRow.append(make("span","","遊戲資料狀態"),make("strong","",order.credentials_submitted?"已提交（不顯示帳號或密碼）":"尚未提交或等待確認"));panel.append(gameRow);
  panel.append(make("div","notice","付款是否入帳仍以客服實際核對為準；泡泡管家不會自行更改付款或訂單狀態。"));
  const back=make("button","retry-button","← 返回訂單列表");back.type="button";back.addEventListener("click",showOrderList);panel.append(back);
  addNode(panel);
@@ -269,7 +269,7 @@ async function showWallet(){
   const panel=showPanel("會員錢包","僅顯示本人資料");
   panel.append(make("div","data-card"));
   const card=panel.lastChild;
-  card.append(make("div","data-row").append(make("span","","目前錢包餘額"),make("strong","",money(wallet.balance))));
+  const balanceRow=make("div","data-row");balanceRow.append(make("span","","目前錢包餘額"),make("strong","",money(wallet.balance)));card.append(balanceRow);
   const breakdown=[["本金",wallet.principal_balance??wallet.principal],["贈送金",wallet.bonus_balance??wallet.bonus],["購物金",wallet.shopping_credit_balance??wallet.shopping_credit]];
   breakdown.forEach(([label,value])=>{if(value!==undefined&&value!==null){const row=make("div","data-row");row.append(make("span","",label),make("strong","",money(value)));card.append(row);}});
   if(breakdown.every(x=>x[1]===undefined||x[1]===null))card.append(make("div","panel-hint","錢包分項若未由會員資料提供，請以會員中心顯示為準。"));
