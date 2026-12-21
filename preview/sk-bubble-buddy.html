@@ -16,6 +16,7 @@
 .avatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#fff,#c5e6f7 62%,#9dcce7);box-shadow:inset 2px 2px 5px #fff,0 3px 10px #80b5d433;font-size:23px}
 .headcopy{min-width:0;flex:1}.headcopy strong{display:block;color:#315f85;font-size:16px;letter-spacing:.5px}.headcopy small{display:block;color:#829caf;font-size:11px;margin-top:2px}.online{display:inline-block;width:7px;height:7px;background:#7bc6a6;border-radius:50%;margin-right:5px}
 .close{border:0;background:#ffffffbd;color:#6b8ba4;width:32px;height:32px;border-radius:50%;font-size:20px;cursor:pointer}
+.home-link{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;text-decoration:none;padding:8px 10px;border:1px solid #d7e9f5;border-radius:18px;background:#ffffffc9;color:#477fa7;font-size:11px;font-weight:800;transition:.15s}.home-link:hover{background:#fff;border-color:#a9d0e9}
 .messages{flex:1;overflow:auto;padding:18px 15px 14px;background:radial-gradient(ellipse at 90% 0%,#eff8fd 0,transparent 38%),#fafdff;display:flex;flex-direction:column;gap:12px}
 .msg{max-width:88%;padding:11px 13px;border-radius:16px;font-size:13px;line-height:1.8;white-space:pre-line;overflow-wrap:anywhere}.bot{align-self:flex-start;background:#fff;border:1px solid #e7f0f6;border-top-left-radius:5px;box-shadow:0 3px 10px #6386a00b}.user{align-self:flex-end;background:linear-gradient(130deg,#77afd5,#9bc9e6);color:#fff;border-top-right-radius:5px;box-shadow:0 4px 12px #77afd52b}
 .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:2px}.quick button{border:1px solid #d9eaf5;border-radius:13px;background:#fff;padding:10px 8px;color:#557a98;font-size:12px;font-weight:700;cursor:pointer;transition:.15s}.quick button:hover{background:#edf7fd;border-color:#a9d0e9}.quick button span{display:block;font-size:17px;margin-bottom:3px}
@@ -36,6 +37,7 @@
  <header class="head">
   <div class="avatar" aria-hidden="true">💧</div>
   <div class="headcopy"><strong>SK 泡泡管家</strong><small><i class="online"></i>BUBBLE BUDDY · 隨時為你解答</small></div>
+  <a class="home-link" href="https://sobbleking-m5kp.vercel.app/" aria-label="返回 SOBBLEKING 官網首頁">返回官網</a>
   <button class="close" id="close" aria-label="收合聊天視窗">×</button>
  </header>
  <div class="messages" id="messages" aria-live="polite">
