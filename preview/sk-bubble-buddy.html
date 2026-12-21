@@ -139,7 +139,7 @@ function statusClass(value){
  return"wait";
 }
 function statusLabel(value){
- const map={created:"已建立訂單",pending:"等待付款",pending_payment:"等待付款",paid:"已確認付款",processing:"處理中",completed:"已完成",cancelled:"已取消",refunded:"已退款",partially_refunded:"部分退款"};
+ const map={created:"已建立訂單",pending:"等待付款",pending_payment:"等待付款",paid:"已確認付款",confirmed:"已確認付款",approved:"已入帳",rejected:"未通過",processing:"處理中",completed:"已完成",cancelled:"已取消",refunded:"已退款",partially_refunded:"部分退款"};
  return map[String(value||"").toLowerCase()]||String(value||"尚未更新");
 }
 function paymentLabel(value){
@@ -209,7 +209,7 @@ function showOrderList(){
   const b=make("button","filter"+(orderFilter===key?" active":""),label);b.type="button";b.addEventListener("click",()=>{orderFilter=key;panel.remove();showOrderList();});filters.append(b);
  });
  panel.append(filters);
- const visible=sorted.filter(o=>orderFilter==="all"||(orderFilter==="done"?String(o.customer_status||o.order_status)==="已完成":String(o.customer_status||o.order_status)!=="已完成"));
+ const visible=sorted.filter(o=>orderFilter==="all"||(orderFilter==="done"?statusLabel(o.customer_status||o.order_status)==="已完成":statusLabel(o.customer_status||o.order_status)!=="已完成"));
  if(!visible.length)panel.append(make("div","empty-state",sorted.length?"目前沒有符合條件的訂單。":"目前查不到訂單紀錄。"));
  visible.forEach(order=>{
   const status=statusLabel(order.customer_status||order.order_status);
@@ -290,7 +290,7 @@ async function showMember(){
  try{
   const data=await fetchMemberSnapshot();wait.remove();if(!data)return;
   const m=data.member||data.customer||{};
-  const code=m.member_code||m.customer_code||m.member_no||"會員編號依會員中心顯示";
+  const code=String(m.member_code||m.customer_code||m.member_no||"會員編號依會員中心顯示").replace(/^SB(?=[0-9-])/,"SK");
   const name=m.name||m.display_name||m.line_display_name||m.customer_name||"會員";
   const panel=showPanel("會員資料","已完成 LINE 身分驗證");
   const card=make("div","data-card");
