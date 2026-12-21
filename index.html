@@ -1836,7 +1836,7 @@ html{scroll-padding-top:90px}
     <div class="checkout-field" id="checkout-payment-field">
       <span>選擇付款方式</span>
       <div class="payment-methods">
-        <label class="payment-method-option"><input type="radio" name="payment-method" value="銀行匯款" checked><span>銀行匯款</span></label>
+        <label class="payment-method-option"><input type="radio" name="payment-method" value="銀行匯款" checked><span>銀行轉帳</span></label>
         <label class="payment-method-option"><input type="radio" name="payment-method" value="LINE Pay"><span>LINE Pay 轉帳</span></label>
         <label class="payment-method-option"><input type="radio" name="payment-method" value="iPASS MONEY"><span>iPASS MONEY 轉帳</span></label>
         <label class="payment-method-option"><input type="radio" name="payment-method" value="街口支付"><span>街口支付</span></label>
@@ -2503,10 +2503,7 @@ function renderCart(){
 
 /* 付款方式與付款資訊 */
 const paymentBankAccounts = {
-  "國泰世華（013）":"699515276541",
-  "台新銀行（812）":"28881025895864",
   "郵局（700）":"03111570559974",
-  "中國信託（822）":"576540412394",
   "iPASS MONEY":"2556674761"
 };
 function decoratePaymentInfo(container){
@@ -2589,18 +2586,14 @@ function scrollCheckoutIntoView(){
   window.scrollTo({top:Math.max(0,top),behavior:"smooth"});
 }
 function showPaymentModal(data,payment){
-  if(data?.credentials_submitted!==true){
-    setCheckoutStep(4);
-    return false;
-  }
   const amount="NT$"+Number(data.total_amount||0).toLocaleString("en-US"),walletUsed=Number(data.wallet_amount_used||0),externalDue=Number(data.external_due??data.total_amount??0);
   document.getElementById("payment-order-info").innerHTML="<strong>訂單編號：</strong>"+paymentCopyMarkup(data.order_number||"—","訂單編號")+"<br><strong>訂單總額：</strong>"+amount+"<br><strong>會員卡扣款：</strong>NT$"+walletUsed.toLocaleString("en-US")+"<br><strong>剩餘應付：</strong>NT$"+externalDue.toLocaleString("en-US")+(data.verification_code?"<br><strong>驗證碼：</strong>"+escapeOrderLookupHtml(data.verification_code):"");
   let info="";
   if(externalDue<=0)info="<strong>✓ 會員卡餘額付款成功</strong><br>本筆訂單已由會員卡餘額全額支付，無須另外轉帳。";
   else if(payment.method==="iPASS MONEY")info="<strong>iPASS MONEY 轉帳</strong><br><span>銀行代碼：391</span><br><span>轉帳帳號：</span>"+paymentCopyMarkup(paymentBankAccounts["iPASS MONEY"],"轉帳帳號");
-  else if(payment.method==="銀行匯款")info="<strong>付款資訊</strong><br><strong>銀行匯款｜郵局（700）</strong><br>銀行代碼：700<br>匯款帳號：<br><strong class=\"payment-account-number\">"+String(paymentBankAccounts["郵局（700）"]||"").replace(/[,，\\s]/g,"")+"</strong>";
-  else if(payment.method==="街口支付")info='<div class="jkopay-checkout-info"><strong>街口支付｜SOBBLEKING</strong><p>請使用街口支付 App 掃描下方 QR Code，並輸入本筆訂單應付金額。</p><img class="jkopay-qr" src="'+getJkoPayQrDataUri()+'" alt="SOBBLEKING 街口支付 QR Code"><div class="jkopay-account-row"><span>街口代碼</span>'+paymentCopyMarkup("396","街口代碼")+'</div><div class="jkopay-account-row"><span>街口帳號</span>'+paymentCopyMarkup("911641167","街口帳號")+'</div></div>';
-  else info="<strong>LINE Pay 轉帳</strong><br>LINE 名稱：<strong>Wei.</strong><br>請在 LINE 搜尋手機號碼：<br><strong class=\"payment-account-number\">0905302886</strong><br>找到帳號後加入好友，再依畫面指示完成轉帳。";
+  else if(payment.method==="銀行匯款")info="<strong>銀行轉帳</strong><br><span>銀行名稱：中華郵政</span><br><span>銀行代碼：700</span><br><span>銀行帳號：</span>"+paymentCopyMarkup(String(paymentBankAccounts["郵局（700）"]||"").replace(/[,，\s]/g,""),"銀行帳號");
+  else if(payment.method==="街口支付")info='<div class="jkopay-checkout-info"><strong>街口支付</strong><p>請使用街口支付 App 掃描下方 QR Code，並輸入本筆訂單應付金額。</p><img class="jkopay-qr" src="'+getJkoPayQrDataUri()+'" alt="SOBBLEKING 街口支付 QR Code"><div class="jkopay-account-row"><span>街口收款帳號</span>'+paymentCopyMarkup("911641167","街口收款帳號")+'</div></div>';
+  else info="<strong>LINE 好友轉帳</strong><br>收款人名稱：<strong>Wei.</strong><br>請開啟 LINE 搜尋電話號碼：<br>"+paymentCopyMarkup("0905-302-886","LINE 搜尋電話")+"<br>確認收款人顯示為 Wei. 後，再轉帳本筆應付金額。";
   const paymentInfo=document.getElementById("payment-method-info");paymentInfo.innerHTML=info;decoratePaymentInfo(paymentInfo);
   const items=products.filter(p=>(cart[p.id]||0)>0).map(p=>({name:p.name,quantity:cart[p.id],subtotal:p.price*cart[p.id]}));
   document.getElementById("checkout-ordered-products").innerHTML=items.length?items.map(item=>'<div class="checkout-ordered-product"><span>'+escapeOrderLookupHtml(item.name)+' × '+Number(item.quantity)+'</span><strong>NT$'+Number(item.subtotal).toLocaleString("en-US")+'</strong></div>').join(""):"<p>商品明細請於會員中心訂單紀錄查看。</p>";
@@ -2619,6 +2612,10 @@ function showPaymentModal(data,payment){
     const popupAmount=document.getElementById("checkout-payment-modal-amount");
     if(popupOrder)popupOrder.textContent=data.order_number||data.order_code||"—";
     if(popupAmount)popupAmount.textContent="NT$"+externalDue.toLocaleString("en-US");
+    const popupLine=document.getElementById("checkout-payment-modal-line");
+    if(popupLine)popupLine.hidden=externalDue<=0;
+    const popupDone=document.getElementById("checkout-payment-modal-done");
+    if(popupDone)popupDone.textContent=data.credentials_submitted?"我知道了":"我知道了，前往填寫遊戲資料";
     paymentPopup.hidden=false;document.body.style.overflow="hidden";
   }
 }
@@ -2978,12 +2975,7 @@ async function submitOrder(){
     document.getElementById("credential-submit-button").textContent="安全送出遊戲資料";
     document.getElementById("reopen-payment-button").hidden=true;
     setCheckoutStep(4);
-    showCheckoutFeedback({
-      title:"訂單已成功建立！",
-      message:"請放心，你的訂單已經成立。請先填寫並成功提交遊戲資料，接著就會顯示付款資訊；客服核對款項後才會開始處理。",
-      order:"訂單編號："+String(data.order_number||data.order_code||data.order_id||"請至會員中心查看"),
-      actions:[{label:"前往填寫遊戲資料",kind:"primary",run:()=>{closeCheckoutFeedback();setCheckoutStep(4);requestAnimationFrame(scrollCheckoutIntoView);}}]
-    });
+    showPaymentModal(data,finalPayment);
   }catch(error){
     console.error("正式下單失敗：",error);
     resultBox.textContent = error.message === "member_record_not_found"
@@ -4332,6 +4324,11 @@ function getJkoPayQrDataUri(){return "data:image/png;base64,iVBORw0KGgoAAAANSUhE
 .checkout-payment-popup-note{margin:12px 2px 0;color:#71899b;font-size:11px;line-height:1.75;text-align:center}
 .checkout-payment-popup-done{width:100%;min-height:46px;margin-top:16px;border:0;border-radius:15px;background:linear-gradient(120deg,#477faf,#83b8df);color:#fff;font-size:14px;font-weight:850}
 @media(max-width:420px){.checkout-payment-popup-card{padding:23px 16px 17px;border-radius:22px}.checkout-payment-popup-heading h3{font-size:18px}.checkout-payment-popup-info{padding:13px;font-size:13px}}
+.checkout-payment-popup-line{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:14px;padding:11px 14px;box-sizing:border-box;border:1px solid #bcd5e8;border-radius:15px;background:#edf6fc;color:#315f85;text-decoration:none;font-size:14px;font-weight:850;text-align:center}
+.checkout-payment-popup-line[hidden]{display:none!important}
+.checkout-payment-popup-info .payment-copy-inline{display:inline-flex;align-items:center;gap:8px;max-width:100%;flex-wrap:wrap}
+.checkout-payment-popup-info .payment-copy-inline button{width:34px;height:34px;flex-basis:34px;border-radius:10px}
+.checkout-payment-popup-info .payment-account-number{overflow-wrap:anywhere;white-space:normal;letter-spacing:.6px}
 </style>
 <div id="checkout-payment-modal" class="checkout-payment-modal" hidden role="dialog" aria-modal="true" aria-labelledby="checkout-payment-modal-title">
   <div class="checkout-payment-popup-card">
@@ -4344,8 +4341,9 @@ function getJkoPayQrDataUri(){return "data:image/png;base64,iVBORw0KGgoAAAANSUhE
     <div class="checkout-payment-popup-summary"><span>訂單編號</span><strong id="checkout-payment-modal-order">—</strong></div>
     <div class="checkout-payment-popup-summary"><span>本次應付金額</span><strong id="checkout-payment-modal-amount">NT$—</strong></div>
     <div id="checkout-payment-modal-info" class="checkout-payment-popup-info"></div>
-    <p class="checkout-payment-popup-note">付款完成後，請將<strong>付款截圖＋訂單編號</strong>回傳至 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener noreferrer">官方 LINE</a>，等待客服確認。</p>
-    <button class="checkout-payment-popup-done" type="button" onclick="closeCheckoutPaymentPopup()">我知道了</button>
+    <p class="checkout-payment-popup-note">付款完成後，請將<strong>付款截圖及訂單編號</strong>傳送至官方 LINE，等待客服人工確認。</p>
+    <a id="checkout-payment-modal-line" class="checkout-payment-popup-line" href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener noreferrer">前往 SOBBLEKING 官方 LINE</a>
+    <button id="checkout-payment-modal-done" class="checkout-payment-popup-done" type="button" onclick="closeCheckoutPaymentPopup()">我知道了</button>
   </div>
 </div>
 <script>
@@ -4353,6 +4351,10 @@ function closeCheckoutPaymentPopup(){
   const modal=document.getElementById("checkout-payment-modal");
   if(modal)modal.hidden=true;
   document.body.style.overflow="";
+  if(savedPaymentDetails?.data?.credentials_submitted!==true){
+    setCheckoutStep(4);
+    requestAnimationFrame(()=>scrollCheckoutIntoView());
+  }
 }
 document.addEventListener("click",event=>{
   const modal=document.getElementById("checkout-payment-modal");
