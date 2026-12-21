@@ -1561,9 +1561,9 @@ html{scroll-padding-top:90px}
   <div class="steps">
     <div class="step"><div class="step-number">01</div><h3>會員與商品</h3><p>使用 LINE 登入會員，確認商品、數量及登入方式。</p></div>
     <div class="step"><div class="step-number">02</div><h3>付款設定</h3><p>選擇是否使用會員錢包，以及剩餘款項的付款方式。</p></div>
-    <div class="step"><div class="step-number">03</div><h3>建立訂單</h3><p>確認商品內容、數量及總金額，確認後建立訂單並取得訂單編號。</p></div>
-    <div class="step"><div class="step-number">04</div><h3>填寫遊戲資料</h3><p>提交遊戲暱稱、登入方式及遊戲帳號資料。</p></div>
-    <div class="step"><div class="step-number">05</div><h3>付款資訊</h3><p>查看訂單付款金額及專屬付款資訊，依照指示完成付款，等待客服確認。</p></div>
+    <div class="step"><div class="step-number">03</div><h3>填寫遊戲資料</h3><p>先填寫遊戲暱稱與登入資料，資料會在最後建立訂單時加密儲存。</p></div>
+    <div class="step"><div class="step-number">04</div><h3>付款資訊</h3><p>先查看所選付款方式、收款資訊及應付金額，這一步尚未建立正式訂單。</p></div>
+    <div class="step"><div class="step-number">05</div><h3>建立訂單</h3><p>確認遊戲資料與付款資訊後，才正式建立訂單並取得 SKD 訂單編號。</p></div>
   </div>
   <div class="checkout-note" style="max-width:900px;margin:18px auto 0;padding:15px 18px;border:1px solid #d7e7f2;border-radius:15px;background:linear-gradient(135deg,#f5faff,#edf7fd);color:#456783;font-size:13px;line-height:1.85;display:flex;align-items:flex-start;gap:10px">
     <span aria-hidden="true" style="flex:0 0 auto;width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#dceefa;color:#4c91c5;font-weight:800">i</span>
@@ -1794,10 +1794,10 @@ html{scroll-padding-top:90px}
   </div>
 </div>
 <section id="checkout" hidden>
-  <div class="section-title"><small>ORDER CHECKOUT</small><h2>確認下單</h2><p>核對商品、付款方式與會員錢包使用金額後，即可建立訂單</p></div>
+  <div class="section-title"><small>ORDER CHECKOUT</small><h2>確認下單</h2><p>依序確認會員、商品、付款設定、遊戲資料及付款資訊，最後才建立正式訂單</p></div>
   <div class="checkout-area">
         <div id="checkout-wait-estimate" class="checkout-wait-estimate" role="status">正在更新預計處理時間⋯</div>
-    <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 建立訂單</span><i></i><span data-checkout-progress="4">4. 填寫遊戲資料</span><i></i><span data-checkout-progress="5">5. 付款資訊</span></div>
+    <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 填寫遊戲資料</span><i></i><span data-checkout-progress="4">4. 付款資訊</span><i></i><span data-checkout-progress="5">5. 建立訂單</span></div>
     <div id="checkout-step-1" class="checkout-step-panel">
     <div class="checkout-agreements" aria-label="下單須知確認">
       <p class="checkout-agreements-intro">建立訂單前，請先閱讀並同意以下下單須知。</p>
@@ -1881,29 +1881,29 @@ html{scroll-padding-top:90px}
 
       <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(1)">上一步</button><button type="button" class="checkout-step-primary" onclick="advanceCheckoutStep(3)">下一步</button></div>
     </div>
-    <div id="checkout-step-3" class="checkout-step-panel" hidden>
-      <div class="checkout-final-review"><strong>即將建立訂單</strong><p>確認商品內容、數量及總金額，確認後建立訂單並取得訂單編號。訂單成立後，請填寫遊戲資料；成功提交後才會顯示付款資訊。</p><div id="checkout-final-total"></div></div>
+    <div id="checkout-step-4" class="checkout-step-panel" hidden>
+      <div class="checkout-final-review"><strong>最後確認｜正式建立訂單</strong><p>遊戲資料與付款資訊已確認。按下下方按鈕後，系統才會正式建立訂單、產生 SKD 編號，並安全加密儲存遊戲資料。</p><div id="checkout-final-total"></div></div>
       <div class="notification-choice-card"><strong class="notification-choice-title">🔔 訂單通知提醒</strong><p class="notification-email-hint">訂單成立後可在會員中心通知中心查看；付款確認及後續訂單進度也會同步透過官方 LINE 通知。</p><div style="display:block;width:100%;max-width:none;box-sizing:border-box;margin-top:12px;padding:11px 12px;border-radius:11px;background:#eaf5fc;color:#456783;font-size:12px;line-height:1.7;white-space:normal;overflow-wrap:anywhere">💙 請先加入 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener" style="font-weight:850;text-decoration:underline;color:#315f85">SOBBLEKING 官方 LINE</a>，避免漏接重要進度。</div></div>
     <p id="checkout-result" class="checkout-hint">請確認付款方式，再建立訂單。</p>
     <button id="reopen-payment-button" class="payment-copy" type="button" onclick="reopenPaymentModal()" hidden>重新查看付款資訊</button>
     <div class="checkout-actions">
-      <button class="checkout-back" type="button" onclick="setCheckoutStep(2)">上一步</button>
+      <button class="checkout-back" type="button" onclick="setCheckoutStep(4)">上一步</button>
       <button id="checkout-submit-button" class="checkout-submit" type="button" onclick="submitOrder()" disabled>請先登入 LINE 會員</button>
     </div>
 
     </div>
     <div id="checkout-step-5" class="checkout-step-panel" hidden>
-      <div class="checkout-order-detail-card"><h3>付款資訊</h3><div id="payment-method-info" class="checkout-payment-detail"></div></div>
+      <div class="checkout-order-detail-card"><h3>付款資訊預覽</h3><p class="checkout-hint">已依照您選擇的付款方式顯示專屬收款資訊。此時尚未建立正式訂單，也不會產生 SKD 訂單編號。</p><div id="payment-method-info" class="checkout-payment-detail"></div></div>
       <div class="checkout-order-detail-card" style="margin-top:13px"><h3>訂單明細</h3><div id="payment-order-info" class="checkout-order-detail-info"></div></div>
       <div class="checkout-order-detail-card" style="margin-top:13px"><h3>購買商品</h3><div id="checkout-ordered-products" class="checkout-ordered-products"></div></div>
       <div id="checkout-payment-reminder" class="checkout-payment-reminder" hidden>完成付款後，請將付款成功截圖及訂單編號一併傳送至官方 LINE 客服，方便核對款項。非營業時間請耐心等候客服確認。</div>
-      <div class="checkout-step-actions checkout-payment-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(4)">上一步</button><button type="button" class="checkout-step-line-complete" onclick="openPaymentCompleteModal()">我已付款完成</button></div>
+      <div class="checkout-step-actions checkout-payment-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(3)">上一步</button><button type="button" class="checkout-step-primary" onclick="advanceCheckoutStep(5)">我已確認付款資訊，下一步</button></div>
     </div>
-    <div id="checkout-step-4" class="checkout-step-panel" hidden>
+    <div id="checkout-step-3" class="checkout-step-panel" hidden>
       <div class="checkout-order-detail-card"><h3>填寫遊戲資料</h3><p class="checkout-hint" style="margin-top:4px">請確認資料正確，以便我們為您安排商品交付。遊戲資料僅供本筆訂單交付使用。</p></div>
       <div id="order-credentials-form" class="credentials-entry">
       <h4>填寫遊戲登入資料</h4>
-      <p>訂單成立後即可先提交遊戲登入資料，不必等待付款確認。客服確認收款後才會開始處理訂單。</p>
+      <p>請在建立訂單前填寫資料。遊戲帳號與密碼不會存入瀏覽器儲存空間，會在最後確認建立訂單時由伺服器加密儲存。</p>
       <label class="checkout-field">遊戲帳號名稱／遊戲暱稱
         <input id="credential-game-nickname" type="text" maxlength="100" placeholder="請輸入遊戲內顯示的名稱" autocomplete="off" required>
       </label>
@@ -1919,11 +1919,10 @@ html{scroll-padding-top:90px}
       <label class="checkout-field">備註（選填）
         <textarea id="credential-note" maxlength="500" placeholder="其他需要客服注意的事項"></textarea>
       </label>
-      <button id="credential-submit-button" class="credentials-submit" type="button" onclick="submitOrderCredentials()">安全送出遊戲資料</button>
-      <div id="credential-status" class="credentials-status" role="status"></div>
+      <div id="credential-status" class="credentials-status" role="status">資料會保留在目前結帳頁面，直到最後一步建立訂單。</div>
     </div>
       <div class="checkout-credential-safety"><strong>帳號資料安全提醒</strong><p>請確認登入資料正確。資料僅供本筆訂單交付使用。</p></div>
-      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(3)">上一步</button></div>
+      <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(2)">上一步</button><button type="button" class="checkout-step-primary" onclick="advanceCheckoutStep(4)">下一步：查看付款資訊</button></div>
     </div>
   </div>
 </section>
@@ -2250,6 +2249,7 @@ let currentMemberCode = "";
 let memberNotificationPoller = null;
 let currentWalletBalance = 0;
 let checkoutRequestId = null;
+let checkoutCredentialsDraft = null;
 let orderWasCreated = false;
 let savedPaymentDetails = null;
 let loginSurchargeSettings = { enabled:false, amount:50, notice:"" };
@@ -2660,6 +2660,17 @@ document.addEventListener("click",event=>{
   root.querySelectorAll("[data-payment-content]").forEach(panel=>{const active=panel.getAttribute("data-payment-content")===selected;panel.hidden=!active;panel.classList.toggle("is-active",active);});
 });
 
+function renderPreOrderPaymentPreview(){
+ const a=checkoutAmounts(),p=a.payment,methodName=p.method==="銀行匯款"?"銀行轉帳":p.method==="LINE Pay"?"LINE 好友轉帳":p.method||"會員錢包";
+ const method=document.getElementById("payment-method-info");if(method)method.textContent=a.due<=0?"本筆訂單將全額使用會員錢包折抵，無須另外轉帳。":"已選擇「"+p.method+"」。請在付款資訊視窗核對收款人及帳號，尚未建立正式訂單。";
+ const info=document.getElementById("payment-order-info");if(info)info.innerHTML="<strong>訂單編號：</strong>正式建立訂單後產生<br><strong>商品總額：</strong>NT$"+a.total.toLocaleString("zh-TW")+"<br><strong>會員錢包折抵：</strong>NT$"+a.walletAmount.toLocaleString("zh-TW")+"<br><strong>本次應付：</strong>"+paymentCopyMarkup("NT$"+a.due.toLocaleString("zh-TW"),"本次應付金額");
+ const box=document.getElementById("checkout-ordered-products"),items=products.filter(x=>(cart[x.id]||0)>0);if(box)box.innerHTML=items.map(x=>'<div class="checkout-ordered-product"><span>'+escapeOrderLookupHtml(x.name)+' × '+Number(cart[x.id])+'</span><strong>NT$'+Number(x.price*cart[x.id]).toLocaleString("en-US")+'</strong></div>').join("");
+ const popup=document.getElementById("checkout-payment-modal");if(!popup)return;
+ const pi=document.getElementById("checkout-payment-modal-info"),mn=document.getElementById("checkout-payment-modal-method"),on=document.getElementById("checkout-payment-modal-order"),am=document.getElementById("checkout-payment-modal-amount"),ln=document.getElementById("checkout-payment-modal-line"),done=document.getElementById("checkout-payment-modal-done");
+ if(mn)mn.textContent=methodName;if(on)on.textContent="建立訂單後產生";if(am)am.innerHTML=paymentCopyMarkup("NT$"+a.due.toLocaleString("en-US"),"本次應付金額");if(ln)ln.hidden=a.due<=0;if(done)done.textContent="我知道了";
+ if(pi){if(a.due<=0){pi.innerHTML='<div class="payment-data-grid"><strong>會員錢包全額折抵</strong><p>本筆訂單不需要額外轉帳，按下最後一步建立訂單後才會產生正式訂單編號。</p></div>';}else{renderPaymentPopupPages(pi,p.method);decoratePaymentInfo(pi);}}
+ popup.hidden=false;document.body.style.overflow="hidden";
+}
 function showPaymentModal(data,payment){
   const amount="NT$"+Number(data.total_amount||0).toLocaleString("en-US"),walletUsed=Number(data.wallet_amount_used||0),externalDue=Number(data.external_due??data.total_amount??0);
   document.getElementById("payment-order-info").innerHTML="<strong>訂單編號：</strong>"+paymentCopyMarkup(data.order_number||"—","訂單編號")+"<br><strong>訂單總額：</strong>"+amount+"<br><strong>會員卡扣款：</strong>NT$"+walletUsed.toLocaleString("en-US")+"<br><strong>剩餘應付：</strong>NT$"+externalDue.toLocaleString("en-US")+(data.verification_code?"<br><strong>驗證碼：</strong>"+escapeOrderLookupHtml(data.verification_code):"");
@@ -2678,7 +2689,7 @@ function showPaymentModal(data,payment){
   document.getElementById("reopen-payment-button").hidden=data.credentials_submitted!==true;
   document.getElementById("credential-login-method").value=data.login_method||selectedCheckoutLoginMethod();document.getElementById("credential-login-method").disabled=true;
   document.getElementById("credential-status").textContent=data.credentials_submitted?"✓ 遊戲資料已送出。":"";
-  document.getElementById("credential-submit-button").disabled=data.credentials_submitted===true;document.getElementById("credential-submit-button").textContent=data.credentials_submitted?"已成功送出":"安全送出遊戲資料";
+  document.getElementById("credential-submit-button")?.setAttribute("disabled","disabled");
   setCheckoutStep(5);requestAnimationFrame(()=>scrollCheckoutIntoView());
   const paymentPopup=document.getElementById("checkout-payment-modal");
   if(paymentPopup){
@@ -2702,17 +2713,17 @@ function reopenPaymentModal(){
     try{savedPaymentDetails=JSON.parse(sessionStorage.getItem("sobbleking_payment_details")||"null");}catch(error){savedPaymentDetails=null;}
   }
   if(!savedPaymentDetails?.data?.credentials_submitted){
-    setCheckoutStep(4);
-    alert("請先成功提交遊戲資料，才能查看付款資訊。");
+    setCheckoutStep(3);
+    alert("請先完成最後一步建立訂單，才能查看正式付款資訊。");
     return;
   }
   showPaymentModal(savedPaymentDetails.data,savedPaymentDetails.payment);
   setCheckoutStep(5);
 }
-function closePaymentModal(){setCheckoutStep(5);}
+function closePaymentModal(){closeCheckoutPaymentPopup();}
 function openOrderCredentialsForm(){
   if(!savedPaymentDetails?.data?.order_id){alert("找不到訂單資料，請聯絡官方 LINE 客服協助。");return;}
-  setCheckoutStep(4);document.getElementById("checkout").scrollIntoView({behavior:"smooth",block:"start"});
+  setCheckoutStep(3);document.getElementById("checkout").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function openPaymentCompleteModal(){
   if(!savedPaymentDetails){try{savedPaymentDetails=JSON.parse(sessionStorage.getItem("sobbleking_payment_details")||"null");}catch(error){savedPaymentDetails=null;}}
@@ -2957,114 +2968,43 @@ async function refreshSiteOrderStatus(){
 
 
 async function submitOrder(){
-  if(!document.getElementById("checkout-consent-order-notice")?.checked){
-    const box=document.getElementById("checkout-result");if(box)box.textContent="請先閱讀並勾選同意 SOBBLEKING 下單須知，再建立訂單。";return;
+ const resultBox=document.getElementById("checkout-result"),button=document.getElementById("checkout-submit-button");
+ if(!document.getElementById("checkout-consent-order-notice")?.checked){resultBox.textContent="請先閱讀並勾選同意 SOBBLEKING 下單須知，再建立訂單。";return;}
+ if(window.SOBBLEKING_ACCEPTING_ORDERS===false){resultBox.textContent="目前暫停接單中，暫時無法建立新訂單。";return;}
+ if(orderWasCreated){resultBox.textContent="這筆購物車已成功建立訂單，請勿重複送出。";return;}
+ if(!window.liff||!liff.isLoggedIn()){resultBox.textContent="請先使用 LINE 登入會員，再送出訂單。";return;}
+ const accessToken=liff.getAccessToken();if(!accessToken){resultBox.textContent="無法取得 LINE 登入憑證，請重新登入後再試。";return;}
+ const credentials=checkoutCredentialValues();
+ if(!credentials.game_nickname||!credentials.login_method||!credentials.account||!credentials.password){resultBox.textContent="請返回第三步，完整填寫遊戲暱稱、登入方式、帳號及密碼。";return;}
+ if(credentials.login_method!==selectedCheckoutLoginMethod()){resultBox.textContent="遊戲登入方式與第一步選擇不一致，請返回確認。";return;}
+ const amounts=checkoutAmounts(),walletMax=Math.min(Math.max(0,Number(currentWalletBalance)||0),amounts.total);
+ if(!Number.isSafeInteger(amounts.walletAmount)||amounts.walletAmount<0||amounts.walletAmount>walletMax||(amounts.useWallet&&amounts.walletAmount<=0)){resultBox.textContent="請輸入有效的會員錢包折抵金額。";return;}
+ if(amounts.due>0&&!amounts.payment.method){resultBox.textContent="請先選擇剩餘款項的付款方式。";return;}
+ const items=products.filter(p=>(cart[p.id]||0)>0).map(p=>({product_id:p.id,quantity:cart[p.id]}));
+ if(!items.length){resultBox.textContent="購物車是空的，請先選購商品。";return;}
+ if(!checkoutRequestId)checkoutRequestId=crypto.randomUUID();
+ button.disabled=true;button.textContent="正在建立訂單並安全儲存遊戲資料⋯";
+ resultBox.textContent="正在驗證會員、商品、付款金額，並加密儲存遊戲資料；請勿重複點擊。";
+ try{
+  const response=await fetch(CREATE_ORDER_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({access_token:accessToken,items,note:document.getElementById("checkout-note").value,payment_method:amounts.payment.method,payment_bank:"",use_wallet:amounts.useWallet,wallet_amount:amounts.walletAmount,login_method:selectedCheckoutLoginMethod(),login_surcharge_amount:amounts.surcharge,client_request_id:checkoutRequestId,credentials})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.success){
+   if(data.order_created===true){resultBox.textContent="訂單已建立，但遊戲資料尚未成功安全儲存。請重新按一次，不會重複扣款或建立第二筆訂單。";button.disabled=false;button.textContent="重新安全送出";return;}
+   throw new Error(data.error||"訂單建立失敗，請稍後再試。");
   }
-  if(window.SOBBLEKING_ACCEPTING_ORDERS===false){
-    const box=document.getElementById("checkout-result");
-    if(box)box.textContent="目前暫停接單中，暫時無法建立新訂單。";
-    return;
-  }
-  const button = document.getElementById("checkout-submit-button");
-  const resultBox = document.getElementById("checkout-result");
-  if(orderWasCreated){
-    resultBox.textContent = "這筆購物車已成功建立訂單，請勿重複送出。";
-    return;
-  }
-  if(!window.liff || !liff.isLoggedIn()){
-    resultBox.textContent = "請先使用 LINE 登入會員，再送出訂單。";
-    return;
-  }
-  const accessToken = liff.getAccessToken();
-  if(!accessToken){
-    resultBox.textContent = "無法取得 LINE 登入憑證，請重新登入後再試。";
-    return;
-  }
-  const baseAmount=products.reduce((sum,product)=>sum+(cart[product.id]||0)*product.price,0);
-  const loginMethod=selectedCheckoutLoginMethod();
-  const loginSurcharge=loginSurchargeSettings.enabled&&loginMethod!=="PTC"?Number(loginSurchargeSettings.amount)||0:0;
-  const totalAmount=baseAmount+loginSurcharge;
-  const walletToggle=document.getElementById("wallet-use-toggle");
-  const walletInput=document.getElementById("wallet-use-amount");
-  const useWallet=walletToggle?.checked===true;
-  const walletAmount=useWallet?Number(walletInput?.value||0):0;
-  const walletMaximum=Math.min(Math.max(0,Number(currentWalletBalance)||0),totalAmount);
-  if(!Number.isSafeInteger(walletAmount)||walletAmount<0||walletAmount>walletMaximum||(useWallet&&walletAmount<=0)){
-    resultBox.textContent="請輸入有效的會員錢包折抵金額，且不可超過錢包餘額或訂單總額。";
-    return;
-  }
-  const estimatedWalletUse=walletAmount;
-  const estimatedExternalDue=Math.max(0,totalAmount-estimatedWalletUse);
-  const selectedPayment=getSelectedPayment();
-  const payment=estimatedExternalDue>0?selectedPayment:{method:"會員卡餘額",bank:""};
-  if(estimatedExternalDue>0 && !payment.method){ resultBox.textContent="請先選擇剩餘款項的付款方式。"; return; }
-  const items = products
-    .filter(product=>(cart[product.id] || 0)>0)
-    .map(product=>({product_id:product.id,quantity:cart[product.id]}));
-  if(!items.length){
-    resultBox.textContent = "購物車是空的，請先選購商品。";
-    return;
-  }
-  if(!checkoutRequestId) checkoutRequestId = crypto.randomUUID();
-  button.disabled = true;
-  button.textContent = "正在建立訂單⋯";
-  resultBox.textContent = "正在確認 LINE 會員與商品資料，請稍候，不要重複點擊。";
-  try{
-    const response = await fetch(CREATE_ORDER_URL,{
-      method:"POST",
-      headers:{
-        "Content-Type":"application/json",
-        "apikey":SUPABASE_KEY
-      },
-      body:JSON.stringify({
-        access_token:accessToken,
-        items,
-        note:document.getElementById("checkout-note").value,
-        payment_method:payment.method,
-        payment_bank:"",
-        use_wallet:useWallet,
-        wallet_amount:walletAmount,
-        login_method:loginMethod,
-        login_surcharge_amount:loginSurcharge,
-        notification_channel:"website_line",
-        customer_email:null,
-        client_request_id:checkoutRequestId
-      })
-    });
-    const data = await response.json();
-    if(!response.ok || !data.success) throw new Error(data.error || "訂單建立失敗，請稍後再試。");
-    orderWasCreated = true;
-    if(data.wallet_balance_after!==undefined){
-      currentWalletBalance=Number(data.wallet_balance_after)||0;
-      document.getElementById("member-wallet-balance").textContent="NT$"+currentWalletBalance.toLocaleString("en-US");
-    }
-    button.textContent = "訂單已建立";
-    resultBox.classList.add("order-success");
-    resultBox.textContent = Number(data.external_due||0)<=0 ? "訂單已建立，會員錢包已全額付款。" : Number(data.wallet_amount_used||0)>0 ? "訂單已建立，會員錢包已依選擇金額折抵，請支付剩餘差額。" : "訂單已建立，未使用會員錢包，請依所選方式完成付款。";
-    const finalPayment={method:data.payment_method||payment.method,bank:""};
-    data.credentials_submitted=false;
-    savedPaymentDetails={data,payment:finalPayment};
-    try{sessionStorage.setItem("sobbleking_payment_details",JSON.stringify(savedPaymentDetails));}catch(error){console.warn("訂單資料暫存失敗",error);}
-    const credentialMethod=document.getElementById("credential-login-method");
-    credentialMethod.value=data.login_method||loginMethod;
-    credentialMethod.disabled=true;
-    document.getElementById("credential-status").textContent="";
-    document.getElementById("credential-submit-button").disabled=false;
-    document.getElementById("credential-submit-button").textContent="安全送出遊戲資料";
-    document.getElementById("reopen-payment-button").hidden=true;
-    setCheckoutStep(4);
-    showPaymentModal(data,finalPayment);
-  }catch(error){
-    console.error("正式下單失敗：",error);
-    resultBox.textContent = error.message === "member_record_not_found"
-      ? "找不到你的 LINE 會員資料，請先重新登入會員或聯絡客服。"
-      : "訂單尚未建立：" + (error.message || "請稍後再試。") + "。你可以稍後重試，不會因同一請求重複建立訂單。";
-    button.disabled = false;
-    button.textContent = "重新送出訂單";
-  }
+  orderWasCreated=true;data.credentials_submitted=true;
+  if(data.wallet_balance_after!==undefined){currentWalletBalance=Number(data.wallet_balance_after)||0;const bal=document.getElementById("member-wallet-balance");if(bal)bal.textContent="NT$"+currentWalletBalance.toLocaleString("en-US");}
+  button.textContent="訂單已建立";resultBox.classList.add("order-success");
+  const number=data.order_number||data.order_code||"";
+  resultBox.textContent=(number?"訂單編號｜"+number+"。":"訂單已建立。")+(Number(data.external_due||0)<=0?"會員錢包已全額付款。":Number(data.wallet_amount_used||0)>0?"會員錢包已折抵，請支付剩餘差額。":"請依所選方式完成付款，等待客服人工確認。");
+  const finalPayment={method:data.payment_method||amounts.payment.method,bank:""};savedPaymentDetails={data,payment:finalPayment};
+  try{sessionStorage.setItem("sobbleking_payment_details",JSON.stringify(savedPaymentDetails));}catch(error){console.warn("訂單資料暫存失敗",error);}
+  const pw=document.getElementById("credential-password");if(pw)pw.value="";
+  const status=document.getElementById("credential-status");if(status)status.textContent="✓ 遊戲資料已由伺服器加密儲存。";
+  document.getElementById("reopen-payment-button").hidden=false;
+  showPaymentModal(data,finalPayment);
+ }catch(error){console.error("正式下單失敗：",error);resultBox.textContent="訂單尚未建立或尚未完成安全儲存："+(error.message||"請稍後再試。")+"。遊戲資料仍保留在目前頁面，可修正後重試。";button.disabled=false;button.textContent="重新送出訂單";}
 }
-
-
 function checkoutWalletAmount(total){
   const enabled=document.getElementById("wallet-use-toggle")?.checked===true;
   const input=document.getElementById("wallet-use-amount");
@@ -3116,18 +3056,27 @@ function bindWalletCheckoutControls(){
 bindWalletCheckoutControls();
 
 
+function checkoutCredentialValues(){return{game_nickname:document.getElementById("credential-game-nickname")?.value.trim()||"",login_method:document.getElementById("credential-login-method")?.value||selectedCheckoutLoginMethod(),account:document.getElementById("credential-account")?.value.trim()||"",password:document.getElementById("credential-password")?.value||"",note:document.getElementById("credential-note")?.value.trim()||""};}
+function checkoutAmounts(){
+ const base=products.reduce((sum,p)=>sum+(cart[p.id]||0)*Number(p.price||0),0),loginMethod=selectedCheckoutLoginMethod();
+ const surcharge=loginSurchargeSettings.enabled&&loginMethod!=="PTC"?Number(loginSurchargeSettings.amount)||0:0,total=base+surcharge;
+ const useWallet=document.getElementById("wallet-use-toggle")?.checked===true,walletAmount=useWallet?Number(document.getElementById("wallet-use-amount")?.value||0):0,due=Math.max(0,total-walletAmount);
+ return{base,total,surcharge,useWallet,walletAmount,due,payment:due>0?getSelectedPayment():{method:"會員卡餘額",bank:""}};
+}
 function setCheckoutStep(step){
-  let target=Math.max(1,Math.min(5,Number(step)||1));
-  if(target===5 && savedPaymentDetails?.data?.credentials_submitted!==true) target=4;
-  [1,2,3,4,5].forEach(n=>{const panel=document.getElementById("checkout-step-"+n);if(panel)panel.hidden=n!==target;const marker=document.querySelector('[data-checkout-progress="'+n+'"]');if(marker)marker.classList.toggle("active",n===target);});
-  if(target===3){const total=document.getElementById("checkout-total")?.textContent||"",final=document.getElementById("checkout-final-total");if(final)final.textContent="訂單總額："+total;const submit=document.getElementById("checkout-submit-button");if(submit)submit.disabled=!(window.liff&&liff.isLoggedIn())||orderWasCreated||window.SOBBLEKING_ACCEPTING_ORDERS===false;}
-  window.SOBBLEKING_CHECKOUT_STEP=target;
+ let target=Math.max(1,Math.min(5,Number(step)||1));if(target===5&&!checkoutCredentialsDraft)target=3;
+ [1,2,3,4,5].forEach(n=>{const panel=document.getElementById("checkout-step-"+n);if(panel)panel.hidden=n!==target;const marker=document.querySelector('[data-checkout-progress="'+n+'"]');if(marker)marker.classList.toggle("active",n===target);});
+ if(target===3){const method=document.getElementById("credential-login-method");if(method){method.value=selectedCheckoutLoginMethod();method.disabled=true;}}
+ if(target===4)renderPreOrderPaymentPreview();
+ if(target===5){const a=checkoutAmounts(),final=document.getElementById("checkout-final-total");if(final)final.textContent="訂單總額：NT$"+a.total.toLocaleString("zh-TW")+"｜錢包折抵：NT$"+a.walletAmount.toLocaleString("zh-TW")+"｜本次應付：NT$"+a.due.toLocaleString("zh-TW");const submit=document.getElementById("checkout-submit-button");if(submit)submit.disabled=!(window.liff&&liff.isLoggedIn())||orderWasCreated||window.SOBBLEKING_ACCEPTING_ORDERS===false;}
+ window.SOBBLEKING_CHECKOUT_STEP=target;
 }
 function advanceCheckoutStep(step){
-  if(step===2){const orderNotice=document.getElementById("checkout-consent-order-notice");if(!orderNotice?.checked){alert("請先閱讀並勾選同意 SOBBLEKING 下單須知，才能繼續下單。");if(orderNotice?.disabled){const modal=document.getElementById("checkout-agreement-order-notice-modal");if(modal){modal.hidden=false;document.body.style.overflow="hidden";document.documentElement.style.overflow="hidden";}}return;}}
-  if(step>=2&&!(window.liff&&liff.isLoggedIn())){alert("請先使用 LINE 登入會員，再繼續結帳。");document.getElementById("checkout-line-login-button")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
-  if(step===4&&!savedPaymentDetails?.data?.order_id){alert("請先完成訂單建立，再填寫遊戲資料。");return;}
-  setCheckoutStep(step);
+ if(step===2){const n=document.getElementById("checkout-consent-order-notice");if(!n?.checked){alert("請先閱讀並勾選同意 SOBBLEKING 下單須知，才能繼續下單。");if(n?.disabled){const m=document.getElementById("checkout-agreement-order-notice-modal");if(m){m.hidden=false;document.body.style.overflow="hidden";document.documentElement.style.overflow="hidden";}}return;}}
+ if(step>=2&&!(window.liff&&liff.isLoggedIn())){alert("請先使用 LINE 登入會員，再繼續結帳。");document.getElementById("checkout-line-login-button")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
+ if(step===4){const c=checkoutCredentialValues();if(!c.game_nickname||!c.account||!c.password){alert("請完整填寫遊戲暱稱、登入帳號及登入密碼。");return;}if(c.login_method!==selectedCheckoutLoginMethod()){alert("遊戲資料的登入方式需與第一步選擇的登入方式一致。");return;}checkoutCredentialsDraft=c;}
+ if(step===5){const a=checkoutAmounts();if(a.due>0&&!a.payment.method){alert("請先選擇付款方式。");return;}}
+ setCheckoutStep(step);
 }
 async function goToCheckout(){
   const selected = products.filter(product=>(cart[product.id] || 0)>0);
@@ -4498,10 +4447,7 @@ function closeCheckoutPaymentPopup(){
   const modal=document.getElementById("checkout-payment-modal");
   if(modal)modal.hidden=true;
   document.body.style.overflow="";
-  if(savedPaymentDetails?.data?.credentials_submitted!==true){
-    setCheckoutStep(4);
-    requestAnimationFrame(()=>scrollCheckoutIntoView());
-  }
+  if(window.SOBBLEKING_CHECKOUT_STEP===4)requestAnimationFrame(()=>scrollCheckoutIntoView());
 }
 document.addEventListener("click",event=>{
   const modal=document.getElementById("checkout-payment-modal");
