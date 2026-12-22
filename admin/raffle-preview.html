@@ -15,6 +15,7 @@ button{font:inherit;cursor:pointer;border:0}.shell{width:min(920px,100%);margin:
 @media(max-width:680px){.shell{padding:18px 13px 42px}.card{padding:17px;border-radius:18px}.active-layout{grid-template-columns:1fr;gap:18px}.wheel-wrap{width:min(310px,78vw)}.campaign h2{font-size:19px}}
 .preview-banner{display:none;position:fixed;top:10px;right:10px;z-index:9999;padding:8px 12px;border-radius:20px;background:#315f85;color:#fff;font-size:11px;font-weight:900;letter-spacing:.5px;box-shadow:0 4px 14px rgba(49,95,133,.2)}
 body.preview-mode .preview-banner{display:block}
+body.preview-mode .history .login-row{display:none}
 </style>
 </head>
 <body>
@@ -23,6 +24,7 @@ body.preview-mode .preview-banner{display:block}
 <a class="back-home" href="https://sobbleking-m5kp.vercel.app/" aria-label="返回 SOBBLEKING 官網">← 返回官網</a>
 <header class="top"><div class="brand">SOBBLEKING</div><div class="sub">SOBBLE PARADISE</div><h1 class="title">活動抽獎中心</h1><div class="rule"></div></header>
 <section class="card campaign" id="campaignCard"><div id="campaignContent"><div class="closed"><strong>目前沒有開放中的抽獎活動</strong><p>活動開放後，抽獎內容將會顯示於此。</p></div></div></section>
+<section class="card preview-member" id="previewMemberCard" hidden><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><div style="font-size:11px;color:#8aa0b3;letter-spacing:1px">會員抽獎專區｜預覽示範</div><strong style="display:block;font-size:17px;margin-top:5px">示範會員　SKM-DEMO0001</strong><span style="font-size:12px;color:#8299ad">會員狀態：已登入（模擬）</span></div><div style="text-align:right"><div style="font-size:11px;color:#8299ad">本次活動可用抽獎機會</div><strong id="previewMemberChance" style="font-size:22px;color:#477faf">3 次</strong></div></div></section>
 <section class="card" id="activeCard" hidden>
 <div class="active-layout">
 <div class="wheel-area"><div class="wheel-wrap"><div class="pointer"></div><div class="wheel" id="wheel"><canvas id="wheelCanvas" width="700" height="700"></canvas></div><div class="wheel-center"></div></div><div class="chance" id="chanceCount">可用抽獎機會：登入後查看</div><div class="login-row"><button class="primary" id="drawBtn" type="button" disabled>立即抽獎</button><div class="hint" id="drawHint">請先使用 LINE 會員登入</div></div></div>
@@ -40,7 +42,7 @@ const API=SUPABASE_URL+"/functions/v1/lucky-draw-api";
 const LIFF_ID="2012790935-6gudcqo6";
 let campaign=null,memberData=null,entries=[],isDrawing=false,rotation=0,prizes=[];
 const previewMode=new URLSearchParams(location.search).get("sk_preview")==="1";
-let previewChances=3,previewForcedOutcome="random";
+let previewChances=3,previewForcedOutcome="random",previewDrawCount=0;
 const $=id=>document.getElementById(id);
 async function api(action,payload={},token=""){
  const headers={"Content-Type":"application/json","apikey":SUPABASE_KEY};
@@ -53,148 +55,6 @@ async function api(action,payload={},token=""){
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function date(v){return v?new Date(v).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false}):"—";}
 function showStatus(t){$("status").textContent=t||"";}
-const DEMO_CAMPAIGN={id:"preview-demo",title:"SOBBLEKING 消費幸運抽｜完整畫面示範",description:"完成訂單即可獲得抽獎機會！試試手氣，把驚喜好禮帶回家。以下活動與獎項為預覽示範資料。",prize_config:[{code:"wallet200",title:"購物金 NT$200",amount:200,probability:20,emoji:"💎"},{code:"wallet100",title:"購物金 NT$100",amount:100,probability:30,emoji:"🎁"},{code:"wallet50",title:"購物金 NT$50",amount:50,probability:40,emoji:"🫧"},{code:"no_prize",title:"再接再厲",amount:0,probability:10,emoji:"🍀"}]};
-function ensurePreviewCampaign(){if(!campaign||!Array.isArray(campaign.prize_config)||!campaign.prize_config.length)campaign=DEMO_CAMPAIGN;}
-function renderPreviewHistory(){
- const rows=[
-  {title:"購物金 NT$100",number:"SKTEST-20261222-001",time:"2026/12/22 20:16",amount:100},
-  {title:"購物金 NT$50",number:"SKTEST-20261221-002",time:"2026/12/21 18:42",amount:50},
-  {title:"再接再厲",number:"SKTEST-20261220-003",time:"2026/12/20 13:08",amount:0}
- ];
- $("historyList").innerHTML=rows.map(e=>'<article class="history-item"><strong>'+esc(e.title)+'</strong><p>抽獎編號｜'+esc(e.number)+'</p><p>抽獎時間｜'+esc(e.time)+'</p>'+(e.amount>0?'<p>購物金｜NT
- const canvas=$("wheelCanvas"),ctx=canvas.getContext("2d"),cx=350,cy=350,r=340,n=Math.max(1,items.length),colors=["#dceefa","#c7e2f4","#e8f3fb","#b8d8ed","#d4e9f7","#edf6fc"];
- ctx.clearRect(0,0,700,700);
- items.forEach((p,i)=>{const start=-Math.PI/2+i*Math.PI*2/n,end=start+Math.PI*2/n;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,end);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.stroke();ctx.save();ctx.translate(cx,cy);ctx.rotate(start+Math.PI/n);ctx.textAlign="right";ctx.fillStyle="#315f85";ctx.font="bold 25px sans-serif";const label=String(p.title||"獎項");ctx.fillText(label.length>11?label.slice(0,10)+"…":label,r-25,9);ctx.restore();});
-}
-function renderPrizes(){ $("prizeList").innerHTML=prizes.map(p=>'<div class="prize"><span class="emoji">'+esc(p.emoji||"🎁")+'</span><span><strong>'+esc(p.title||"獎項")+'</strong><small>'+(Number(p.amount)>0?"購物金 NT$"+Number(p.amount).toLocaleString("zh-TW"):"活動獎項")+'</small></span></div>').join("");drawWheel(prizes);}
-function renderCampaign(){
- const open=!!campaign;
- $("activeCard").hidden=!open;
- if(!open){$("campaignContent").innerHTML='<div class="closed"><strong>目前沒有開放中的抽獎活動</strong><p>活動開放後，抽獎內容將會顯示於此。</p></div>';return;}
- $("campaignContent").innerHTML='<h2>'+esc(campaign.title)+'</h2><p>'+esc(campaign.description||"")+'</p>';
- prizes=Array.isArray(campaign.prize_config)?campaign.prize_config:[];
- renderPrizes();
-}
-function renderHistory(){
- const rows=(memberData?.entries||[]).filter(e=>e.result);
- if(!rows.length){$("historyList").innerHTML='<div class="empty">目前尚無抽獎紀錄。</div>';return;}
- $("historyList").innerHTML=rows.map(e=>'<article class="history-item"><strong>'+esc(e.result.prize_title||"抽獎結果")+'</strong><p>抽獎編號｜'+esc(e.result.draw_number||"—")+'</p><p>訂單編號｜'+esc(e.order_number||"—")+'　抽獎時間｜'+date(e.result.drawn_at||e.drawn_at)+'</p>'+(Number(e.result.reward_amount)>0?'<p>購物金｜NT$'+Number(e.result.reward_amount).toLocaleString("zh-TW")+'　期限｜'+date(e.result.reward_expires_at)+'</p>':"")+'</article>').join("");
-}
-function updateChanceUI(){
- if(previewMode){
-  $("chanceCount").textContent="可模擬抽獎機會："+previewChances+" 次";
-  $("drawBtn").disabled=previewChances<=0||isDrawing;
-  $("drawHint").textContent=previewChances>0?"測試模式｜可反覆模擬抽獎，不影響正式機會":"模擬次數已用完，請按後台「重設模擬」";
-  return;
- }
- const activeId=campaign?.id;
- entries=(memberData?.entries||[]).filter(e=>e.campaign_id===activeId&&e.status==="available"&&Date.parse(e.expires_at)>Date.now());
- const count=entries.length;
- $("chanceCount").textContent="可用抽獎機會："+(memberData?" "+count+" 次":"登入後查看");
- $("drawBtn").disabled=!memberData||count===0||isDrawing;
- $("drawHint").textContent=!memberData?"請先使用 LINE 會員登入":count?"每筆機會限抽一次":"目前沒有可使用的抽獎機會";
-}
-async function refreshMember(){
- const token=window.liff&&liff.isLoggedIn()?liff.getAccessToken():"";
- if(!token){memberData=null;$("loginRow").hidden=false;updateChanceUI();return;}
- memberData=await api("member_list",{access_token:token},token);
- if(memberData.active_campaign)campaign=memberData.active_campaign;
- $("loginRow").hidden=true;
- renderCampaign();renderHistory();updateChanceUI();
-}
-async function init(){
- if(previewMode){
-  document.body.classList.add("preview-mode");
-  $("loginRow").hidden=false;
-  $("loginBtn").disabled=true;
-  ensurePreviewCampaign();renderCampaign();renderPreviewHistory();
-  $("drawHint").textContent="模擬會員已登入｜可操作抽獎，所有資料均為假資料。";
-  updateChanceUI();
-  return;
- }
- try{
-  const data=await api("public_campaign");
-  campaign=data||null;renderCampaign();
- }catch(e){showStatus(e.message);}
- try{
-  if(!window.liff)throw new Error("LINE 登入服務載入失敗。");
-  await liff.init({liffId:LIFF_ID});
-  if(liff.isLoggedIn()){await refreshMember();}
-  else{updateChanceUI();$("loginRow").hidden=false;}
- }catch(e){showStatus(e.message);updateChanceUI();}
-}
-$("loginBtn").addEventListener("click",async()=>{try{await liff.init({liffId:LIFF_ID});if(!liff.isLoggedIn())liff.login({redirectUri:location.href});else await refreshMember();}catch(e){showStatus(e.message);}});
-function choosePreviewPrize(){
- const valid=prizes.filter(p=>Number(p.probability)>0);
- if(previewForcedOutcome!=="random")return prizes.find(p=>String(p.code)===String(previewForcedOutcome))||valid[0]||prizes[0];
- const total=valid.reduce((s,p)=>s+Number(p.probability||0),0);
- let roll=Math.random()*total;
- for(const p of valid){roll-=Number(p.probability||0);if(roll<=0)return p;}
- return valid[valid.length-1]||prizes[0];
-}
-async function simulatePreviewDraw(){
- if(isDrawing||previewChances<=0||!prizes.length)return;
- isDrawing=true;updateChanceUI();showStatus("正在執行模擬抽獎…");
- const prize=choosePreviewPrize(),index=Math.max(0,prizes.indexOf(prize));
- const slice=360/Math.max(prizes.length,1),target=360-((index+0.5)*slice),current=((rotation%360)+360)%360;
- rotation+=360*5+((target-current+360)%360);$("wheel").style.transform="rotate("+rotation+"deg)";
- await new Promise(resolve=>setTimeout(resolve,5350));
- previewChances=Math.max(0,previewChances-1);
- const noPrize=prize?.type==="no_prize"||prize?.code==="no_prize"||prize?.title==="再接再厲"||Number(prize?.amount||0)<=0;
- $("resultTitle").textContent=noPrize?"再接再厲":"恭喜獲得";
- $("wonPrize").hidden=noPrize;$("wonPrize").textContent=noPrize?"":String(prize?.title||"獎項");
- $("resultSupportLink").hidden=noPrize;
- const fakeDrawNo="SKTEST-"+new Date().toISOString().slice(0,10).replace(/-/g,"")+"-"+String(Math.floor(Math.random()*9000)+1000);
- $("resultMessage").textContent=noPrize?"本次沒有獲得獎項，期待下次好運。此為模擬結果，不會影響正式活動。":"獎金已自動存入會員錢包。若未收到，請聯絡 SOBBLEKING 官方 LINE 客服，並提供抽獎編號，以便查詢。\\n\\n預覽提醒：以上為模擬結果，不會真的發放購物金。";
- $("drawNumber").textContent="抽獎編號｜"+fakeDrawNo;
- const row=document.createElement("article");row.className="history-item";row.innerHTML="<strong>"+esc(prize?.title||"獎項")+"</strong><p>抽獎編號｜"+esc(fakeDrawNo)+"</p><p>抽獎時間｜"+esc(date(new Date().toISOString()))+"</p><p>預覽模擬紀錄｜不會寫入正式資料</p>";$("historyList").prepend(row);
- $("resultModal").hidden=false;showStatus("模擬完成：未寫入正式紀錄。");
- isDrawing=false;updateChanceUI();
-}
-window.addEventListener("message",event=>{
- const d=event.data||{};
- if(d.type==="SK_RAFFLE_PREVIEW_INIT"&&previewMode){
-  campaign=d.campaign||null;previewForcedOutcome=d.forcedOutcome||"random";previewChances=3;
-  ensurePreviewCampaign();renderCampaign();renderPreviewHistory();updateChanceUI();
- }
- if(d.type==="SK_RAFFLE_PREVIEW_MODE"&&previewMode){previewForcedOutcome=d.forcedOutcome||"random";}
- if(d.type==="SK_RAFFLE_PREVIEW_RESET"&&previewMode){
-  previewChances=3;isDrawing=false;rotation=0;$("wheel").style.transform="rotate(0deg)";$("resultModal").hidden=true;renderPreviewHistory();showStatus("模擬資料已重設，正式資料未受影響。");updateChanceUI();
- }
-});
-$("drawBtn").addEventListener("click",async()=>{
- if(previewMode){await simulatePreviewDraw();return;}
- if(isDrawing||!memberData||!entries.length)return;
- isDrawing=true;updateChanceUI();showStatus("正在抽獎，請稍候…");
- try{
-  const token=liff.getAccessToken(),entry=entries[0];
-  const result=await api("member_draw",{access_token:token,entry_id:entry.id},token);
-  const resultData=result?.result||result||{};
-  const wonTitle=String(resultData.prize_title||resultData.title||"");
-  let index=prizes.findIndex(p=>String(p.title||"")===wonTitle||String(p.code||"")===String(resultData.prize_code||""));
-  if(index<0)index=0;
-  const slice=360/Math.max(prizes.length,1),target=360-((index+0.5)*slice),current=((rotation%360)+360)%360;
-  rotation+=360*5+((target-current+360)%360); $("wheel").style.transform="rotate("+rotation+"deg)";
-  await new Promise(resolve=>setTimeout(resolve,5350));
-  const noPrize=Number(resultData.reward_amount||0)<=0;
-  $("resultTitle").textContent=noPrize?"再接再厲":"恭喜獲得";
-  $("wonPrize").hidden=noPrize;$("wonPrize").textContent=noPrize?"":wonTitle||"獎項";
-  $("resultSupportLink").hidden=noPrize;
-  $("resultMessage").textContent=noPrize?"本次沒有獲得購物金獎勵，期待下次好運。":"獎金已自動存入會員錢包。若未收到，請透過官方 LINE 客服聯絡我們，並提供上方抽獎編號，以便查詢。"+(resultData.reward_expires_at?"\n購物金使用期限："+date(resultData.reward_expires_at)+"。":"");
-  $("drawNumber").textContent=resultData.draw_number||"抽獎編號未提供，請聯絡客服查詢";
-  $("resultModal").hidden=false;
-  await refreshMember();showStatus("");
- }catch(e){showStatus(e.message);}
- finally{isDrawing=false;updateChanceUI();}
-});
-$("copyDrawNumber").addEventListener("click",async()=>{const value=$("drawNumber").textContent;if(!value)return;try{await navigator.clipboard.writeText(value);showStatus("抽獎編號已複製。");}catch(e){showStatus("請長按抽獎編號複製。");}});
-$("closeResult").addEventListener("click",()=>$("resultModal").hidden=true);
-init();
-</script>
-</body>
-</html>+e.amount+'（預覽資料）</p>':'')+'</article>').join("");
- $("loginBtn").textContent="模擬會員已登入｜SKM74846389";
-}
 function drawWheel(items){
  const canvas=$("wheelCanvas"),ctx=canvas.getContext("2d"),cx=350,cy=350,r=340,n=Math.max(1,items.length),colors=["#dceefa","#c7e2f4","#e8f3fb","#b8d8ed","#d4e9f7","#edf6fc"];
  ctx.clearRect(0,0,700,700);
@@ -217,6 +77,7 @@ function renderHistory(){
 function updateChanceUI(){
  if(previewMode){
   $("chanceCount").textContent="可模擬抽獎機會："+previewChances+" 次";
+  if($("previewMemberChance"))$("previewMemberChance").textContent=previewChances+" 次";
   $("drawBtn").disabled=previewChances<=0||isDrawing;
   $("drawHint").textContent=previewChances>0?"測試模式｜可反覆模擬抽獎，不影響正式機會":"模擬次數已用完，請按後台「重設模擬」";
   return;
@@ -239,11 +100,10 @@ async function refreshMember(){
 async function init(){
  if(previewMode){
   document.body.classList.add("preview-mode");
-  $("loginRow").hidden=false;
-  $("loginBtn").disabled=true;
-  $("loginBtn").textContent="會員登入（預覽展示）";
-  $("historyList").innerHTML='<div class="empty">預覽展示：此處呈現會員抽獎紀錄區域；測試不讀取或建立任何正式紀錄。</div>';
-  $("drawHint").textContent="等待後台載入已儲存活動…";
+  $("loginRow").hidden=true;
+  $("previewMemberCard").hidden=false;
+  $("historyList").innerHTML='<article class="history-item"><strong>NT$100 購物金（示範資料）</strong><p>抽獎編號｜SKR-DEMO-20261222-0003</p><p>訂單編號｜SKD-DEMO0003　抽獎時間｜2026/12/22 20:35</p><p>狀態｜模擬已入帳（不影響真實錢包）</p></article><article class="history-item"><strong>再接再厲（示範資料）</strong><p>抽獎編號｜SKR-DEMO-20261222-0002</p><p>訂單編號｜SKD-DEMO0002　抽獎時間｜2026/12/22 20:20</p><p>狀態｜模擬未中獎</p></article><article class="history-item"><strong>NT$50 購物金（示範資料）</strong><p>抽獎編號｜SKR-DEMO-20261222-0001</p><p>訂單編號｜SKD-DEMO0001　抽獎時間｜2026/12/22 19:58</p><p>狀態｜模擬已入帳（不影響真實錢包）</p></article>';
+  $("drawHint").textContent="預覽模式｜以下會員、機會與紀錄皆為示範資料";
   return;
  }
  try{
@@ -278,20 +138,21 @@ async function simulatePreviewDraw(){
  $("resultTitle").textContent=noPrize?"再接再厲":"恭喜獲得";
  $("wonPrize").hidden=noPrize;$("wonPrize").textContent=noPrize?"":String(prize?.title||"獎項");
  $("resultSupportLink").hidden=noPrize;
- $("resultMessage").textContent=noPrize?"這是模擬結果，沒有獲得獎項。正式活動資料完全不受影響。":"測試預覽：此為模擬獎項，沒有實際入帳。正式活動中獎金會自動存入會員錢包；若未收到，請聯絡官方 LINE 客服，並提供抽獎編號以便查詢。";
- $("drawNumber").textContent="測試結果｜不產生正式抽獎編號";
+ $("resultMessage").textContent=noPrize?"本次為預覽模擬結果，沒有獲得獎項。":"獎金已自動存入會員錢包。（此為預覽示範，並未實際入帳）若正式抽獎後沒有收到獎金，請私訊 SOBBLEKING 官方 LINE 客服，並提供抽獎編號以便查詢。";
+ previewDrawCount+=1;
+ $("drawNumber").textContent="模擬抽獎編號｜SKR-DEMO-"+String(previewDrawCount).padStart(6,"0");
  $("resultModal").hidden=false;showStatus("模擬完成：未寫入正式紀錄。");
  isDrawing=false;updateChanceUI();
 }
 window.addEventListener("message",event=>{
  const d=event.data||{};
  if(d.type==="SK_RAFFLE_PREVIEW_INIT"&&previewMode){
-  campaign=d.campaign||null;previewForcedOutcome=d.forcedOutcome||"random";previewChances=3;
+  campaign=d.campaign||null;previewForcedOutcome=d.forcedOutcome||"random";previewChances=3;previewDrawCount=0;
   renderCampaign();updateChanceUI();
  }
  if(d.type==="SK_RAFFLE_PREVIEW_MODE"&&previewMode){previewForcedOutcome=d.forcedOutcome||"random";}
  if(d.type==="SK_RAFFLE_PREVIEW_RESET"&&previewMode){
-  previewChances=3;isDrawing=false;rotation=0;$("wheel").style.transform="rotate(0deg)";$("resultModal").hidden=true;showStatus("");updateChanceUI();
+  previewChances=3;previewDrawCount=0;isDrawing=false;rotation=0;$("wheel").style.transform="rotate(0deg)";$("resultModal").hidden=true;showStatus("");updateChanceUI();
  }
 });
 $("drawBtn").addEventListener("click",async()=>{
