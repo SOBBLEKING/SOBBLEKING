@@ -35,7 +35,7 @@ async function getTemplates() {
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") || "";
   if (!isAllowedOrigin(origin)) return reply({success:false,error:"origin_not_allowed"},403);
-  const cors = { "Access-Control-Allow-Origin":origin, "Access-Control-Allow-Headers":"content-type", "Access-Control-Allow-Methods":"POST, OPTIONS", "Vary":"Origin" };
+  const cors = { "Access-Control-Allow-Origin":origin, "Access-Control-Allow-Headers":"content-type, apikey", "Access-Control-Allow-Methods":"POST, OPTIONS", "Vary":"Origin" };
   if (req.method==="OPTIONS") return new Response(null,{status:204,headers:cors});
   if (req.method!=="POST") return reply({success:false,error:"method_not_allowed"},405,cors);
   try {
