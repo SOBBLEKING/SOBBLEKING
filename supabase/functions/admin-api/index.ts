@@ -2271,7 +2271,7 @@ Deno.serve(async (req) => {
       if (category) conversationQuery = conversationQuery.eq("category",category);
       if (query) {
         const { data: matchingMessages, error: messageSearchError } = await db.from("sk_buddy_messages")
-          .select("conversation_id").ilike("body","%"+query.replace(/[%_]/g,"\\\\    return reply({ success: false, error: "unknown_action" }, 400);")+"%").order("created_at",{ascending:false}).limit(300);
+          .select("conversation_id").ilike("body","%"+query+"%").order("created_at",{ascending:false}).limit(300);
         if (messageSearchError) throw messageSearchError;
         const ids = [...new Set((matchingMessages||[]).map((x:any)=>x.conversation_id).filter(Boolean))];
         if (!ids.length) return reply({success:true,data:[]});
