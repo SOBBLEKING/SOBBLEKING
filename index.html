@@ -1460,6 +1460,27 @@ html{scroll-padding-top:90px}
 .checkout-payment-popup-line{border-color:color-mix(in srgb,var(--payment-accent) 30%,white)!important;color:var(--payment-accent)!important}
 </style>
 
+
+<style id="sk-buddy-widget-style">
+#skBuddyLauncher{position:fixed;right:18px;bottom:20px;z-index:99990;width:54px;height:54px;border:0;border-radius:50%;background:linear-gradient(145deg,#dff4ff,#8bc9e8);box-shadow:0 5px 18px rgba(40,125,181,.25);display:grid;place-items:center;color:#176b9f;font-size:25px;cursor:pointer}
+#skBuddyLauncher:focus-visible,#skBuddySend:focus-visible{outline:3px solid #2c86bd;outline-offset:3px}
+#skBuddyWindow{position:fixed;right:18px;bottom:86px;z-index:99991;width:min(360px,calc(100vw - 24px));height:min(530px,calc(100dvh - 120px));background:#fff;border:1px solid #dceaf3;border-radius:19px;box-shadow:0 14px 45px rgba(35,76,105,.2);display:flex;flex-direction:column;overflow:hidden;color:#2d4657;font-family:inherit}
+#skBuddyWindow[hidden]{display:none!important}
+#skBuddyHead{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;background:linear-gradient(110deg,#e9f7ff,#f7fbfe);border-bottom:1px solid #e3edf4}
+#skBuddyHead strong{font-size:14px}#skBuddyHead small{display:block;color:#7890a1;font-size:10px;margin-top:3px}
+#skBuddyClose{border:0;background:#fff;border-radius:50%;width:30px;height:30px;font-size:18px;color:#607d91}
+#skBuddyMessages{flex:1;overflow:auto;padding:14px;background:#f8fbfd;display:flex;flex-direction:column;gap:10px}
+.sk-buddy-msg{max-width:88%;padding:10px 12px;border-radius:13px;background:#fff;border:1px solid #e3edf3;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.sk-buddy-msg.customer{align-self:flex-end;background:#e5f3fb;border-color:#d5eaf6}
+.sk-buddy-msg.assistant{align-self:flex-start}
+#skBuddyQuick{display:flex;gap:6px;flex-wrap:wrap;padding:9px 12px;border-top:1px solid #e8eff4;background:#fff}
+#skBuddyQuick button{border:1px solid #d7eaf6;background:#f3f9fd;color:#286f9e;border-radius:99px;padding:6px 9px;font-size:10px}
+#skBuddyComposer{display:flex;gap:7px;padding:10px 12px;border-top:1px solid #e8eff4;background:#fff}
+#skBuddyInput{min-width:0;flex:1;border:1px solid #dce8ef;border-radius:11px;padding:10px 11px;font-size:12px;outline:none}
+#skBuddySend{border:0;border-radius:11px;background:#287db5;color:#fff;padding:0 14px;font-size:12px}
+#skBuddyFoot{font-size:9px;color:#8a9ba7;text-align:center;padding:0 10px 8px;background:#fff}
+@media(max-width:520px){#skBuddyLauncher{right:13px;bottom:16px;width:50px;height:50px}#skBuddyWindow{right:10px;bottom:76px;width:calc(100vw - 20px);height:min(68dvh,520px)}}
+</style>
 </head>
 <body>
 
@@ -4471,6 +4492,44 @@ document.addEventListener("keydown",event=>{
   const modal=document.getElementById("checkout-payment-modal");
   if(event.key==="Escape"&&modal&&!modal.hidden)closeCheckoutPaymentPopup();
 });
+</script>
+
+<button id="skBuddyLauncher" type="button" aria-label="開啟 SK Buddy 客服">💧</button>
+<section id="skBuddyWindow" role="dialog" aria-label="SK Buddy 客服視窗" hidden>
+ <header id="skBuddyHead"><div><strong>SK Buddy</strong><small>SOBBLEKING｜淚眼蜥王國</small></div><button id="skBuddyClose" type="button" aria-label="關閉客服視窗">×</button></header>
+ <div id="skBuddyMessages" aria-live="polite"><div class="sk-buddy-msg assistant">您好！我是 SK Buddy 💧\n請問今天有什麼需要協助的呢？</div></div>
+ <div id="skBuddyQuick">
+  <button type="button" data-skbuddy="付款方式">付款方式</button>
+  <button type="button" data-skbuddy="訂單查詢">訂單查詢</button>
+  <button type="button" data-skbuddy="商品資訊">商品資訊</button>
+  <button type="button" data-skbuddy="會員與錢包">會員與錢包</button>
+  <button type="button" data-skbuddy="下單教學">下單教學</button>
+  <button type="button" data-skbuddy="真人客服">真人客服</button>
+ </div>
+ <form id="skBuddyComposer"><input id="skBuddyInput" maxlength="1200" autocomplete="off" placeholder="輸入您想詢問的問題…"><button id="skBuddySend" type="submit">傳送</button></form>
+ <div id="skBuddyFoot">請勿在聊天中提供密碼或驗證碼｜客服時間每日 10:30－23:00</div>
+</section>
+<script id="sk-buddy-widget-script">
+(function(){
+ const root=document.getElementById("skBuddyWindow"),launcher=document.getElementById("skBuddyLauncher"),close=document.getElementById("skBuddyClose"),messages=document.getElementById("skBuddyMessages"),form=document.getElementById("skBuddyComposer"),input=document.getElementById("skBuddyInput");
+ if(!root||!launcher||!messages||!form||!input)return;
+ const endpoint=SUPABASE_URL+"/functions/v1/sk-buddy-ingest";
+ let templates=[],busy=false;
+ function getSessionKey(){try{let key=localStorage.getItem("sk_buddy_session_key");if(!key){key=crypto.randomUUID();localStorage.setItem("sk_buddy_session_key",key)}return key}catch(_){return crypto.randomUUID()}}
+ const sessionKey=getSessionKey();
+ function addMessage(text,role){const el=document.createElement("div");el.className="sk-buddy-msg "+role;el.textContent=String(text||"");messages.appendChild(el);messages.scrollTop=messages.scrollHeight}
+ function normalize(s){return String(s||"").toLocaleLowerCase("zh-TW").replace(/[\\s\\p{P}\\p{S}]+/gu,"")}
+ async function callApi(payload){const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify(payload)});const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"SK Buddy service unavailable");return data.data}
+ async function loadTemplates(){try{templates=await callApi({action:"get_active_templates"})||[]}catch(_){templates=[]}}
+ function findTemplate(question){const q=normalize(question);return templates.filter(t=>t.slug!=="unknown-fallback").sort((a,b)=>Number(a.priority||100)-Number(b.priority||100)).find(t=>(t.trigger_keywords||[]).some(k=>k&&q.includes(normalize(k))))||null}
+ function fallback(){return templates.find(t=>t.slug==="unknown-fallback")||{reply_text:"不好意思，這個問題目前超出 SK Buddy 可以確認的資訊範圍了！💧\n\n為了避免提供錯誤資訊，我不會隨意猜測答案。\n\n您可以透過 SOBBLEKING 官方 LINE 聯絡真人客服：\nhttps://lin.ee/6OE6Tqo\n\n客服時間：每日 10:30－23:00\n\nSOBBLEKING｜淚眼蜥王國",category:"未知問題",escalate_to_human:true}}
+ async function sendQuestion(raw){const question=String(raw||"").trim();if(!question||busy)return;busy=true;input.value="";addMessage(question,"customer");const matched=findTemplate(question),unknown=!matched,chosen=matched||fallback(),answer=chosen.reply_text||"不好意思，這個問題目前超出 SK Buddy 可以確認的資訊範圍了，請聯絡真人客服：https://lin.ee/6OE6Tqo";addMessage(answer,"assistant");try{await callApi({action:"log_exchange",session_key:sessionKey,question,answer,category:chosen.category||"待分類",is_fallback:unknown,escalate_to_human:chosen.escalate_to_human===true})}catch(_){/* 不影響客人已收到的回覆；後台會顯示尚未成功寫入 */}finally{busy=false;input.focus()}}
+ launcher.addEventListener("click",()=>{root.hidden=false;launcher.hidden=true;input.focus();if(!templates.length)loadTemplates()});
+ close.addEventListener("click",()=>{root.hidden=true;launcher.hidden=false});
+ form.addEventListener("submit",e=>{e.preventDefault();sendQuestion(input.value)});
+ document.querySelectorAll("[data-skbuddy]").forEach(btn=>btn.addEventListener("click",()=>sendQuestion(btn.getAttribute("data-skbuddy"))));
+ loadTemplates();
+})();
 </script>
 </body>
 </html>
