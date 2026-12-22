@@ -2903,10 +2903,15 @@ function openDrawPreview(){
  select.value="random";
  modal.classList.add("open");document.body.style.overflow="hidden";
  const frame=$("drawPreviewFrame");
- const send=()=>sendPreviewMessage("SK_RAFFLE_PREVIEW_INIT",{campaign:c,forcedOutcome:select.value});
- frame.addEventListener("load",send,{once:true});
- if(frame.contentDocument?.readyState==="complete")send();
+ previewCampaignPending=c;
+ sendPreviewMessage("SK_RAFFLE_PREVIEW_INIT",{campaign:c,forcedOutcome:select.value});
 }
+let previewCampaignPending=null;
+$("drawPreviewFrame").addEventListener("load",()=>{
+ if($("drawPreviewModal").classList.contains("open")&&previewCampaignPending){
+  sendPreviewMessage("SK_RAFFLE_PREVIEW_INIT",{campaign:previewCampaignPending,forcedOutcome:$("drawPreviewOutcome").value});
+ }
+});
 function closeDrawPreview(){$("drawPreviewModal").classList.remove("open");document.body.style.overflow="";}
 $("drawPreviewClose").addEventListener("click",closeDrawPreview);
 $("drawPreviewModal").addEventListener("click",e=>{if(e.target.id==="drawPreviewModal")closeDrawPreview();});
