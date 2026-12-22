@@ -24,6 +24,7 @@ body.preview-mode .history .login-row{display:none}
 <a class="back-home" href="https://sobbleking-m5kp.vercel.app/" aria-label="返回 SOBBLEKING 官網">← 返回官網</a>
 <header class="top"><div class="brand">SOBBLEKING</div><div class="sub">SOBBLE PARADISE</div><h1 class="title">活動抽獎中心</h1><div class="rule"></div></header>
 <section class="card campaign" id="campaignCard"><div id="campaignContent"><div class="closed"><strong>目前沒有開放中的抽獎活動</strong><p>活動開放後，抽獎內容將會顯示於此。</p></div></div></section>
+<section class="card preview-member" id="previewMemberCard" hidden><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><div style="font-size:11px;color:#8aa0b3;letter-spacing:1px">會員抽獎專區｜預覽示範</div><strong style="display:block;font-size:17px;margin-top:5px">示範會員　SKM-DEMO0001</strong><span style="font-size:12px;color:#8299ad">會員狀態：已登入（模擬）</span></div><div style="text-align:right"><div style="font-size:11px;color:#8299ad">本次活動可用抽獎機會</div><strong id="previewMemberChance" style="font-size:22px;color:#477faf">3 次</strong></div></div></section>
 <section class="card" id="activeCard" hidden>
 <div class="active-layout">
 <div class="wheel-area"><div class="wheel-wrap"><div class="pointer"></div><div class="wheel" id="wheel"><canvas id="wheelCanvas" width="700" height="700"></canvas></div><div class="wheel-center"></div></div><div class="chance" id="chanceCount">可用抽獎機會：登入後查看</div><div class="login-row"><button class="primary" id="drawBtn" type="button" disabled>立即抽獎</button><div class="hint" id="drawHint">請先使用 LINE 會員登入</div></div></div>
@@ -41,7 +42,7 @@ const API=SUPABASE_URL+"/functions/v1/lucky-draw-api";
 const LIFF_ID="2012790935-6gudcqo6";
 let campaign=null,memberData=null,entries=[],isDrawing=false,rotation=0,prizes=[];
 const previewMode=new URLSearchParams(location.search).get("sk_preview")==="1";
-let previewChances=3,previewForcedOutcome="random";
+let previewChances=3,previewForcedOutcome="random",previewDrawCount=0;
 const $=id=>document.getElementById(id);
 async function api(action,payload={},token=""){
  const headers={"Content-Type":"application/json","apikey":SUPABASE_KEY};
@@ -76,6 +77,7 @@ function renderHistory(){
 function updateChanceUI(){
  if(previewMode){
   $("chanceCount").textContent="可模擬抽獎機會："+previewChances+" 次";
+  if($("previewMemberChance"))$("previewMemberChance").textContent=previewChances+" 次";
   $("drawBtn").disabled=previewChances<=0||isDrawing;
   $("drawHint").textContent=previewChances>0?"測試模式｜可反覆模擬抽獎，不影響正式機會":"模擬次數已用完，請按後台「重設模擬」";
   return;
@@ -99,8 +101,9 @@ async function init(){
  if(previewMode){
   document.body.classList.add("preview-mode");
   $("loginRow").hidden=true;
-  $("historyList").innerHTML='<div class="empty">測試模式：這裡不會建立或顯示正式抽獎紀錄。</div>';
-  $("drawHint").textContent="等待後台載入已儲存活動…";
+  $("previewMemberCard").hidden=false;
+  $("historyList").innerHTML='<article class="history-item"><strong>NT$100 購物金（示範資料）</strong><p>抽獎編號｜SKR-DEMO-20261222-0003</p><p>訂單編號｜SKD-DEMO0003　抽獎時間｜2026/12/22 20:35</p><p>狀態｜模擬已入帳（不影響真實錢包）</p></article><article class="history-item"><strong>再接再厲（示範資料）</strong><p>抽獎編號｜SKR-DEMO-20261222-0002</p><p>訂單編號｜SKD-DEMO0002　抽獎時間｜2026/12/22 20:20</p><p>狀態｜模擬未中獎</p></article><article class="history-item"><strong>NT$50 購物金（示範資料）</strong><p>抽獎編號｜SKR-DEMO-20261222-0001</p><p>訂單編號｜SKD-DEMO0001　抽獎時間｜2026/12/22 19:58</p><p>狀態｜模擬已入帳（不影響真實錢包）</p></article>';
+  $("drawHint").textContent="預覽模式｜以下會員、機會與紀錄皆為示範資料";
   return;
  }
  try{
@@ -143,12 +146,12 @@ async function simulatePreviewDraw(){
 window.addEventListener("message",event=>{
  const d=event.data||{};
  if(d.type==="SK_RAFFLE_PREVIEW_INIT"&&previewMode){
-  campaign=d.campaign||null;previewForcedOutcome=d.forcedOutcome||"random";previewChances=3;
+  campaign=d.campaign||null;previewForcedOutcome=d.forcedOutcome||"random";previewChances=3;previewDrawCount=0;
   renderCampaign();updateChanceUI();
  }
  if(d.type==="SK_RAFFLE_PREVIEW_MODE"&&previewMode){previewForcedOutcome=d.forcedOutcome||"random";}
  if(d.type==="SK_RAFFLE_PREVIEW_RESET"&&previewMode){
-  previewChances=3;isDrawing=false;rotation=0;$("wheel").style.transform="rotate(0deg)";$("resultModal").hidden=true;showStatus("");updateChanceUI();
+  previewChances=3;previewDrawCount=0;isDrawing=false;rotation=0;$("wheel").style.transform="rotate(0deg)";$("resultModal").hidden=true;showStatus("");updateChanceUI();
  }
 });
 $("drawBtn").addEventListener("click",async()=>{
