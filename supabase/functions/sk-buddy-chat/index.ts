@@ -73,7 +73,8 @@ Deno.serve(async (req: Request) => {
     const category = safeText(matched?.category || "其他問題",60);
     const { error: assistantError } = await db.from("sk_buddy_messages").insert({conversation_id:conversation.id,sender:"assistant",body:answer,metadata:{category,template_id:matched?.id||null}});
     if (assistantError) throw assistantError;
-    const { error: updateError } = await db.from("sk_buddy_conversations").update({category,last_message_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",conversation.id);
+    const nextStatus = matched?.id === "human" ? "waiting_admin" : "open";
+    const { error: updateError } = await db.from("sk_buddy_conversations").update({category,status:nextStatus,last_message_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",conversation.id);
     if (updateError) throw updateError;
     return reply({success:true,data:{conversation_id:conversation.id,reply:answer,category,status:"open"}},200,cors);
   } catch (error) {
