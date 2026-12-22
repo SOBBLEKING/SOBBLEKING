@@ -44,6 +44,7 @@ let campaign=null,memberData=null,entries=[],isDrawing=false,rotation=0,prizes=[
 const previewMode=new URLSearchParams(location.search).get("sk_preview")==="1";
 let previewAppearance={};
 let previewChances=3,previewForcedOutcome="random",previewDrawCount=0;
+let previewRemainingStock={};
 const $=id=>document.getElementById(id);
 async function api(action,payload={},token=""){
  const headers={"Content-Type":"application/json","apikey":SUPABASE_KEY};
@@ -76,6 +77,7 @@ function renderCampaign(){
  const period=(campaign.starts_at||campaign.ends_at)?'<p class="campaign-period">活動期間｜'+(campaign.starts_at?date(campaign.starts_at):"即日起")+' ～ '+(campaign.ends_at?date(campaign.ends_at):"活動結束") +'</p>':"";
  $("campaignContent").innerHTML='<h2>'+esc(campaign.title)+'</h2><p>'+esc(campaign.description||"") +'</p>'+period;
  prizes=Array.isArray(campaign.prize_config)?campaign.prize_config:[];
+ resetPreviewStock();
  renderPrizes();renderDemoHistory();
 }
 function renderDemoHistory(){
@@ -131,27 +133,35 @@ async function init(){
  }catch(e){showStatus(e.message);updateChanceUI();}
 }
 $("loginBtn").addEventListener("click",async()=>{try{await liff.init({liffId:LIFF_ID});if(!liff.isLoggedIn())liff.login({redirectUri:location.href});else await refreshMember();}catch(e){showStatus(e.message);}});
+function resetPreviewStock(){
+ previewRemainingStock={};
+ prizes.forEach(p=>{if(p.qty!==undefined&&p.qty!==null)previewRemainingStock[String(p.code)]=Math.max(0,Number(p.qty)||0);});
+}
 function choosePreviewPrize(){
- const valid=prizes.filter(p=>Number(p.probability)>0);
- if(previewForcedOutcome!=="random")return prizes.find(p=>String(p.code)===String(previewForcedOutcome))||valid[0]||prizes[0];
+ const valid=prizes.filter(p=>Number(p.probability)>0&&(p.qty===undefined||p.qty===null||Number(previewRemainingStock[String(p.code)]??p.qty)>0));
+ if(!valid.length)return null;
+ if(previewForcedOutcome!=="random")return valid.find(p=>String(p.code)===String(previewForcedOutcome))||valid[0];
  const total=valid.reduce((s,p)=>s+Number(p.probability||0),0);
  let roll=Math.random()*total;
  for(const p of valid){roll-=Number(p.probability||0);if(roll<=0)return p;}
- return valid[valid.length-1]||prizes[0];
+ return valid[valid.length-1];
 }
 async function simulatePreviewDraw(){
  if(isDrawing||previewChances<=0||!prizes.length)return;
  isDrawing=true;updateChanceUI();showStatus("正在執行模擬抽獎…");
- const prize=choosePreviewPrize(),index=Math.max(0,prizes.indexOf(prize));
+ const prize=choosePreviewPrize();
+ if(!prize){isDrawing=false;updateChanceUI();showStatus("目前沒有可抽取的獎項庫存。");return;}
+ const index=Math.max(0,prizes.indexOf(prize));
  const slice=360/Math.max(prizes.length,1),target=360-((index+0.5)*slice),current=((rotation%360)+360)%360;
  rotation+=360*5+((target-current+360)%360);$("wheel").style.transform="rotate("+rotation+"deg)";
  await new Promise(resolve=>setTimeout(resolve,5350));
  previewChances=Math.max(0,previewChances-1);
- const noPrize=prize?.type==="no_prize"||prize?.code==="no_prize"||prize?.title==="再接再厲"||Number(prize?.amount||0)<=0;
+ const noPrize=prize?.type==="no_prize"||prize?.code==="no_prize"||prize?.title==="再接再厲";
+ if(!noPrize&&prize.qty!==undefined&&prize.qty!==null)previewRemainingStock[String(prize.code)]=Math.max(0,Number(previewRemainingStock[String(prize.code)]??prize.qty)-1);
  $("resultTitle").textContent=noPrize?"再接再厲":"恭喜獲得";
  $("wonPrize").hidden=noPrize;$("wonPrize").textContent=noPrize?"":String(prize?.title||"獎項");
  $("resultSupportLink").hidden=noPrize;
- $("resultMessage").textContent=noPrize?"本次為預覽模擬結果，沒有獲得獎項。":"獎金已自動存入會員錢包。（此為預覽示範，並未實際入帳）若正式抽獎後沒有收到獎金，請私訊 SOBBLEKING 官方 LINE 客服，並提供抽獎編號以便查詢。";
+ $("resultMessage").textContent=noPrize?"本次為預覽模擬結果，沒有獲得獎項。":"本次獲得 NT$"+Number(prize?.amount||0).toLocaleString("zh-TW")+" 購物金，正式抽獎時會自動存入會員錢包。（此為預覽示範，並未實際入帳）若正式抽獎後沒有收到獎金，請私訊 SOBBLEKING 官方 LINE 客服，並提供抽獎編號以便查詢。";
  previewDrawCount+=1;
  $("drawNumber").textContent="模擬抽獎編號｜SKR-DEMO-"+String(previewDrawCount).padStart(6,"0");
  $("resultModal").hidden=false;showStatus("模擬完成：未寫入正式紀錄。");
