@@ -2682,7 +2682,7 @@ function setAdminView(action){
  show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);
  show("operationsOverviewPanel",operationsOverview);
  show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
- show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("trafficStatsPanel",traffic);show("moduleDataPanel",listModule);
+ show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("trafficStatsPanel",traffic);show("moduleDataPanel",listModule);show("skBuddyPanel",false);const skDrawPanel=$("drawCenterPanel");if(skDrawPanel){skDrawPanel.hidden=true;skDrawPanel.style.setProperty("display","none","important");}
  const tablePanel=$("dataTable")?.closest(".data-panel");if(tablePanel){tablePanel.hidden=!listModule;if(listModule)tablePanel.style.removeProperty("display");else tablePanel.style.setProperty("display","none","important");}
  const title=overview?"工作總覽":operationsOverview?"營運總覽":website?"網站設定":payment?"付款設定":memberSettings?"SOBBSTARS 會員制度":traffic?"網站流量統計":(labels[action]||"管理後台");
  const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
@@ -3032,7 +3032,7 @@ content.addEventListener("click",async e=>{
 $("dcTabs").addEventListener("click",async e=>{const b=e.target.closest("button[data-tab]");if(!b)return;tab=b.dataset.tab;lookupMessage="";render();if(tab==="chances")await loadChances();if(tab==="records")await loadRecords();if(tab==="logs")await loadLogs();});
 const nav=document.createElement("button");nav.type="button";nav.dataset.action="draw_center";nav.textContent="活動抽獎管理";nav.style.marginTop="8px";
 const group=document.createElement("div");group.className="nav-group";const label=document.createElement("div");label.className="nav-group-title";label.textContent="活動管理";group.append(label,nav);$("moduleNav").append(group);
-nav.addEventListener("click",()=>{document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b===nav));["quickSearchPanel","welcomePanel","workQuickAccess","operationsOverviewPanel","siteOrderControl","processingTimeControl","loginSurchargeControl","paymentSettingsPanel","memberSystemPanel","trafficStatsPanel","moduleDataPanel"].forEach(id=>{const el=$(id);if(el){el.hidden=true;el.style.setProperty("display","none","important");}});const h=document.querySelector("#dashboard .dash-head h1");if(h)h.textContent="活動抽獎管理";panel.style.display="block";panel.hidden=false;if(document.body.classList.contains("admin-menu-open"))document.body.classList.remove("admin-menu-open");if(!campaigns.length&&!draft)reloadAll();else render();});
+nav.addEventListener("click",()=>{document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b===nav));["quickSearchPanel","welcomePanel","workQuickAccess","operationsOverviewPanel","siteOrderControl","processingTimeControl","loginSurchargeControl","paymentSettingsPanel","memberSystemPanel","trafficStatsPanel","moduleDataPanel","skBuddyPanel"].forEach(id=>{const el=$(id);if(el){el.hidden=true;el.style.setProperty("display","none","important");}});const h=document.querySelector("#dashboard .dash-head h1");if(h)h.textContent="活動抽獎管理";panel.style.display="block";panel.hidden=false;if(document.body.classList.contains("admin-menu-open"))document.body.classList.remove("admin-menu-open");if(!campaigns.length&&!draft)reloadAll();else render();});
 render();
 })();</script>
 <script>
