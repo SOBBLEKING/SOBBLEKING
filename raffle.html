@@ -138,8 +138,9 @@ async function simulatePreviewDraw(){
  $("resultTitle").textContent=noPrize?"再接再厲":"恭喜獲得";
  $("wonPrize").hidden=noPrize;$("wonPrize").textContent=noPrize?"":String(prize?.title||"獎項");
  $("resultSupportLink").hidden=noPrize;
- $("resultMessage").textContent=noPrize?"這是模擬結果，沒有獲得獎項。正式活動資料完全不受影響。":"測試預覽：此為模擬獎項，沒有實際入帳。正式活動中獎金會自動存入會員錢包；若未收到，請聯絡官方 LINE 客服，並提供抽獎編號以便查詢。";
- $("drawNumber").textContent="測試結果｜不產生正式抽獎編號";
+ $("resultMessage").textContent=noPrize?"本次為預覽模擬結果，沒有獲得獎項。":"獎金已自動存入會員錢包。（此為預覽示範，並未實際入帳）若正式抽獎後沒有收到獎金，請私訊 SOBBLEKING 官方 LINE 客服，並提供抽獎編號以便查詢。";
+ previewDrawCount+=1;
+ $("drawNumber").textContent="模擬抽獎編號｜SKR-DEMO-"+String(previewDrawCount).padStart(6,"0");
  $("resultModal").hidden=false;showStatus("模擬完成：未寫入正式紀錄。");
  isDrawing=false;updateChanceUI();
 }
