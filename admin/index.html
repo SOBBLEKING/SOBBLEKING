@@ -2863,7 +2863,7 @@ document.getElementById("resetOrderExcelDate")?.addEventListener("click",()=>{do
     <button type="button" class="dp-close" id="drawPreviewClose">關閉預覽</button>
    </div>
   </div>
-  <iframe id="drawPreviewFrame" title="SOBBLEKING 抽獎前台互動預覽" src="https://sobbleking-hsniywyxz-sobbleking.vercel.app/raffle.html?sk_preview=1&_vercel_share=rbc5D2GD0KH3n39LpS17MICRGirawfsp"></iframe>
+  <iframe id="drawPreviewFrame" title="SOBBLEKING 抽獎前台互動預覽" src="/raffle-preview.html?sk_preview=1"></iframe>
  </div>
 </div>
 <script>
@@ -2902,7 +2902,7 @@ function renderChances(){return '<div class="dc-card"><h3>抽獎機會人工調�
 function renderRecords(){return '<div class="dc-card"><h3>抽獎編號快速查詢</h3><div class="dc-row"><input id="dcLookup" class="dc-lookup-input" placeholder="輸入完整抽獎編號，例如 SKR-YYYYMMDD-000001"><button class="dc-btn primary" data-action="lookup">查詢</button></div><div style="margin-top:12px">'+lookupMessage+'</div></div><div class="dc-card"><h3>正式抽獎紀錄</h3><div class="table-wrap"><table class="dc-table"><thead><tr><th>抽獎編號</th><th>會員</th><th>訂單</th><th>活動</th><th>結果</th><th>狀態</th><th>抽獎時間</th></tr></thead><tbody>'+(records.length?records.map(x=>'<tr><td>'+esc(x.draw_number||"—")+'</td><td>'+esc(x.member_code)+'<br>'+esc(x.member_name)+'</td><td>'+esc(x.order_number)+'</td><td>'+esc(x.campaign_title)+'</td><td>'+esc(x.result?.prize_title||"尚未抽獎")+(Number(x.result?.reward_amount)>0?"｜"+money(x.result.reward_amount):"")+'</td><td>'+badge(x.status)+'</td><td>'+date(x.drawn_at||x.issued_at)+'</td></tr>').join(""):'<tr><td colspan="7">目前沒有正式抽獎紀錄</td></tr>')+'</tbody></table></div></div><div class="dc-card"><h3>正式購物金獎勵紀錄</h3><div class="table-wrap"><table class="dc-table"><thead><tr><th>抽獎編號</th><th>會員</th><th>訂單</th><th>獎項</th><th>原始金額</th><th>剩餘金額</th><th>狀態</th><th>期限</th></tr></thead><tbody>'+(walletRewards.length?walletRewards.map(x=>'<tr><td>'+esc(x.draw_number)+'</td><td>'+esc(x.member_code)+'<br>'+esc(x.member_name)+'</td><td>'+esc(x.order_number)+'</td><td>'+esc(x.prize_title)+'</td><td>'+money(x.original_amount)+'</td><td>'+money(x.remaining_amount)+'</td><td>'+esc(x.status)+'</td><td>'+date(x.expires_at)+'</td></tr>').join(""):'<tr><td colspan="8">目前沒有購物金獎勵紀錄</td></tr>')+'</tbody></table></div></div>';}
 function renderLogs(){return '<div class="dc-card"><h3>正式管理員操作紀錄</h3><div class="table-wrap"><table class="dc-table"><thead><tr><th>時間</th><th>管理員</th><th>操作</th><th>對象</th><th>內容</th></tr></thead><tbody>'+(auditLogs.length?auditLogs.map(x=>'<tr><td>'+date(x.created_at)+'</td><td>'+esc(x.admin_email)+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.target_type)+'</td><td style="white-space:normal;min-width:180px;max-width:420px;overflow-wrap:anywhere">'+esc(JSON.stringify(x.details||{}))+'</td></tr>').join(""):'<tr><td colspan="5">目前沒有抽獎操作紀錄</td></tr>')+'</tbody></table></div></div>';}
 function render(){document.querySelectorAll("#dcTabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));content.innerHTML=tab==="overview"?renderOverview():tab==="settings"?renderSettings():tab==="prizes"?renderPrizes():tab==="appearance"?renderAppearance():tab==="chances"?renderChances():tab==="records"?renderRecords():renderLogs();}
-const previewOrigin="https://sobbleking-hsniywyxz-sobbleking.vercel.app";
+const previewOrigin=location.origin;
 function sendPreviewMessage(type,extra={}){const frame=$("drawPreviewFrame");if(frame?.contentWindow)frame.contentWindow.postMessage({type,...extra},previewOrigin);}
 function openDrawPreview(){
  const c=campaigns.find(x=>x.id===selectedId);
