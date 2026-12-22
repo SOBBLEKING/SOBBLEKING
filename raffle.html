@@ -13,9 +13,13 @@ button{font:inherit;cursor:pointer;border:0}.shell{width:min(920px,100%);margin:
 .card{border:1px solid rgba(255,255,255,.95);border-radius:22px;background:rgba(255,255,255,.86);box-shadow:0 12px 35px rgba(49,95,133,.08);padding:22px;margin:14px 0}.campaign{text-align:center}.campaign h2{margin:0 0 7px;font-size:22px}.campaign p{margin:0;color:#718ba1;font-size:13px;white-space:pre-wrap}.closed{padding:26px 18px;text-align:center;background:linear-gradient(135deg,#f5fbff,#e9f4fb);border:1px solid #d8eaf6;border-radius:18px}.closed strong{display:block;font-size:18px}.closed p{margin:7px 0 0;color:var(--muted);font-size:12px}
 .active-layout{display:grid;grid-template-columns:minmax(260px,1fr) minmax(250px,.9fr);gap:20px;align-items:center}.wheel-area{text-align:center}.wheel-wrap{width:min(350px,78vw);aspect-ratio:1;position:relative;margin:8px auto 14px}.wheel{width:100%;height:100%;border-radius:50%;border:9px solid #fff;box-shadow:0 8px 28px rgba(49,95,133,.18);transition:transform 5.2s cubic-bezier(.12,.72,.08,1);background:#d8eaf6}.wheel canvas{display:block;width:100%;height:100%;border-radius:50%}.pointer{position:absolute;z-index:2;left:50%;top:-7px;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:28px solid #315f85;filter:drop-shadow(0 3px 2px #fff)}.wheel-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border:5px solid #fff;border-radius:50%;background:linear-gradient(135deg,#79b5dc,#477faf);box-shadow:0 3px 12px #315f8533}.chance{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:30px;background:#eaf5fc;color:#477faf;font-size:13px;font-weight:800}.prize-title{margin:0 0 12px;font-size:17px}.prizes{display:grid;gap:9px}.prize{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid #e0edf6;border-radius:13px;background:#fff}.emoji{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:11px;background:#edf6fc;font-size:21px}.prize strong{display:block;font-size:13px}.prize small{display:block;color:#8aa0b3;font-size:10px;margin-top:2px}.primary{min-height:48px;padding:0 25px;border-radius:30px;color:#fff;font-weight:850;background:linear-gradient(135deg,#477faf,#80b9df);box-shadow:0 6px 16px #477faf30}.primary:disabled{opacity:.5;cursor:not-allowed}.secondary{min-height:42px;padding:0 18px;border-radius:24px;background:#fff;border:1px solid #d5e7f3;color:#477faf;font-weight:750}.login-row{text-align:center;margin-top:15px}.hint{font-size:11px;color:#8ba0b2;margin-top:10px}.history h3{margin:0 0 12px;font-size:17px}.history-list{display:grid;gap:9px}.history-item{padding:12px;border:1px solid #e0edf6;border-radius:13px;background:#fff}.history-item strong{display:block;font-size:13px}.history-item p{margin:4px 0;color:#7d94a8;font-size:11px;overflow-wrap:anywhere}.empty{padding:18px;text-align:center;color:#91a6b8;font-size:12px;background:#f7fbfe;border-radius:12px}.status{margin:10px 0;text-align:center;font-size:12px;color:#7b94a8;min-height:20px}.modal{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:18px;background:#1c3e5866}.modal[hidden]{display:none}.modal-card{width:min(420px,100%);padding:24px;border-radius:22px;background:#fff;text-align:center;box-shadow:0 20px 60px #173b5833}.modal-card h2{margin:0 0 8px}.modal-card p{color:#70889e;font-size:13px;line-height:1.7}.draw-no{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0;padding:11px;background:#f0f7fc;border-radius:12px;font-weight:850;letter-spacing:.5px;overflow-wrap:anywhere}.copy{width:32px;height:32px;flex:0 0 32px;border:1px solid #cfe1ee;border-radius:50%;background:#fff;color:#477faf;display:grid;place-items:center}.copy svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
 @media(max-width:680px){.shell{padding:18px 13px 42px}.card{padding:17px;border-radius:18px}.active-layout{grid-template-columns:1fr;gap:18px}.wheel-wrap{width:min(310px,78vw)}.campaign h2{font-size:19px}}
+.preview-banner{display:none;position:fixed;top:10px;right:10px;z-index:9999;padding:8px 12px;border-radius:20px;background:#315f85;color:#fff;font-size:11px;font-weight:900;letter-spacing:.5px;box-shadow:0 4px 14px rgba(49,95,133,.2)}
+body.preview-mode .preview-banner{display:block}
+body.preview-mode .history .login-row{display:none}
 </style>
 </head>
 <body>
+<div class="preview-banner">TEST MODE｜模擬操作不會產生正式紀錄</div>
 <div class="shell">
 <a class="back-home" href="https://sobbleking-m5kp.vercel.app/" aria-label="返回 SOBBLEKING 官網">← 返回官網</a>
 <header class="top"><div class="brand">SOBBLEKING</div><div class="sub">SOBBLE PARADISE</div><h1 class="title">活動抽獎中心</h1><div class="rule"></div></header>
@@ -36,6 +40,8 @@ const SUPABASE_KEY="sb_publishable_a9RhpMmIROPkSD6Vp0bVvg_rcRYGE_s";
 const API=SUPABASE_URL+"/functions/v1/lucky-draw-api";
 const LIFF_ID="2012790935-6gudcqo6";
 let campaign=null,memberData=null,entries=[],isDrawing=false,rotation=0,prizes=[];
+const previewMode=new URLSearchParams(location.search).get("sk_preview")==="1";
+let previewChances=3,previewForcedOutcome="random";
 const $=id=>document.getElementById(id);
 async function api(action,payload={},token=""){
  const headers={"Content-Type":"application/json","apikey":SUPABASE_KEY};
@@ -68,6 +74,12 @@ function renderHistory(){
  $("historyList").innerHTML=rows.map(e=>'<article class="history-item"><strong>'+esc(e.result.prize_title||"抽獎結果")+'</strong><p>抽獎編號｜'+esc(e.result.draw_number||"—")+'</p><p>訂單編號｜'+esc(e.order_number||"—")+'　抽獎時間｜'+date(e.result.drawn_at||e.drawn_at)+'</p>'+(Number(e.result.reward_amount)>0?'<p>購物金｜NT$'+Number(e.result.reward_amount).toLocaleString("zh-TW")+'　期限｜'+date(e.result.reward_expires_at)+'</p>':"")+'</article>').join("");
 }
 function updateChanceUI(){
+ if(previewMode){
+  $("chanceCount").textContent="可模擬抽獎機會："+previewChances+" 次";
+  $("drawBtn").disabled=previewChances<=0||isDrawing;
+  $("drawHint").textContent=previewChances>0?"測試模式｜可反覆模擬抽獎，不影響正式機會":"模擬次數已用完，請按後台「重設模擬」";
+  return;
+ }
  const activeId=campaign?.id;
  entries=(memberData?.entries||[]).filter(e=>e.campaign_id===activeId&&e.status==="available"&&Date.parse(e.expires_at)>Date.now());
  const count=entries.length;
@@ -84,6 +96,13 @@ async function refreshMember(){
  renderCampaign();renderHistory();updateChanceUI();
 }
 async function init(){
+ if(previewMode){
+  document.body.classList.add("preview-mode");
+  $("loginRow").hidden=true;
+  $("historyList").innerHTML='<div class="empty">測試模式：這裡不會建立或顯示正式抽獎紀錄。</div>';
+  $("drawHint").textContent="等待後台載入已儲存活動…";
+  return;
+ }
  try{
   const data=await api("public_campaign");
   campaign=data||null;renderCampaign();
@@ -96,7 +115,42 @@ async function init(){
  }catch(e){showStatus(e.message);updateChanceUI();}
 }
 $("loginBtn").addEventListener("click",async()=>{try{await liff.init({liffId:LIFF_ID});if(!liff.isLoggedIn())liff.login({redirectUri:location.href});else await refreshMember();}catch(e){showStatus(e.message);}});
+function choosePreviewPrize(){
+ const valid=prizes.filter(p=>Number(p.probability)>0);
+ if(previewForcedOutcome!=="random")return prizes.find(p=>String(p.code)===String(previewForcedOutcome))||valid[0]||prizes[0];
+ const total=valid.reduce((s,p)=>s+Number(p.probability||0),0);
+ let roll=Math.random()*total;
+ for(const p of valid){roll-=Number(p.probability||0);if(roll<=0)return p;}
+ return valid[valid.length-1]||prizes[0];
+}
+async function simulatePreviewDraw(){
+ if(isDrawing||previewChances<=0||!prizes.length)return;
+ isDrawing=true;updateChanceUI();showStatus("正在執行模擬抽獎…");
+ const prize=choosePreviewPrize(),index=Math.max(0,prizes.indexOf(prize));
+ const slice=360/Math.max(prizes.length,1),target=360-((index+0.5)*slice),current=((rotation%360)+360)%360;
+ rotation+=360*5+((target-current+360)%360);$("wheel").style.transform="rotate("+rotation+"deg)";
+ await new Promise(resolve=>setTimeout(resolve,5350));
+ previewChances=Math.max(0,previewChances-1);
+ const noPrize=prize?.type==="no_prize"||prize?.code==="no_prize"||prize?.title==="再接再厲"||Number(prize?.amount||0)<=0;
+ $("resultTitle").textContent=noPrize?"再接再厲":"恭喜獲得獎項";
+ $("resultMessage").textContent=noPrize?"這是模擬結果，沒有獲得獎項。正式活動資料完全不受影響。":"模擬中獲得「"+String(prize?.title||"獎項")+"」。這不會發放購物金，也不會變更正式庫存。";
+ $("drawNumber").textContent="測試結果｜不產生正式抽獎編號";
+ $("resultModal").hidden=false;showStatus("模擬完成：未寫入正式紀錄。");
+ isDrawing=false;updateChanceUI();
+}
+window.addEventListener("message",event=>{
+ const d=event.data||{};
+ if(d.type==="SK_RAFFLE_PREVIEW_INIT"&&previewMode){
+  campaign=d.campaign||null;previewForcedOutcome=d.forcedOutcome||"random";previewChances=3;
+  renderCampaign();updateChanceUI();
+ }
+ if(d.type==="SK_RAFFLE_PREVIEW_MODE"&&previewMode){previewForcedOutcome=d.forcedOutcome||"random";}
+ if(d.type==="SK_RAFFLE_PREVIEW_RESET"&&previewMode){
+  previewChances=3;isDrawing=false;rotation=0;$("wheel").style.transform="rotate(0deg)";$("resultModal").hidden=true;showStatus("");updateChanceUI();
+ }
+});
 $("drawBtn").addEventListener("click",async()=>{
+ if(previewMode){await simulatePreviewDraw();return;}
  if(isDrawing||!memberData||!entries.length)return;
  isDrawing=true;updateChanceUI();showStatus("正在抽獎，請稍候…");
  try{
