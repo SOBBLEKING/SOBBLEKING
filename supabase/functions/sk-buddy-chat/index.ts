@@ -3,10 +3,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") || "";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const db = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-const ALLOWED_ORIGINS = new Set([
-  "https://sobbleking-m5kp.vercel.app",
-  "https://sobbleking-bubble-buddy-preview-gsak98thq-sobbleking.vercel.app",
-]);
+const ALLOWED_ORIGINS = new Set(["https://sobbleking-m5kp.vercel.app"]);
+function isAllowedOrigin(origin: string) { return ALLOWED_ORIGINS.has(origin) || /^https:\/\/sobbleking-[a-z0-9-]+-sobbleking\.vercel\.app$/.test(origin); }
 const DEFAULT_TEMPLATES = [
   { id:"payment", category:"付款方式說明", title:"付款方式說明", keywords:["付款方式","怎麼付款","支付","轉帳","街口","line pay","iPASS"], body:"目前官網付款方式以結帳頁實際顯示為準：\n\n・LINE Pay\n・街口支付\n・銀行轉帳\n・iPASS MONEY 轉帳\n\n完成付款後，請依付款資訊頁指示提供必要資料，並等待客服人工核對。送出付款資料不代表已確認收款，請以客服確認結果為準。", enabled:true },
   { id:"order", category:"訂單查詢", title:"訂單查詢", keywords:["查詢訂單","查訂單","訂單狀態","訂單進度"], body:"您好！請先登入 SOBBLEKING 會員中心查看本人名下的訂單。若需要專人協助，請透過官方 LINE 聯絡客服：https://lin.ee/6OE6Tqo。", enabled:true },
@@ -36,7 +34,7 @@ async function getTemplates() {
 }
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") || "";
-  if (!ALLOWED_ORIGINS.has(origin)) return reply({success:false,error:"origin_not_allowed"},403);
+  if (!isAllowedOrigin(origin)) return reply({success:false,error:"origin_not_allowed"},403);
   const cors = { "Access-Control-Allow-Origin":origin, "Access-Control-Allow-Headers":"content-type", "Access-Control-Allow-Methods":"POST, OPTIONS", "Vary":"Origin" };
   if (req.method==="OPTIONS") return new Response(null,{status:204,headers:cors});
   if (req.method!=="POST") return reply({success:false,error:"method_not_allowed"},405,cors);
