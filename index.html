@@ -4523,8 +4523,8 @@ async function loadTemplates(){try{templates=await callApi({action:"get_active_t
 function findTemplate(question){const q=normalize(question);return templates.slice().sort((a,b)=>Number(a.priority||100)-Number(b.priority||100)).find(t=>(t.trigger_keywords||[]).some(k=>k&&q.includes(normalize(k))))||null;}
 function fallback(){return{reply_text:"不好意思，這個問題目前超出 SK Buddy 可以確認的資訊範圍了！💧\n\n為了避免提供錯誤資訊，我不會隨意猜測答案。\n\n您可以透過 SOBBLEKING 官方 LINE 聯絡真人客服：\nhttps://lin.ee/6OE6Tqo\n\n客服時間：每日 10:30－23:00\n\nSOBBLEKING｜淚眼蜥王國",category:"未知問題",escalate_to_human:true};}
 function getLineToken(){try{return window.liff&&liff.isLoggedIn()?liff.getAccessToken():""}catch(_){return""}}
-function orderStatusLabel(v){return({waiting_payment:"等待客服確認",paid_confirmed:"已確認付款",processing:"處理中",completed:"已完成",cancelled:"已取消",pending:"等待客服確認"}[String(v||"").toLowerCase()]||String(v||"處理中"))}
-function paymentStatusLabel(v){return({pending:"尚未確認",paid:"已付款",confirmed:"已確認",completed:"已完成",failed:"付款失敗",refunded:"已退款"}[String(v||"").toLowerCase()]||String(v||"待確認"))}
+function orderStatusLabel(v){return({created:"已建立訂單",waiting_payment:"等待客服確認",paid_confirmed:"已確認付款",processing:"處理中",completed:"已完成",cancelled:"已取消",refunded:"已退款",pending:"等待客服確認"}[String(v||"").toLowerCase()]||String(v||"處理中"))}
+function paymentStatusLabel(v){return({unpaid:"待付款",paid:"已付款",refunded:"已退款"}[String(v||"").toLowerCase()]||String(v||"待確認"))}
 function money(v){return"NT$"+Number(v||0).toLocaleString("zh-TW")}
 function date(v){return v?new Date(v).toLocaleString("zh-TW",{hour12:false}):"—"}
 async function fetchMemberOrders(){
