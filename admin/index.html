@@ -2482,7 +2482,7 @@ async function openOrderDetail(orderId){
    (options.excludeCredentials||[]).forEach(c=>c.id=passkeyDecode(c.id));
    const credential=await navigator.credentials.create({publicKey:options});
    if(!credential)throw new Error("已取消 Face ID／Passkey 註冊。");
-   await adminRequest("passkey_registration_verify","",{response:serializePasskeyCredential(credential),device_name:"iPhone／Face ID"});
+   return await adminRequest("passkey_registration_verify","",{response:serializePasskeyCredential(credential),device_name:"iPhone／Face ID"});
   };
   const authenticateAdminPasskey=async()=>{
    if(!window.PublicKeyCredential||!navigator.credentials)throw new Error("此裝置或瀏覽器不支援 Passkey，請使用支援 Face ID 的 iPhone Safari。");
@@ -2500,8 +2500,9 @@ async function openOrderDetail(orderId){
    revealPasswordButton.disabled=true;revealPasswordButton.textContent="等待 Face ID…";status.textContent="請依照 iPhone 提示完成 Face ID 驗證。";
    try{
     const state=await adminRequest("passkey_status");
-    if(!state.registered){status.textContent="首次使用，正在設定此裝置的 Face ID Passkey…";await registerAdminPasskey();}
-    const verified=await authenticateAdminPasskey();
+    let verified;
+    if(!state.registered){status.textContent="首次使用，請完成 Face ID 註冊…";verified=await registerAdminPasskey();}
+    else verified=await authenticateAdminPasskey();
     const result=await adminRequest("order_credentials","",{order_id:o.id,passkey_grant:verified.grant});
     const password=String(result?.credentials?.password||"");
     if(!password)throw new Error("password_missing");
