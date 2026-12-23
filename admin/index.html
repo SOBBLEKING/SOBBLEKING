@@ -3068,14 +3068,14 @@ async function loadConversations(){
 function renderConversationList(){
  const list=$("skbConversationList");
  if(!conversations.length){list.innerHTML='<div class="skb-empty">目前沒有符合條件的對話。</div>';return;}
- list.innerHTML=conversations.map(c=>'<button type="button" class="skb-record '+(c.id===selectedId?'active':'')+'" data-conversation="'+esc(c.id)+'"><b>'+(c.customer_id?"會員對話":"訪客對話")+'</b><small>'+date(c.last_message_at)+' · '+esc(statusLabel(c.status))+'</small><small>'+esc(c.category||"尚未分類")+' · '+esc(c.source||"web")+'</small><p>'+esc(c.latest_message?.body||"尚無訊息")+'</p></button>').join("");
+ list.innerHTML=conversations.map(c=>'<button type="button" class="skb-record '+(c.id===selectedId?'active':'')+'" data-conversation="'+esc(c.id)+'"><b>'+(c.customer_name?esc(c.customer_name)+(c.member_code?'（'+esc(c.member_code)+'）':''):(c.customer_id?'已登入會員':'訪客對話'))+'</b><small>'+date(c.last_message_at)+' · '+esc(statusLabel(c.status))+'</small><small>'+esc(c.category||"尚未分類")+' · '+esc(c.source||"web")+'</small><p>'+esc(c.latest_message?.body||"尚無訊息")+'</p></button>').join("");
 }
 async function loadMessages(id){
  selectedId=id;renderConversationList();$("skbMessages").innerHTML='<div class="skb-empty">正在讀取對話內容…</div>';
  try{
   const data=await buddyApi("get_conversation",{id}),c=data.conversation;
   $("skbConversationTitle").textContent=c.category||"客人對話";
-  $("skbConversationMeta").textContent="建立時間："+date(c.started_at)+" · "+statusLabel(c.status);
+  $("skbConversationMeta").textContent=(c.customer_name?("會員："+c.customer_name+(c.member_code?"（"+c.member_code+"）":"")+" · "):"")+ "建立時間："+date(c.started_at)+" · "+statusLabel(c.status);
   $("skbConversationStatus").value=c.status;$("skbConversationStatus").disabled=false;$("skbSaveStatus").disabled=false;
   $("skbMessages").innerHTML=(data.messages||[]).length?(data.messages||[]).map(m=>'<div class="skb-message '+(m.sender_role==="customer"?"customer":m.sender_role==="assistant"?"assistant":"admin")+'"><label>'+({customer:"客人",assistant:"SK Buddy",admin:"管理員"}[m.sender_role]||"訊息")+' · '+date(m.created_at)+(m.sensitive_redacted?" · 已遮蔽敏感內容":"")+'</label><div class="skb-bubble">'+esc(m.body)+'</div></div>').join(""):'<div class="skb-empty">這筆對話尚無訊息。</div>';
   $("skbMessages").scrollTop=$("skbMessages").scrollHeight;
