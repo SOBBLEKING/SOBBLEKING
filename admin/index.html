@@ -2470,7 +2470,8 @@ async function openOrderDetail(orderId){
   const passkeyEncode=value=>{const bytes=new Uint8Array(value);let binary="";bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");};
   const serializePasskeyCredential=credential=>{
    const response=credential.response;
-   const out={id:credential.id,rawId:passkeyEncode(credential.rawId),type:credential.type,clientExtensionResults:credential.getClientExtensionResults()};
+   const encodedRawId=passkeyEncode(credential.rawId);
+   const out={id:encodedRawId,rawId:encodedRawId,type:credential.type,clientExtensionResults:credential.getClientExtensionResults()};
    if(response.attestationObject)out.response={clientDataJSON:passkeyEncode(response.clientDataJSON),attestationObject:passkeyEncode(response.attestationObject),transports:response.getTransports?response.getTransports():[]};
    else out.response={clientDataJSON:passkeyEncode(response.clientDataJSON),authenticatorData:passkeyEncode(response.authenticatorData),signature:passkeyEncode(response.signature),userHandle:response.userHandle?passkeyEncode(response.userHandle):null};
    return out;
