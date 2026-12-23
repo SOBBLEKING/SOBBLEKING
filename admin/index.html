@@ -1585,10 +1585,8 @@ function isOverdueUnpaidTopup(row){
  const created=Date.parse(row?.created_at||"");
  return !!row&&!row.is_archived&&String(row.status||"").toLowerCase()==="pending"&&Number.isFinite(created)&&getTaipeiBusinessMinutesElapsed(created,Date.now())>=8*60;
 }
-function buildUnpaidTopupReminderMessage(topup){return ["💦 SOBBLEKING｜會員儲值尚未付款提醒","","親愛的會員您好！💙","","我們目前尚未核對到這筆會員錢包儲值款項，提醒您確認是否已完成付款。","","💳【儲值申請資訊】","申請編號｜"+formatTopupRequestCode(topup.display_request_id||topup.id),"申請金額｜NT$ "+Number(topup.amount||0).toLocaleString("zh-TW"),"付款方式｜"+(topup.payment_method||"—"),"存款銀行｜"+(topup.payment_bank||"不適用"),"","若您已完成付款，請直接回覆我們協助核對；若尚未付款，請依申請時的付款資訊完成付款。若已不需要儲值，也可以回覆官方 LINE 告知我們。","","感謝您的支持！💧","SOBBLEKING 淚眼蜥王國"].join("\
-");}
-function buildUnpaidOrderReminderMessage(order){return ["💦 SOBBLEKING｜尚未收到款項通知","","親愛的顧客您好！💙","","目前我們尚未收到您的付款，提醒您確認訂單是否已完成付款喔！","","📋 訂單資訊","訂單編號｜"+(order.order_number||"—"),"","若您已完成付款，請忽略此通知；若尚未付款，請記得完成付款，以便我們後續核對及安排儲值。","","感謝您的支持與配合！💧","SOBBLEKING 淚眼蜥王國"].join("\
-");}
+function buildUnpaidTopupReminderMessage(topup){return ["💦 SOBBLEKING｜會員儲值尚未付款提醒","","親愛的會員您好！💙","","我們目前尚未核對到這筆會員錢包儲值款項，提醒您確認是否已完成付款。","","💳【儲值申請資訊】","申請編號｜"+formatTopupRequestCode(topup.display_request_id||topup.id),"申請金額｜NT$ "+Number(topup.amount||0).toLocaleString("zh-TW"),"付款方式｜"+(topup.payment_method||"—"),"存款銀行｜"+(topup.payment_bank||"不適用"),"","若您已完成付款，請直接回覆我們協助核對；若尚未付款，請依申請時的付款資訊完成付款。若已不需要儲值，也可以回覆官方 LINE 告知我們。","","感謝您的支持！💧","SOBBLEKING 淚眼蜥王國"].join("\n");}
+function buildUnpaidOrderReminderMessage(order){return ["💦 SOBBLEKING｜尚未收到款項通知","","親愛的顧客您好！💙","","目前我們尚未收到您的付款，提醒您確認訂單是否已完成付款喔！","","📋 訂單資訊","訂單編號｜"+(order.order_number||"—"),"","若您已完成付款，請忽略此通知；若尚未付款，請記得完成付款，以便我們後續核對及安排儲值。","","感謝您的支持與配合！💧","SOBBLEKING 淚眼蜥王國"].join("\n");}
 function statusRowClass(action,row){if(action==="topups"){const s=String(row.status||"").toLowerCase();return s==="pending"?"status-pending":s==="rejected"||s==="cancelled"?"status-rejected":"status-complete";}if(action==="orders"){if(row.payment_status==="refunded"||row.order_status==="cancelled")return "status-rejected";if(row.order_status==="completed")return "status-complete";return "status-pending";}if(action==="revenue")return row.payment_status==="refunded"?"status-rejected":"status-complete";return "";}
 function topupStatusCell(value,requestId,amount){const labels={pending:"待確認",confirmed:"已入帳",rejected:"已拒絕",cancelled:"已取消"};const current=String(value||"pending").toLowerCase();const allowed=current==="pending"?["pending","rejected"]:[current];const html=allowed.map(v=>'<option value="'+v+'"'+(v===current?" selected":"")+">"+(labels[v]||v)+"</option>").join("");return '<td><select class="topup-status-select" data-topup-id="'+esc(requestId)+'" data-topup-amount="'+Number(amount||0)+'" style="max-width:125px;padding:7px 8px;border:1px solid #cfe1ef;border-radius:8px;background:#fff;color:#315f85;font-weight:700">'+html+"</select></td>";}
 function requiresOrderCost(row){const status=String(row?.order_status||"").toLowerCase();return row?.payment_status==="paid"&&["pending","processing","completed"].includes(status);}
@@ -2137,8 +2135,7 @@ function openMemberWallet(member){
     "異動時間｜"+adjustedAt,"",
     "如對本次餘額異動有任何疑問，歡迎透過 SOBBLEKING 官方 LINE 與我們聯繫。","",
     "感謝您對 SOBBLEKING 的支持！💧"
-   ].join("\
-");
+   ].join("\n");
    close();
    showWalletAdjustmentCopyMessage(adjustmentMessage,member.name||member.display_name||"會員");
    await loadModule("members",currentSearch||member.member_code||member.name||"");
@@ -2153,19 +2150,7 @@ function openMemberWallet(member){
 window.openMemberWallet = openMemberWallet;
 
 function showExcessWalletMessage(orderNumber,amount){
- const message="✨SOBBLEKING💦｜超額款項已存入錢包\
-\
-您好！本筆訂單已完成收款確認 💙\
-\
-本次實際收款金額高於訂單應收金額，超出的 NT$ "+Number(amount).toLocaleString("zh-TW")+" 已自動存入您的 SOBBLEKING 會員錢包。\
-\
-訂單編號｜"+(orderNumber||"—")+"\
-存入金額｜NT$ "+Number(amount).toLocaleString("zh-TW")+"\
-\
-您可以前往官網會員中心查看目前錢包餘額，後續下單時也可以選擇使用錢包餘額折抵。\
-\
-感謝您的支持！\
-SOBBLEKING 淚眼蜥王國 💦";
+ const message="✨SOBBLEKING💦｜超額款項已存入錢包\n\n您好！本筆訂單已完成收款確認 💙\n\n本次實際收款金額高於訂單應收金額，超出的 NT$ "+Number(amount).toLocaleString("zh-TW")+" 已自動存入您的 SOBBLEKING 會員錢包。\n\n訂單編號｜"+(orderNumber||"—")+"\n存入金額｜NT$ "+Number(amount).toLocaleString("zh-TW")+"\n\n您可以前往官網會員中心查看目前錢包餘額，後續下單時也可以選擇使用錢包餘額折抵。\n\n感謝您的支持！\nSOBBLEKING 淚眼蜥王國 💦";
  const overlay=document.createElement("div");
  overlay.style.cssText="position:fixed;inset:0;z-index:10050;background:rgba(20,43,65,.48);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box";
  overlay.innerHTML="<div role=\"dialog\" aria-modal=\"true\" style=\"width:min(520px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 18px 60px rgba(0,0,0,.2);box-sizing:border-box\"><h3 style=\"margin:0 0 8px;color:#315f85\">💙 超額款項已存入會員錢包</h3><p style=\"margin:0 0 12px;color:#71869b;font-size:13px;line-height:1.6\">收款已確認，超額款項已入帳。以下訊息可複製後傳送給客人。</p><textarea readonly rows=\"10\" style=\"width:100%;box-sizing:border-box;padding:12px;border:1px solid #dceaf5;border-radius:12px;color:#315f85;font-size:14px;line-height:1.7;resize:vertical\"></textarea><div style=\"display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px\"><button type=\"button\" data-close style=\"padding:11px 16px;border:1px solid #dceaf5;border-radius:10px;background:#fff;color:#52718c;font-weight:700\">關閉</button><button type=\"button\" data-copy style=\"padding:11px 18px;border:0;border-radius:10px;background:#5c9fc9;color:#fff;font-weight:700\">複製訊息</button></div></div>";
@@ -2245,8 +2230,7 @@ async function runFacebookVerificationPrompt(orderId,mode){
   if(o.is_archived)throw new Error("此訂單已封存，無法進行 Facebook 驗證詢問。");
   const method=[o.login_method,g?.login_method].filter(Boolean).join(" ").trim().toLowerCase();
   if(!method.includes("facebook"))throw new Error("此訂單不是 Facebook 登入方式，無需使用 Facebook 驗證詢問。");
-  const askText=["✨SOBBLEKING💦｜Facebook 登入驗證","","您好！我們正在處理您的訂單 💙","","登入時可能需要您協助完成 Facebook 安全確認，請留意自己的 Facebook App 或已登入裝置是否出現登入活動／安全驗證通知，並依 Facebook 官方畫面自行確認。","","請問您目前方便配合嗎？","方便請回覆「可以」","若不方便也請告知可配合的時間。","","🔐 提醒：請勿將 Facebook 密碼、簡訊驗證碼或雙重驗證碼提供給客服，只需自行在 Facebook 官方 App／網站完成確認。","","訂單編號｜"+(o.order_number||"—"),"登入方式｜"+(o.login_method||g?.login_method||"Facebook"),"","感謝您的配合","SOBBLEKING 淚眼蜥王國 💦"].join("\
-");
+  const askText=["✨SOBBLEKING💦｜Facebook 登入驗證","","您好！我們正在處理您的訂單 💙","","登入時可能需要您協助完成 Facebook 安全確認，請留意自己的 Facebook App 或已登入裝置是否出現登入活動／安全驗證通知，並依 Facebook 官方畫面自行確認。","","請問您目前方便配合嗎？","方便請回覆「可以」","若不方便也請告知可配合的時間。","","🔐 提醒：請勿將 Facebook 密碼、簡訊驗證碼或雙重驗證碼提供給客服，只需自行在 Facebook 官方 App／網站完成確認。","","訂單編號｜"+(o.order_number||"—"),"登入方式｜"+(o.login_method||g?.login_method||"Facebook"),"","感謝您的配合","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
   if(mode==="auto"){
    if(!o.customer_id||!o.line_user_id)throw new Error("此會員尚未綁定官方 LINE，無法自動傳送，請改用人工詢問。");
    if(!confirm("確定透過 SOBBLEKING 官方 LINE 自動詢問客人是否方便配合 Facebook 驗證？"))return;
@@ -2365,12 +2349,9 @@ LINE User ID："+(r.line_user_id||"—")+"\
   const noticeStatus=content.querySelector("#topupNoticeStatus"),noticeText=content.querySelector("#topupNoticeText"),noticeMessage=content.querySelector("#topupNoticeMessage");
   const topupCode=r.display_request_id||formatTopupRequestCode(r.id);
   const noticeTemplates={
-   unpaid:["💦 SOBBLEKING｜會員儲值尚未付款通知","","親愛的會員您好！💙","提醒您，這筆會員錢包儲值申請目前尚未完成付款。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"付款方式｜"+(r.payment_method||"—"),"存款銀行｜"+(r.payment_bank||""),"","若您已完成付款，請回覆我們協助核對；若暫時不需要儲值，也可以告知我們取消申請。","","SOBBLEKING 淚眼蜥王國"].join("\
-"),
-   confirmed:["💦 SOBBLEKING｜會員儲值已入帳通知","","親愛的會員您好！💙","您的會員錢包儲值已完成核對並成功入帳，請至官網會員中心查看最新錢包餘額。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"活動贈送｜"+money(r.bonus_amount||0),"實際入帳｜"+money(Number(r.actual_credit_amount??r.received_amount??r.amount)),"","感謝您的支持！💧","SOBBLEKING 淚眼蜥王國"].join("\
-"),
-   cancelled:["💦 SOBBLEKING｜會員儲值申請已取消通知","","親愛的會員您好！💙","您的會員錢包儲值申請已取消，本次申請不會進行入帳。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"","如仍有儲值需求，歡迎重新至官網提出申請。","","SOBBLEKING 淚眼蜥王國"].join("\
-")
+   unpaid:["💦 SOBBLEKING｜會員儲值尚未付款通知","","親愛的會員您好！💙","提醒您，這筆會員錢包儲值申請目前尚未完成付款。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"付款方式｜"+(r.payment_method||"—"),"存款銀行｜"+(r.payment_bank||""),"","若您已完成付款，請回覆我們協助核對；若暫時不需要儲值，也可以告知我們取消申請。","","SOBBLEKING 淚眼蜥王國"].join("\n"),
+   confirmed:["💦 SOBBLEKING｜會員儲值已入帳通知","","親愛的會員您好！💙","您的會員錢包儲值已完成核對並成功入帳，請至官網會員中心查看最新錢包餘額。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"活動贈送｜"+money(r.bonus_amount||0),"實際入帳｜"+money(Number(r.actual_credit_amount??r.received_amount??r.amount)),"","感謝您的支持！💧","SOBBLEKING 淚眼蜥王國"].join("\n"),
+   cancelled:["💦 SOBBLEKING｜會員儲值申請已取消通知","","親愛的會員您好！💙","您的會員錢包儲值申請已取消，本次申請不會進行入帳。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"","如仍有儲值需求，歡迎重新至官網提出申請。","","SOBBLEKING 淚眼蜥王國"].join("\n")
   };
   if(noticeStatus){noticeStatus.value=status==="confirmed"?"confirmed":status==="cancelled"||status==="rejected"?"cancelled":"unpaid";noticeText.value=noticeTemplates[noticeStatus.value];noticeStatus.addEventListener("change",()=>{noticeText.value=noticeTemplates[noticeStatus.value];});}
   content.querySelector("#copyTopupNoticeBtn")?.addEventListener("click",()=>copyAdminValue(content.querySelector("#copyTopupNoticeBtn"),noticeText.value));
