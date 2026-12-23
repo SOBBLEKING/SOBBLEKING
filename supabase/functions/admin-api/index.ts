@@ -539,7 +539,7 @@ Deno.serve(async (req) => {
         .select("line_user_id").eq("id", order.customer_id).maybeSingle();
       if (orderCustomerError) throw orderCustomerError;
       orderWithMemberCode.line_user_id = orderCustomer?.line_user_id ?? null;
-      return reply({ success: true, data: { order: orderWithMemberCode, items: items || [], credentials, credentials_error: credentialsError, google_verification: googleVerification || { status: "not_asked", ask_count: 0, asked_at: null, response_at: null, completed_at: null }, wallet_payment: {
+      return reply({ success: true, data: { order: orderWithMemberCode, items: items || [], credentials, has_password: Boolean(credential), credentials_error: credentialsError, google_verification: googleVerification || { status: "not_asked", ask_count: 0, asked_at: null, response_at: null, completed_at: null }, wallet_payment: {
         balance_before: walletUse?.balance_before ?? null,
         balance_after: walletUse?.balance_after ?? null,
         current_balance: walletAccount?.balance ?? null,
