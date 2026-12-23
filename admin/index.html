@@ -2938,7 +2938,7 @@ document.getElementById("resetOrderExcelDate")?.addEventListener("click",()=>{do
 <div style="margin-top:14px"><strong style="font-size:12px">顧客端預覽</strong><div class="skb-preview" style="display:flex;align-items:center;gap:10px;margin-top:8px"><div style="width:42px;height:42px;border-radius:50%;overflow:hidden;background:#eaf6fd;flex:0 0 42px"><img id="skbAvatarPreviewSmall" alt="" style="width:100%;height:100%;object-fit:cover;display:none"></div><div style="min-width:0"><b id="skbPreviewName">SK Buddy</b><div class="skb-muted" id="skbPreviewSubtitle">SOBBLEKING 線上小幫手</div><div class="skb-preview-bubble" id="skbPreviewWelcome">嗨嗨！歡迎來到 SOBBLEKING 💦
 有任何商品、付款或下單問題，都可以問我喔！</div></div></div></div>
 <div class="skb-actions"><span class="skb-muted" id="skbAppearanceStatus">設定儲存後會同步套用到官網。</span><button class="skb-btn primary" type="button" id="skbSaveAppearance">儲存並套用外觀</button></div></div></div><div id="skbTemplatesView" hidden>
- <div class="skb-editor"><div><div class="skb-cats" id="skbTemplateList"></div><button class="skb-btn" type="button" id="skbAddTemplate" style="width:100%;margin-top:9px">＋ 新增回覆分類</button></div><div><div class="skb-fields"><div><label for="skbTemplateTitle">回覆名稱</label><input id="skbTemplateTitle" maxlength="80"><label for="skbTemplateCategory" style="margin-top:10px">問題分類</label><input id="skbTemplateCategory" maxlength="80"><label for="skbTemplateKeywords" style="margin-top:10px">觸發關鍵字（逗號分隔）</label><input id="skbTemplateKeywords" maxlength="800"><label style="display:flex;align-items:center;gap:7px;margin-top:12px"><input id="skbTemplateEnabled" type="checkbox" checked style="width:auto">啟用此自動回覆</label></div><div><label for="skbTemplateBody">自動回覆內容</label><textarea id="skbTemplateBody" maxlength="3000" placeholder="輸入客人會看到的回覆內容"></textarea><div class="skb-muted" style="margin-top:7px">保留換行格式；請勿要求客人傳送密碼或驗證碼。</div></div></div><div style="margin-top:14px"><strong style="font-size:12px">顧客端即時預覽</strong><div class="skb-preview"><div style="font-size:12px;font-weight:800">💧 SK Buddy</div><div class="skb-preview-bubble" id="skbTemplatePreview">請輸入回覆內容以查看預覽。</div></div></div><div class="skb-actions"><button class="skb-btn" type="button" id="skbResetTemplate">還原此分類預設內容</button><button class="skb-btn primary" type="button" id="skbSaveTemplates">儲存並套用自動回覆</button></div><p class="skb-muted" id="skbTemplateStatus" role="status" style="margin-top:10px">編輯內容後請儲存，才會套用至客服自動回覆。</p></div></div>
+ <div class="skb-editor"><div><div class="skb-cats" id="skbTemplateList"></div><button class="skb-btn" type="button" id="skbAddTemplate" style="width:100%;margin-top:9px">＋ 新增回覆分類</button></div><div><div class="skb-fields"><div><label for="skbTemplateTitle">回覆名稱</label><input id="skbTemplateTitle" maxlength="80"><label for="skbTemplateCategory" style="margin-top:10px">問題分類</label><input id="skbTemplateCategory" maxlength="80"><label for="skbTemplateKeywords" style="margin-top:10px">觸發關鍵字（逗號分隔）</label><input id="skbTemplateKeywords" maxlength="800"><label style="display:flex;align-items:center;gap:7px;margin-top:12px"><input id="skbTemplateEnabled" type="checkbox" checked style="width:auto">啟用此自動回覆</label><label style="display:flex;align-items:center;gap:7px;margin-top:10px"><input id="skbTemplateEscalate" type="checkbox" style="width:auto">此問題轉交真人客服</label></div><div><label for="skbTemplateBody">自動回覆內容</label><textarea id="skbTemplateBody" maxlength="3000" placeholder="輸入客人會看到的回覆內容"></textarea><div class="skb-muted" style="margin-top:7px">保留換行格式；請勿要求客人傳送密碼或驗證碼。</div></div></div><div style="margin-top:14px"><strong style="font-size:12px">顧客端即時預覽</strong><div class="skb-preview"><div style="font-size:12px;font-weight:800">💧 SK Buddy</div><div class="skb-preview-bubble" id="skbTemplatePreview">請輸入回覆內容以查看預覽。</div></div></div><div class="skb-actions"><button class="skb-btn" type="button" id="skbResetTemplate">還原此分類預設內容</button><button class="skb-btn primary" type="button" id="skbSaveTemplates">儲存並套用自動回覆</button></div><p class="skb-muted" id="skbTemplateStatus" role="status" style="margin-top:10px">編輯內容後請儲存，才會套用至客服自動回覆。</p></div></div>
 </div>
 </section>
 <section class="data-panel" id="drawCenterPanel">
@@ -3083,7 +3083,7 @@ const panel=$("skBuddyPanel");
 if(!panel||!window.supabase)return;
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const date=v=>v?new Date(v).toLocaleString("zh-TW",{hour12:false}):"—";
-const statusLabel=v=>({active:"進行中",escalated:"待真人客服",closed:"已結束"}[v]||v||"—");
+const statusLabel=v=>({active:"進行中",open:"進行中",escalated:"待真人客服",waiting_admin:"待真人客服",closed:"已結束",resolved:"已結束"}[v]||v||"—");
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let conversations=[],selectedId="",templates=[],selectedTemplate="",activeTab="records",busy=false;
 const defaultTemplates=[
@@ -3122,8 +3122,8 @@ async function loadConversations(){
   if(term)rows=rows.filter(x=>String(x.latest_message?.body||"").toLocaleLowerCase("zh-TW").includes(term)||String(x.category||"").toLocaleLowerCase("zh-TW").includes(term));
   conversations=rows;
   $("skbCountAll").textContent=rows.length;
-  $("skbCountWaiting").textContent=rows.filter(x=>x.status==="escalated").length;
-  $("skbCountResolved").textContent=rows.filter(x=>x.status==="closed").length;
+  $("skbCountWaiting").textContent=rows.filter(x=>x.status==="escalated"||x.status==="waiting_admin").length;
+  $("skbCountResolved").textContent=rows.filter(x=>x.status==="closed"||x.status==="resolved").length;
   renderConversationList();
   if(selectedId&&rows.some(x=>x.id===selectedId))await loadMessages(selectedId);
   else if(rows.length)await loadMessages(rows[0].id);
@@ -3164,10 +3164,10 @@ function renderTemplates(){
  if(!templates.some(t=>t.id===selectedTemplate))selectedTemplate=templates[0].id;
  fillTemplate();
 }
-function fillTemplate(){const t=templates.find(x=>x.id===selectedTemplate);if(!t)return;$("skbTemplateTitle").value=t.title||"";$("skbTemplateCategory").value=t.category||"";$("skbTemplateKeywords").value=(t.keywords||[]).join("、");$("skbTemplateBody").value=t.body||"";$("skbTemplateEnabled").checked=t.enabled!==false;updateTemplatePreview();renderTemplateButtons();}
+function fillTemplate(){const t=templates.find(x=>x.id===selectedTemplate);if(!t)return;$("skbTemplateTitle").value=t.title||"";$("skbTemplateCategory").value=t.category||"";$("skbTemplateKeywords").value=(t.keywords||[]).join("、");$("skbTemplateBody").value=t.body||"";$("skbTemplateEnabled").checked=t.enabled!==false;$("skbTemplateEscalate").checked=t.escalate_to_human===true;updateTemplatePreview();renderTemplateButtons();}
 function renderTemplateButtons(){document.querySelectorAll("#skbTemplateList [data-template]").forEach(b=>b.classList.toggle("active",b.dataset.template===selectedTemplate));}
 function updateTemplatePreview(){$("skbTemplatePreview").textContent=$("skbTemplateBody").value||"請輸入回覆內容以查看預覽。";}
-function captureTemplate(){const t=templates.find(x=>x.id===selectedTemplate);if(!t)return;t.title=$("skbTemplateTitle").value.trim();t.category=$("skbTemplateCategory").value.trim();t.keywords=$("skbTemplateKeywords").value.split(/[，,、\n]/).map(x=>x.trim()).filter(Boolean);t.body=$("skbTemplateBody").value.trim();t.enabled=$("skbTemplateEnabled").checked;}
+function captureTemplate(){const t=templates.find(x=>x.id===selectedTemplate);if(!t)return;t.title=$("skbTemplateTitle").value.trim();t.category=$("skbTemplateCategory").value.trim();t.keywords=$("skbTemplateKeywords").value.split(/[，,、\n]/).map(x=>x.trim()).filter(Boolean);t.body=$("skbTemplateBody").value.trim();t.enabled=$("skbTemplateEnabled").checked;t.escalate_to_human=$("skbTemplateEscalate").checked;}
 async function saveTemplates(){
  captureTemplate();
  if(templates.some(t=>!t.title||!t.category||!t.body||!t.slug))return $("skbTemplateStatus").textContent="請確認每個回覆都有名稱、分類、代碼及回覆內容。";
@@ -3199,7 +3199,7 @@ $("skbSearch").addEventListener("keydown",e=>{if(e.key==="Enter")loadConversatio
 $("skbStatusFilter").addEventListener("change",loadConversations);$("skbCategoryFilter").addEventListener("change",loadConversations);
 $("skbSaveStatus").addEventListener("click",saveConversationStatus);
 $("skbTemplateList").addEventListener("click",e=>{const b=e.target.closest("[data-template]");if(!b)return;captureTemplate();selectedTemplate=b.dataset.template;renderTemplates();});
-["skbTemplateTitle","skbTemplateCategory","skbTemplateKeywords","skbTemplateBody","skbTemplateEnabled"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="skbTemplateBody")updateTemplatePreview();}));
+["skbTemplateTitle","skbTemplateCategory","skbTemplateKeywords","skbTemplateBody","skbTemplateEnabled","skbTemplateEscalate"].forEach(id=>$(id).addEventListener(id==="skbTemplateEnabled"||id==="skbTemplateEscalate"?"change":"input",()=>{if(id==="skbTemplateBody")updateTemplatePreview();}));
 $("skbAddTemplate").addEventListener("click",addTemplate);$("skbResetTemplate").addEventListener("click",resetTemplate);$("skbSaveTemplates").addEventListener("click",saveTemplates);
 const nav=document.createElement("button");nav.type="button";nav.dataset.action="sk_buddy";nav.textContent="SK Buddy 客服管理";nav.style.marginTop="8px";
 const group=document.createElement("div");group.className="nav-group";const label=document.createElement("div");label.className="nav-group-title";label.textContent="客服管理";group.append(label,nav);$("moduleNav").append(group);
