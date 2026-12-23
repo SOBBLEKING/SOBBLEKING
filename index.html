@@ -4511,25 +4511,39 @@ document.addEventListener("keydown",event=>{
 (()=>{
 "use strict";
 const launcher=document.getElementById("skBuddyLauncher"),windowEl=document.getElementById("skBuddyWindow"),stream=document.getElementById("skBuddyStream"),form=document.getElementById("skBuddyForm"),input=document.getElementById("skBuddyInput"),send=document.getElementById("skBuddySend");
-if(!launcher||!windowEl||!stream||!form)return;
-const endpoint="https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/sk-buddy-chat";
-const publicKey="sb_publishable_a9RhpMmIROPkSD6Vp0bVvg_rcRYGE_s";
-const storageKey="sk_buddy_visitor_key_v1";
-let visitorKey=localStorage.getItem(storageKey);
-if(!visitorKey){visitorKey=crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)});localStorage.setItem(storageKey,visitorKey);}
-function appendMessage(sender,text){const wrap=document.createElement("div");wrap.className="skb-line "+(sender==="user"?"user":"bot");const label=document.createElement("span");label.className="skb-label";label.textContent=sender==="user"?"你":"SK Buddy";const bubble=document.createElement("div");bubble.className="skb-bubble";bubble.textContent=text;wrap.append(label,bubble);stream.appendChild(wrap);stream.scrollTop=stream.scrollHeight;}
-function open(){windowEl.classList.add("open");launcher.setAttribute("aria-expanded","true");input.focus();}
+if(!launcher||!windowEl||!stream||!form||!input||!send)return;
+const endpoint=SUPABASE_URL+"/functions/v1/sk-buddy-ingest";
+let templates=[],busy=false,templatesLoaded=false;
+function getSessionKey(){try{let key=localStorage.getItem("sk_buddy_session_key");if(!key){key=crypto.randomUUID();localStorage.setItem("sk_buddy_session_key",key)}return key}catch(_){return crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)})}}
+const sessionKey=getSessionKey();
+function appendMessage(sender,text){const wrap=document.createElement("div");wrap.className="skb-line "+(sender==="user"?"user":"bot");const label=document.createElement("span");label.className="skb-label";label.textContent=sender==="user"?"你":"SK Buddy";const bubble=document.createElement("div");bubble.className="skb-bubble";bubble.textContent=String(text||"");wrap.append(label,bubble);stream.appendChild(wrap);stream.scrollTop=stream.scrollHeight;}
+function normalize(value){return String(value||"").toLocaleLowerCase("zh-TW").replace(/[\s\p{P}\p{S}]+/gu,"")}
+async function callApi(payload){const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify(payload)});const json=await response.json().catch(()=>({}));if(!response.ok||!json.success)throw new Error(json.error||"SK Buddy service unavailable");return json.data;}
+async function loadTemplates(){try{templates=await callApi({action:"get_active_templates"})||[];templatesLoaded=true;}catch(_){templates=[];templatesLoaded=false;}}
+function findTemplate(question){const q=normalize(question);return templates.slice().sort((a,b)=>Number(a.priority||100)-Number(b.priority||100)).find(t=>(t.trigger_keywords||[]).some(k=>k&&q.includes(normalize(k))))||null;}
+function fallback(){return{reply_text:"不好意思，這個問題目前超出 SK Buddy 可以確認的資訊範圍了！💧\n\n為了避免提供錯誤資訊，我不會隨意猜測答案。\n\n您可以透過 SOBBLEKING 官方 LINE 聯絡真人客服：\nhttps://lin.ee/6OE6Tqo\n\n客服時間：每日 10:30－23:00\n\nSOBBLEKING｜淚眼蜥王國",category:"未知問題",escalate_to_human:true};}
+function open(){windowEl.classList.add("open");launcher.setAttribute("aria-expanded","true");input.focus();if(!templatesLoaded)loadTemplates();}
 function close(){windowEl.classList.remove("open");launcher.setAttribute("aria-expanded","false");}
 launcher.addEventListener("click",()=>windowEl.classList.contains("open")?close():open());
-document.getElementById("skBuddyClose").addEventListener("click",close);
-document.getElementById("skBuddyQuick").addEventListener("click",e=>{const b=e.target.closest("[data-question]");if(b)sendMessage(b.dataset.question);});
-async function sendMessage(value){const message=String(value||"").trim();if(!message||send.disabled)return;appendMessage("user",message);input.value="";send.disabled=true;send.textContent="…";
-try{const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":publicKey},body:JSON.stringify({visitor_key:visitorKey,message})});const json=await response.json().catch(()=>({}));if(!response.ok||!json.success)throw new Error(json.error||"chat_request_failed");appendMessage("bot",json.data?.reply||"收到您的訊息囉！");}
-catch(error){appendMessage("bot","抱歉，客服小幫手目前暫時無法連線。您可以先透過官方 LINE 聯絡客服：https://lin.ee/6OE6Tqo\n客服時間：每日 10:30－23:00。");}
-finally{send.disabled=false;send.textContent="傳送";}}
+document.getElementById("skBuddyClose")?.addEventListener("click",close);
+document.getElementById("skBuddyQuick")?.addEventListener("click",e=>{const b=e.target.closest("[data-question]");if(b)sendMessage(b.dataset.question);});
+async function sendMessage(value){
+ const question=String(value||"").trim();if(!question||busy)return;
+ busy=true;input.value="";appendMessage("user",question);send.disabled=true;send.textContent="…";
+ try{
+  if(!templatesLoaded)await loadTemplates();
+  const matched=findTemplate(question),unknown=!matched,chosen=matched||fallback();
+  const answer=chosen.reply_text||fallback().reply_text;
+  appendMessage("bot",answer);
+  await callApi({action:"log_exchange",session_key:sessionKey,question,answer,category:chosen.category||"待分類",is_fallback:unknown,escalate_to_human:chosen.escalate_to_human===true});
+ }catch(error){
+  appendMessage("bot","抱歉，客服小幫手目前暫時無法連線。您可以先透過 SOBBLEKING 官方 LINE 聯絡客服：https://lin.ee/6OE6Tqo\n客服時間：每日 10:30－23:00。");
+ }finally{busy=false;send.disabled=false;send.textContent="傳送";input.focus();}
+}
 form.addEventListener("submit",e=>{e.preventDefault();sendMessage(input.value);});
 input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&windowEl.classList.contains("open"))close();});
+loadTemplates();
 })();
 </script>
 </body>
