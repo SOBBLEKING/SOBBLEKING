@@ -3337,31 +3337,6 @@ function scrollToMemberCard(){
   return true;
 }
 
-async function loadSobbstarsMembership(accessToken){
- const panel=document.getElementById("sobbstars-progress");
- const tierLabel=document.getElementById("member-tier-label");
- try{
-  const response=await fetch(CUSTOMER_MEMBERSHIP_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({access_token:accessToken})});
-  const data=await response.json();
-  if(!response.ok||!data.success)throw new Error(data.error||"會員等級讀取失敗");
-  if(data.enabled===false||!data.membership){panel.hidden=true;return;}
-  const m=data.membership,level=Number(m.level||1),code=String(m.code||"Aqua"),name=String(m.name||"水漾");
-  const label="LV."+level+" "+code+"｜"+name;
-  if(tierLabel)tierLabel.textContent=label.toUpperCase();
-  document.getElementById("sobbstars-tier-heading").textContent=label;
-  document.getElementById("sobbstars-year-spend").textContent="NT$"+Number(m.rolling_year_spend||0).toLocaleString("zh-TW");
-  document.getElementById("sobbstars-order-count").textContent=Number(m.completed_orders||0).toLocaleString("zh-TW")+" 筆";
-  const expiry=m.level_expires_at?new Date(m.level_expires_at).toLocaleDateString("zh-TW"):"—";
-  document.getElementById("sobbstars-tier-expiry").textContent=level>1?"等級效期至："+expiry:"目前為基礎等級";
-  document.getElementById("sobbstars-tier-benefit").textContent=m.benefit||"持續完成有效訂單，累積近一年消費即可升級。";
-  const unlocked=new Set(Array.isArray(m.unlocked_badges)?m.unlocked_badges:[]);
-  const badges=Array.isArray(m.badges)?m.badges:[];
-  document.getElementById("sobbstars-badge-count").textContent=unlocked.size+" / "+badges.length+" 已解鎖";
-  document.getElementById("sobbstars-badges").innerHTML=badges.map(b=>{const ok=unlocked.has(String(b.id));const metric=b.metric==="orders"?"完成訂單 "+Number(b.threshold||0)+" 筆":"累積消費 NT$"+Number(b.threshold||0).toLocaleString("zh-TW");return '<div style="padding:10px;border:1px solid '+(ok?'#b8d9ed':'#e2ebf1')+';border-radius:12px;background:'+(ok?'linear-gradient(135deg,#eaf7ff,#fff)':'rgba(255,255,255,.65)')+';opacity:'+(ok?'1':'.68')+'"><div style="font-size:17px">'+(ok?'✦':'◇')+'</div><strong style="display:block;margin:3px 0;color:#315f85;font-size:11px">'+escapeOrderLookupHtml(b.title||"成就徽章")+'</strong><small style="display:block;color:#8aa0b1;font-size:9px">'+escapeOrderLookupHtml(b.english||"")+'</small><small style="display:block;margin-top:5px;color:#7d94a6;font-size:9px">'+(ok?'已解鎖':'解鎖條件：'+metric)+'</small></div>';}).join("");
-  panel.hidden=false;
- }catch(error){console.warn("SOBBSTARS membership load failed:",error);panel.hidden=true;}
-}
-
 function showMember(member,wallet,topupHistory,transactionHistory){
   document.getElementById("member-name").textContent = member.line_display_name || "SOBBSTARS 會員";
   document.getElementById("member-center-name").textContent = member.line_display_name || "SOBBSTARS 會員";
