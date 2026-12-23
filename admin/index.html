@@ -2497,20 +2497,29 @@ async function openOrderDetail(orderId){
   if(revealPasswordButton)revealPasswordButton.addEventListener("click",async()=>{
    const value=content.querySelector("[data-password-state]"),status=content.querySelector("[data-password-status]"),copyButton=content.querySelector("[data-copy-revealed-password]");
    if(revealPasswordButton.dataset.visible==="1"){value.textContent="••••••••";revealPasswordButton.dataset.visible="0";revealPasswordButton.textContent="Face ID 驗證後查看";copyButton.hidden=true;return;}
-   revealPasswordButton.disabled=true;revealPasswordButton.textContent="等待 Face ID…";status.textContent="請依照 iPhone 提示完成 Face ID 驗證。";
+   revealPasswordButton.disabled=true;revealPasswordButton.textContent="安全授權中…";status.textContent="正在確認本次管理員工作階段的 Face ID 授權。";
    try{
-    const state=await adminRequest("passkey_status");
-    let verified;
-    if(!state.registered){status.textContent="首次使用，請完成 Face ID 註冊…";verified=await registerAdminPasskey();}
-    else verified=await authenticateAdminPasskey();
-    const result=await adminRequest("order_credentials","",{order_id:o.id,passkey_grant:verified.grant});
+    let grant=window.__skFaceIdSessionGrant||"";
+    let expiresAt=Number(window.__skFaceIdSessionGrantExpiresAt||0);
+    if(!grant||Date.now()>=expiresAt){
+     const state=await adminRequest("passkey_status");
+     if(!state.registered){status.textContent="首次使用，請完成 Face ID Passkey 註冊…";await registerAdminPasskey();}
+     status.textContent="請依照 iPhone 提示完成 Face ID 驗證…";
+     const verified=await authenticateAdminPasskey();
+     grant=String(verified?.grant||"");
+     if(!grant)throw new Error("passkey_grant_invalid");
+     window.__skFaceIdSessionGrant=grant;
+     window.__skFaceIdSessionGrantExpiresAt=Date.now()+4*60*60*1000;
+    }
+    const result=await adminRequest("order_credentials","",{order_id:o.id,passkey_grant:grant});
     const password=String(result?.credentials?.password||"");
     if(!password)throw new Error("password_missing");
     value.textContent=password;revealPasswordButton.dataset.visible="1";revealPasswordButton.textContent="隱藏密碼";copyButton.hidden=false;copyButton.onclick=()=>copyAdminValue(copyButton,password);
-    status.textContent="Face ID 驗證成功；關閉訂單視窗或點擊隱藏即可遮蔽密碼。";
+    status.textContent="已通過 Face ID 安全授權；本次後台工作階段內不必重複驗證。關閉訂單視窗後可再次點擊查看。";
    }catch(error){
-    const messages={passkey_not_registered:"尚未註冊 Face ID，請重新點擊並完成首次設定。",passkey_challenge_expired:"驗證逾時，請重新操作。",passkey_registration_failed:"Face ID Passkey 註冊失敗，請確認 iPhone 已啟用 Face ID 與 iCloud 鑰匙圈。",passkey_verification_failed:"Face ID 驗證未通過，未顯示密碼。",passkey_grant_invalid:"驗證授權已失效，請重新驗證。",passkey_grant_used:"此驗證已使用，請重新驗證。",password_missing:"此筆訂單沒有可讀取的登入密碼。"};
-    status.textContent=messages[error.message]||("Face ID 驗證／讀取失敗："+error.message);
+    const messages={passkey_not_registered:"尚未註冊 Face ID，請重新點擊並完成首次設定。",passkey_challenge_expired:"驗證逾時，請重新操作。",passkey_registration_failed:"Face ID Passkey 註冊失敗，請確認 iPhone 已啟用 Face ID 與 iCloud 鑰匙圈。",passkey_verification_failed:"Face ID 驗證未通過，未顯示密碼。",passkey_grant_invalid:"Face ID 授權已失效，請重新驗證。",password_missing:"此筆訂單沒有可讀取的登入密碼。"};
+    status.textContent=messages[error.message]||("安全驗證／讀取失敗："+error.message);
+    if(error.message==="passkey_grant_invalid"){window.__skFaceIdSessionGrant="";window.__skFaceIdSessionGrantExpiresAt=0;}
    }finally{revealPasswordButton.disabled=false;if(revealPasswordButton.dataset.visible!=="1")revealPasswordButton.textContent="Face ID 驗證後查看";}
   });
   const copyOrderContext=$("copyOrderLineContext");
