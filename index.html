@@ -4513,7 +4513,7 @@ document.addEventListener("keydown",event=>{
 const launcher=document.getElementById("skBuddyLauncher"),windowEl=document.getElementById("skBuddyWindow"),stream=document.getElementById("skBuddyStream"),form=document.getElementById("skBuddyForm"),input=document.getElementById("skBuddyInput"),send=document.getElementById("skBuddySend");
 if(!launcher||!windowEl||!stream||!form||!input||!send)return;
 const endpoint=SUPABASE_URL+"/functions/v1/sk-buddy-ingest";
-let templates=[],busy=false,templatesLoaded=false;
+let templates=[],busy=false,templatesLoaded=false,pendingOrders=[];
 function getSessionKey(){try{let key=localStorage.getItem("sk_buddy_session_key");if(!key){key=crypto.randomUUID();localStorage.setItem("sk_buddy_session_key",key)}return key}catch(_){return crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)})}}
 const sessionKey=getSessionKey();
 function appendMessage(sender,text){const wrap=document.createElement("div");wrap.className="skb-line "+(sender==="user"?"user":"bot");const label=document.createElement("span");label.className="skb-label";label.textContent=sender==="user"?"你":"SK Buddy";const bubble=document.createElement("div");bubble.className="skb-bubble";bubble.textContent=String(text||"");wrap.append(label,bubble);stream.appendChild(wrap);stream.scrollTop=stream.scrollHeight;}
@@ -4522,6 +4522,36 @@ async function callApi(payload){const response=await fetch(endpoint,{method:"POS
 async function loadTemplates(){try{templates=await callApi({action:"get_active_templates"})||[];templatesLoaded=true;}catch(_){templates=[];templatesLoaded=false;}}
 function findTemplate(question){const q=normalize(question);return templates.slice().sort((a,b)=>Number(a.priority||100)-Number(b.priority||100)).find(t=>(t.trigger_keywords||[]).some(k=>k&&q.includes(normalize(k))))||null;}
 function fallback(){return{reply_text:"不好意思，這個問題目前超出 SK Buddy 可以確認的資訊範圍了！💧\n\n為了避免提供錯誤資訊，我不會隨意猜測答案。\n\n您可以透過 SOBBLEKING 官方 LINE 聯絡真人客服：\nhttps://lin.ee/6OE6Tqo\n\n客服時間：每日 10:30－23:00\n\nSOBBLEKING｜淚眼蜥王國",category:"未知問題",escalate_to_human:true};}
+function getLineToken(){try{return window.liff&&liff.isLoggedIn()?liff.getAccessToken():""}catch(_){return""}}
+function orderStatusLabel(v){return({waiting_payment:"等待客服確認",paid_confirmed:"已確認付款",processing:"處理中",completed:"已完成",cancelled:"已取消",pending:"等待客服確認"}[String(v||"").toLowerCase()]||String(v||"處理中"))}
+function paymentStatusLabel(v){return({pending:"尚未確認",paid:"已付款",confirmed:"已確認",completed:"已完成",failed:"付款失敗",refunded:"已退款"}[String(v||"").toLowerCase()]||String(v||"待確認"))}
+function money(v){return"NT$"+Number(v||0).toLocaleString("zh-TW")}
+function date(v){return v?new Date(v).toLocaleString("zh-TW",{hour12:false}):"—"}
+async function fetchMemberOrders(){
+ const token=getLineToken();
+ if(!token)return{reply:"請先使用 LINE 登入 SOBBLEKING 會員。登入後，我才能安全查詢您本人名下的訂單。",orders:[]};
+ const response=await fetch(CUSTOMER_ORDER_LOOKUP_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action:"list_orders",access_token:token})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.success){if(data.error==="line_authentication_failed")throw new Error("LINE 登入已失效，請重新登入會員。");throw new Error("目前無法讀取訂單，請稍後再試。");}
+ const orders=Array.isArray(data.orders)?data.orders:[];
+ if(!orders.length)return{reply:"目前查不到您名下的訂單紀錄。若您剛完成下單，請稍後重新查詢；也可以透過官方 LINE 聯絡客服：https://lin.ee/6OE6Tqo",orders:[]};
+ pendingOrders=orders;
+ const summary=orders.slice(0,8).map((o,i)=>{const items=(o.items||[]).map(x=>String(x.product_name||"商品")+" × "+Number(x.quantity||1)).join("、");return(i+1)+". "+String(o.order_number||"訂單") +"\n   "+(items||"商品明細載入中")+"\n   狀態："+orderStatusLabel(o.customer_status||o.order_status)+"｜金額："+money(o.total_amount)+"\n   建立時間："+date(o.created_at)}).join("\n\n");
+ return{reply:"已安全讀取您本人名下的訂單。請輸入下方編號（1、2、3…）或訂單編號，告訴我想查看哪一筆：\n\n"+summary+(orders.length>8?"\n\n目前先顯示最近 8 筆訂單。":"") ,orders};
+}
+function findPendingOrder(question){
+ if(!pendingOrders.length)return null;
+ const q=String(question||"").trim();
+ const n=q.match(/^(?:第)?([1-8])(?:筆|個|張)?$/);
+ if(n)return pendingOrders[Number(n[1])-1]||null;
+ const idx={"第一筆":0,"第二筆":1,"第三筆":2,"第四筆":3,"第五筆":4,"最近一筆":0,"最新一筆":0};
+ if(Object.prototype.hasOwnProperty.call(idx,q))return pendingOrders[idx[q]]||null;
+ return pendingOrders.find(o=>o.order_number&&q.includes(String(o.order_number)))||null;
+}
+function formatSelectedOrder(order){
+ const items=(order.items||[]).map(x=>"・"+String(x.product_name||"商品")+" × "+Number(x.quantity||1)+"（"+money(x.subtotal||0)+"）").join("\n");
+ return"這是您選擇的訂單資訊：\n\n訂單編號："+String(order.order_number||"—")+"\n建立時間："+date(order.created_at)+"\n訂單狀態："+orderStatusLabel(order.customer_status||order.order_status)+"\n付款狀態："+paymentStatusLabel(order.payment_status)+"\n訂單金額："+money(order.total_amount)+"\n\n商品明細：\n"+(items||"—")+"\n\n如需進一步協助，請透過官方 LINE 聯絡客服：https://lin.ee/6OE6Tqo";
+}
 function open(){windowEl.classList.add("open");launcher.setAttribute("aria-expanded","true");input.focus();if(!templatesLoaded)loadTemplates();}
 function close(){windowEl.classList.remove("open");launcher.setAttribute("aria-expanded","false");}
 launcher.addEventListener("click",()=>windowEl.classList.contains("open")?close():open());
@@ -4530,14 +4560,28 @@ document.getElementById("skBuddyQuick")?.addEventListener("click",e=>{const b=e.
 async function sendMessage(value){
  const question=String(value||"").trim();if(!question||busy)return;
  busy=true;input.value="";appendMessage("user",question);send.disabled=true;send.textContent="…";
+ let answer="",category="一般問題",unknown=false,escalate=false,token=getLineToken();
  try{
-  if(!templatesLoaded)await loadTemplates();
-  const matched=findTemplate(question),unknown=!matched,chosen=matched||fallback();
-  const answer=chosen.reply_text||fallback().reply_text;
+  if(pendingOrders.length){
+   const selected=findPendingOrder(question);
+   if(selected){answer=formatSelectedOrder(selected);category="訂單查詢";pendingOrders=[];}
+   else if(/^(?:取消|不用|算了|重新查詢)$/i.test(question)){pendingOrders=[];answer="好的，已結束這次訂單選擇。若要重新查詢，請點選「訂單查詢」。";category="訂單查詢";}
+   else{answer="請輸入訂單清單前面的數字（例如 1），或直接輸入完整訂單編號。";category="訂單查詢";}
+  }else{
+   if(!templatesLoaded)await loadTemplates();
+   const matched=findTemplate(question);
+   if(matched&&matched.category==="訂單查詢"){
+    const result=await fetchMemberOrders();answer=result.reply;category="訂單查詢";
+   }else{
+    const chosen=matched||fallback();answer=chosen.reply_text||fallback().reply_text;category=chosen.category||"待分類";unknown=!matched;escalate=chosen.escalate_to_human===true;
+   }
+  }
   appendMessage("bot",answer);
-  await callApi({action:"log_exchange",session_key:sessionKey,question,answer,category:chosen.category||"待分類",is_fallback:unknown,escalate_to_human:chosen.escalate_to_human===true});
+  try{await callApi({action:"log_exchange",session_key:sessionKey,question,answer,category,is_fallback:unknown,escalate_to_human:escalate,access_token:token});}catch(_){/* 對話顯示不受紀錄寫入失敗影響 */}
  }catch(error){
-  appendMessage("bot","抱歉，客服小幫手目前暫時無法連線。您可以先透過 SOBBLEKING 官方 LINE 聯絡客服：https://lin.ee/6OE6Tqo\n客服時間：每日 10:30－23:00。");
+  answer="抱歉，目前無法完成這項查詢："+(error.message||"請稍後再試。")+"\n\n您也可以透過 SOBBLEKING 官方 LINE 聯絡客服：https://lin.ee/6OE6Tqo";
+  appendMessage("bot",answer);
+  try{await callApi({action:"log_exchange",session_key:sessionKey,question,answer,category:category||"系統錯誤",is_fallback:true,escalate_to_human:true,access_token:token});}catch(_){}
  }finally{busy=false;send.disabled=false;send.textContent="傳送";input.focus();}
 }
 form.addEventListener("submit",e=>{e.preventDefault();sendMessage(input.value);});
