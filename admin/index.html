@@ -1585,10 +1585,8 @@ function isOverdueUnpaidTopup(row){
  const created=Date.parse(row?.created_at||"");
  return !!row&&!row.is_archived&&String(row.status||"").toLowerCase()==="pending"&&Number.isFinite(created)&&getTaipeiBusinessMinutesElapsed(created,Date.now())>=8*60;
 }
-function buildUnpaidTopupReminderMessage(topup){return ["💦 SOBBLEKING｜會員儲值尚未付款提醒","","親愛的會員您好！💙","","我們目前尚未核對到這筆會員錢包儲值款項，提醒您確認是否已完成付款。","","💳【儲值申請資訊】","申請編號｜"+formatTopupRequestCode(topup.display_request_id||topup.id),"申請金額｜NT$ "+Number(topup.amount||0).toLocaleString("zh-TW"),"付款方式｜"+(topup.payment_method||"—"),"存款銀行｜"+(topup.payment_bank||"不適用"),"","若您已完成付款，請直接回覆我們協助核對；若尚未付款，請依申請時的付款資訊完成付款。若已不需要儲值，也可以回覆官方 LINE 告知我們。","","感謝您的支持！💧","SOBBLEKING 淚眼蜥王國"].join("\
-");}
-function buildUnpaidOrderReminderMessage(order){return ["💦 SOBBLEKING｜尚未收到款項通知","","親愛的顧客您好！💙","","目前我們尚未收到您的付款，提醒您確認訂單是否已完成付款喔！","","📋 訂單資訊","訂單編號｜"+(order.order_number||"—"),"","若您已完成付款，請忽略此通知；若尚未付款，請記得完成付款，以便我們後續核對及安排儲值。","","感謝您的支持與配合！💧","SOBBLEKING 淚眼蜥王國"].join("\
-");}
+function buildUnpaidTopupReminderMessage(topup){return ["💦 SOBBLEKING｜會員儲值尚未付款提醒","","親愛的會員您好！💙","","我們目前尚未核對到這筆會員錢包儲值款項，提醒您確認是否已完成付款。","","💳【儲值申請資訊】","申請編號｜"+formatTopupRequestCode(topup.display_request_id||topup.id),"申請金額｜NT$ "+Number(topup.amount||0).toLocaleString("zh-TW"),"付款方式｜"+(topup.payment_method||"—"),"存款銀行｜"+(topup.payment_bank||"不適用"),"","若您已完成付款，請直接回覆我們協助核對；若尚未付款，請依申請時的付款資訊完成付款。若已不需要儲值，也可以回覆官方 LINE 告知我們。","","感謝您的支持！💧","SOBBLEKING 淚眼蜥王國"].join("\n");}
+function buildUnpaidOrderReminderMessage(order){return ["💦 SOBBLEKING｜尚未收到款項通知","","親愛的顧客您好！💙","","目前我們尚未收到您的付款，提醒您確認訂單是否已完成付款喔！","","📋 訂單資訊","訂單編號｜"+(order.order_number||"—"),"","若您已完成付款，請忽略此通知；若尚未付款，請記得完成付款，以便我們後續核對及安排儲值。","","感謝您的支持與配合！💧","SOBBLEKING 淚眼蜥王國"].join("\n");}
 function statusRowClass(action,row){if(action==="topups"){const s=String(row.status||"").toLowerCase();return s==="pending"?"status-pending":s==="rejected"||s==="cancelled"?"status-rejected":"status-complete";}if(action==="orders"){if(row.payment_status==="refunded"||row.order_status==="cancelled")return "status-rejected";if(row.order_status==="completed")return "status-complete";return "status-pending";}if(action==="revenue")return row.payment_status==="refunded"?"status-rejected":"status-complete";return "";}
 function topupStatusCell(value,requestId,amount){const labels={pending:"待確認",confirmed:"已入帳",rejected:"已拒絕",cancelled:"已取消"};const current=String(value||"pending").toLowerCase();const allowed=current==="pending"?["pending","rejected"]:[current];const html=allowed.map(v=>'<option value="'+v+'"'+(v===current?" selected":"")+">"+(labels[v]||v)+"</option>").join("");return '<td><select class="topup-status-select" data-topup-id="'+esc(requestId)+'" data-topup-amount="'+Number(amount||0)+'" style="max-width:125px;padding:7px 8px;border:1px solid #cfe1ef;border-radius:8px;background:#fff;color:#315f85;font-weight:700">'+html+"</select></td>";}
 function requiresOrderCost(row){const status=String(row?.order_status||"").toLowerCase();return row?.payment_status==="paid"&&["pending","processing","completed"].includes(status);}
@@ -2137,8 +2135,7 @@ function openMemberWallet(member){
     "異動時間｜"+adjustedAt,"",
     "如對本次餘額異動有任何疑問，歡迎透過 SOBBLEKING 官方 LINE 與我們聯繫。","",
     "感謝您對 SOBBLEKING 的支持！💧"
-   ].join("\
-");
+   ].join("\n");
    close();
    showWalletAdjustmentCopyMessage(adjustmentMessage,member.name||member.display_name||"會員");
    await loadModule("members",currentSearch||member.member_code||member.name||"");
@@ -2153,19 +2150,7 @@ function openMemberWallet(member){
 window.openMemberWallet = openMemberWallet;
 
 function showExcessWalletMessage(orderNumber,amount){
- const message="✨SOBBLEKING💦｜超額款項已存入錢包\
-\
-您好！本筆訂單已完成收款確認 💙\
-\
-本次實際收款金額高於訂單應收金額，超出的 NT$ "+Number(amount).toLocaleString("zh-TW")+" 已自動存入您的 SOBBLEKING 會員錢包。\
-\
-訂單編號｜"+(orderNumber||"—")+"\
-存入金額｜NT$ "+Number(amount).toLocaleString("zh-TW")+"\
-\
-您可以前往官網會員中心查看目前錢包餘額，後續下單時也可以選擇使用錢包餘額折抵。\
-\
-感謝您的支持！\
-SOBBLEKING 淚眼蜥王國 💦";
+ const message="✨SOBBLEKING💦｜超額款項已存入錢包\n\n您好！本筆訂單已完成收款確認 💙\n\n本次實際收款金額高於訂單應收金額，超出的 NT$ "+Number(amount).toLocaleString("zh-TW")+" 已自動存入您的 SOBBLEKING 會員錢包。\n\n訂單編號｜"+(orderNumber||"—")+"\n存入金額｜NT$ "+Number(amount).toLocaleString("zh-TW")+"\n\n您可以前往官網會員中心查看目前錢包餘額，後續下單時也可以選擇使用錢包餘額折抵。\n\n感謝您的支持！\nSOBBLEKING 淚眼蜥王國 💦";
  const overlay=document.createElement("div");
  overlay.style.cssText="position:fixed;inset:0;z-index:10050;background:rgba(20,43,65,.48);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box";
  overlay.innerHTML="<div role=\"dialog\" aria-modal=\"true\" style=\"width:min(520px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:20px;box-shadow:0 18px 60px rgba(0,0,0,.2);box-sizing:border-box\"><h3 style=\"margin:0 0 8px;color:#315f85\">💙 超額款項已存入會員錢包</h3><p style=\"margin:0 0 12px;color:#71869b;font-size:13px;line-height:1.6\">收款已確認，超額款項已入帳。以下訊息可複製後傳送給客人。</p><textarea readonly rows=\"10\" style=\"width:100%;box-sizing:border-box;padding:12px;border:1px solid #dceaf5;border-radius:12px;color:#315f85;font-size:14px;line-height:1.7;resize:vertical\"></textarea><div style=\"display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px\"><button type=\"button\" data-close style=\"padding:11px 16px;border:1px solid #dceaf5;border-radius:10px;background:#fff;color:#52718c;font-weight:700\">關閉</button><button type=\"button\" data-copy style=\"padding:11px 18px;border:0;border-radius:10px;background:#5c9fc9;color:#fff;font-weight:700\">複製訊息</button></div></div>";
@@ -2245,8 +2230,7 @@ async function runFacebookVerificationPrompt(orderId,mode){
   if(o.is_archived)throw new Error("此訂單已封存，無法進行 Facebook 驗證詢問。");
   const method=[o.login_method,g?.login_method].filter(Boolean).join(" ").trim().toLowerCase();
   if(!method.includes("facebook"))throw new Error("此訂單不是 Facebook 登入方式，無需使用 Facebook 驗證詢問。");
-  const askText=["✨SOBBLEKING💦｜Facebook 登入驗證","","您好！我們正在處理您的訂單 💙","","登入時可能需要您協助完成 Facebook 安全確認，請留意自己的 Facebook App 或已登入裝置是否出現登入活動／安全驗證通知，並依 Facebook 官方畫面自行確認。","","請問您目前方便配合嗎？","方便請回覆「可以」","若不方便也請告知可配合的時間。","","🔐 提醒：請勿將 Facebook 密碼、簡訊驗證碼或雙重驗證碼提供給客服，只需自行在 Facebook 官方 App／網站完成確認。","","訂單編號｜"+(o.order_number||"—"),"登入方式｜"+(o.login_method||g?.login_method||"Facebook"),"","感謝您的配合","SOBBLEKING 淚眼蜥王國 💦"].join("\
-");
+  const askText=["✨SOBBLEKING💦｜Facebook 登入驗證","","您好！我們正在處理您的訂單 💙","","登入時可能需要您協助完成 Facebook 安全確認，請留意自己的 Facebook App 或已登入裝置是否出現登入活動／安全驗證通知，並依 Facebook 官方畫面自行確認。","","請問您目前方便配合嗎？","方便請回覆「可以」","若不方便也請告知可配合的時間。","","🔐 提醒：請勿將 Facebook 密碼、簡訊驗證碼或雙重驗證碼提供給客服，只需自行在 Facebook 官方 App／網站完成確認。","","訂單編號｜"+(o.order_number||"—"),"登入方式｜"+(o.login_method||g?.login_method||"Facebook"),"","感謝您的配合","SOBBLEKING 淚眼蜥王國 💦"].join("\n");
   if(mode==="auto"){
    if(!o.customer_id||!o.line_user_id)throw new Error("此會員尚未綁定官方 LINE，無法自動傳送，請改用人工詢問。");
    if(!confirm("確定透過 SOBBLEKING 官方 LINE 自動詢問客人是否方便配合 Facebook 驗證？"))return;
@@ -2365,12 +2349,9 @@ LINE User ID："+(r.line_user_id||"—")+"\
   const noticeStatus=content.querySelector("#topupNoticeStatus"),noticeText=content.querySelector("#topupNoticeText"),noticeMessage=content.querySelector("#topupNoticeMessage");
   const topupCode=r.display_request_id||formatTopupRequestCode(r.id);
   const noticeTemplates={
-   unpaid:["💦 SOBBLEKING｜會員儲值尚未付款通知","","親愛的會員您好！💙","提醒您，這筆會員錢包儲值申請目前尚未完成付款。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"付款方式｜"+(r.payment_method||"—"),"存款銀行｜"+(r.payment_bank||""),"","若您已完成付款，請回覆我們協助核對；若暫時不需要儲值，也可以告知我們取消申請。","","SOBBLEKING 淚眼蜥王國"].join("\
-"),
-   confirmed:["💦 SOBBLEKING｜會員儲值已入帳通知","","親愛的會員您好！💙","您的會員錢包儲值已完成核對並成功入帳，請至官網會員中心查看最新錢包餘額。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"活動贈送｜"+money(r.bonus_amount||0),"實際入帳｜"+money(Number(r.actual_credit_amount??r.received_amount??r.amount)),"","感謝您的支持！💧","SOBBLEKING 淚眼蜥王國"].join("\
-"),
-   cancelled:["💦 SOBBLEKING｜會員儲值申請已取消通知","","親愛的會員您好！💙","您的會員錢包儲值申請已取消，本次申請不會進行入帳。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"","如仍有儲值需求，歡迎重新至官網提出申請。","","SOBBLEKING 淚眼蜥王國"].join("\
-")
+   unpaid:["💦 SOBBLEKING｜會員儲值尚未付款通知","","親愛的會員您好！💙","提醒您，這筆會員錢包儲值申請目前尚未完成付款。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"付款方式｜"+(r.payment_method||"—"),"存款銀行｜"+(r.payment_bank||""),"","若您已完成付款，請回覆我們協助核對；若暫時不需要儲值，也可以告知我們取消申請。","","SOBBLEKING 淚眼蜥王國"].join("\n"),
+   confirmed:["💦 SOBBLEKING｜會員儲值已入帳通知","","親愛的會員您好！💙","您的會員錢包儲值已完成核對並成功入帳，請至官網會員中心查看最新錢包餘額。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"活動贈送｜"+money(r.bonus_amount||0),"實際入帳｜"+money(Number(r.actual_credit_amount??r.received_amount??r.amount)),"","感謝您的支持！💧","SOBBLEKING 淚眼蜥王國"].join("\n"),
+   cancelled:["💦 SOBBLEKING｜會員儲值申請已取消通知","","親愛的會員您好！💙","您的會員錢包儲值申請已取消，本次申請不會進行入帳。","","【儲值申請資訊】","申請編號｜"+topupCode,"申請金額｜"+money(r.amount),"","如仍有儲值需求，歡迎重新至官網提出申請。","","SOBBLEKING 淚眼蜥王國"].join("\n")
   };
   if(noticeStatus){noticeStatus.value=status==="confirmed"?"confirmed":status==="cancelled"||status==="rejected"?"cancelled":"unpaid";noticeText.value=noticeTemplates[noticeStatus.value];noticeStatus.addEventListener("change",()=>{noticeText.value=noticeTemplates[noticeStatus.value];});}
   content.querySelector("#copyTopupNoticeBtn")?.addEventListener("click",()=>copyAdminValue(content.querySelector("#copyTopupNoticeBtn"),noticeText.value));
@@ -2682,7 +2663,7 @@ function setAdminView(action){
  show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);
  show("operationsOverviewPanel",operationsOverview);
  show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
- show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("trafficStatsPanel",traffic);show("moduleDataPanel",listModule);
+ show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("trafficStatsPanel",traffic);show("moduleDataPanel",listModule);show("skBuddyPanel",false);const skDrawPanel=$("drawCenterPanel");if(skDrawPanel){skDrawPanel.hidden=true;skDrawPanel.style.setProperty("display","none","important");}
  const tablePanel=$("dataTable")?.closest(".data-panel");if(tablePanel){tablePanel.hidden=!listModule;if(listModule)tablePanel.style.removeProperty("display");else tablePanel.style.setProperty("display","none","important");}
  const title=overview?"工作總覽":operationsOverview?"營運總覽":website?"網站設定":payment?"付款設定":memberSettings?"SOBBSTARS 會員制度":traffic?"網站流量統計":(labels[action]||"管理後台");
  const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
@@ -2848,7 +2829,63 @@ document.getElementById("resetOrderExcelDate")?.addEventListener("click",()=>{do
 @media(max-width:760px){#drawCenterPanel{padding:14px!important;margin-top:12px}#drawCenterPanel .panel-head{align-items:flex-start;flex-direction:column;gap:7px}.dc-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important;overflow:visible!important;padding:0 0 4px!important}.dc-tabs button{width:100%;min-width:0;min-height:44px;padding:9px 7px!important;white-space:normal!important;line-height:1.35;font-size:12px}.dc-grid,.dc-overview-columns{grid-template-columns:minmax(0,1fr)!important}.dc-stats,.dc-overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dc-card{padding:13px!important;border-radius:14px}.dc-card h3{font-size:16px;line-height:1.45}.dc-row{min-width:0;flex-wrap:wrap;gap:8px}.dc-lookup-row{grid-template-columns:minmax(0,1fr) 76px!important;flex-wrap:unset!important}.dc-lookup-input{font-size:13px!important;padding:11px 10px!important}.dc-lookup-button{min-width:0;padding:10px 8px!important}.dc-record-filter-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dc-record-filter-row button{grid-column:1/-1;width:100%}.dc-table-wrap,.table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.dc-table{min-width:720px}}
 @media(max-width:520px){#drawCenterPanel{padding:10px!important}.dc-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dc-stats,.dc-overview-stats{gap:7px!important}.dc-stat,.dc-overview-stat{padding:10px!important}.dc-lookup-row{grid-template-columns:minmax(0,1fr) 68px!important;gap:6px!important}.dc-lookup-input{font-size:12px!important}.dc-record-filter-row{grid-template-columns:minmax(0,1fr)!important}.dc-record-filter-row button{grid-column:auto}.dc-table{min-width:680px}}
 
-</style><section class="data-panel" id="drawCenterPanel">
+</style><section class="data-panel" id="skBuddyPanel" hidden style="margin-top:0">
+<style>
+#skBuddyPanel .skb-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+#skBuddyPanel .skb-tab,#skBuddyPanel .skb-btn{border:1px solid #dceaf5;background:#fff;color:#477fae;border-radius:11px;padding:10px 14px;font:inherit;cursor:pointer}
+#skBuddyPanel .skb-tab.active,#skBuddyPanel .skb-btn.primary{background:#568fbd;color:#fff;border-color:#568fbd}
+#skBuddyPanel .skb-muted{color:#71869b;font-size:12px}
+#skBuddyPanel .skb-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+#skBuddyPanel .skb-stat,#skBuddyPanel .skb-box{border:1px solid #dceaf5;border-radius:13px;background:#fff;padding:13px}
+#skBuddyPanel .skb-stat small{display:block;color:#71869b;font-size:11px}
+#skBuddyPanel .skb-stat strong{display:block;font-size:22px;margin-top:5px}
+#skBuddyPanel .skb-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#skBuddyPanel input,#skBuddyPanel select,#skBuddyPanel textarea{font:inherit;color:#315f85;border:1px solid #dceaf5;border-radius:10px;padding:10px 12px;background:#fff;min-width:0}
+#skBuddyPanel .skb-toolbar input{flex:1;min-width:180px}
+#skBuddyPanel .skb-toolbar select{min-width:125px}
+#skBuddyPanel .skb-records{display:grid;grid-template-columns:minmax(250px,340px) minmax(0,1fr);gap:12px}
+#skBuddyPanel .skb-list{border:1px solid #dceaf5;border-radius:13px;overflow:auto;max-height:620px;background:#fff}
+#skBuddyPanel .skb-record{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eaf1f6;background:#fff;padding:13px;cursor:pointer;color:#315f85}
+#skBuddyPanel .skb-record.active{background:#eef7fc;box-shadow:inset 3px 0 #568fbd}
+#skBuddyPanel .skb-record b{font-size:13px}
+#skBuddyPanel .skb-record small{display:block;color:#8298aa;font-size:10px;margin-top:4px}
+#skBuddyPanel .skb-record p{font-size:12px;color:#627e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:7px 0 0}
+#skBuddyPanel .skb-chat{border:1px solid #dceaf5;border-radius:13px;overflow:hidden;background:#f7fbfe;min-height:420px;display:flex;flex-direction:column}
+#skBuddyPanel .skb-chat-head{padding:13px 15px;background:#fff;border-bottom:1px solid #dceaf5;display:flex;justify-content:space-between;gap:10px;align-items:center}
+#skBuddyPanel .skb-messages{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1;overflow:auto;max-height:520px}
+#skBuddyPanel .skb-message{max-width:84%;display:flex;flex-direction:column;gap:4px}
+#skBuddyPanel .skb-message.customer{align-self:flex-end}
+#skBuddyPanel .skb-message.assistant,#skBuddyPanel .skb-message.admin{align-self:flex-start}
+#skBuddyPanel .skb-message label{font-size:10px;color:#8198aa}
+#skBuddyPanel .skb-bubble{background:#fff;border:1px solid #dceaf5;border-radius:13px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.7}
+#skBuddyPanel .skb-message.customer .skb-bubble{background:#e4f3fc}
+#skBuddyPanel .skb-editor{display:grid;grid-template-columns:minmax(210px,260px) minmax(0,1fr);gap:12px}
+#skBuddyPanel .skb-cats{border:1px solid #dceaf5;border-radius:13px;overflow:hidden;background:#fff}
+#skBuddyPanel .skb-cat{display:block;width:100%;border:0;border-bottom:1px solid #eaf1f6;background:#fff;text-align:left;padding:12px;color:#476b88;cursor:pointer}
+#skBuddyPanel .skb-cat.active{background:#eef7fc;color:#315f85;font-weight:800}
+#skBuddyPanel .skb-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#skBuddyPanel .skb-fields label{display:block;font-size:12px;font-weight:750;margin-bottom:6px}
+#skBuddyPanel .skb-fields input,#skBuddyPanel .skb-fields textarea{width:100%}
+#skBuddyPanel .skb-fields textarea{min-height:230px;resize:vertical;line-height:1.7}
+#skBuddyPanel .skb-preview{border:1px solid #dceaf5;border-radius:13px;background:#f7fbfe;padding:14px;min-height:220px}
+#skBuddyPanel .skb-preview-bubble{background:#fff;border:1px solid #dceaf5;border-radius:12px;padding:12px;white-space:pre-wrap;line-height:1.7;font-size:13px;margin-top:10px}
+#skBuddyPanel .skb-actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:14px}
+#skBuddyPanel .skb-empty{padding:35px;text-align:center;color:#8298aa;font-size:13px}
+@media(max-width:760px){#skBuddyPanel .skb-records,#skBuddyPanel .skb-editor{grid-template-columns:1fr}#skBuddyPanel .skb-list{max-height:260px}#skBuddyPanel .skb-fields{grid-template-columns:1fr}#skBuddyPanel .skb-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<div class="panel-head"><div><h2>💧 SK Buddy 客服管理</h2><p>查看前台客人問答紀錄，管理自動回覆內容。</p></div><span style="padding:7px 11px;border-radius:20px;background:#eaf5fc;color:#477fae;font-size:11px;font-weight:800">正式資料連線</span></div>
+<div class="skb-tabs"><button class="skb-tab active" type="button" data-skb-tab="records">客人問答紀錄</button><button class="skb-tab" type="button" data-skb-tab="templates">自動回覆設定</button></div>
+<div id="skbRecordsView">
+ <div class="skb-stats"><div class="skb-stat"><small>目前對話</small><strong id="skbCountAll">—</strong></div><div class="skb-stat"><small>待客服處理</small><strong id="skbCountWaiting">—</strong></div><div class="skb-stat"><small>已結束</small><strong id="skbCountResolved">—</strong></div></div>
+ <div class="skb-toolbar"><input id="skbSearch" type="search" placeholder="搜尋對話內容…" maxlength="120"><select id="skbStatusFilter"><option value="">全部狀態</option><option value="open">新對話</option><option value="waiting_admin">待客服處理</option><option value="resolved">已結束</option></select><select id="skbCategoryFilter"><option value="">全部分類</option></select><button class="skb-btn" type="button" id="skbRefreshRecords">重新整理</button></div>
+ <div class="skb-records"><div class="skb-list" id="skbConversationList"><div class="skb-empty">正在載入對話…</div></div><div class="skb-chat"><div class="skb-chat-head"><div><strong id="skbConversationTitle">選擇一筆對話</strong><div class="skb-muted" id="skbConversationMeta">尚未選取</div></div><div style="display:flex;gap:6px;align-items:center"><select id="skbConversationStatus" aria-label="對話狀態" disabled><option value="open">新對話</option><option value="waiting_admin">待客服處理</option><option value="resolved">已結束</option></select><button class="skb-btn" type="button" id="skbSaveStatus" disabled>更新</button></div></div><div class="skb-messages" id="skbMessages"><div class="skb-empty">選擇左側對話即可查看完整內容。</div></div><div style="padding:10px 14px;border-top:1px solid #dceaf5;background:#fff" class="skb-muted">此頁僅顯示對話文字與必要分類資訊，不顯示遊戲帳號密碼或驗證憑證。</div></div></div>
+ <p class="skb-muted" style="margin-top:12px">管理員可查看客服紀錄及更新處理狀態；會員個人訂單與錢包資料不會由此頁任意讀取。</p>
+</div>
+<div id="skbTemplatesView" hidden>
+ <div class="skb-editor"><div><div class="skb-cats" id="skbTemplateList"></div><button class="skb-btn" type="button" id="skbAddTemplate" style="width:100%;margin-top:9px">＋ 新增回覆分類</button></div><div><div class="skb-fields"><div><label for="skbTemplateTitle">回覆名稱</label><input id="skbTemplateTitle" maxlength="80"><label for="skbTemplateCategory" style="margin-top:10px">問題分類</label><input id="skbTemplateCategory" maxlength="80"><label for="skbTemplateKeywords" style="margin-top:10px">觸發關鍵字（逗號分隔）</label><input id="skbTemplateKeywords" maxlength="800"><label style="display:flex;align-items:center;gap:7px;margin-top:12px"><input id="skbTemplateEnabled" type="checkbox" checked style="width:auto">啟用此自動回覆</label></div><div><label for="skbTemplateBody">自動回覆內容</label><textarea id="skbTemplateBody" maxlength="3000" placeholder="輸入客人會看到的回覆內容"></textarea><div class="skb-muted" style="margin-top:7px">保留換行格式；請勿要求客人傳送密碼或驗證碼。</div></div></div><div style="margin-top:14px"><strong style="font-size:12px">顧客端即時預覽</strong><div class="skb-preview"><div style="font-size:12px;font-weight:800">💧 SK Buddy</div><div class="skb-preview-bubble" id="skbTemplatePreview">請輸入回覆內容以查看預覽。</div></div></div><div class="skb-actions"><button class="skb-btn" type="button" id="skbResetTemplate">還原此分類預設內容</button><button class="skb-btn primary" type="button" id="skbSaveTemplates">儲存並套用自動回覆</button></div><p class="skb-muted" id="skbTemplateStatus" role="status" style="margin-top:10px">編輯內容後請儲存，才會套用至客服自動回覆。</p></div></div>
+</div>
+</section>
+<section class="data-panel" id="drawCenterPanel">
 <div class="panel-head"><div><h2>🎁 活動抽獎管理</h2><p>正式資料連線｜活動、獎項、圖片及抽獎紀錄</p></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="dc-status">LIVE｜正式資料</span><button class="dc-btn" type="button" data-action="refresh">重新整理</button></div></div>
 <div class="dc-wrap"><nav class="dc-tabs" id="dcTabs"><button data-tab="overview" class="active">活動總覽</button><button data-tab="settings">基本設定</button><button data-tab="prizes">獎項管理</button><button data-tab="appearance">轉盤外觀</button><button data-tab="chances">抽獎機會</button><button data-tab="records">抽獎紀錄／編號查詢</button><button data-tab="logs">操作紀錄</button></nav><div id="dcMessage" role="status" class="dc-notice" style="display:none;margin:10px 0"></div><div id="dcContent"><div class="dc-card">正在連接正式抽獎資料…</div></div></div>
 </section>
@@ -2976,8 +3013,107 @@ content.addEventListener("click",async e=>{
 $("dcTabs").addEventListener("click",async e=>{const b=e.target.closest("button[data-tab]");if(!b)return;tab=b.dataset.tab;lookupMessage="";render();if(tab==="chances")await loadChances();if(tab==="records")await loadRecords();if(tab==="logs")await loadLogs();});
 const nav=document.createElement("button");nav.type="button";nav.dataset.action="draw_center";nav.textContent="活動抽獎管理";nav.style.marginTop="8px";
 const group=document.createElement("div");group.className="nav-group";const label=document.createElement("div");label.className="nav-group-title";label.textContent="活動管理";group.append(label,nav);$("moduleNav").append(group);
-nav.addEventListener("click",()=>{document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b===nav));["quickSearchPanel","welcomePanel","workQuickAccess","operationsOverviewPanel","siteOrderControl","processingTimeControl","loginSurchargeControl","paymentSettingsPanel","memberSystemPanel","trafficStatsPanel","moduleDataPanel"].forEach(id=>{const el=$(id);if(el){el.hidden=true;el.style.setProperty("display","none","important");}});const h=document.querySelector("#dashboard .dash-head h1");if(h)h.textContent="活動抽獎管理";panel.style.display="block";panel.hidden=false;if(document.body.classList.contains("admin-menu-open"))document.body.classList.remove("admin-menu-open");if(!campaigns.length&&!draft)reloadAll();else render();});
+nav.addEventListener("click",()=>{document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b===nav));["quickSearchPanel","welcomePanel","workQuickAccess","operationsOverviewPanel","siteOrderControl","processingTimeControl","loginSurchargeControl","paymentSettingsPanel","memberSystemPanel","trafficStatsPanel","moduleDataPanel","skBuddyPanel"].forEach(id=>{const el=$(id);if(el){el.hidden=true;el.style.setProperty("display","none","important");}});const h=document.querySelector("#dashboard .dash-head h1");if(h)h.textContent="活動抽獎管理";panel.style.display="block";panel.hidden=false;if(document.body.classList.contains("admin-menu-open"))document.body.classList.remove("admin-menu-open");if(!campaigns.length&&!draft)reloadAll();else render();});
 render();
 })();</script>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const panel=$("skBuddyPanel");
+if(!panel||typeof adminRequest!=="function")return;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const date=v=>v?new Date(v).toLocaleString("zh-TW",{hour12:false}):"—";
+const statusLabel=v=>({open:"新對話",waiting_admin:"待客服處理",resolved:"已結束"}[v]||v||"—");
+let conversations=[],selectedId="",templates=[],selectedTemplate="",activeTab="records";
+const defaultTemplates=[
+{id:"payment",title:"付款方式說明",category:"付款問題",keywords:["付款方式","怎麼付款","支付","轉帳","街口","LINE Pay","iPASS"],body:"目前官網付款方式以結帳頁實際顯示為準：\n\n・LINE Pay\n・街口支付\n・銀行轉帳\n・iPASS MONEY 轉帳\n\n完成付款後，請依付款資訊頁指示提供必要資料，並等待客服人工核對。送出付款資料不代表已確認收款，請以客服確認結果為準。",enabled:true},
+{id:"order",title:"訂單查詢",category:"訂單查詢",keywords:["查詢訂單","查訂單","訂單狀態"],body:"您好！請先登入 SOBBLEKING 會員中心查看本人名下的訂單。若需要專人協助，請透過官方 LINE 聯絡客服：https://lin.ee/6OE6Tqo。",enabled:true},
+{id:"product",title:"商品資訊",category:"商品資訊",keywords:["商品","價格","多少錢"],body:"您好！請告訴我想了解的商品名稱，我會協助您查看商品內容與價格。實際供應及售價以官網商品頁面為準。",enabled:true},
+{id:"wallet",title:"會員與錢包",category:"會員與錢包",keywords:["會員","錢包","餘額"],body:"您好！登入會員後，可以查看自己的會員資料、錢包餘額及交易紀錄。為保障帳戶安全，請勿在聊天中提供密碼。",enabled:true},
+{id:"howto",title:"下單教學",category:"下單教學",keywords:["怎麼下單","下單教學","購買流程"],body:"您好！您可以從官網選擇商品，依序完成付款設定、遊戲資料填寫及付款資訊確認，最後建立訂單。",enabled:true},
+{id:"human",title:"真人客服",category:"真人客服",keywords:["真人客服","找客服","人工客服"],body:"您好！若需要專人協助，請透過 SOBBLEKING 官方 LINE 聯絡客服：https://lin.ee/6OE6Tqo\n\n客服時間：每日 10:30－23:00。",enabled:true}
+];
+function showTab(tab){activeTab=tab;$("skbRecordsView").hidden=tab!=="records";$("skbTemplatesView").hidden=tab!=="templates";panel.querySelectorAll("[data-skb-tab]").forEach(b=>b.classList.toggle("active",b.dataset.skbTab===tab));if(tab==="records")loadConversations();else if(!templates.length)loadTemplates();}
+async function loadConversations(){
+ const list=$("skbConversationList");list.innerHTML='<div class="skb-empty">正在載入對話…</div>';
+ try{
+  const query=$("skbSearch").value.trim(),status=$("skbStatusFilter").value,category=$("skbCategoryFilter").value;
+  conversations=await adminRequest("get_sk_buddy_conversations",query,{status,category})||[];
+  $("skbCountAll").textContent=conversations.length;
+  $("skbCountWaiting").textContent=conversations.filter(x=>x.status==="waiting_admin").length;
+  $("skbCountResolved").textContent=conversations.filter(x=>x.status==="resolved").length;
+  renderConversationList();
+  if(selectedId&&conversations.some(x=>x.id===selectedId))await loadMessages(selectedId);
+  else if(conversations.length)await loadMessages(conversations[0].id);
+  else {selectedId="";$("skbConversationTitle").textContent="目前沒有對話紀錄";$("skbConversationMeta").textContent="前台尚未建立客服對話";$("skbMessages").innerHTML='<div class="skb-empty">目前沒有符合條件的對話。</div>';$("skbConversationStatus").disabled=true;$("skbSaveStatus").disabled=true;}
+ }catch(e){list.innerHTML='<div class="skb-empty">讀取失敗：'+esc(e.message)+'</div>';}
+}
+function renderConversationList(){
+ const list=$("skbConversationList");
+ if(!conversations.length){list.innerHTML='<div class="skb-empty">目前沒有符合條件的對話。</div>';return;}
+ list.innerHTML=conversations.map(c=>'<button type="button" class="skb-record '+(c.id===selectedId?'active':'')+'" data-conversation="'+esc(c.id)+'"><b>'+(c.member_name?esc(c.member_name)+'（'+esc(c.member_code||"會員")+'）':'訪客對話')+'</b><small>'+date(c.latest_message_at||c.last_message_at)+' · '+esc(statusLabel(c.status))+'</small><small>'+esc(c.category||"尚未分類")+' · '+esc(c.source||"storefront")+'</small><p>'+esc(c.latest_message||"尚無訊息")+'</p></button>').join("");
+}
+async function loadMessages(id){
+ selectedId=id;renderConversationList();$("skbMessages").innerHTML='<div class="skb-empty">正在讀取對話內容…</div>';
+ try{
+  const data=await adminRequest("get_sk_buddy_messages","",{conversation_id:id}),c=data.conversation;
+  $("skbConversationTitle").textContent=c.category||"客人對話";
+  $("skbConversationMeta").textContent="建立時間："+date(c.created_at)+" · "+statusLabel(c.status);
+  $("skbConversationStatus").value=c.status;$("skbConversationStatus").disabled=false;$("skbSaveStatus").disabled=false;
+  $("skbMessages").innerHTML=(data.messages||[]).length?(data.messages||[]).map(m=>'<div class="skb-message '+esc(m.sender)+'"><label>'+({customer:"客人",assistant:"SK Buddy",admin:"管理員"}[m.sender]||"訊息")+' · '+date(m.created_at)+'</label><div class="skb-bubble">'+esc(m.body)+'</div></div>').join(""):'<div class="skb-empty">這筆對話尚無訊息。</div>';
+  $("skbMessages").scrollTop=$("skbMessages").scrollHeight;
+ }catch(e){$("skbMessages").innerHTML='<div class="skb-empty">讀取對話失敗：'+esc(e.message)+'</div>';}
+}
+async function loadTemplates(){
+ $("skbTemplateStatus").textContent="正在讀取自動回覆設定…";
+ try{templates=await adminRequest("get_sk_buddy_templates")||defaultTemplates.map(x=>({...x}));renderTemplates();$("skbTemplateStatus").textContent="已載入資料庫中的自動回覆設定。";}
+ catch(e){$("skbTemplateStatus").textContent="讀取失敗："+e.message;}
+}
+function renderTemplates(){
+ const cats=$("skbTemplateList");cats.innerHTML=templates.map(t=>'<button type="button" class="skb-cat '+(t.id===selectedTemplate?'active':'')+'" data-template="'+esc(t.id)+'">'+esc(t.title||t.category)+' '+(t.enabled?'':'（停用）')+'</button>').join("");
+ const catFilter=$("skbCategoryFilter"),previous=catFilter.value;
+ catFilter.innerHTML='<option value="">全部分類</option>'+[...new Set(templates.map(t=>t.category).filter(Boolean))].map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join("");
+ if([...catFilter.options].some(o=>o.value===previous))catFilter.value=previous;
+ if(!templates.length){selectedTemplate="";return;}
+ if(!templates.some(t=>t.id===selectedTemplate))selectedTemplate=templates[0].id;
+ fillTemplate();
+}
+function fillTemplate(){const t=templates.find(x=>x.id===selectedTemplate);if(!t)return;$("skbTemplateTitle").value=t.title||"";$("skbTemplateCategory").value=t.category||"";$("skbTemplateKeywords").value=(t.keywords||[]).join("、");$("skbTemplateBody").value=t.body||"";$("skbTemplateEnabled").checked=t.enabled!==false;updateTemplatePreview();renderTemplateButtons();}
+function renderTemplateButtons(){document.querySelectorAll("#skbTemplateList [data-template]").forEach(b=>b.classList.toggle("active",b.dataset.template===selectedTemplate));}
+function updateTemplatePreview(){$("skbTemplatePreview").textContent=$("skbTemplateBody").value||"請輸入回覆內容以查看預覽。";}
+function captureTemplate(){const t=templates.find(x=>x.id===selectedTemplate);if(!t)return;t.title=$("skbTemplateTitle").value.trim();t.category=$("skbTemplateCategory").value.trim();t.keywords=$("skbTemplateKeywords").value.split(/[，,、\n]/).map(x=>x.trim()).filter(Boolean);t.body=$("skbTemplateBody").value.trim();t.enabled=$("skbTemplateEnabled").checked;}
+async function saveTemplates(){
+ captureTemplate();
+ if(templates.some(t=>!t.title||!t.category||!t.body||!t.id)){return $("skbTemplateStatus").textContent="請確認每個回覆都有名稱、分類及回覆內容。";}
+ const btn=$("skbSaveTemplates");btn.disabled=true;btn.textContent="儲存中…";$("skbTemplateStatus").textContent="正在儲存設定…";
+ try{templates=await adminRequest("save_sk_buddy_templates","",{templates})||templates;renderTemplates();$("skbTemplateStatus").textContent="✓ 自動回覆設定已儲存。前台新對話將使用最新內容。";}
+ catch(e){$("skbTemplateStatus").textContent="儲存失敗："+e.message;}
+ finally{btn.disabled=false;btn.textContent="儲存並套用自動回覆";}
+}
+function addTemplate(){const id="custom_"+Date.now();templates.push({id,title:"新回覆分類",category:"其他問題",keywords:[],body:"請在此輸入自動回覆內容。",enabled:true});selectedTemplate=id;renderTemplates();$("skbTemplateTitle").focus();$("skbTemplateTitle").select();}
+function resetTemplate(){const d=defaultTemplates.find(x=>x.id===selectedTemplate);if(!d)return $("skbTemplateStatus").textContent="自訂分類沒有預設版本。";const i=templates.findIndex(x=>x.id===selectedTemplate);templates[i]={...d,keywords:[...d.keywords]};fillTemplate();$("skbTemplateStatus").textContent="已還原此分類的預設內容，請儲存後套用。";}
+async function saveConversationStatus(){if(!selectedId)return;const status=$("skbConversationStatus").value;const btn=$("skbSaveStatus");btn.disabled=true;try{await adminRequest("update_sk_buddy_conversation","",{conversation_id:selectedId,status});$("skbConversationMeta").textContent="狀態已更新："+statusLabel(status);await loadConversations();}catch(e){alert("更新對話狀態失敗："+e.message);}finally{btn.disabled=false;}}
+panel.querySelectorAll("[data-skb-tab]").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.skbTab)));
+$("skbConversationList").addEventListener("click",e=>{const b=e.target.closest("[data-conversation]");if(b)loadMessages(b.dataset.conversation);});
+$("skbRefreshRecords").addEventListener("click",loadConversations);
+$("skbSearch").addEventListener("keydown",e=>{if(e.key==="Enter")loadConversations();});
+$("skbStatusFilter").addEventListener("change",loadConversations);$("skbCategoryFilter").addEventListener("change",loadConversations);
+$("skbSaveStatus").addEventListener("click",saveConversationStatus);
+$("skbTemplateList").addEventListener("click",e=>{const b=e.target.closest("[data-template]");if(!b)return;captureTemplate();selectedTemplate=b.dataset.template;renderTemplates();});
+["skbTemplateTitle","skbTemplateCategory","skbTemplateKeywords","skbTemplateBody","skbTemplateEnabled"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="skbTemplateBody")updateTemplatePreview();}));
+$("skbAddTemplate").addEventListener("click",addTemplate);$("skbResetTemplate").addEventListener("click",resetTemplate);$("skbSaveTemplates").addEventListener("click",saveTemplates);
+const nav=document.createElement("button");nav.type="button";nav.dataset.action="sk_buddy";nav.textContent="SK Buddy 客服管理";nav.style.marginTop="8px";
+const group=document.createElement("div");group.className="nav-group";const label=document.createElement("div");label.className="nav-group-title";label.textContent="客服管理";group.append(label,nav);$("moduleNav").append(group);
+nav.addEventListener("click",async()=>{
+ document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b===nav));
+ ["quickSearchPanel","welcomePanel","workQuickAccess","operationsOverviewPanel","siteOrderControl","processingTimeControl","loginSurchargeControl","paymentSettingsPanel","memberSystemPanel","trafficStatsPanel","moduleDataPanel","drawCenterPanel"].forEach(id=>{const el=$(id);if(el){el.hidden=true;el.style.setProperty("display","none","important");}});
+ const h=document.querySelector("#dashboard .dash-head h1");if(h)h.textContent="SK Buddy 客服管理";
+ panel.hidden=false;panel.style.removeProperty("display");
+ if(document.body.classList.contains("admin-menu-open"))document.body.classList.remove("admin-menu-open");
+ await loadConversations();if(!templates.length)await loadTemplates();
+});
+})();
+</script>
 </body>
 </html>
