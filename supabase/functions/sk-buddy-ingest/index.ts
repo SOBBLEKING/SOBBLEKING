@@ -51,6 +51,11 @@ Deno.serve(async (req: Request) => {
     const db = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const body = await req.json().catch(() => ({}));
 
+    if (body.action === "get_buddy_settings") {
+      const { data, error } = await db.from("sk_buddy_settings").select("setting_value").eq("setting_key", "public").maybeSingle();
+      if (error) throw error;
+      return reply({ success: true, data: data?.setting_value || {} });
+    }
     if (body.action === "get_active_templates") {
       const { data, error } = await db.from("sk_buddy_reply_templates")
         .select("slug,title,category,trigger_keywords,reply_text,escalate_to_human,priority")
