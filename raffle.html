@@ -49,16 +49,22 @@ function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function date(v){return v?new Date(v).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false}):"—";}
 function showStatus(t){$("status").textContent=t||"";}
 function drawWheel(items){
- const canvas=$("wheelCanvas"),ctx=canvas.getContext("2d"),cx=350,cy=350,r=340,n=Math.max(1,items.length),colors=["#dceefa","#c7e2f4","#e8f3fb","#b8d8ed","#d4e9f7","#edf6fc"];
+ const canvas=$("wheelCanvas"),ctx=canvas.getContext("2d"),cx=350,cy=350,r=340,n=Math.max(1,items.length);
  ctx.clearRect(0,0,700,700);
- items.forEach((p,i)=>{const start=-Math.PI/2+i*Math.PI*2/n,end=start+Math.PI*2/n;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,end);ctx.closePath();ctx.fillStyle=colors[i%colors.length];ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.stroke();ctx.save();ctx.translate(cx,cy);ctx.rotate(start+Math.PI/n);ctx.textAlign="right";ctx.fillStyle="#315f85";ctx.font="bold 25px sans-serif";const label=String(p.title||"獎項");ctx.fillText(label.length>11?label.slice(0,10)+"…":label,r-25,9);ctx.restore();});
+ items.forEach((p,i)=>{const start=-Math.PI/2+i*Math.PI*2/n,end=start+Math.PI*2/n;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,start,end);ctx.closePath();ctx.fillStyle=/^#[0-9a-f]{6}$/i.test(String(p.color||""))?p.color:"#dceefa";ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.stroke();ctx.save();ctx.translate(cx,cy);ctx.rotate(start+Math.PI/n);ctx.textAlign="right";ctx.fillStyle="#315f85";ctx.font="bold 25px sans-serif";const label=String(p.title||"獎項");ctx.fillText(label.length>11?label.slice(0,10)+"…":label,r-25,9);ctx.restore();});
 }
-function renderPrizes(){ $("prizeList").innerHTML=prizes.map(p=>'<div class="prize"><span class="emoji">'+esc(p.emoji||"🎁")+'</span><span><strong>'+esc(p.title||"獎項")+'</strong><small>'+(Number(p.amount)>0?"購物金 NT$"+Number(p.amount).toLocaleString("zh-TW"):"活動獎項")+'</small></span></div>').join("");drawWheel(prizes);}
+function renderPrizes(){ $("prizeList").innerHTML=prizes.map(p=>'<div class="prize"><span class="emoji" style="background:'+esc(p.color||"#edf6fc")+'">'+esc(p.emoji||"🎁")+'</span><span><strong>'+esc(p.title||"獎項")+'</strong><small>'+(Number(p.amount)>0?"購物金 NT$"+Number(p.amount).toLocaleString("zh-TW"):"活動獎項")+'</small></span></div>').join("");drawWheel(prizes);}
 function renderCampaign(){
  const open=!!campaign;
  $("activeCard").hidden=!open;
  if(!open){$("campaignContent").innerHTML='<div class="closed"><strong>目前沒有開放中的抽獎活動</strong><p>活動開放後，抽獎內容將會顯示於此。</p></div>';return;}
  $("campaignContent").innerHTML='<h2>'+esc(campaign.title)+'</h2><p>'+esc(campaign.description||"")+'</p>';
+ const appearance=campaign.appearance_config||{};
+ const wheel=$("wheel"),pointer=document.querySelector(".pointer"),center=document.querySelector(".wheel-center");
+ wheel.style.borderColor=appearance.outer||"#ffffff";
+ if(pointer)pointer.style.borderTopColor=appearance.pointer||"#315f85";
+ if(center&&appearance.center_image_url){center.style.backgroundImage='url("'+String(appearance.center_image_url).replace(/["\\]/g,"")+'")';center.style.backgroundSize="contain";center.style.backgroundPosition="center";center.style.backgroundRepeat="no-repeat";}
+ else if(center){center.style.backgroundImage="";center.style.background="linear-gradient(135deg,#79b5dc,#477faf)";}
  prizes=Array.isArray(campaign.prize_config)?campaign.prize_config:[];
  renderPrizes();
 }
