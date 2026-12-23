@@ -35,6 +35,40 @@ Deno.serve(async (req: Request) => {
     const action = typeof body.action === "string" ? body.action : "";
     const limit = Math.min(100, Math.max(1, Number.isInteger(body.limit) ? body.limit : 50));
 
+    if (action === "get_buddy_settings") {
+      const { data, error } = await db.from("sk_buddy_settings").select("setting_value").eq("setting_key", "public").maybeSingle();
+      if (error) throw error;
+      return reply({ success: true, data: data?.setting_value || {} });
+    }
+
+    if (action === "save_buddy_settings") {
+      const name = typeof body.name === "string" ? body.name.trim().slice(0, 40) : "SK Buddy";
+      const subtitle = typeof body.subtitle === "string" ? body.subtitle.trim().slice(0, 80) : "SOBBLEKING 線上小幫手";
+      const welcome = typeof body.welcome === "string" ? body.welcome.trim().slice(0, 500) : "";
+      const launcherSize = Math.max(44, Math.min(76, Number(body.launcher_size) || 54));
+      const displayEnabled = body.display_enabled !== false;
+      let avatarUrl = typeof body.avatar_url === "string" ? body.avatar_url.slice(0, 1000) : "";
+      if (typeof body.avatar_data_url === "string" && body.avatar_data_url) {
+        const match = body.avatar_data_url.match(/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/);
+        if (!match) return reply({ success: false, error: "invalid_avatar_file" }, 400);
+        const binary = atob(match[2]);
+        if (binary.length > 5 * 1024 * 1024) return reply({ success: false, error: "avatar_too_large" }, 413);
+        const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+        const ext = match[1] === "image/jpeg" ? "jpg" : match[1].split("/")[1];
+        const path = "avatars/" + crypto.randomUUID() + "." + ext;
+        const { error: uploadError } = await db.storage.from("sk-buddy-assets").upload(path, bytes, { contentType: match[1], upsert: false, cacheControl: "3600" });
+        if (uploadError) throw uploadError;
+        avatarUrl = db.storage.from("sk-buddy-assets").getPublicUrl(path).data.publicUrl;
+      }
+      const settings = { name, subtitle, welcome, launcher_size: launcherSize, display_enabled: displayEnabled, avatar_url: avatarUrl };
+      const { data, error } = await db.from("sk_buddy_settings").upsert({
+        setting_key: "public", setting_value: settings, updated_at: new Date().toISOString(), updated_by: email,
+      }, { onConflict: "setting_key" }).select("setting_value").single();
+      if (error) throw error;
+      await db.from("sk_admin_audit_logs").insert({ admin_email: email, action: "buddy_save_settings", target_type: "buddy_settings", target_id: "public", details: { name, launcher_size: launcherSize, display_enabled: displayEnabled, avatar_changed: !!body.avatar_data_url } });
+      return reply({ success: true, data: data.setting_value });
+    }
+
     if (action === "overview") {
       const [conversations, pending, escalated, templates] = await Promise.all([
         db.from("sk_buddy_conversations").select("id", { count: "exact", head: true }),
