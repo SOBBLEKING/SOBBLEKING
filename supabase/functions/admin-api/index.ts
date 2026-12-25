@@ -100,7 +100,7 @@ async function attachOrderCancellationStats(db: any, rows: any[]) {
         .select("customer_id,order_status,is_test_order")
         .in("customer_id", customerChunk)
         .eq("order_status", "cancelled")
-        .eq("is_test_order", false)
+        .or("is_test_order.is.null,is_test_order.eq.false")
         .range(from, from + 499);
       if (error) {
         console.error("Real order cancellation stats unavailable:", error.message);
@@ -1486,7 +1486,7 @@ Deno.serve(async (req) => {
       if (!customer) return reply({ success: false, error: "customer_not_found" }, 404);
       const [{ count, error: countError }, { data: access, error: accessError }] = await Promise.all([
         db.from("sk_orders").select("id", { count: "exact", head: true })
-          .eq("customer_id", customer.id).eq("order_status", "cancelled").eq("is_test_order", false),
+          .eq("customer_id", customer.id).eq("order_status", "cancelled").or("is_test_order.is.null,is_test_order.eq.false"),
         db.from("sk_customer_order_access").select("exempt_until_cancel_count").eq("customer_id", customer.id).maybeSingle(),
       ]);
       if (countError) throw countError;
