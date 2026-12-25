@@ -116,10 +116,7 @@ async function attachOrderCancellationStats(db: any, rows: any[]) {
 
   const { data: accessRows, error: accessError } = await db.from("sk_customer_order_access")
     .select("customer_id,exempt_until_cancel_count").in("customer_id", customerIds);
-  if (accessError) {
-    console.error("Order cancellation exemption lookup failed:", accessError.message);
-    return (rows || []).map((row: any) => ({ ...row, cancellation_count: null, cancellation_blocked: false, cancellation_exempt: row.member_code === "SKM74846389" }));
-  }
+  if (accessError) console.error("Order cancellation exemption lookup failed; real counts remain available:", accessError.message);
   const restored = new Map<string, number>((accessRows || []).map((item: any) => [String(item.customer_id), Number(item.exempt_until_cancel_count || 0)]));
   return (rows || []).map((row: any) => {
     const id = String(row.customer_id ?? row.id ?? "");
@@ -1517,8 +1514,10 @@ Deno.serve(async (req) => {
         return reply({ success: true, data: { customer_id: customer.id, member_code: customer.member_code,
           cancellation_count: 0, is_blocked: false, is_exempt: true }});
       }
-      const { count, error: countError } = await db.from("sk_order_cancellation_events")
-        .select("id", { count: "exact", head: true }).eq("customer_id", customer.id);
+      const { count, error: countError } = await db.from("sk_orders")
+        .select("id", { count: "exact", head: true })
+        .eq("customer_id", customer.id).eq("order_status", "cancelled")
+        .or("is_test_order.is.null,is_test_order.eq.false");
       if (countError) throw countError;
       const cancellationCount = Number(count || 0);
       const { error: saveError } = await db.from("sk_customer_order_access").upsert({
@@ -1543,7 +1542,8 @@ Deno.serve(async (req) => {
       if (error) throw error;
       const withMembers = await attachMemberCodes(db, data || []);
       const enriched = await attachOrderCostStatus(db, withMembers);
-      return reply({ success: true, data: enriched });
+      const withCancellationStats = await attachOrderCancellationStats(db, enriched);
+      return reply({ success: true, data: withCancellationStats });
     }
 
     if (action === "manual_wallet_adjustment") {
