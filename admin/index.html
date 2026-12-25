@@ -764,7 +764,28 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 const SUPABASE_URL="https://ksellpcaecuihxjxsolr.supabase.co";
 const SUPABASE_KEY="sb_publishable_a9RhpMmIROPkSD6Vp0bVvg_rcRYGE_s";
 const $=id=>document.getElementById(id);
-function message(text,error=false){$("notice").textContent=text;$("notice").className="notice show"+(error?" error":"")}
+function message(text,error=false){
+ const notice=$("notice");
+ if(notice){
+  notice.textContent=text;
+  notice.className="notice show"+(error?" error":"");
+  notice.style.display="block";
+  notice.setAttribute("role",error?"alert":"status");
+  notice.setAttribute("aria-live",error?"assertive":"polite");
+  return;
+ }
+ let fallback=document.getElementById("loginEmergencyNotice");
+ if(!fallback){
+  fallback=document.createElement("div");
+  fallback.id="loginEmergencyNotice";
+  fallback.setAttribute("role","alert");
+  fallback.style.cssText="position:fixed;z-index:2147483647;top:12px;left:12px;right:12px;padding:14px 16px;border-radius:12px;background:#edf6fc;color:#315b7b;border:2px solid #8bbbdc;box-shadow:0 8px 28px rgba(20,50,80,.2);font:600 14px/1.6 system-ui,sans-serif;white-space:pre-wrap";
+  document.body.appendChild(fallback);
+ }
+ fallback.textContent=text;
+ fallback.style.background=error?"#fff0f0":"#edf6fc";
+ fallback.style.color=error?"#a34d4d":"#315b7b";
+}
 window.addEventListener("error",e=>message("頁面程式發生錯誤："+(e.message||"未知錯誤"),true));
 window.addEventListener("unhandledrejection",e=>message("登入程序發生錯誤："+(e.reason?.message||String(e.reason||"未知錯誤")),true));
 if(!window.supabase||!window.supabase.createClient){message("登入元件尚未載入。請重新整理；若持續發生，請稍後再試。",true);throw new Error("Supabase client library unavailable")}
@@ -797,8 +818,70 @@ $("forgotPasswordBtn").addEventListener("click", async()=>{
   }catch(err){message("目前無法提出密碼重設申請，請稍後再試。",true);}
   finally{btn.disabled=false;}
 });
-async function authorize(session){if(!session){message("登入未建立有效工作階段，請重新登入；若持續發生，請告訴我。",true);return false}adminSession=session;message("登入成功，正在確認管理員授權…");if(!session.user?.email){message("登入工作階段缺少 Email，無法驗證管理員身份。",true);return false}let result;try{result=await client.from("sk_admin_emails").select("email").eq("email",session.user.email.toLowerCase()).eq("is_active",true).maybeSingle()}catch(e){message("已登入，但讀取管理員授權時發生錯誤："+(e.message||String(e)),true);return false}const {data,error}=result;if(error){message("已登入，但無法讀取管理員授權資料："+error.message,true);return false}if(!data){await client.auth.signOut();adminSession=null;$("authView").style.display="grid";$("dashboard").style.display="none";message("此 Email 尚未獲授權，無法進入管理後台。",true);return false}$("authView").style.display="none";$("dashboard").style.display="block";$("adminEmail").textContent=session.user.email;resetAdminIdleTimer();loadOverview();loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();loadOrderNotificationTemplates().catch(error=>console.warn("Order notification templates unavailable:",error));loadModule("orders");loadTrafficSidebarSummary();startTrafficSummaryPolling();startOrderPolling();startWalletPolling();return true}
-$("authForm").addEventListener("submit",async e=>{e.preventDefault();const email=$("email").value.trim().toLowerCase(),password=$("password").value;$("submitBtn").disabled=true;message("正在連線驗證，請稍候…");try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;let session=data.session;if(!session){const current=await client.auth.getSession();session=current.data?.session}if(!session){message("登入請求完成，但 Supabase 沒有回傳有效登入狀態。請稍後再試。",true);return}await authorize(session)}catch(err){const detail=err?.message||String(err||"未知錯誤");message("登入失敗："+detail,true)}finally{$("submitBtn").disabled=false}});
+function withLoginTimeout(promise,ms,label){
+ let timer;
+ return Promise.race([
+  promise,
+  new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+"逾時，請確認網路後再試。")),ms)})
+ ]).finally(()=>clearTimeout(timer));
+}
+async function authorize(session){
+ if(!session){message("登入未建立有效工作階段，請重新登入。",true);return false}
+ adminSession=null;
+ message("登入成功，正在確認管理員授權…");
+ if(!session.user?.email){message("登入工作階段缺少 Email，無法驗證管理員身份。",true);return false}
+ let result;
+ try{
+  result=await withLoginTimeout(
+   client.from("sk_admin_emails").select("email").eq("email",session.user.email.toLowerCase()).eq("is_active",true).maybeSingle(),
+   15000,"管理員授權查詢"
+  );
+ }catch(e){message("已登入，但讀取管理員授權時發生錯誤："+(e.message||String(e)),true);return false}
+ const {data,error}=result;
+ if(error){message("已登入，但無法讀取管理員授權資料："+error.message,true);return false}
+ if(!data){
+  await client.auth.signOut();adminSession=null;
+  $("authView").style.display="grid";$("dashboard").style.display="none";
+  message("此 Email 尚未獲授權，無法進入管理後台。",true);return false
+ }
+ adminSession=session;
+ $("authView").style.display="none";$("dashboard").style.display="block";
+ $("adminEmail").textContent=session.user.email;resetAdminIdleTimer();
+ loadOverview();loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();
+ loadOrderNotificationTemplates().catch(error=>console.warn("Order notification templates unavailable:",error));
+ loadModule("orders");loadTrafficSidebarSummary();startTrafficSummaryPolling();startOrderPolling();startWalletPolling();
+ return true
+}
+$("submitBtn").addEventListener("click",()=>{
+ if($("authForm").checkValidity())message("正在準備登入，請稍候…");
+});
+$("authForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const email=$("email").value.trim().toLowerCase(),password=$("password").value;
+ const button=$("submitBtn");
+ button.disabled=true;
+ message("正在連線驗證，請稍候…");
+ try{
+  const authResult=await withLoginTimeout(
+   client.auth.signInWithPassword({email,password}),20000,"登入驗證"
+  );
+  const {data,error}=authResult;
+  if(error)throw error;
+  let session=data.session;
+  if(!session){
+   const current=await withLoginTimeout(client.auth.getSession(),10000,"登入狀態讀取");
+   session=current.data?.session;
+  }
+  if(!session){message("登入請求已完成，但沒有取得有效登入狀態。請重新登入。",true);return}
+  await authorize(session);
+ }catch(err){
+  const detail=err?.message||String(err||"未知錯誤");
+  message("登入失敗："+detail,true);
+  console.error("[SOBBLEKING admin login]",err);
+ }finally{
+  button.disabled=false;
+ }
+});
 
 document.querySelectorAll("[data-quick-action]").forEach(button=>button.addEventListener("click",()=>{
  setAdminView(button.dataset.quickAction);
