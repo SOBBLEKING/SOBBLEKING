@@ -88,24 +88,41 @@ async function attachOrderCostStatus(db: any, rows: any[]) {
 }
 
 async function attachOrderCancellationStats(db: any, rows: any[]) {
-  const customerIds = [...new Set((rows || []).map((row: any) => String(row.customer_id || "")).filter(Boolean))];
+  const customerIds = [...new Set((rows || []).map((row: any) => String(row.customer_id ?? row.id ?? "")).filter(Boolean))];
   if (!customerIds.length) return (rows || []).map((row: any) => ({ ...row, cancellation_count: 0, cancellation_blocked: false, cancellation_exempt: false }));
-  const [eventsResult, accessResult] = await Promise.all([
-    db.from("sk_order_cancellation_events").select("customer_id").in("customer_id", customerIds),
-    db.from("sk_customer_order_access").select("customer_id,exempt_until_cancel_count").in("customer_id", customerIds),
-  ]);
-  if (eventsResult.error || accessResult.error) {
-    console.error("Order cancellation stats unavailable:", eventsResult.error?.message || accessResult.error?.message);
+
+  // The source of truth is the real order table, not the legacy cancellation-event table.
+  const counts = new Map<string, number>();
+  for (let offset = 0; offset < customerIds.length; offset += 100) {
+    const customerChunk = customerIds.slice(offset, offset + 100);
+    for (let from = 0; ; from += 500) {
+      const { data: orders, error } = await db.from("sk_orders")
+        .select("customer_id,order_status,is_test_order")
+        .in("customer_id", customerChunk)
+        .eq("order_status", "cancelled")
+        .or("is_test_order.is.null,is_test_order.eq.false")
+        .range(from, from + 499);
+      if (error) {
+        console.error("Real order cancellation stats unavailable:", error.message);
+        return (rows || []).map((row: any) => ({ ...row, cancellation_count: null, cancellation_blocked: false, cancellation_exempt: row.member_code === "SKM74846389" }));
+      }
+      for (const order of orders || []) {
+        const id = String(order.customer_id || "");
+        if (id) counts.set(id, (counts.get(id) || 0) + 1);
+      }
+      if (!orders || orders.length < 500) break;
+    }
+  }
+
+  const { data: accessRows, error: accessError } = await db.from("sk_customer_order_access")
+    .select("customer_id,exempt_until_cancel_count").in("customer_id", customerIds);
+  if (accessError) {
+    console.error("Order cancellation exemption lookup failed:", accessError.message);
     return (rows || []).map((row: any) => ({ ...row, cancellation_count: null, cancellation_blocked: false, cancellation_exempt: row.member_code === "SKM74846389" }));
   }
-  const counts = new Map<string, number>();
-  for (const event of eventsResult.data || []) {
-    const id = String(event.customer_id || "");
-    counts.set(id, (counts.get(id) || 0) + 1);
-  }
-  const restored = new Map<string, number>((accessResult.data || []).map((item: any) => [String(item.customer_id), Number(item.exempt_until_cancel_count || 0)]));
+  const restored = new Map<string, number>((accessRows || []).map((item: any) => [String(item.customer_id), Number(item.exempt_until_cancel_count || 0)]));
   return (rows || []).map((row: any) => {
-    const id = String(row.customer_id || "");
+    const id = String(row.customer_id ?? row.id ?? "");
     const count = counts.get(id) || 0;
     const exempt = row.member_code === "SKM74846389";
     return { ...row, cancellation_count: count, cancellation_exempt: exempt,
@@ -1177,7 +1194,8 @@ Deno.serve(async (req) => {
       ).slice(0, 100);
       const ids = matchesRaw.map((row: Record<string, unknown>) => String(row.id || "")).filter(Boolean);
       const balances = await fetchWalletBalances(db, ids);
-      const matches = matchesRaw.map((row: Record<string, unknown>) => ({
+      const withCancellationStats = await attachOrderCancellationStats(db, matchesRaw);
+      const matches = withCancellationStats.map((row: Record<string, unknown>) => ({
         ...row, wallet_balance: balances.get(String(row.id)) ?? 0,
       }));
       return reply({ success: true, data: matches });
@@ -1467,7 +1485,8 @@ Deno.serve(async (req) => {
       if (customerError) throw customerError;
       if (!customer) return reply({ success: false, error: "customer_not_found" }, 404);
       const [{ count, error: countError }, { data: access, error: accessError }] = await Promise.all([
-        db.from("sk_order_cancellation_events").select("id", { count: "exact", head: true }).eq("customer_id", customer.id),
+        db.from("sk_orders").select("id", { count: "exact", head: true })
+          .eq("customer_id", customer.id).eq("order_status", "cancelled").or("is_test_order.is.null,is_test_order.eq.false"),
         db.from("sk_customer_order_access").select("exempt_until_cancel_count").eq("customer_id", customer.id).maybeSingle(),
       ]);
       if (countError) throw countError;
@@ -1619,8 +1638,9 @@ Deno.serve(async (req) => {
       const data = await fetchAllCustomers(db, showArchived);
       const ids = data.map((row: Record<string, unknown>) => String(row.id || "")).filter(Boolean);
       const balances = await fetchWalletBalances(db, ids);
-      const safe = data.map((row: Record<string, unknown>) => ({
+      const safeBase = data.map((row: Record<string, unknown>) => ({
         id: row.id ?? null,
+        customer_id: row.id ?? null,
         is_archived: row.is_archived === true,
         member_code: getFrontendMemberCode(row) || null,
         line_user_id: row.line_user_id ?? null,
@@ -1628,6 +1648,7 @@ Deno.serve(async (req) => {
         wallet_balance: balances.get(String(row.id)) ?? 0,
         created_at: row.created_at ?? null,
       }));
+      const safe = await attachOrderCancellationStats(db, safeBase);
       return reply({ success: true, data: safe });
     }
 
