@@ -1875,7 +1875,7 @@ if(action==="topups") document.querySelectorAll(".topup-status-select").forEach(
  try{
   if(field==="customer_status"&&value==="processing"){
    if(!confirm("確定開始這筆訂單的代儲作業？系統會依原設定發送處理中通知。")){await loadModule(currentAction,currentSearch);return;}
-   await adminRequest("start_order_topup","",{order_id:orderId});
+   await adminRequest("update_order_field","",{order_id:orderId,field:"customer_status",value:"processing"});
   }else{
    if(field==="customer_status"&&value==="completed"&&!confirm("確定將此訂單標記為已完成？系統會依原設定發送完成通知。")){await loadModule(currentAction,currentSearch);return;}
    await adminRequest("update_order_field","",{order_id:orderId,field,value,...(reason?{reason:reason.trim()}: {})});
