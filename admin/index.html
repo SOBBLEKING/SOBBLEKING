@@ -1207,56 +1207,56 @@ function websiteNotificationPreset(template,order){
  const name=String(order.member_name||"您好");
  const amount="NT$ "+Number(order.total_amount||0).toLocaleString("zh-TW");
  const presets={
-  unpaid:{title:"訂單尚未付款",body:name+"您好，提醒您這筆訂單目前尚未完成付款。\
-\
-訂單編號｜"+no+"\
-訂單金額｜"+amount+"\
-\
-若您已完成付款，請忽略此通知；如有付款問題，歡迎聯繫官方客服。\
-\
-SOBBLEKING 淚眼蜥王國"},
-  paid:{title:"已收到付款",body:name+"您好，我們已確認收到這筆訂單的款項，接下來會安排商品處理。\
-\
-訂單編號｜"+no+"\
-訂單金額｜"+amount+"\
-\
-感謝您的耐心等候！\
-SOBBLEKING 淚眼蜥王國"},
-  processing:{title:"訂單處理中",body:name+"您好，您的訂單目前正在處理中。\
-\
-訂單編號｜"+no+"\
-\
-商品完成交付後，我們會再透過官網通知您。感謝您的支持與耐心等候！\
-SOBBLEKING 淚眼蜥王國"},
-  need_info:{title:"需要您補充資料",body:name+"您好，這筆訂單仍需要您協助補充或確認資料。\
-\
-訂單編號｜"+no+"\
-\
-請登入會員中心查看訂單，或透過官方客服與我們聯繫。謝謝您！\
-SOBBLEKING 淚眼蜥王國"},
-  completed:{title:"訂單已完成",body:name+"您好，您的商品已成功交付！\
-\
-訂單編號｜"+no+"\
-\
-請登入遊戲確認內容是否正確；如有任何問題，歡迎聯繫官方客服。祝您遊戲愉快！\
-SOBBLEKING 淚眼蜥王國"},
-  cancelled:{title:"訂單已取消",body:name+"您好，這筆訂單已取消。\
-\
-訂單編號｜"+no+"\
-\
-若您對取消狀態有疑問，歡迎聯繫官方客服。若訂單曾付款，退款仍須依實際退款作業辦理。\
-SOBBLEKING 淚眼蜥王國"},
-  refunded:{title:"退款已完成",body:name+"您好，這筆訂單的退款作業已完成。\
-\
-訂單編號｜"+no+"\
-\
-實際入帳時間仍依原付款方式及金融機構作業時間為準。若有疑問，歡迎聯繫官方客服。\
-SOBBLEKING 淚眼蜥王國"},
-  custom:{title:"SOBBLEKING｜訂單通知",body:"您好，關於您的訂單，我們有以下事項想通知您：\
-\
-訂單編號｜"+no+"\
-\
-"}
+  unpaid:{title:"訂單尚未付款",body:`${name}您好，提醒您這筆訂單目前尚未完成付款。
+
+訂單編號｜${no}
+訂單金額｜${amount}
+
+若您已完成付款，請忽略此通知；如有付款問題，歡迎聯繫官方客服。
+
+SOBBLEKING 淚眼蜥王國`},
+  paid:{title:"已收到付款",body:`${name}您好，我們已確認收到這筆訂單的款項，接下來會安排商品處理。
+
+訂單編號｜${no}
+訂單金額｜${amount}
+
+感謝您的耐心等候！
+SOBBLEKING 淚眼蜥王國`},
+  processing:{title:"訂單處理中",body:`${name}您好，您的訂單目前正在處理中。
+
+訂單編號｜${no}
+
+商品完成交付後，我們會再透過官網通知您。感謝您的支持與耐心等候！
+SOBBLEKING 淚眼蜥王國`},
+  need_info:{title:"需要您補充資料",body:`${name}您好，這筆訂單仍需要您協助補充或確認資料。
+
+訂單編號｜${no}
+
+請登入會員中心查看訂單，或透過官方客服與我們聯繫。謝謝您！
+SOBBLEKING 淚眼蜥王國`},
+  completed:{title:"訂單已完成",body:`${name}您好，您的商品已成功交付！
+
+訂單編號｜${no}
+
+請登入遊戲確認內容是否正確；如有任何問題，歡迎聯繫官方客服。祝您遊戲愉快！
+SOBBLEKING 淚眼蜥王國`},
+  cancelled:{title:"訂單已取消",body:`${name}您好，這筆訂單已取消。
+
+訂單編號｜${no}
+
+若您對取消狀態有疑問，歡迎聯繫官方客服。若訂單曾付款，退款仍須依實際退款作業辦理。
+SOBBLEKING 淚眼蜥王國`},
+  refunded:{title:"退款已完成",body:`${name}您好，這筆訂單的退款作業已完成。
+
+訂單編號｜${no}
+
+實際入帳時間仍依原付款方式及金融機構作業時間為準。若有疑問，歡迎聯繫官方客服。
+SOBBLEKING 淚眼蜥王國`},
+  custom:{title:"SOBBLEKING｜訂單通知",body:`您好，關於您的訂單，我們有以下事項想通知您：
+
+訂單編號｜${no}
+
+`}
  };
  return presets[template]||presets.custom;
 }
