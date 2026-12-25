@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#EAF4FC">
 <title>SOBBLEKING ADMIN｜管理後台</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0"></script>
 <style>
 :root{--ink:#315f85;--muted:#71869b;--line:#dceaf5;--bg:#edf6fc;--white:#fff;--blue:#568fbd;--shadow:0 18px 55px rgba(49,95,133,.10)}
 *{box-sizing:border-box}#dashboard [hidden]{display:none!important}body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:radial-gradient(circle at 15% 8%,#fff 0,transparent 32%),linear-gradient(145deg,#e5f2fb,#f8fbfe 55%,#e9f4fc)}
@@ -764,11 +764,32 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 const SUPABASE_URL="https://ksellpcaecuihxjxsolr.supabase.co";
 const SUPABASE_KEY="sb_publishable_a9RhpMmIROPkSD6Vp0bVvg_rcRYGE_s";
 const $=id=>document.getElementById(id);
-function message(text,error=false){$("notice").textContent=text;$("notice").className="notice show"+(error?" error":"")}
+function message(text,error=false){
+ const notice=$("notice");
+ if(notice){
+  notice.textContent=text;
+  notice.className="notice show"+(error?" error":"");
+  notice.style.display="block";
+  notice.setAttribute("role",error?"alert":"status");
+  notice.setAttribute("aria-live",error?"assertive":"polite");
+  return;
+ }
+ let fallback=document.getElementById("loginEmergencyNotice");
+ if(!fallback){
+  fallback=document.createElement("div");
+  fallback.id="loginEmergencyNotice";
+  fallback.setAttribute("role","alert");
+  fallback.style.cssText="position:fixed;z-index:2147483647;top:12px;left:12px;right:12px;padding:14px 16px;border-radius:12px;background:#edf6fc;color:#315b7b;border:2px solid #8bbbdc;box-shadow:0 8px 28px rgba(20,50,80,.2);font:600 14px/1.6 system-ui,sans-serif;white-space:pre-wrap";
+  document.body.appendChild(fallback);
+ }
+ fallback.textContent=text;
+ fallback.style.background=error?"#fff0f0":"#edf6fc";
+ fallback.style.color=error?"#a34d4d":"#315b7b";
+}
 window.addEventListener("error",e=>message("頁面程式發生錯誤："+(e.message||"未知錯誤"),true));
 window.addEventListener("unhandledrejection",e=>message("登入程序發生錯誤："+(e.reason?.message||String(e.reason||"未知錯誤")),true));
 if(!window.supabase||!window.supabase.createClient){message("登入元件尚未載入。請重新整理；若持續發生，請稍後再試。",true);throw new Error("Supabase client library unavailable")}
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{experimental:{passkey:true}}});
 client.auth.onAuthStateChange((event, session)=>{
   if(event === "PASSWORD_RECOVERY"){
     setTimeout(async()=>{
@@ -797,8 +818,70 @@ $("forgotPasswordBtn").addEventListener("click", async()=>{
   }catch(err){message("目前無法提出密碼重設申請，請稍後再試。",true);}
   finally{btn.disabled=false;}
 });
-async function authorize(session){if(!session){message("登入未建立有效工作階段，請重新登入；若持續發生，請告訴我。",true);return false}adminSession=session;message("登入成功，正在確認管理員授權…");if(!session.user?.email){message("登入工作階段缺少 Email，無法驗證管理員身份。",true);return false}let result;try{result=await client.from("sk_admin_emails").select("email").eq("email",session.user.email.toLowerCase()).eq("is_active",true).maybeSingle()}catch(e){message("已登入，但讀取管理員授權時發生錯誤："+(e.message||String(e)),true);return false}const {data,error}=result;if(error){message("已登入，但無法讀取管理員授權資料："+error.message,true);return false}if(!data){await client.auth.signOut();adminSession=null;$("authView").style.display="grid";$("dashboard").style.display="none";message("此 Email 尚未獲授權，無法進入管理後台。",true);return false}$("authView").style.display="none";$("dashboard").style.display="block";$("adminEmail").textContent=session.user.email;resetAdminIdleTimer();loadOverview();loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();loadOrderNotificationTemplates().catch(error=>console.warn("Order notification templates unavailable:",error));loadModule("orders");loadTrafficSidebarSummary();startTrafficSummaryPolling();startOrderPolling();startWalletPolling();return true}
-$("authForm").addEventListener("submit",async e=>{e.preventDefault();const email=$("email").value.trim().toLowerCase(),password=$("password").value;$("submitBtn").disabled=true;message("正在連線驗證，請稍候…");try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;let session=data.session;if(!session){const current=await client.auth.getSession();session=current.data?.session}if(!session){message("登入請求完成，但 Supabase 沒有回傳有效登入狀態。請稍後再試。",true);return}await authorize(session)}catch(err){const detail=err?.message||String(err||"未知錯誤");message("登入失敗："+detail,true)}finally{$("submitBtn").disabled=false}});
+function withLoginTimeout(promise,ms,label){
+ let timer;
+ return Promise.race([
+  promise,
+  new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label+"逾時，請確認網路後再試。")),ms)})
+ ]).finally(()=>clearTimeout(timer));
+}
+async function authorize(session){
+ if(!session){message("登入未建立有效工作階段，請重新登入。",true);return false}
+ adminSession=null;
+ message("登入成功，正在確認管理員授權…");
+ if(!session.user?.email){message("登入工作階段缺少 Email，無法驗證管理員身份。",true);return false}
+ let result;
+ try{
+  result=await withLoginTimeout(
+   client.from("sk_admin_emails").select("email").eq("email",session.user.email.toLowerCase()).eq("is_active",true).maybeSingle(),
+   15000,"管理員授權查詢"
+  );
+ }catch(e){message("已登入，但讀取管理員授權時發生錯誤："+(e.message||String(e)),true);return false}
+ const {data,error}=result;
+ if(error){message("已登入，但無法讀取管理員授權資料："+error.message,true);return false}
+ if(!data){
+  await client.auth.signOut();adminSession=null;
+  $("authView").style.display="grid";$("dashboard").style.display="none";
+  message("此 Email 尚未獲授權，無法進入管理後台。",true);return false
+ }
+ adminSession=session;
+ $("authView").style.display="none";$("dashboard").style.display="block";
+ $("adminEmail").textContent=session.user.email;resetAdminIdleTimer();
+ loadOverview();loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();
+ loadOrderNotificationTemplates().catch(error=>console.warn("Order notification templates unavailable:",error));
+ loadModule("orders");loadTrafficSidebarSummary();startTrafficSummaryPolling();startOrderPolling();startWalletPolling();
+ return true
+}
+$("submitBtn").addEventListener("click",()=>{
+ if($("authForm").checkValidity())message("正在準備登入，請稍候…");
+});
+$("authForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const email=$("email").value.trim().toLowerCase(),password=$("password").value;
+ const button=$("submitBtn");
+ button.disabled=true;
+ message("正在連線驗證，請稍候…");
+ try{
+  const authResult=await withLoginTimeout(
+   client.auth.signInWithPassword({email,password}),20000,"登入驗證"
+  );
+  const {data,error}=authResult;
+  if(error)throw error;
+  let session=data.session;
+  if(!session){
+   const current=await withLoginTimeout(client.auth.getSession(),10000,"登入狀態讀取");
+   session=current.data?.session;
+  }
+  if(!session){message("登入請求已完成，但沒有取得有效登入狀態。請重新登入。",true);return}
+  await authorize(session);
+ }catch(err){
+  const detail=err?.message||String(err||"未知錯誤");
+  message("登入失敗："+detail,true);
+  console.error("[SOBBLEKING admin login]",err);
+ }finally{
+  button.disabled=false;
+ }
+});
 
 document.querySelectorAll("[data-quick-action]").forEach(button=>button.addEventListener("click",()=>{
  setAdminView(button.dataset.quickAction);
@@ -931,7 +1014,8 @@ async function adminRequest(action,query="",extra={}) {
  const requestPromise=(async()=>{
   const {data:{session}}=await client.auth.getSession();
   if(!session?.access_token)throw new Error("登入已逾時，請重新登入。");
-  const res=await fetch(SUPABASE_URL+"/functions/v1/admin-api",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,limit:100,query,...extra}),signal:controller.signal});
+  const endpoint=["order_credentials","reveal_order_credentials"].includes(action)?"admin-api-preview":"admin-api";
+  const res=await fetch(SUPABASE_URL+"/functions/v1/"+endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,limit:100,query,...extra}),signal:controller.signal});
   const json=await res.json().catch(()=>({}));
   if(!res.ok||!json.success)throw new Error(json.error||"讀取資料失敗");
   return json.data;
@@ -1206,56 +1290,14 @@ function websiteNotificationPreset(template,order){
  const name=String(order.member_name||"您好");
  const amount="NT$ "+Number(order.total_amount||0).toLocaleString("zh-TW");
  const presets={
-  unpaid:{title:"訂單尚未付款",body:name+"您好，提醒您這筆訂單目前尚未完成付款。\
-\
-訂單編號｜"+no+"\
-訂單金額｜"+amount+"\
-\
-若您已完成付款，請忽略此通知；如有付款問題，歡迎聯繫官方客服。\
-\
-SOBBLEKING 淚眼蜥王國"},
-  paid:{title:"已收到付款",body:name+"您好，我們已確認收到這筆訂單的款項，接下來會安排商品處理。\
-\
-訂單編號｜"+no+"\
-訂單金額｜"+amount+"\
-\
-感謝您的耐心等候！\
-SOBBLEKING 淚眼蜥王國"},
-  processing:{title:"訂單處理中",body:name+"您好，您的訂單目前正在處理中。\
-\
-訂單編號｜"+no+"\
-\
-商品完成交付後，我們會再透過官網通知您。感謝您的支持與耐心等候！\
-SOBBLEKING 淚眼蜥王國"},
-  need_info:{title:"需要您補充資料",body:name+"您好，這筆訂單仍需要您協助補充或確認資料。\
-\
-訂單編號｜"+no+"\
-\
-請登入會員中心查看訂單，或透過官方客服與我們聯繫。謝謝您！\
-SOBBLEKING 淚眼蜥王國"},
-  completed:{title:"訂單已完成",body:name+"您好，您的商品已成功交付！\
-\
-訂單編號｜"+no+"\
-\
-請登入遊戲確認內容是否正確；如有任何問題，歡迎聯繫官方客服。祝您遊戲愉快！\
-SOBBLEKING 淚眼蜥王國"},
-  cancelled:{title:"訂單已取消",body:name+"您好，這筆訂單已取消。\
-\
-訂單編號｜"+no+"\
-\
-若您對取消狀態有疑問，歡迎聯繫官方客服。若訂單曾付款，退款仍須依實際退款作業辦理。\
-SOBBLEKING 淚眼蜥王國"},
-  refunded:{title:"退款已完成",body:name+"您好，這筆訂單的退款作業已完成。\
-\
-訂單編號｜"+no+"\
-\
-實際入帳時間仍依原付款方式及金融機構作業時間為準。若有疑問，歡迎聯繫官方客服。\
-SOBBLEKING 淚眼蜥王國"},
-  custom:{title:"SOBBLEKING｜訂單通知",body:"您好，關於您的訂單，我們有以下事項想通知您：\
-\
-訂單編號｜"+no+"\
-\
-"}
+  unpaid:{title:"訂單尚未付款",body:name+"您好，提醒您這筆訂單目前尚未完成付款。\n\n訂單編號｜"+no+"\n訂單金額｜"+amount+"\n\n若您已完成付款，請忽略此通知；如有付款問題，歡迎聯繫官方客服。\n\nSOBBLEKING 淚眼蜥王國"},
+  paid:{title:"已收到付款",body:name+"您好，我們已確認收到這筆訂單的款項，接下來會安排商品處理。\n\n訂單編號｜"+no+"\n訂單金額｜"+amount+"\n\n感謝您的耐心等候！\nSOBBLEKING 淚眼蜥王國"},
+  processing:{title:"訂單處理中",body:name+"您好，您的訂單目前正在處理中。\n\n訂單編號｜"+no+"\n\n商品完成交付後，我們會再透過官網通知您。感謝您的支持與耐心等候！\nSOBBLEKING 淚眼蜥王國"},
+  need_info:{title:"需要您補充資料",body:name+"您好，這筆訂單仍需要您協助補充或確認資料。\n\n訂單編號｜"+no+"\n\n請登入會員中心查看訂單，或透過官方客服與我們聯繫。謝謝您！\nSOBBLEKING 淚眼蜥王國"},
+  completed:{title:"訂單已完成",body:name+"您好，您的商品已成功交付！\n\n訂單編號｜"+no+"\n\n請登入遊戲確認內容是否正確；如有任何問題，歡迎聯繫官方客服。祝您遊戲愉快！\nSOBBLEKING 淚眼蜥王國"},
+  cancelled:{title:"訂單已取消",body:name+"您好，這筆訂單已取消。\n\n訂單編號｜"+no+"\n\n若您對取消狀態有疑問，歡迎聯繫官方客服。若訂單曾付款，退款仍須依實際退款作業辦理。\nSOBBLEKING 淚眼蜥王國"},
+  refunded:{title:"退款已完成",body:name+"您好，這筆訂單的退款作業已完成。\n\n訂單編號｜"+no+"\n\n實際入帳時間仍依原付款方式及金融機構作業時間為準。若有疑問，歡迎聯繫官方客服。\nSOBBLEKING 淚眼蜥王國"},
+  custom:{title:"SOBBLEKING｜訂單通知",body:"您好，關於您的訂單，我們有以下事項想通知您：\n\n訂單編號｜"+no+"\n\n"}
  };
  return presets[template]||presets.custom;
 }
@@ -2467,12 +2509,30 @@ async function openOrderDetail(orderId){
   });
   content.querySelectorAll(".copy-value-button[data-copy-value]").forEach(btn=>btn.addEventListener("click",()=>copyAdminValue(btn,btn.dataset.copyValue)));
   const revealPasswordButton=content.querySelector("[data-reveal-order-password]");
+async function completeAdminPasskeyVerification(expectedUserId){
+ const {data:{session:previousSession}}=await client.auth.getSession();
+ if(!previousSession?.user?.id)throw new Error("admin_session_missing");
+ if(!window.PublicKeyCredential||!navigator.credentials?.get)throw new Error("passkey_not_supported");
+ const {data,error}=await client.auth.signInWithPasskey();
+ if(error)throw error;
+ const verifiedUserId=data?.user?.id||data?.session?.user?.id;
+ if(verifiedUserId!==expectedUserId){
+  if(previousSession?.access_token&&previousSession?.refresh_token){
+   const restored=await client.auth.setSession({access_token:previousSession.access_token,refresh_token:previousSession.refresh_token});
+   if(restored.error)throw new Error("passkey_account_mismatch_session_restore_failed");
+  }
+  throw new Error("passkey_account_mismatch");
+ }
+ const {data:{session:verifiedSession}}=await client.auth.getSession();
+ if(!verifiedSession?.access_token)throw new Error("passkey_session_missing");
+ return verifiedSession;
+}
   if(revealPasswordButton)revealPasswordButton.addEventListener("click",async()=>{
    const value=content.querySelector("[data-password-state]"),status=content.querySelector("[data-password-status]"),copyButton=content.querySelector("[data-copy-revealed-password]");
    if(revealPasswordButton.dataset.visible==="1"){value.textContent="••••••••";revealPasswordButton.dataset.visible="0";revealPasswordButton.textContent="通過驗證後查看";copyButton.hidden=true;return;}
    revealPasswordButton.disabled=true;revealPasswordButton.textContent="驗證中…";status.textContent="正在確認最近一次 Passkey 驗證…";
-   try{const result=await adminRequest("reveal_order_credentials","",{order_id:o.id});const password=String(result?.password||"");if(!password)throw new Error("password_missing");value.textContent=password;revealPasswordButton.dataset.visible="1";revealPasswordButton.textContent="隱藏密碼";copyButton.hidden=false;copyButton.onclick=()=>copyAdminValue(copyButton,password);status.textContent="已通過驗證；關閉訂單視窗後會清除已顯示的密碼。";}
-   catch(error){const messages={passkey_assertion_required:"尚未完成近期 Passkey 驗證。請先完成管理員 Passkey／Face ID 驗證，再重新點擊查看。",credentials_encryption_key_missing:"系統加密金鑰設定異常，密碼暫時無法解密。",credentials_decryption_failed:"密碼解密失敗，請檢查加密金鑰設定。",credential_not_found:"找不到這筆訂單的密碼紀錄。",origin_not_allowed:"目前後台網址未列入安全允許清單。",audit_log_unavailable:"安全稽核紀錄寫入失敗，系統已阻止顯示密碼。"};status.textContent=messages[error.message]||("密碼讀取失敗："+error.message);}
+   try{const {data:{user:currentAdmin}}=await client.auth.getUser();if(!currentAdmin?.id)throw new Error("admin_session_missing");await completeAdminPasskeyVerification(currentAdmin.id);const result=await adminRequest("reveal_order_credentials","",{order_id:o.id});const password=String(result?.password||"");if(!password)throw new Error("password_missing");value.textContent=password;revealPasswordButton.dataset.visible="1";revealPasswordButton.textContent="隱藏密碼";copyButton.hidden=false;copyButton.onclick=()=>copyAdminValue(copyButton,password);status.textContent="已通過驗證；關閉訂單視窗後會清除已顯示的密碼。";}
+   catch(error){const messages={passkey_not_supported:"目前瀏覽器不支援 Passkey，請使用支援 Face ID 的 Safari 或其他支援瀏覽器。",passkey_account_mismatch:"驗證使用的 Passkey 並非目前登入的管理員帳號，已拒絕顯示密碼。",passkey_assertion_required:"Passkey 驗證尚未完成，或此管理員尚未註冊 Passkey。請確認使用目前管理員帳號的 Face ID／Passkey。",credentials_encryption_key_missing:"系統加密金鑰設定異常，密碼暫時無法解密。",credentials_decryption_failed:"密碼解密失敗，請檢查加密金鑰設定。",credential_not_found:"找不到這筆訂單的密碼紀錄。",origin_not_allowed:"目前後台網址未列入安全允許清單。",audit_log_unavailable:"安全稽核紀錄寫入失敗，系統已阻止顯示密碼。"};status.textContent=messages[error.message]||("密碼讀取失敗："+error.message);}
    finally{revealPasswordButton.disabled=false;if(revealPasswordButton.dataset.visible!=="1")revealPasswordButton.textContent="通過驗證後查看";}
   });
   const copyOrderContext=$("copyOrderLineContext");
