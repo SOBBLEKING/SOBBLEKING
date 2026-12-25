@@ -1,0 +1,51 @@
+name: Admin login script syntax check
+on:
+  push:
+    branches: [fix/admin-login-visible-timeout, integration/sk-buddy-current-admin]
+    paths:
+      - 'admin/index.html'
+      - '.github/workflows/admin-login-syntax.yml'
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract and check inline scripts
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Parser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.inside = False
+                  self.external = False
+                  self.parts = []
+                  self.current = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script":
+                      self.inside = True
+                      self.external = any(k == "src" for k, _ in attrs)
+                      self.current = []
+              def handle_data(self, data):
+                  if self.inside and not self.external:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.inside:
+                      if not self.external and "".join(self.current).strip():
+                          self.parts.append("".join(self.current))
+                      self.inside = False
+          parser = Parser()
+          parser.feed(Path("admin/index.html").read_text())
+          for i, script in enumerate(parser.parts):
+              Path(f"/tmp/admin-inline-{i}.js").write_text(script)
+              print(f"Extracted inline script {i}: {len(script)} chars")
+          print(f"Total inline scripts: {len(parser.parts)}")
+          PY
+          for file in /tmp/admin-inline-*.js; do
+            echo "Checking $file"
+            node --check "$file"
+          done
