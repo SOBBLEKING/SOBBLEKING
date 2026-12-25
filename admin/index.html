@@ -931,7 +931,8 @@ async function adminRequest(action,query="",extra={}) {
  const requestPromise=(async()=>{
   const {data:{session}}=await client.auth.getSession();
   if(!session?.access_token)throw new Error("登入已逾時，請重新登入。");
-  const res=await fetch(SUPABASE_URL+"/functions/v1/admin-api",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,limit:100,query,...extra}),signal:controller.signal});
+  const apiFunction=action==="start_order_topup"&&new URLSearchParams(window.location.search).get("skTestApi")==="1"?"admin-api-preview":"admin-api";
+  const res=await fetch(SUPABASE_URL+"/functions/v1/"+apiFunction,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,limit:100,query,...extra}),signal:controller.signal});
   const json=await res.json().catch(()=>({}));
   if(!res.ok||!json.success)throw new Error(json.error||"讀取資料失敗");
   return json.data;
@@ -2206,13 +2207,13 @@ async function runGoogleVerificationPrompt(orderId,mode){
    alert("✓ 已成功透過官方 LINE 詢問客人。");
   }else{
    // Open synchronously during the click gesture so mobile browsers do not block the official LINE deep link.
-   const lineWindow=window.open("https://lin.ee/6OE6Tqo","_blank");
+   const lineWindow=window.open("https://manager.line.biz/","_blank");
    const copied=await copyLineMessageText(askText);
    if(lineWindow)lineWindow.opener=null;
    if(copied){
-    alert("✓ 已複製 Google 驗證通知，並已開啟 SOBBLEKING 官方 LINE。請進入客人聊天室貼上訊息。");
+    alert("✓ 已複製 Google 驗證通知，並已開啟 SOBBLEKING 官方帳號管理後台。請選擇客人聊天室並貼上訊息。");
    }else{
-    alert("已開啟 SOBBLEKING 官方 LINE，但自動複製未成功。請返回後台重新複製通知內容。");
+    alert("已開啟 SOBBLEKING 官方帳號管理後台，但自動複製未成功。請返回後台重新複製通知內容。");
    }
   }
  }catch(error){
