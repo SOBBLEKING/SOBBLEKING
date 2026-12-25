@@ -1,7 +1,7 @@
 name: Admin login script syntax check
 on:
   push:
-    branches: [fix/admin-login-visible-timeout]
+    branches: [fix/admin-login-visible-timeout, integration/sk-buddy-current-admin]
     paths:
       - 'admin/index.html'
       - '.github/workflows/admin-login-syntax.yml'

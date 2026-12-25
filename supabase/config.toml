@@ -2,3 +2,12 @@ project_id = "ksellpcaecuihxjxsolr"
 
 [functions.customer-order-lookup]
 verify_jwt = false
+
+[functions.sk-buddy-chat]
+verify_jwt = false
+
+[functions.sk-buddy-ingest]
+verify_jwt = false
+
+[functions.sk-buddy-admin-api]
+verify_jwt = false

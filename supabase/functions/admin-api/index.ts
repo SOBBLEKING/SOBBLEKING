@@ -2237,6 +2237,132 @@ Deno.serve(async (req) => {
     // LINE revenue was removed; return an empty list so stale clients do not show a 400 error.
     if (action === "line_revenue_history") return reply({ success: true, data: [] });
 
+
+    if (action === "get_sk_buddy_templates") {
+      const { data, error } = await db.from("sk_admin_settings")
+        .select("setting_value").eq("setting_key", "sk_buddy_reply_templates").maybeSingle();
+      if (error) throw error;
+      const defaults = [
+        { id:"payment", category:"付款方式說明", title:"付款方式說明", keywords:["付款方式","怎麼付款","支付","轉帳","街口","LINE Pay","iPASS"], body:"目前官網付款方式以結帳頁實際顯示為準：\\n\\n・LINE Pay\\n・街口支付\\n・銀行轉帳\\n・iPASS MONEY 轉帳\\n\\n完成付款後，請依付款資訊頁指示提供必要資料，並等待客服人工核對。送出付款資料不代表已確認收款，請以客服確認結果為準。", enabled:true },
+        { id:"order", category:"訂單查詢", title:"訂單查詢", keywords:["查詢訂單","查訂單","訂單狀態","訂單進度"], body:"您好！請先登入 SOBBLEKING 會員中心查看本人名下的訂單。若需要專人協助，請透過官方 LINE 聯絡客服：https://lin.ee/6OE6Tqo。", enabled:true },
+        { id:"product", category:"商品資訊", title:"商品資訊", keywords:["商品","價格","多少錢","售價"], body:"您好！請告訴我想了解的商品名稱，我會協助您查看商品內容與價格。實際供應及售價以官網商品頁面為準。", enabled:true },
+        { id:"wallet", category:"會員與錢包", title:"會員與錢包", keywords:["會員","錢包","餘額","交易紀錄"], body:"您好！登入會員後，可以查看自己的會員資料、錢包餘額及交易紀錄。為保障帳戶安全，請勿在聊天中提供密碼。", enabled:true },
+        { id:"howto", category:"下單教學", title:"下單教學", keywords:["怎麼下單","下單教學","購買流程"], body:"您好！您可以從官網選擇商品，依序完成付款設定、遊戲資料填寫及付款資訊確認，最後建立訂單。", enabled:true },
+        { id:"human", category:"真人客服", title:"真人客服", keywords:["真人客服","找客服","人工客服","聯絡客服"], body:"您好！若需要專人協助，請透過 SOBBLEKING 官方 LINE 聯絡客服：https://lin.ee/6OE6Tqo\\n\\n客服時間：每日 10:30－23:00。", enabled:true },
+      ];
+      const templates = Array.isArray(data?.setting_value) ? data.setting_value : defaults;
+      return reply({ success:true, data:templates });
+    }
+
+    if (action === "save_sk_buddy_templates") {
+      const templates = Array.isArray(body.templates) ? body.templates : [];
+      if (!templates.length || templates.length > 50) return reply({success:false,error:"invalid_template_count"},400);
+      const seen = new Set();
+      const clean = templates.map((item: any) => {
+        const id = typeof item?.id === "string" ? item.id.trim().slice(0,80) : "";
+        const title = typeof item?.title === "string" ? item.title.trim().slice(0,80) : "";
+        const category = typeof item?.category === "string" ? item.category.trim().slice(0,80) : "";
+        const bodyText = typeof item?.body === "string" ? item.body.trim().slice(0,3000) : "";
+        const keywords = Array.isArray(item?.keywords) ? item.keywords.slice(0,20).map((v: unknown) => String(v ?? "").trim().slice(0,60)).filter(Boolean) : [];
+        if (!id || !title || !category || !bodyText || seen.has(id) || typeof item?.enabled !== "boolean") return null;
+        seen.add(id);
+        return { id, title, category, keywords, body:bodyText, enabled:item.enabled };
+      });
+      if (clean.some((item: any) => !item) || !clean.length) return reply({success:false,error:"invalid_template_fields"},400);
+      const { data, error } = await db.from("sk_admin_settings").upsert({
+        setting_key:"sk_buddy_reply_templates", setting_value:clean, updated_by:email, updated_at:new Date().toISOString()
+      }, { onConflict:"setting_key" }).select("setting_value").single();
+      if (error) throw error;
+      const { error:auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email:email, action:"save_sk_buddy_reply_templates", target_type:"sk_buddy", target_id:"reply_templates",
+        details:{template_count:clean.length, enabled_count:clean.filter((x:any)=>x.enabled).length}
+      });
+      if (auditError) console.error("SK Buddy template audit log failed:",auditError.message);
+      return reply({success:true,data:data.setting_value});
+    }
+
+    if (action === "get_sk_buddy_conversations") {
+      const query = typeof body.query === "string" ? body.query.trim().slice(0,120) : "";
+      const status = ["open","waiting_admin","resolved"].includes(body.status) ? body.status : "";
+      const category = typeof body.category === "string" ? body.category.trim().slice(0,80) : "";
+      let conversationQuery = db.from("sk_buddy_conversations")
+        .select("id,customer_id,status,category,source,last_message_at,created_at,updated_at")
+        .order("last_message_at",{ascending:false}).limit(100);
+      if (status) conversationQuery = conversationQuery.eq("status",status);
+      if (category) conversationQuery = conversationQuery.eq("category",category);
+      if (query) {
+        const { data: matchingMessages, error: messageSearchError } = await db.from("sk_buddy_messages")
+          .select("conversation_id").ilike("body","%"+query+"%").order("created_at",{ascending:false}).limit(300);
+        if (messageSearchError) throw messageSearchError;
+        const ids = [...new Set((matchingMessages||[]).map((x:any)=>x.conversation_id).filter(Boolean))];
+        if (!ids.length) return reply({success:true,data:[]});
+        conversationQuery = conversationQuery.in("id",ids);
+      }
+      const { data: rows, error } = await conversationQuery;
+      if (error) throw error;
+      const ids = (rows||[]).map((x:any)=>x.id);
+      let previews: any[] = [];
+      if (ids.length) {
+        const { data, error:previewError } = await db.from("sk_buddy_messages")
+          .select("conversation_id,sender,body,created_at").in("conversation_id",ids)
+          .order("created_at",{ascending:false}).limit(300);
+        if (previewError) throw previewError;
+        previews = data || [];
+      }
+      const latest = new Map<string,any>();
+      previews.forEach((m:any)=>{if(!latest.has(m.conversation_id))latest.set(m.conversation_id,m);});
+      const customerIds = [...new Set((rows||[]).map((x:any)=>x.customer_id).filter(Boolean))];
+      let customers: any[] = [];
+      if (customerIds.length) {
+        const { data, error:customerError } = await db.from("customers").select("id,display_name,member_code").in("id",customerIds);
+        if (customerError) throw customerError;
+        customers = data || [];
+      }
+      const customerMap = new Map(customers.map((x:any)=>[x.id,x]));
+      return reply({success:true,data:(rows||[]).map((row:any)=>({
+        ...row,
+        member_name:customerMap.get(row.customer_id)?.display_name || null,
+        member_code:customerMap.get(row.customer_id)?.member_code || null,
+        latest_message:latest.get(row.id)?.body || "",
+        latest_sender:latest.get(row.id)?.sender || "",
+        latest_message_at:latest.get(row.id)?.created_at || row.last_message_at
+      }))});
+    }
+
+    if (action === "get_sk_buddy_messages") {
+      const conversationId = typeof body.conversation_id === "string" ? body.conversation_id.trim() : "";
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId)) {
+        return reply({success:false,error:"invalid_conversation_id"},400);
+      }
+      const { data:conversation, error:conversationError } = await db.from("sk_buddy_conversations")
+        .select("id,status,category,source,customer_id,created_at,last_message_at").eq("id",conversationId).maybeSingle();
+      if (conversationError) throw conversationError;
+      if (!conversation) return reply({success:false,error:"conversation_not_found"},404);
+      const { data:messages, error } = await db.from("sk_buddy_messages")
+        .select("id,sender,body,metadata,created_at").eq("conversation_id",conversationId)
+        .order("created_at",{ascending:true}).limit(500);
+      if (error) throw error;
+      return reply({success:true,data:{conversation,messages:messages||[]}});
+    }
+
+    if (action === "update_sk_buddy_conversation") {
+      const conversationId = typeof body.conversation_id === "string" ? body.conversation_id.trim() : "";
+      const status = body.status;
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId) ||
+          !["open","waiting_admin","resolved"].includes(status)) return reply({success:false,error:"invalid_conversation_update"},400);
+      const { data, error } = await db.from("sk_buddy_conversations")
+        .update({status,updated_at:new Date().toISOString()}).eq("id",conversationId)
+        .select("id,status,category,updated_at").maybeSingle();
+      if (error) throw error;
+      if (!data) return reply({success:false,error:"conversation_not_found"},404);
+      const { error:auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email:email, action:"update_sk_buddy_conversation_status", target_type:"sk_buddy_conversation",
+        target_id:conversationId, details:{status}
+      });
+      if (auditError) console.error("SK Buddy conversation audit log failed:",auditError.message);
+      return reply({success:true,data});
+    }
+
     return reply({ success: false, error: "unknown_action" }, 400);
   } catch (error) {
     console.error("admin-api error:", error);
