@@ -931,7 +931,9 @@ async function adminRequest(action,query="",extra={}) {
  const requestPromise=(async()=>{
   const {data:{session}}=await client.auth.getSession();
   if(!session?.access_token)throw new Error("登入已逾時，請重新登入。");
-  const apiFunction=action==="start_order_topup"&&new URLSearchParams(window.location.search).get("skTestApi")==="1"?"admin-api-preview":"admin-api";
+  const usePreviewApi=new URLSearchParams(window.location.search).get("skTestApi")==="1";
+  const previewActions=["start_order_topup","members","order_cancel_stats","restore_order_access"];
+  const apiFunction=usePreviewApi&&previewActions.includes(action)?"admin-api-preview":"admin-api";
   const res=await fetch(SUPABASE_URL+"/functions/v1/"+apiFunction,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,limit:100,query,...extra}),signal:controller.signal});
   const json=await res.json().catch(()=>({}));
   if(!res.ok||!json.success)throw new Error(json.error||"讀取資料失敗");
