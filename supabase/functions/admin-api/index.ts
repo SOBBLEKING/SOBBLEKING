@@ -862,6 +862,49 @@ Deno.serve(async (req) => {
     }
 
 
+    if (action === "get_order_notification_templates") {
+      const { data, error } = await db.from("sk_admin_settings")
+        .select("setting_value").eq("setting_key", "order_notification_templates").maybeSingle();
+      if (error) throw error;
+      return reply({ success: true, data: data?.setting_value || {} });
+    }
+
+    if (action === "save_order_notification_templates") {
+      const templates = body.templates;
+      const keys = ["payment_confirmed", "topup_started", "completed"];
+      if (!templates || typeof templates !== "object" || Array.isArray(templates) ||
+          keys.some((key) => {
+            const item = templates[key];
+            return !item || typeof item !== "object" ||
+              typeof item.title !== "string" || !item.title.trim() || item.title.trim().length > 120 ||
+              typeof item.body !== "string" || !item.body.trim() || item.body.trim().length > 10000 ||
+              typeof item.auto_enabled !== "boolean";
+          })) {
+        return reply({ success: false, error: "invalid_order_notification_templates" }, 400);
+      }
+      const config = Object.fromEntries(keys.map((key) => [key, {
+        title: templates[key].title.trim(),
+        body: templates[key].body.trim(),
+        auto_enabled: templates[key].auto_enabled,
+      }]));
+      const { data, error } = await db.from("sk_admin_settings").upsert({
+        setting_key: "order_notification_templates",
+        setting_value: config,
+        updated_by: email,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "setting_key" }).select("setting_value").single();
+      if (error) throw error;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email,
+        action: "save_order_notification_templates",
+        target_type: "admin_setting",
+        target_id: "order_notification_templates",
+        details: { template_keys: keys },
+      });
+      if (auditError) console.error("Order notification template audit log failed:", auditError.message);
+      return reply({ success: true, data: data.setting_value });
+    }
+
     if (action === "get_member_system_settings") {
       const { data, error } = await db.from("sk_admin_settings")
         .select("setting_value").eq("setting_key", "sobbstars_membership").maybeSingle();
