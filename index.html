@@ -4341,10 +4341,7 @@ function getJkoPayQrDataUri(){return "data:image/png;base64,iVBORw0KGgoAAAANSUhE
 }
 </style>
 
-<!-- SK Bubble Buddy floating storefront widget -->
-<style id="sk-bubble-buddy-frame-style">#sk-bubble-buddy-frame{position:fixed;right:0;bottom:0;width:240px;height:100px;border:0;background:transparent;z-index:9998;pointer-events:auto}@media(max-width:520px){#sk-bubble-buddy-frame{right:0;bottom:0;width:218px;height:88px}}#sk-bubble-buddy-frame.sk-bubble-open{width:450px;height:820px}@media(max-width:520px){#sk-bubble-buddy-frame.sk-bubble-open{width:100vw;height:100dvh}}</style>
-<iframe id="sk-bubble-buddy-frame" title="SK 泡泡管家" src="/preview/sk-bubble-buddy.html" allow="clipboard-write"></iframe>
-<script id="sk-bubble-buddy-host-bridge">(()=>{const frame=document.getElementById("sk-bubble-buddy-frame");if(!frame)return;const sendMemberSnapshot=()=>{const payload=window.__skBubbleBuddyMemberSnapshot;if(payload&&frame.contentWindow)frame.contentWindow.postMessage({type:"sk-bubble-buddy-member-snapshot",payload},window.location.origin);};window.addEventListener("message",event=>{if(event.origin!==window.location.origin||event.source!==frame.contentWindow)return;if(event.data?.type==="sk-bubble-buddy-resize")frame.classList.toggle("sk-bubble-open",event.data.open===true);if(event.data?.type==="sk-bubble-buddy-request-member-snapshot")sendMemberSnapshot();});window.addEventListener("sk-bubble-buddy-member-snapshot",sendMemberSnapshot);frame.addEventListener("load",sendMemberSnapshot);sendMemberSnapshot();})();</script>
+
 </body>
 </html>
 
@@ -4385,3 +4382,141 @@ function getJkoPayQrDataUri(){return "data:image/png;base64,iVBORw0KGgoAAAANSUhE
 .payment-method-option span{min-width:0;white-space:normal;font-size:inherit}
 @media(max-width:360px){.payment-methods{gap:7px!important}.payment-method-option{gap:7px;padding:11px 12px;font-size:12px}}
 </style>
+
+
+<style id="sk-buddy-widget-styles">
+#skBuddyLauncher{position:fixed;right:18px;bottom:22px;z-index:12000;width:54px;height:54px;border:1px solid #c9e6f6;border-radius:50%;background:linear-gradient(145deg,#e8f7ff,#a8d9f2);box-shadow:0 7px 24px rgba(45,112,153,.23);display:grid;place-items:center;color:#2675a7;font-size:26px;cursor:pointer;overflow:hidden;padding:0}#skBuddyLauncher img,#skBuddyWindow .skb-mark img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}#skBuddyLauncher .skb-avatar-fallback,#skBuddyWindow .skb-avatar-fallback{display:grid;place-items:center;width:100%;height:100%}#skBuddyWindow .skb-mark{overflow:hidden;padding:0;flex:0 0 38px}
+#skBuddyWindow{position:fixed;right:18px;bottom:88px;z-index:12001;width:min(370px,calc(100vw - 24px));height:min(560px,calc(100dvh - 125px));min-height:380px;background:#f8fcff;border:1px solid #d7eaf5;border-radius:20px;box-shadow:0 18px 55px rgba(35,84,117,.23);display:none;overflow:hidden;flex-direction:column;color:#315f85;font-family:inherit}
+#skBuddyWindow.open{display:flex}
+#skBuddyWindow .skb-head{background:linear-gradient(120deg,#dff2fc,#f5fbff);padding:14px 15px;border-bottom:1px solid #dceaf5;display:flex;align-items:center;justify-content:space-between;gap:10px}
+#skBuddyWindow .skb-brand{display:flex;align-items:center;gap:10px}
+#skBuddyWindow .skb-mark{width:38px;height:38px;border-radius:50%;background:#fff;border:1px solid #cde6f5;display:grid;place-items:center;font-size:20px}
+#skBuddyWindow .skb-title{font-size:15px;font-weight:850}
+#skBuddyWindow .skb-sub{font-size:10px;color:#7c9bb3;margin-top:3px}
+#skBuddyWindow .skb-close{border:0;background:#fff;border-radius:50%;width:31px;height:31px;color:#5d83a0;font-size:18px}
+#skBuddyWindow .skb-stream{padding:14px;overflow:auto;display:flex;flex-direction:column;gap:10px;flex:1}
+#skBuddyWindow .skb-line{max-width:88%;display:flex;flex-direction:column;gap:3px}
+#skBuddyWindow .skb-line.user{align-self:flex-end}
+#skBuddyWindow .skb-line.bot{align-self:flex-start}
+#skBuddyWindow .skb-label{font-size:10px;color:#8aa3b6}
+#skBuddyWindow .skb-bubble{background:#fff;border:1px solid #e0edf5;border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+#skBuddyWindow .skb-line.user .skb-bubble{background:#e4f3fc;border-color:#d5eaf7}
+#skBuddyWindow .skb-quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 10px}
+#skBuddyWindow .skb-quick button{border:1px solid #d5e8f4;background:#fff;border-radius:99px;padding:6px 9px;color:#477fae;font-size:10px}
+#skBuddyWindow .skb-compose{padding:10px;border-top:1px solid #dceaf5;background:#fff;display:flex;gap:7px;align-items:flex-end}
+#skBuddyWindow .skb-compose textarea{flex:1;min-width:0;max-height:92px;resize:none;border:1px solid #dceaf5;border-radius:12px;padding:10px;font:inherit;font-size:12px;line-height:1.5;color:#315f85;outline:none}
+#skBuddyWindow .skb-send{border:0;border-radius:11px;background:#568fbd;color:white;padding:10px 13px;font-size:12px;font-weight:800}
+#skBuddyWindow .skb-send:disabled{opacity:.55;cursor:wait}
+#skBuddyWindow .skb-footnote{padding:0 12px 8px;background:#fff;font-size:9px;color:#8ca1b1}
+@media(max-width:520px){#skBuddyLauncher{width:50px;height:50px;right:13px;bottom:16px;font-size:23px}#skBuddyWindow{right:10px;bottom:75px;width:calc(100vw - 20px);height:min(72dvh,560px);min-height:370px}}
+</style>
+<button id="skBuddyLauncher" type="button" aria-label="開啟 SK Buddy 客服" aria-expanded="false"><span class="skb-avatar-fallback">💧</span></button>
+<section id="skBuddyWindow" aria-label="SK Buddy 客服聊天視窗">
+ <header class="skb-head"><div class="skb-brand"><div class="skb-mark" id="skBuddyHeaderAvatar"><span class="skb-avatar-fallback">💧</span></div><div><div class="skb-title" id="skBuddyDisplayName">SK Buddy</div><div class="skb-sub" id="skBuddyDisplaySubtitle">SOBBLEKING 線上小幫手</div></div></div><button class="skb-close" id="skBuddyClose" type="button" aria-label="關閉">×</button></header>
+ <div class="skb-stream" id="skBuddyStream" aria-live="polite"><div class="skb-line bot"><span class="skb-label">SK Buddy</span><div class="skb-bubble" id="skBuddyWelcome">嗨嗨！歡迎來到 SOBBLEKING 💦
+有任何商品、付款或下單問題，都可以問我喔！</div></div></div>
+ <div class="skb-quick" id="skBuddyQuick"><button type="button" data-question="我要查詢訂單">訂單查詢</button><button type="button" data-question="目前有哪些付款方式？">付款問題</button><button type="button" data-question="想了解商品資訊">商品資訊</button><button type="button" data-question="會員與錢包怎麼查詢？">會員與錢包</button><button type="button" data-question="請教我如何下單">下單教學</button><button type="button" data-question="我要找真人客服">真人客服</button></div>
+ <form class="skb-compose" id="skBuddyForm"><textarea id="skBuddyInput" rows="1" maxlength="1200" placeholder="輸入想詢問的內容…" required></textarea><button class="skb-send" id="skBuddySend" type="submit">傳送</button></form>
+ <div class="skb-footnote">請勿傳送密碼、驗證碼或遊戲帳號登入憑證。</div>
+</section>
+<script id="sk-buddy-widget-script">
+(()=>{
+"use strict";
+const launcher=document.getElementById("skBuddyLauncher"),windowEl=document.getElementById("skBuddyWindow"),stream=document.getElementById("skBuddyStream"),form=document.getElementById("skBuddyForm"),input=document.getElementById("skBuddyInput"),send=document.getElementById("skBuddySend");
+if(!launcher||!windowEl||!stream||!form||!input||!send)return;
+const endpoint=SUPABASE_URL+"/functions/v1/sk-buddy-ingest";
+let templates=[],busy=false,templatesLoaded=false,pendingOrders=[];
+function getSessionKey(){try{let key=localStorage.getItem("sk_buddy_session_key");if(!key){key=crypto.randomUUID();localStorage.setItem("sk_buddy_session_key",key)}return key}catch(_){return crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)})}}
+const sessionKey=getSessionKey();
+function appendMessage(sender,text){const wrap=document.createElement("div");wrap.className="skb-line "+(sender==="user"?"user":"bot");const label=document.createElement("span");label.className="skb-label";label.textContent=sender==="user"?"你":"SK Buddy";const bubble=document.createElement("div");bubble.className="skb-bubble";bubble.textContent=String(text||"");wrap.append(label,bubble);stream.appendChild(wrap);stream.scrollTop=stream.scrollHeight;}
+function normalize(value){return String(value||"").toLocaleLowerCase("zh-TW").replace(/[\s\p{P}\p{S}]+/gu,"")}
+async function callApi(payload){const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify(payload)});const json=await response.json().catch(()=>({}));if(!response.ok||!json.success)throw new Error(json.error||"SK Buddy service unavailable");return json.data;}
+async function loadTemplates(){try{templates=await callApi({action:"get_active_templates"})||[];templatesLoaded=true;}catch(_){templates=[];templatesLoaded=false;}}
+async function loadBuddySettings(){
+ try{
+  const s=await callApi({action:"get_buddy_settings"})||{};
+  const name=s.name||"SK Buddy",subtitle=s.subtitle||"SOBBLEKING 線上小幫手";
+  document.getElementById("skBuddyDisplayName").textContent=name;
+  document.getElementById("skBuddyDisplaySubtitle").textContent=subtitle;
+  const welcome=document.getElementById("skBuddyWelcome");
+  if(welcome&&s.welcome)welcome.textContent=s.welcome;
+  const launcher=document.getElementById("skBuddyLauncher"),header=document.getElementById("skBuddyHeaderAvatar");
+  const size=Math.max(44,Math.min(76,Number(s.launcher_size)||54));
+  launcher.style.width=size+"px";launcher.style.height=size+"px";
+  launcher.style.display=s.display_enabled===false?"none":"grid";
+  const setAvatar=(node)=>{if(!node)return;node.replaceChildren();if(s.avatar_url){const img=document.createElement("img");img.src=s.avatar_url;img.alt=name+"頭像";img.onerror=()=>{node.textContent="💧"};node.appendChild(img)}else{const fallback=document.createElement("span");fallback.className="skb-avatar-fallback";fallback.textContent="💧";node.appendChild(fallback)}};
+  setAvatar(launcher);setAvatar(header);
+ }catch(_){}
+}
+
+function findTemplate(question){const q=normalize(question);return templates.filter(t=>t.slug!=="unknown-fallback").slice().sort((a,b)=>Number(a.priority||100)-Number(b.priority||100)).find(t=>(t.trigger_keywords||[]).some(k=>k&&q.includes(normalize(k))))||null;}
+function fallback(){return templates.find(t=>t.slug==="unknown-fallback")||{reply_text:"不好意思，這個問題目前超出 SK Buddy 可以確認的資訊範圍了！💧\n\n為了避免提供錯誤資訊，我不會隨意猜測答案。\n\n您可以透過 SOBBLEKING 官方 LINE 聯絡真人客服：\nhttps://lin.ee/6OE6Tqo\n\n客服時間：每日 10:30－23:00\n\nSOBBLEKING｜淚眼蜥王國",category:"未知問題",escalate_to_human:true};}
+function getLineToken(){try{return window.liff&&liff.isLoggedIn()?liff.getAccessToken():""}catch(_){return""}}
+function orderStatusLabel(v){return({created:"已建立訂單",waiting_payment:"等待客服確認",paid_confirmed:"已確認付款",processing:"處理中",completed:"已完成",cancelled:"已取消",refunded:"已退款",pending:"等待客服確認"}[String(v||"").toLowerCase()]||String(v||"處理中"))}
+function paymentStatusLabel(v){return({unpaid:"待付款",paid:"已付款",refunded:"已退款"}[String(v||"").toLowerCase()]||String(v||"待確認"))}
+function money(v){return"NT$"+Number(v||0).toLocaleString("zh-TW")}
+function date(v){return v?new Date(v).toLocaleString("zh-TW",{hour12:false}):"—"}
+async function fetchMemberOrders(){
+ const token=getLineToken();
+ if(!token)return{reply:"請先使用 LINE 登入 SOBBLEKING 會員。登入後，我才能安全查詢您本人名下的訂單。",orders:[]};
+ const response=await fetch(CUSTOMER_ORDER_LOOKUP_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action:"list_orders",access_token:token})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok||!data.success){if(data.error==="line_authentication_failed")throw new Error("LINE 登入已失效，請重新登入會員。");throw new Error("目前無法讀取訂單，請稍後再試。");}
+ const orders=Array.isArray(data.orders)?data.orders:[];
+ if(!orders.length)return{reply:"目前查不到您名下的訂單紀錄。若您剛完成下單，請稍後重新查詢；也可以透過官方 LINE 聯絡客服：https://lin.ee/6OE6Tqo",orders:[]};
+ pendingOrders=orders;
+ const summary=orders.slice(0,8).map((o,i)=>{const items=(o.items||[]).map(x=>String(x.product_name||"商品")+" × "+Number(x.quantity||1)).join("、");return(i+1)+". "+String(o.order_number||"訂單") +"\n   "+(items||"商品明細載入中")+"\n   狀態："+orderStatusLabel(o.customer_status||o.order_status)+"｜金額："+money(o.total_amount)+"\n   建立時間："+date(o.created_at)}).join("\n\n");
+ return{reply:"已安全讀取您本人名下的訂單。請輸入下方編號（1、2、3…）或訂單編號，告訴我想查看哪一筆：\n\n"+summary+(orders.length>8?"\n\n目前先顯示最近 8 筆訂單。":"") ,orders};
+}
+function findPendingOrder(question){
+ if(!pendingOrders.length)return null;
+ const q=String(question||"").trim();
+ const n=q.match(/^(?:第)?([1-8])(?:筆|個|張)?$/);
+ if(n)return pendingOrders[Number(n[1])-1]||null;
+ const idx={"第一筆":0,"第二筆":1,"第三筆":2,"第四筆":3,"第五筆":4,"最近一筆":0,"最新一筆":0};
+ if(Object.prototype.hasOwnProperty.call(idx,q))return pendingOrders[idx[q]]||null;
+ return pendingOrders.find(o=>o.order_number&&q.includes(String(o.order_number)))||null;
+}
+function formatSelectedOrder(order){
+ const items=(order.items||[]).map(x=>"・"+String(x.product_name||"商品")+" × "+Number(x.quantity||1)+"（"+money(x.subtotal||0)+"）").join("\n");
+ return"這是您選擇的訂單資訊：\n\n訂單編號："+String(order.order_number||"—")+"\n建立時間："+date(order.created_at)+"\n訂單狀態："+orderStatusLabel(order.customer_status||order.order_status)+"\n付款狀態："+paymentStatusLabel(order.payment_status)+"\n訂單金額："+money(order.total_amount)+"\n\n商品明細：\n"+(items||"—")+"\n\n如需進一步協助，請透過官方 LINE 聯絡客服：https://lin.ee/6OE6Tqo";
+}
+function open(){windowEl.classList.add("open");launcher.setAttribute("aria-expanded","true");input.focus();if(!templatesLoaded)loadTemplates();}
+function close(){windowEl.classList.remove("open");launcher.setAttribute("aria-expanded","false");}
+launcher.addEventListener("click",()=>windowEl.classList.contains("open")?close():open());
+document.getElementById("skBuddyClose")?.addEventListener("click",close);
+document.getElementById("skBuddyQuick")?.addEventListener("click",e=>{const b=e.target.closest("[data-question]");if(b)sendMessage(b.dataset.question);});
+async function sendMessage(value){
+ const question=String(value||"").trim();if(!question||busy)return;
+ busy=true;input.value="";appendMessage("user",question);send.disabled=true;send.textContent="…";
+ let answer="",category="一般問題",unknown=false,escalate=false,token=getLineToken();
+ try{
+  if(pendingOrders.length){
+   const selected=findPendingOrder(question);
+   if(selected){answer=formatSelectedOrder(selected);category="訂單查詢";pendingOrders=[];}
+   else if(/^(?:取消|不用|算了|重新查詢)$/i.test(question)){pendingOrders=[];answer="好的，已結束這次訂單選擇。若要重新查詢，請點選「訂單查詢」。";category="訂單查詢";}
+   else{answer="請輸入訂單清單前面的數字（例如 1），或直接輸入完整訂單編號。";category="訂單查詢";}
+  }else{
+   if(!templatesLoaded)await loadTemplates();
+   const matched=findTemplate(question);
+   if(matched&&matched.category==="訂單查詢"){
+    const result=await fetchMemberOrders();answer=result.reply;category="訂單查詢";
+   }else{
+    const chosen=matched||fallback();answer=chosen.reply_text||fallback().reply_text;category=chosen.category||"待分類";unknown=!matched;escalate=chosen.escalate_to_human===true;
+   }
+  }
+  appendMessage("bot",answer);
+  try{await callApi({action:"log_exchange",session_key:sessionKey,question,answer,category,is_fallback:unknown,escalate_to_human:escalate,access_token:token});}catch(_){/* 對話顯示不受紀錄寫入失敗影響 */}
+ }catch(error){
+  answer="抱歉，目前無法完成這項查詢："+(error.message||"請稍後再試。")+"\n\n您也可以透過 SOBBLEKING 官方 LINE 聯絡客服：https://lin.ee/6OE6Tqo";
+  appendMessage("bot",answer);
+  try{await callApi({action:"log_exchange",session_key:sessionKey,question,answer,category:category||"系統錯誤",is_fallback:true,escalate_to_human:true,access_token:token});}catch(_){}
+ }finally{busy=false;send.disabled=false;send.textContent="傳送";input.focus();}
+}
+form.addEventListener("submit",e=>{e.preventDefault();sendMessage(input.value);});
+input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();form.requestSubmit();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&windowEl.classList.contains("open"))close();});
+loadTemplates();
+loadBuddySettings();
+})();
+</script>
