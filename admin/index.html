@@ -726,6 +726,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
       <div id="revenueDailyDetailPanel" style="margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px">
         <div style="font-weight:800;margin-bottom:9px">每日營業額明細與成長率</div>
         <div class="table-wrap"><table id="dailyRevenueTable" style="min-width:720px"><thead><tr><th>日期</th><th>官網已付款</th><th>官網退款</th><th>營業額（已扣退款）</th><th>較前日成長率</th><th>官網訂單數</th></tr></thead><tbody></tbody></table></div>
+<div id="dailyRevenuePagination" hidden style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 2px 0;color:var(--muted);font-size:13px"><span id="dailyRevenuePaginationInfo">最近 7 天</span><div style="display:flex;align-items:center;gap:6px"><button type="button" class="logout" data-daily-revenue-page="prev">較新日期</button><span id="dailyRevenuePaginationPage" style="min-width:76px;text-align:center;font-weight:800;color:var(--ink)">第 1 / 1 頁</span><button type="button" class="logout" data-daily-revenue-page="next">較早日期</button></div></div>
       </div>
       <section id="revenueDailyGrowthPanel" class="order-detail-field" style="margin-top:14px">
         <strong>每日營業額成長率</strong>
@@ -1172,7 +1173,30 @@ let currentRevenueRows=[];
 let currentModuleRows=[];
 let currentModuleAction="orders";
 let revenueDetailPage=1;
+let dailyRevenuePage=1;
+const DAILY_REVENUE_PAGE_SIZE=7;
 const REVENUE_DETAIL_PAGE_SIZE=50;
+function renderDailyRevenuePagination(){
+ const body=$("dailyRevenueTable")?.querySelector("tbody"),pager=$("dailyRevenuePagination");
+ if(!body||!pager)return;
+ const total=body.rows.length,pages=Math.max(1,Math.ceil(total/DAILY_REVENUE_PAGE_SIZE));
+ dailyRevenuePage=Math.min(Math.max(1,dailyRevenuePage),pages);
+ const start=(dailyRevenuePage-1)*DAILY_REVENUE_PAGE_SIZE;
+ Array.from(body.rows).forEach((row,index)=>{row.hidden=index<start||index>=start+DAILY_REVENUE_PAGE_SIZE;});
+ pager.hidden=total<=DAILY_REVENUE_PAGE_SIZE;
+ pager.style.display=pager.hidden?"none":"flex";
+ $("dailyRevenuePaginationInfo").textContent=total?("顯示第 "+(start+1)+"–"+Math.min(start+DAILY_REVENUE_PAGE_SIZE,total)+" 天，共 "+total+" 天"):"目前沒有資料";
+ $("dailyRevenuePaginationPage").textContent="第 "+dailyRevenuePage+" / "+pages+" 頁";
+ const prev=pager.querySelector('[data-daily-revenue-page="prev"]'),next=pager.querySelector('[data-daily-revenue-page="next"]');
+ if(prev)prev.disabled=dailyRevenuePage<=1;
+ if(next)next.disabled=dailyRevenuePage>=pages;
+}
+$("dailyRevenuePagination")?.addEventListener("click",event=>{
+ const button=event.target.closest("[data-daily-revenue-page]");
+ if(!button)return;
+ dailyRevenuePage+=button.dataset.dailyRevenuePage==="prev"?-1:1;
+ renderDailyRevenuePagination();
+});
 function renderRevenuePagination(){
  const pager=$("revenuePagination"),body=$("dataTable")?.querySelector("tbody");
  if(!pager||!body)return;
@@ -1813,6 +1837,7 @@ $("costMissingFilterBar").hidden=true;$("costMissingFilterBar").style.display="n
   });
   const growthByDay=new Map(growthRows.map(x=>[x.day,x.growth]));
   dailyBody.innerHTML=growthRows.length?growthRows.slice().reverse().map(({day,v,net,growth})=>"<tr><td>"+day+"</td><td>NT$ "+v.paid.toLocaleString("zh-TW")+"</td><td>NT$ "+v.refunded.toLocaleString("zh-TW")+"</td><td>NT$ "+net.toLocaleString("zh-TW")+"</td><td style=\"color:"+(growth===null?"#8299ad":growth>=0?"#438b70":"#b66a6a")+";font-weight:800\">"+(growth===null?"—":(growth>=0?"+":"")+growth.toFixed(1)+"%")+"</td><td>"+v.count+" 筆</td></tr>").join(""):"<tr><td colspan=\"6\" style=\"text-align:center;color:#8299ad\">目前沒有每日營業額資料</td></tr>";
+  dailyRevenuePage=1;renderDailyRevenuePagination();
   const growthEl=$("revenueDailyGrowthSummary");
   if(growthEl){
    const recent=growthRows.slice(-7).reverse();
