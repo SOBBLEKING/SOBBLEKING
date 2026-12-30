@@ -127,6 +127,24 @@ async function attachOrderCancellationStats(db: any, rows: any[]) {
   });
 }
 
+async function fetchAllOrders(db: any, showArchived: boolean) {
+  const all: Record<string, unknown>[] = [];
+  const pageSize = 500;
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await db.from("sk_orders")
+      .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason,is_test_order")
+      .eq("is_archived", showArchived)
+      .or("is_test_order.is.null,is_test_order.eq.false")
+      .order("created_at", { ascending: false }).order("id", { ascending: false })
+      .range(from, from + pageSize - 1);
+    if (error) throw error;
+    const batch = (data || []) as Record<string, unknown>[];
+    all.push(...batch);
+    if (batch.length < pageSize) break;
+  }
+  return all;
+}
+
 async function fetchAllCustomers(db: any, showArchived: boolean) {
   const all: Record<string, unknown>[] = [];
   const pageSize = 500;
@@ -1582,10 +1600,8 @@ Deno.serve(async (req) => {
 
     if (action === "orders") {
       const showArchived = body.show_archived === true;
-      const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
-        .eq("is_archived", showArchived).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(100);
-      if (error) throw error;
-      const withMembers = await attachMemberCodes(db, data || []);
+      const data = await fetchAllOrders(db, showArchived);
+      const withMembers = await attachMemberCodes(db, data);
       const enriched = await attachOrderCostStatus(db, withMembers);
       const withCancellationStats = await attachOrderCancellationStats(db, enriched);
       return reply({ success: true, data: withCancellationStats });
