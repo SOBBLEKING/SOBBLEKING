@@ -2122,21 +2122,30 @@ const SUPABASE_URL = "https://ksellpcaecuihxjxsolr.supabase.co";
 const SUPABASE_KEY = "sb_publishable_a9RhpMmIROPkSD6Vp0bVvg_rcRYGE_s";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-/* SOBBLEKING 官網實際瀏覽統計 */
+/* SOBBLEKING 官網實際瀏覽統計｜修正版預覽 */
 (function trackSobblekingPageView(){
  try{
   const storageKey="sk_site_traffic_visitor_id";
+  const cookieKey="sk_site_traffic_visitor_id";
   const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-  let visitorId=localStorage.getItem(storageKey);
-  if(!uuidPattern.test(visitorId||"")){
+  const readCookie=()=>{try{const hit=document.cookie.split("; ").find(x=>x.startsWith(cookieKey+"="));return hit?decodeURIComponent(hit.slice(cookieKey.length+1)):"";}catch(_){return "";}};
+  const writeCookie=value=>{try{document.cookie=cookieKey+"="+encodeURIComponent(value)+"; Max-Age=31536000; Path=/; SameSite=Lax; Secure";return readCookie()===value;}catch(_){return false;}};
+  let visitorId="";
+  try{visitorId=localStorage.getItem(storageKey)||"";}catch(_){}
+  if(!uuidPattern.test(visitorId))visitorId=readCookie();
+  if(!uuidPattern.test(visitorId)){
    visitorId=typeof crypto!=="undefined"&&crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16);});
-   localStorage.setItem(storageKey,visitorId);
   }
+  let persisted=false;
+  try{localStorage.setItem(storageKey,visitorId);persisted=localStorage.getItem(storageKey)===visitorId;}catch(_){}
+  if(!persisted)persisted=writeCookie(visitorId);
+  /* 若瀏覽器完全禁止持久化儲存，跳過追蹤，避免每次重整都灌成新訪客。 */
+  if(!persisted)return;
   let referrer="";
   try{if(document.referrer)referrer=new URL(document.referrer).hostname;}catch(_){}
   const ua=navigator.userAgent||"";
   const deviceType=/iPad|Tablet/i.test(ua)?"tablet":/Android|iPhone|iPod|Mobile/i.test(ua)?"mobile":"desktop";
-  supabaseClient.functions.invoke("site-traffic",{body:{action:"track",visitor_id:visitorId,page_path:location.pathname||"/",referrer,device_type:deviceType}})
+  supabaseClient.functions.invoke("site-traffic-preview",{body:{action:"track",visitor_id:visitorId,page_path:location.pathname||"/",referrer,device_type:deviceType}})
    .then(({error})=>{if(error)console.warn("網站流量紀錄暫時未能送出",error);})
    .catch(error=>console.warn("網站流量紀錄暫時未能送出",error));
  }catch(error){console.warn("網站流量追蹤初始化失敗",error);}
