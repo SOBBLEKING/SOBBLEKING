@@ -1748,7 +1748,7 @@ $("costMissingFilterBar").hidden=true;$("costMissingFilterBar").style.display="n
   });
   const growthByDay=new Map(growthRows.map(x=>[x.day,x.growth]));
   const dailyDisplayRows=growthRows.slice().reverse();
-  const dailyPageSize=50;
+  const dailyPageSize=7;
   const dailyPageCount=Math.max(1,Math.ceil(dailyDisplayRows.length/dailyPageSize));
   dailyRevenuePage=Math.min(dailyRevenuePage,dailyPageCount);
   const dailyVisibleRows=dailyDisplayRows.slice((dailyRevenuePage-1)*dailyPageSize,dailyRevenuePage*dailyPageSize);
@@ -1758,7 +1758,7 @@ $("costMissingFilterBar").hidden=true;$("costMissingFilterBar").style.display="n
   if(!dailyPager&&dailyTable){dailyPager=document.createElement("div");dailyPager.id="dailyRevenuePagination";dailyPager.className="member-pagination";dailyTable.insertAdjacentElement("afterend",dailyPager);}
   if(dailyPager){
    dailyPager.hidden=dailyDisplayRows.length<=dailyPageSize;
-   dailyPager.innerHTML="<span>共 "+dailyDisplayRows.length.toLocaleString("zh-TW")+" 天｜每頁 50 筆</span><div><button type=\"button\" data-daily-page=\"prev\" "+(dailyRevenuePage<=1?"disabled":"")+">上一頁</button><span style=\"padding:8px\">第 "+dailyRevenuePage+" / "+dailyPageCount+" 頁</span><button type=\"button\" data-daily-page=\"next\" "+(dailyRevenuePage>=dailyPageCount?"disabled":"")+">下一頁</button></div>";
+   dailyPager.innerHTML="<span>共 "+dailyDisplayRows.length.toLocaleString("zh-TW")+" 天｜每頁 7 天</span><div><button type=\"button\" data-daily-page=\"prev\" "+(dailyRevenuePage<=1?"disabled":"")+">上一頁</button><span style=\"padding:8px\">第 "+dailyRevenuePage+" / "+dailyPageCount+" 頁</span><button type=\"button\" data-daily-page=\"next\" "+(dailyRevenuePage>=dailyPageCount?"disabled":"")+">下一頁</button></div>";
    dailyPager.querySelectorAll("[data-daily-page]").forEach(btn=>btn.addEventListener("click",()=>{dailyRevenuePage+=btn.dataset.dailyPage==="next"?1:-1;loadModule("revenue",currentSearch);}));
   }
   const growthEl=$("revenueDailyGrowthSummary");
