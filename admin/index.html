@@ -510,7 +510,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
       <div class="nav-group"><div class="nav-group-title">工作總覽</div><button data-action="overview">工作總覽</button></div><div class="nav-group"><div class="nav-group-title">營運總覽</div><button data-action="operations_overview">營運數據總覽</button></div>
       <div class="nav-group"><div class="nav-group-title">主要功能</div><button data-action="orders">訂單管理</button><button data-action="completed_orders">已完成訂單</button><button data-action="pending_orders" id="pendingOrdersNavBtn">待處理訂單 <span id="pendingOrdersCount" class="nav-count">0</span></button><button data-action="topups">儲值管理</button><button data-action="members">會員管理</button></div>
       <div class="nav-group"><div class="nav-group-title">營運管理</div><button data-action="revenue">營業額報表</button><button data-action="traffic">網站流量統計</button><button data-action="topup_campaigns">儲值活動</button><button data-action="wallet_transactions">會員餘額異動 <span id="walletTransactionsCount" class="nav-count" hidden>0</span></button><button data-action="products">商品管理</button></div>
-      <div class="nav-group"><div class="nav-group-title">系統設定</div><button data-action="member_settings">SOBBSTARS 會員制度</button><button data-action="payment_settings">付款設定</button><button data-action="website_settings">網站設定</button><button data-action="announcements">公告管理</button><button data-action="audit_logs">管理員紀錄</button></div>
+      <div class="nav-group"><div class="nav-group-title">系統設定</div><button data-action="member_settings">SOBBSTARS 會員制度</button><button data-action="payment_settings">付款設定</button><button data-action="website_settings">網站設定</button><button data-action="announcements">公告管理</button><button data-action="audit_logs">管理員紀錄</button><button data-action="sk_buddy">SK Buddy 客服管理</button></div>
     </nav>
     <button id="trafficSidebarSummary" type="button" aria-label="查看網站流量統計">
       <span class="traffic-side-title">今日網站流量</span>
@@ -666,6 +666,27 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
       <p id="memberSystemMessage" role="status" style="font-size:12px;color:#71869b;margin:10px 0 0">設定儲存後會保存在資料庫，不會影響現有會員、錢包或訂單。</p>
     </section>
 
+    <section class="data-panel" id="skBuddyPanel" hidden style="margin-bottom:18px">
+      <div class="panel-head"><div><h2>SK Buddy 客服管理</h2><p>管理會員對話、客服紀錄與自動回覆範本。此處不會顯示或啟用官網前台入口。</p></div><button class="logout" id="skBuddyRefreshBtn" type="button">重新整理</button></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px;align-items:start">
+        <section style="border:1px solid var(--line);border-radius:14px;padding:12px;background:#f8fbfe;min-width:0">
+          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px">
+            <input id="skBuddySearch" type="search" placeholder="搜尋對話內容" style="flex:1;min-width:130px;height:40px;border:1px solid var(--line);border-radius:9px;padding:0 10px">
+            <select id="skBuddyStatusFilter" style="height:40px;border:1px solid var(--line);border-radius:9px;padding:0 8px;background:#fff;color:var(--ink)"><option value="">全部狀態</option><option value="open">待處理</option><option value="waiting_admin">等待客服</option><option value="resolved">已結案</option></select>
+          </div>
+          <div id="skBuddyConversationList" style="display:grid;gap:8px"><div class="pending">正在載入客服對話…</div></div>
+        </section>
+        <section style="border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;background:#fff">
+          <div id="skBuddyConversationDetail"><div class="pending">請先從左側選擇一筆對話。</div></div>
+          <div id="skBuddyMessageList" style="display:grid;gap:8px;margin-top:12px"></div>
+        </section>
+      </div>
+      <section style="margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px;background:#f8fbfe">
+        <div class="panel-head"><div><h3 style="margin:0">自動回覆範本</h3><p>可編輯既有範本；儲存會更新原本設定，不會清除聊天紀錄。</p></div><button class="logout" id="skBuddySaveTemplatesBtn" type="button">儲存範本</button></div>
+        <textarea id="skBuddyTemplatesEditor" rows="12" spellcheck="false" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;color:var(--ink);font:12px/1.6 ui-monospace,monospace" placeholder="正在載入既有範本…"></textarea>
+        <p id="skBuddyTemplatesMessage" role="status" style="font-size:12px;color:var(--muted);margin:8px 0 0">保留既有範本 ID、內容及啟用狀態。</p>
+      </section>
+    </section>
     <section class="data-panel" id="moduleDataPanel">
       <div class="panel-head"><div><h2 id="panelTitle">近期訂單</h2><p id="panelHint">最新 50 筆資料</p></div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span id="cancelLimitStatus" class="cancel-limit-status" role="status"></span><button class="logout" id="cancelLimitLookupBtn" type="button">取消限制查詢</button><button class="logout" id="showMissingCostOrdersBtn" type="button" hidden><span id="missingCostsToolbarLabel">待補成本訂單</span><span id="missingCostsToolbarCount" style="font-weight:900;margin-left:4px">0</span></button><button class="logout" id="exportExcelBtn" type="button">匯出 Excel</button><button class="logout" id="toggleArchivedTopupsBtn" type="button" hidden>查看封存申請</button><button class="logout" id="refreshBtn">重新整理</button></div></div><div id="orderExcelDateFilter" hidden style="display:none;flex-wrap:wrap;align-items:end;gap:10px;margin:0 0 14px;padding:13px;background:#f7fbfe;border:1px solid var(--line);border-radius:12px"><strong style="width:100%;font-size:13px">訂單 Excel 日期範圍</strong><label style="display:grid;gap:5px;font-size:12px;color:var(--muted)">開始日期<input id="orderExcelDateFrom" type="date" style="padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)"></label><label style="display:grid;gap:5px;font-size:12px;color:var(--muted)">結束日期<input id="orderExcelDateTo" type="date" style="padding:9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)"></label><button class="logout" id="resetOrderExcelDate" type="button">清除日期</button><span style="font-size:11px;color:var(--muted)">只選一個日期時匯出該日；選擇兩個日期時匯出日期區間；未選日期則匯出目前列表。</span></div>
 <div id="costMissingFilterBar" hidden style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;border:1px solid #d8e8f4;border-radius:11px;background:#f6fbff"><button class="logout" id="toggleMissingCostsBtn" type="button" style="width:auto;min-width:150px;padding:0 14px;height:38px">只看待補成本</button><span id="missingCostsFilterCount" style="font-size:12px;color:#6e8aa2">成本資料未完整的訂單</span></div>
@@ -2742,18 +2763,46 @@ function renderMemberPagination(total){
  nav.hidden=total===0;
 }
 
+let skBuddyConversations=[],skBuddySelectedId="",skBuddyTemplates=[];
+async function loadSkBuddyConversations(){
+ const list=$("skBuddyConversationList");if(!list)return;list.innerHTML='<div class="pending">正在載入客服對話…</div>';
+ try{
+  skBuddyConversations=await adminRequest("get_sk_buddy_conversations","",{query:$("skBuddySearch")?.value.trim()||"",status:$("skBuddyStatusFilter")?.value||""});
+  if(!Array.isArray(skBuddyConversations)||!skBuddyConversations.length){list.innerHTML='<div class="pending">目前沒有符合條件的客服對話。</div>';return;}
+  list.innerHTML=skBuddyConversations.map(row=>'<button type="button" data-skbuddy-open="'+esc(row.id)+'" style="width:100%;text-align:left;border:1px solid '+(row.id===skBuddySelectedId?'#83b8df':'var(--line)')+';border-radius:11px;background:'+(row.id===skBuddySelectedId?'#edf6fc':'#fff')+';padding:11px;cursor:pointer;color:var(--ink)"><strong style="display:block;font-size:13px">'+esc(row.member_name||row.member_code||"會員")+'</strong><span style="display:block;font-size:11px;color:var(--muted);margin:4px 0">'+esc(row.latest_message||"尚無訊息")+'</span><small style="color:#8299ad">'+esc(row.status==="resolved"?"已結案":row.status==="waiting_admin"?"等待客服":"待處理")+' · '+esc(fmt(row.latest_message_at||row.created_at))+'</small></button>').join("");
+  list.querySelectorAll("[data-skbuddy-open]").forEach(b=>b.addEventListener("click",()=>openSkBuddyConversation(b.dataset.skbuddyOpen)));
+ }catch(e){list.innerHTML='<div class="pending">客服對話讀取失敗：'+esc(e.message)+'</div>';}
+}
+async function openSkBuddyConversation(id){
+ skBuddySelectedId=id;const detail=$("skBuddyConversationDetail"),messages=$("skBuddyMessageList");detail.innerHTML='<div class="pending">正在讀取對話…</div>';messages.innerHTML="";
+ try{
+  const data=await adminRequest("get_sk_buddy_messages","",{conversation_id:id});const c=data.conversation||{};
+  detail.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><div><strong>'+esc(c.category||"會員客服對話")+'</strong><p style="font-size:11px;color:var(--muted);margin:5px 0">建立時間：'+esc(fmt(c.created_at))+'</p></div><select id="skBuddyConversationStatus" style="height:38px;border:1px solid var(--line);border-radius:9px;padding:0 8px;background:#fff;color:var(--ink)"><option value="open" '+(c.status==="open"?"selected":"")+'>待處理</option><option value="waiting_admin" '+(c.status==="waiting_admin"?"selected":"")+'>等待客服</option><option value="resolved" '+(c.status==="resolved"?"selected":"")+'>已結案</option></select></div><button class="primary" id="skBuddyUpdateStatusBtn" type="button" style="height:40px;margin-top:9px">更新對話狀態</button><p id="skBuddyDetailMessage" role="status" style="font-size:11px;color:var(--muted)"></p>';
+  messages.innerHTML=(data.messages||[]).map(m=>'<article style="padding:10px 12px;border-radius:11px;background:'+(m.sender==="admin"?'#eaf4fc':'#f6f8fa')+';border:1px solid var(--line);min-width:0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:10px;color:var(--muted);margin-bottom:5px"><strong>'+esc(m.sender==="admin"?"客服":"會員")+'</strong><span>'+esc(fmt(m.created_at))+'</span></div><div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.65">'+esc(m.body||"")+'</div></article>').join("")||'<div class="pending">此對話尚無訊息。</div>';
+  $("skBuddyUpdateStatusBtn").addEventListener("click",async()=>{const btn=$("skBuddyUpdateStatusBtn");btn.disabled=true;try{await adminRequest("update_sk_buddy_conversation","",{conversation_id:id,status:$("skBuddyConversationStatus").value});$("skBuddyDetailMessage").textContent="對話狀態已更新。";await loadSkBuddyConversations();}catch(e){$("skBuddyDetailMessage").textContent="更新失敗："+e.message;}finally{btn.disabled=false;}});
+  await loadSkBuddyConversations();
+ }catch(e){detail.innerHTML='<div class="pending">訊息讀取失敗：'+esc(e.message)+'</div>';}
+}
+async function loadSkBuddyTemplates(){
+ const msg=$("skBuddyTemplatesMessage");try{skBuddyTemplates=await adminRequest("get_sk_buddy_templates");$("skBuddyTemplatesEditor").value=JSON.stringify(skBuddyTemplates,null,2);msg.textContent="已載入既有自動回覆範本。";}catch(e){msg.textContent="範本讀取失敗："+e.message;}
+}
+async function loadSkBuddyPanel(){await Promise.all([loadSkBuddyConversations(),loadSkBuddyTemplates()]);}
+$("skBuddyRefreshBtn")?.addEventListener("click",loadSkBuddyPanel);
+$("skBuddySearch")?.addEventListener("keydown",e=>{if(e.key==="Enter")loadSkBuddyConversations();});
+$("skBuddyStatusFilter")?.addEventListener("change",loadSkBuddyConversations);
+$("skBuddySaveTemplatesBtn")?.addEventListener("click",async()=>{const btn=$("skBuddySaveTemplatesBtn"),msg=$("skBuddyTemplatesMessage");btn.disabled=true;try{const parsed=JSON.parse($("skBuddyTemplatesEditor").value);if(!Array.isArray(parsed))throw new Error("範本格式必須是 JSON 陣列");skBuddyTemplates=await adminRequest("save_sk_buddy_templates","",{templates:parsed});$("skBuddyTemplatesEditor").value=JSON.stringify(skBuddyTemplates,null,2);msg.textContent="✓ 自動回覆範本已儲存。";}catch(e){msg.textContent="儲存失敗："+e.message;}finally{btn.disabled=false;}});
 function setAdminView(action){
  if(!adminNavRoutes.has(action))return;
  moduleLoadSequence++;
- const overview=action==="overview",operationsOverview=action==="operations_overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings",traffic=action==="traffic";
- const listModule=!overview&&!operationsOverview&&!website&&!payment&&!memberSettings&&!traffic;
+ const overview=action==="overview",operationsOverview=action==="operations_overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings",traffic=action==="traffic",buddy=action==="sk_buddy";
+ const listModule=!overview&&!operationsOverview&&!website&&!payment&&!memberSettings&&!traffic&&!buddy;
  const show=(id,value)=>{const el=$(id);if(!el)return;el.hidden=!value;if(value)el.style.removeProperty("display");else el.style.setProperty("display","none","important");};
  show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);
- show("operationsOverviewPanel",operationsOverview);
+ show("operationsOverviewPanel",operationsOverview);show("skBuddyPanel",buddy);
  show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
  show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("trafficStatsPanel",traffic);show("moduleDataPanel",listModule);
  const tablePanel=$("dataTable")?.closest(".data-panel");if(tablePanel){tablePanel.hidden=!listModule;if(listModule)tablePanel.style.removeProperty("display");else tablePanel.style.setProperty("display","none","important");}
- const title=overview?"工作總覽":operationsOverview?"營運總覽":website?"網站設定":payment?"付款設定":memberSettings?"SOBBSTARS 會員制度":traffic?"網站流量統計":(labels[action]||"管理後台");
+ const title=overview?"工作總覽":operationsOverview?"營運總覽":website?"網站設定":payment?"付款設定":memberSettings?"SOBBSTARS 會員制度":traffic?"網站流量統計":buddy?"SK Buddy 客服管理":(labels[action]||"管理後台");
  const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
  if(website){loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();}
@@ -2763,7 +2812,7 @@ function setAdminView(action){
  else if(traffic)loadTrafficStats();
  else if(listModule)loadModule(action);
 }
-const adminNavRoutes=new Set(["overview","operations_overview","orders","completed_orders","pending_orders","topups","members","revenue","traffic","topup_campaigns","wallet_transactions","products","member_settings","payment_settings","website_settings","announcements","audit_logs"]);
+const adminNavRoutes=new Set(["overview","operations_overview","orders","completed_orders","pending_orders","topups","members","revenue","traffic","topup_campaigns","wallet_transactions","products","member_settings","payment_settings","website_settings","announcements","audit_logs","sk_buddy"]);
 document.querySelectorAll("#moduleNav button[data-action]").forEach(button=>{
  button.addEventListener("click",event=>{
   event.preventDefault();
