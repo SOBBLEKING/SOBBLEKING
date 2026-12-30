@@ -4569,3 +4569,39 @@ document.addEventListener("keydown",event=>{
 .payment-method-option span{min-width:0;white-space:normal;font-size:inherit}
 @media(max-width:360px){.payment-methods{gap:7px!important}.payment-method-option{gap:7px;padding:11px 12px;font-size:12px}}
 </style>
+
+
+<style id="sobbleking-faq-button-perfect-circle">
+/* 常見問題導覽按鈕固定正圓，避免導覽列 padding 或 flex 規則擠壓成橢圓 */
+.site-icon-nav a.nav-faq,
+body.faq-page-mode header nav a.nav-faq{
+  box-sizing:border-box!important;
+  width:42px!important;
+  min-width:42px!important;
+  max-width:42px!important;
+  height:42px!important;
+  min-height:42px!important;
+  max-height:42px!important;
+  flex:0 0 42px!important;
+  aspect-ratio:1 / 1!important;
+  padding:0!important;
+  border-radius:50%!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  overflow:hidden;
+}
+@media(max-width:520px){
+  body.faq-page-mode header nav a.nav-faq{
+    width:36px!important;
+    min-width:36px!important;
+    max-width:36px!important;
+    height:36px!important;
+    min-height:36px!important;
+    max-height:36px!important;
+    flex-basis:36px!important;
+    aspect-ratio:1 / 1!important;
+    padding:0!important;
+  }
+}
+</style>
