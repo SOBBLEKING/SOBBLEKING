@@ -667,24 +667,37 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
     </section>
 
     <section class="data-panel" id="skBuddyPanel" hidden style="margin-bottom:18px">
-      <div class="panel-head"><div><h2>SK Buddy 客服管理</h2><p>管理會員對話、客服紀錄與自動回覆範本。此處不會顯示或啟用官網前台入口。</p></div><button class="logout" id="skBuddyRefreshBtn" type="button">重新整理</button></div>
-      <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px;align-items:start">
-        <section style="border:1px solid var(--line);border-radius:14px;padding:12px;background:#f8fbfe;min-width:0">
-          <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px">
-            <input id="skBuddySearch" type="search" placeholder="搜尋對話內容" style="flex:1;min-width:130px;height:40px;border:1px solid var(--line);border-radius:9px;padding:0 10px">
-            <select id="skBuddyStatusFilter" style="height:40px;border:1px solid var(--line);border-radius:9px;padding:0 8px;background:#fff;color:var(--ink)"><option value="">全部狀態</option><option value="open">待處理</option><option value="waiting_admin">等待客服</option><option value="resolved">已結案</option></select>
-          </div>
-          <div id="skBuddyConversationList" style="display:grid;gap:8px"><div class="pending">正在載入客服對話…</div></div>
-        </section>
-        <section style="border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;background:#fff">
-          <div id="skBuddyConversationDetail"><div class="pending">請先從左側選擇一筆對話。</div></div>
-          <div id="skBuddyMessageList" style="display:grid;gap:8px;margin-top:12px"></div>
-        </section>
-      </div>
-      <section style="margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:14px;background:#f8fbfe">
-        <div class="panel-head"><div><h3 style="margin:0">自動回覆範本</h3><p>可編輯既有範本；儲存會更新原本設定，不會清除聊天紀錄。</p></div><button class="logout" id="skBuddySaveTemplatesBtn" type="button">儲存範本</button></div>
-        <textarea id="skBuddyTemplatesEditor" rows="12" spellcheck="false" style="width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff;color:var(--ink);font:12px/1.6 ui-monospace,monospace" placeholder="正在載入既有範本…"></textarea>
-        <p id="skBuddyTemplatesMessage" role="status" style="font-size:12px;color:var(--muted);margin:8px 0 0">保留既有範本 ID、內容及啟用狀態。</p>
+      <div class="panel-head"><div><h2>SK Buddy｜客服管理後台</h2><p>管理自動回覆、外觀設定與會員對話；官網前台入口維持隱藏。</p></div><button class="logout" id="skBuddyRefreshBtn" type="button">重新整理</button></div>
+      <nav id="skBuddyTabs" style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px">
+        <button type="button" data-skbuddy-tab="replies" class="logout" aria-selected="true">自動回覆／問題與關鍵字</button>
+        <button type="button" data-skbuddy-tab="appearance" class="logout" aria-selected="false">頭像設定／外觀與顯示</button>
+        <button type="button" data-skbuddy-tab="conversations" class="logout" aria-selected="false">對話紀錄／真人客服接手</button>
+      </nav>
+      <section id="skBuddyRepliesSection">
+        <div class="panel-head"><div><h3>自動回覆管理</h3><p>逐則檢視分類、觸發關鍵字與完整回覆內容，不需要編輯 JSON。</p></div><span id="skBuddyTemplatesMessage" role="status" style="font-size:12px;color:var(--muted)">正在載入既有範本…</span></div>
+        <div id="skBuddyTemplateList" style="display:grid;gap:12px"><div class="pending">正在載入自動回覆…</div></div>
+      </section>
+      <section id="skBuddyAppearanceSection" hidden>
+        <div style="border:1px solid var(--line);border-radius:14px;padding:18px;background:#f8fbfe">
+          <h3 style="margin:0 0 8px">頭像與外觀設定</h3>
+          <p style="margin:0;color:var(--muted);font-size:13px;line-height:1.7">此區保留舊版獨立管理區塊。現行管理 API 尚未提供頭像上傳與外觀設定的讀寫操作，因此不會放入無法真正儲存的假控制，也不會改動官網前台顯示狀態。</p>
+        </div>
+      </section>
+      <section id="skBuddyConversationsSection" hidden>
+        <div class="panel-head"><div><h3>會員對話紀錄</h3><p>查看會員對話、更新處理狀態，必要時由真人客服接手。</p></div></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px;align-items:start">
+          <section style="border:1px solid var(--line);border-radius:14px;padding:12px;background:#f8fbfe;min-width:0">
+            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px">
+              <input id="skBuddySearch" type="search" placeholder="搜尋對話內容" style="flex:1;min-width:130px;height:40px;border:1px solid var(--line);border-radius:9px;padding:0 10px">
+              <select id="skBuddyStatusFilter" style="height:40px;border:1px solid var(--line);border-radius:9px;padding:0 8px;background:#fff;color:var(--ink)"><option value="">全部狀態</option><option value="open">待處理</option><option value="waiting_admin">等待客服</option><option value="resolved">已結案</option></select>
+            </div>
+            <div id="skBuddyConversationList" style="display:grid;gap:8px"><div class="pending">正在載入客服對話…</div></div>
+          </section>
+          <section style="border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;background:#fff">
+            <div id="skBuddyConversationDetail"><div class="pending">請先選擇一筆對話。</div></div>
+            <div id="skBuddyMessageList" style="display:grid;gap:8px;margin-top:12px"></div>
+          </section>
+        </div>
       </section>
     </section>
     <section class="data-panel" id="moduleDataPanel">
@@ -2764,6 +2777,35 @@ function renderMemberPagination(total){
 }
 
 let skBuddyConversations=[],skBuddySelectedId="",skBuddyTemplates=[];
+let skBuddyOriginalTemplates = [];
+let skBuddyEditingIds = new Set();
+let skBuddyActiveTab = "replies";
+function setSkBuddyTab(tab){
+ skBuddyActiveTab=tab;
+ const map={replies:"skBuddyRepliesSection",appearance:"skBuddyAppearanceSection",conversations:"skBuddyConversationsSection"};
+ Object.entries(map).forEach(([key,id])=>{const el=$(id);if(el)el.hidden=key!==tab;});
+ document.querySelectorAll("#skBuddyTabs [data-skbuddy-tab]").forEach(b=>{const active=b.dataset.skbuddyTab===tab;b.setAttribute("aria-selected",String(active));b.style.background=active?"#eaf4fc":"#fff";b.style.borderColor=active?"#9fc5e2":"var(--line)";});
+ if(tab==="conversations"&&!skBuddyConversations.length)loadSkBuddyConversations();
+}
+function renderSkBuddyTemplates(){
+ const list=$("skBuddyTemplateList");if(!list)return;
+ if(!Array.isArray(skBuddyTemplates)||!skBuddyTemplates.length){list.innerHTML='<div class="pending">目前沒有自動回覆範本。</div>';return;}
+ list.innerHTML=skBuddyTemplates.map((t,i)=>{
+  const editing=skBuddyEditingIds.has(t.id);
+  const field=(label,key,value,area=false)=>'<label style="display:grid;gap:5px;font-size:12px;color:var(--muted)">'+label+(area?'<textarea data-skbuddy-index="'+i+'" data-skbuddy-field="'+key+'" '+(editing?'':'readonly')+' rows="4" style="width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;background:'+(editing?'#fff':'#f8fbfe')+';color:var(--ink);font:13px/1.6 inherit;resize:vertical">'+esc(value||"")+'</textarea>':'<input data-skbuddy-index="'+i+'" data-skbuddy-field="'+key+'" '+(editing?'':'readonly')+' value="'+esc(value||"")+'" style="width:100%;height:39px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:'+(editing?'#fff':'#f8fbfe')+';color:var(--ink)">')+'</label>';
+  return '<article style="border:1px solid var(--line);border-radius:14px;padding:15px;background:#fff"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><strong style="font-size:14px;color:var(--ink)">'+String(i+1).padStart(2,"0")+'｜'+esc(t.title||"未命名回覆")+'</strong><label style="display:flex;gap:7px;align-items:center;font-size:12px;color:var(--muted)"><input type="checkbox" data-skbuddy-index="'+i+'" data-skbuddy-field="enabled" '+(t.enabled?'checked':'')+' '+(editing?'':'disabled')+'>啟用</label></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px">'+field("分類","category",t.category)+field("回覆標題","title",t.title)+'</div><div style="margin-top:10px">'+field("觸發關鍵字（以逗號分隔）","keywords",(t.keywords||[]).join("、"))+'</div><div style="margin-top:10px">'+field("完整回覆內容","body",t.body,true)+'</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:13px"><button type="button" class="logout" data-skbuddy-action="keep" data-skbuddy-index="'+i+'">保留目前內容</button><button type="button" class="logout" data-skbuddy-action="edit" data-skbuddy-index="'+i+'">我要修改內容</button><button type="button" class="logout" data-skbuddy-action="delete" data-skbuddy-index="'+i+'">刪除這則自動回覆</button><button type="button" class="primary" data-skbuddy-action="confirm" data-skbuddy-index="'+i+'" style="width:auto;height:38px;margin:0;padding:0 16px">確認這一則</button></div></article>';
+ }).join("");
+}
+async function saveSkBuddyTemplates(){
+ const msg=$("skBuddyTemplatesMessage");
+ const cleaned=skBuddyTemplates.map(t=>({...t,keywords:Array.isArray(t.keywords)?t.keywords:String(t.keywords||"").split(/[、,，]/).map(x=>x.trim()).filter(Boolean)}));
+ const saved=await adminRequest("save_sk_buddy_templates","",{templates:cleaned});
+ skBuddyTemplates=saved;skBuddyOriginalTemplates=JSON.parse(JSON.stringify(saved));renderSkBuddyTemplates();
+ msg.textContent="✓ 這則自動回覆已確認並儲存。";
+}
+async function loadSkBuddyTemplates(){
+ const msg=$("skBuddyTemplatesMessage");try{skBuddyTemplates=await adminRequest("get_sk_buddy_templates");skBuddyOriginalTemplates=JSON.parse(JSON.stringify(skBuddyTemplates||[]));skBuddyEditingIds.clear();renderSkBuddyTemplates();msg.textContent="已載入既有自動回覆範本。";}catch(e){msg.textContent="範本讀取失敗："+e.message;}
+}
 async function loadSkBuddyConversations(){
  const list=$("skBuddyConversationList");if(!list)return;list.innerHTML='<div class="pending">正在載入客服對話…</div>';
  try{
@@ -2783,14 +2825,27 @@ async function openSkBuddyConversation(id){
   await loadSkBuddyConversations();
  }catch(e){detail.innerHTML='<div class="pending">訊息讀取失敗：'+esc(e.message)+'</div>';}
 }
-async function loadSkBuddyTemplates(){
- const msg=$("skBuddyTemplatesMessage");try{skBuddyTemplates=await adminRequest("get_sk_buddy_templates");$("skBuddyTemplatesEditor").value=JSON.stringify(skBuddyTemplates,null,2);msg.textContent="已載入既有自動回覆範本。";}catch(e){msg.textContent="範本讀取失敗："+e.message;}
-}
-async function loadSkBuddyPanel(){await Promise.all([loadSkBuddyConversations(),loadSkBuddyTemplates()]);}
+async function loadSkBuddyPanel(){await Promise.all([loadSkBuddyTemplates(),loadSkBuddyConversations()]);setSkBuddyTab(skBuddyActiveTab);}
 $("skBuddyRefreshBtn")?.addEventListener("click",loadSkBuddyPanel);
+$("skBuddyTabs")?.addEventListener("click",e=>{const b=e.target.closest("[data-skbuddy-tab]");if(b)setSkBuddyTab(b.dataset.skbuddyTab);});
 $("skBuddySearch")?.addEventListener("keydown",e=>{if(e.key==="Enter")loadSkBuddyConversations();});
 $("skBuddyStatusFilter")?.addEventListener("change",loadSkBuddyConversations);
-$("skBuddySaveTemplatesBtn")?.addEventListener("click",async()=>{const btn=$("skBuddySaveTemplatesBtn"),msg=$("skBuddyTemplatesMessage");btn.disabled=true;try{const parsed=JSON.parse($("skBuddyTemplatesEditor").value);if(!Array.isArray(parsed))throw new Error("範本格式必須是 JSON 陣列");skBuddyTemplates=await adminRequest("save_sk_buddy_templates","",{templates:parsed});$("skBuddyTemplatesEditor").value=JSON.stringify(skBuddyTemplates,null,2);msg.textContent="✓ 自動回覆範本已儲存。";}catch(e){msg.textContent="儲存失敗："+e.message;}finally{btn.disabled=false;}});
+$("skBuddyTemplateList")?.addEventListener("input",e=>{
+ const el=e.target.closest("[data-skbuddy-index][data-skbuddy-field]");if(!el)return;
+ const t=skBuddyTemplates[Number(el.dataset.skbuddyIndex)];if(!t)return;
+ const k=el.dataset.skbuddyField;t[k]=k==="keywords"?el.value.split(/[、,，]/).map(x=>x.trim()).filter(Boolean):el.value;
+});
+$("skBuddyTemplateList")?.addEventListener("change",e=>{
+ const el=e.target.closest('input[type="checkbox"][data-skbuddy-field="enabled"]');if(el){const t=skBuddyTemplates[Number(el.dataset.skbuddyIndex)];if(t)t.enabled=el.checked;}
+});
+$("skBuddyTemplateList")?.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-skbuddy-action]");if(!b)return;const i=Number(b.dataset.skbuddyIndex),t=skBuddyTemplates[i];if(!t)return;
+ const action=b.dataset.skbuddyAction;
+ if(action==="edit"){skBuddyEditingIds.add(t.id);renderSkBuddyTemplates();return;}
+ if(action==="keep"){const original=skBuddyOriginalTemplates.find(x=>x.id===t.id);if(original)skBuddyTemplates[i]=JSON.parse(JSON.stringify(original));skBuddyEditingIds.delete(t.id);renderSkBuddyTemplates();return;}
+ if(action==="delete"){if(!confirm("確定刪除「"+(t.title||"這則自動回覆")+"」？"))return;const removed=skBuddyTemplates.splice(i,1)[0];try{await saveSkBuddyTemplates();skBuddyEditingIds.delete(removed.id);$("skBuddyTemplatesMessage").textContent="已刪除這則自動回覆。";}catch(err){skBuddyTemplates.splice(i,0,removed);renderSkBuddyTemplates();$("skBuddyTemplatesMessage").textContent="刪除失敗："+err.message;}return;}
+ if(action==="confirm"){try{await saveSkBuddyTemplates();skBuddyEditingIds.delete(t.id);renderSkBuddyTemplates();}catch(err){$("skBuddyTemplatesMessage").textContent="儲存失敗："+err.message;}}
+});
 function setAdminView(action){
  if(!adminNavRoutes.has(action))return;
  moduleLoadSequence++;
