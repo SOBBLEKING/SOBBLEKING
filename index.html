@@ -867,6 +867,10 @@ body.faq-page-mode .site-icon-nav .nav-member-fallback{width:100%;height:100%;di
 .checkout-ordered-product:last-child{border-bottom:0}
 .checkout-ordered-product strong{color:#315f85;white-space:nowrap}
 .checkout-payment-detail{line-height:1.9;overflow-wrap:anywhere}
+.checkout-payment-section-title{margin:0 0 10px;color:#315f85;font-size:17px;font-weight:850}
+#checkout-step-5 #payment-method-info .payment-copy-inline{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:100%}
+#checkout-step-5 #payment-method-info .payment-copy-inline button{margin-left:auto;flex:0 0 34px}
+#checkout-step-5 #payment-method-info .jkopay-account-row .payment-copy-inline{margin-left:auto}
 .checkout-payment-reminder,.checkout-credential-safety{margin-top:13px;padding:13px 15px;border:1px solid #d7e7f2;border-radius:13px;background:#f1f8fd;color:#58738d;font-size:12px;line-height:1.8}
 .checkout-credential-safety strong{display:block;color:#315f85;margin-bottom:4px}
 .checkout-credential-safety p{margin:0}
@@ -1808,7 +1812,7 @@ html{scroll-padding-top:90px}
   <div class="section-title"><small>ORDER CHECKOUT</small><h2>確認下單</h2><p>核對商品、付款方式與會員錢包使用金額後，即可建立訂單</p></div>
   <div class="checkout-area">
         <div id="checkout-wait-estimate" class="checkout-wait-estimate" role="status">正在更新預計處理時間⋯</div>
-    <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 建立訂單</span><i></i><span data-checkout-progress="4">4. 填寫遊戲資料</span><i></i><span data-checkout-progress="5">5. 付款資訊</span></div>
+    <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 確認下單</span><i></i><span data-checkout-progress="4">4. 填寫遊戲資料</span><i></i><span data-checkout-progress="5">5. 付款資訊</span></div>
     <div id="checkout-step-1" class="checkout-step-panel">
     <div class="checkout-agreements" aria-label="下單須知確認">
       <p class="checkout-agreements-intro">建立訂單前，請先閱讀並同意以下下單須知。</p>
@@ -1893,7 +1897,7 @@ html{scroll-padding-top:90px}
       <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(1)">上一步</button><button type="button" class="checkout-step-primary" onclick="advanceCheckoutStep(3)">下一步</button></div>
     </div>
     <div id="checkout-step-3" class="checkout-step-panel" hidden>
-      <div class="checkout-final-review"><strong>即將建立訂單</strong><p>確認商品內容、數量及總金額，確認後建立訂單並取得訂單編號。訂單成立後，請填寫遊戲資料；成功提交後才會顯示付款資訊。</p><div id="checkout-final-total"></div></div>
+      <div class="checkout-final-review"><strong>確認下單</strong><p>確認商品內容、數量及總金額，確認後建立訂單並取得訂單編號。訂單成立後，請填寫遊戲資料；成功提交後才會顯示付款資訊。</p><div id="checkout-final-total"></div></div>
       <div class="notification-choice-card"><strong class="notification-choice-title">🔔 訂單通知提醒</strong><p class="notification-email-hint">訂單成立後可在會員中心通知中心查看；付款確認及後續訂單進度也會同步透過官方 LINE 通知。</p><div style="display:block;width:100%;max-width:none;box-sizing:border-box;margin-top:12px;padding:11px 12px;border-radius:11px;background:#eaf5fc;color:#456783;font-size:12px;line-height:1.7;white-space:normal;overflow-wrap:anywhere">💙 請先加入 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener" style="font-weight:850;text-decoration:underline;color:#315f85">SOBBLEKING 官方 LINE</a>，避免漏接重要進度。</div></div>
     <p id="checkout-result" class="checkout-hint">請確認付款方式，再建立訂單。</p>
     <button id="reopen-payment-button" class="payment-copy" type="button" onclick="reopenPaymentModal()" hidden>重新查看付款資訊</button>
@@ -1904,7 +1908,7 @@ html{scroll-padding-top:90px}
 
     </div>
     <div id="checkout-step-5" class="checkout-step-panel" hidden>
-      <div class="checkout-order-detail-card"><h3>付款資訊</h3><div id="payment-method-info" class="checkout-payment-detail"></div></div>
+      <h3 class="checkout-payment-section-title">付款資訊</h3><div id="payment-method-info" class="checkout-payment-detail"></div>
       <div class="checkout-order-detail-card" style="margin-top:13px"><h3>訂單明細</h3><div id="payment-order-info" class="checkout-order-detail-info"></div></div>
       <div class="checkout-order-detail-card" style="margin-top:13px"><h3>購買商品</h3><div id="checkout-ordered-products" class="checkout-ordered-products"></div></div>
       <div id="checkout-payment-reminder" class="checkout-payment-reminder" hidden>完成付款後，請將付款成功截圖及訂單編號一併傳送至官方 LINE 客服，方便核對款項。非營業時間請耐心等候客服確認。</div>
@@ -2672,19 +2676,6 @@ document.addEventListener("click",event=>{
   root.querySelectorAll("[data-payment-content]").forEach(panel=>{const active=panel.getAttribute("data-payment-content")===selected;panel.hidden=!active;panel.classList.toggle("is-active",active);});
 });
 
-function renderPreOrderPaymentPreview(){
- const stageTitle=document.getElementById("checkout-payment-stage-title"),stageNote=document.getElementById("checkout-payment-stage-note");if(stageTitle)stageTitle.textContent="付款資訊預覽";if(stageNote)stageNote.textContent="已依照您選擇的付款方式顯示專屬收款資訊。此時尚未建立正式訂單，也不會產生 SKD 訂單編號。";
- const modalTitle=document.getElementById("checkout-payment-modal-title"),modalIntro=document.getElementById("checkout-payment-modal-intro");if(modalTitle)modalTitle.textContent="付款資訊預覽";if(modalIntro)modalIntro.textContent="請先核對您選擇的付款方式與收款資訊。此時尚未建立正式訂單，也不會產生 SKD 訂單編號。";
- const a=checkoutAmounts(),p=a.payment,methodName=p.method==="銀行匯款"?"銀行轉帳":p.method==="LINE Pay"?"LINE 好友轉帳":p.method||"會員錢包";
- const method=document.getElementById("payment-method-info");if(method)method.textContent=a.due<=0?"本筆訂單將全額使用會員錢包折抵，無須另外轉帳。":"已選擇「"+p.method+"」。請在付款資訊視窗核對收款人及帳號，尚未建立正式訂單。";
- const info=document.getElementById("payment-order-info");if(info)info.innerHTML="<strong>訂單編號：</strong>正式建立訂單後產生<br><strong>商品總額：</strong>NT$"+a.total.toLocaleString("zh-TW")+"<br><strong>會員錢包折抵：</strong>NT$"+a.walletAmount.toLocaleString("zh-TW")+"<br><strong>本次應付：</strong>"+paymentCopyMarkup("NT$"+a.due.toLocaleString("zh-TW"),"本次應付金額");
- const box=document.getElementById("checkout-ordered-products"),items=products.filter(x=>(cart[x.id]||0)>0);if(box)box.innerHTML=items.map(x=>'<div class="checkout-ordered-product"><span>'+escapeOrderLookupHtml(x.name)+' × '+Number(cart[x.id])+'</span><strong>NT$'+Number(x.price*cart[x.id]).toLocaleString("en-US")+'</strong></div>').join("");
- const popup=document.getElementById("checkout-payment-modal");if(!popup)return;
- const pi=document.getElementById("checkout-payment-modal-info"),mn=document.getElementById("checkout-payment-modal-method"),on=document.getElementById("checkout-payment-modal-order"),am=document.getElementById("checkout-payment-modal-amount"),ln=document.getElementById("checkout-payment-modal-line"),done=document.getElementById("checkout-payment-modal-done");
- if(mn)mn.textContent=methodName;if(on)on.textContent="建立訂單後產生";if(am)am.innerHTML=paymentCopyMarkup("NT$"+a.due.toLocaleString("en-US"),"本次應付金額");if(ln)ln.hidden=a.due<=0;if(done)done.textContent="我知道了";
- if(pi){if(a.due<=0){pi.innerHTML='<div class="payment-data-grid"><strong>會員錢包全額折抵</strong><p>本筆訂單不需要額外轉帳，按下最後一步建立訂單後才會產生正式訂單編號。</p></div>';}else{renderPaymentPopupPages(pi,p.method);decoratePaymentInfo(pi);}}
- popup.hidden=false;document.body.style.overflow="hidden";
-}
 function showPaymentModal(data,payment){
   if(data?.credentials_submitted!==true){
     setCheckoutStep(4);
@@ -4499,8 +4490,8 @@ document.addEventListener("click",event=>{
     <div class="checkout-payment-popup-heading">
       <div class="icon" aria-hidden="true">💧</div>
       <p class="checkout-payment-brand">SOBBLEKING｜淚眼蜥王國</p>
-      <h3 id="checkout-payment-modal-title">付款資訊預覽</h3>
-      <p id="checkout-payment-modal-intro">請先核對您選擇的付款方式與收款資訊。此時尚未建立正式訂單。</p>
+      <h3 id="checkout-payment-modal-title">付款資訊</h3>
+      <p id="checkout-payment-modal-intro">請依照以下資訊完成本筆訂單付款。</p>
     </div>
     <div class="checkout-payment-order-card">
       <div class="checkout-payment-order-row"><span>訂單編號</span><strong id="checkout-payment-modal-order">—</strong></div>
