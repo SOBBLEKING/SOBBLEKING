@@ -635,8 +635,8 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
         <article class="order-detail-field"><small>今日瀏覽量</small><strong id="trafficTodayPageviews">讀取中…</strong><p style="margin:5px 0 0;color:var(--muted);font-size:11px">每次載入頁面都會累計</p></article>
         <article class="order-detail-field"><small>近 7 天訪客數</small><strong id="trafficWeekVisitors">讀取中…</strong><p style="margin:5px 0 0;color:var(--muted);font-size:11px">近 7 天不重複瀏覽器數</p></article>
         <article class="order-detail-field"><small>近 7 天瀏覽量</small><strong id="trafficWeekPageviews">讀取中…</strong></article>
-        <article class="order-detail-field"><small>今日自動化請求（已排除）</small><strong id="trafficAutomatedToday">讀取中…</strong></article>
-        <article class="order-detail-field"><small>歷史未分類瀏覽量</small><strong id="trafficLegacyUnclassified">讀取中…</strong><p style="margin:5px 0 0;color:var(--muted);font-size:11px">舊資料沒有足夠資訊判定是否真人</p></article>
+        
+        
       </div>
       <section class="order-detail-field" style="margin-bottom:14px"><strong>每日流量（近 7 天）</strong><div class="table-wrap" style="margin-top:10px"><table style="min-width:420px"><thead><tr><th>日期</th><th>訪客數</th><th>瀏覽量</th></tr></thead><tbody id="trafficDailyRows"><tr><td colspan="3">載入中…</td></tr></tbody></table></div></section>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px">
@@ -847,7 +847,7 @@ let trafficSummaryTimer=null;
 function trafficTodayKey(){const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const get=t=>p.find(x=>x.type===t)?.value||"";return get("year")+"-"+get("month")+"-"+get("day");}
 function trafficNumber(value){return Number(value||0).toLocaleString("zh-TW");}
 async function fetchTrafficStats(){
- const {data,error}=await client.functions.invoke("site-traffic-preview",{body:{action:"stats"}});
+ const {data,error}=await client.functions.invoke("site-traffic",{body:{action:"stats"}});
  if(error)throw error;
  if(!data?.success)throw new Error(data?.error||"讀取流量統計失敗");
  return data.data;
@@ -878,12 +878,10 @@ async function loadTrafficStats(){
   $("trafficTodayPageviews").textContent=trafficNumber(data.today_pageviews)+" 次";
   $("trafficWeekVisitors").textContent=trafficNumber(data.week_visitors)+" 人";
   $("trafficWeekPageviews").textContent=trafficNumber(data.week_pageviews)+" 次";
-  $("trafficAutomatedToday").textContent=trafficNumber(data.automated_today||0)+" 次";
-  $("trafficLegacyUnclassified").textContent=trafficNumber(data.legacy_unclassified_pageviews||0)+" 次";
   $("trafficDailyRows").innerHTML=(data.daily||[]).map(row=>'<tr><td>'+esc(row.date)+'</td><td>'+trafficNumber(row.visitors)+'</td><td>'+trafficNumber(row.pageviews)+'</td></tr>').join("")||'<tr><td colspan="3">目前沒有資料</td></tr>';
   $("trafficTopPages").innerHTML=trafficRankRows(data.top_pages);
   $("trafficReferrers").innerHTML=trafficRankRows(data.referrers);
-  $("trafficStatsMessage").textContent="最後更新："+new Date().toLocaleString("zh-TW")+"｜自動化辨識僅排除明確 bot／預覽工具 User-Agent；無來源資訊不會直接排除。歷史未分類資料不混入新統計。";
+  $("trafficStatsMessage").textContent="最後更新："+new Date().toLocaleString("zh-TW")+"｜目前直接讀取原有官網流量資料，歷史瀏覽與訪客紀錄均保留。";
   $("trafficSidebarVisitors").textContent=trafficNumber(data.today_visitors);
   $("trafficSidebarPageviews").textContent=trafficNumber(data.today_pageviews);
  }catch(error){
