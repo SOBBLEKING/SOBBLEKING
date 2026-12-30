@@ -1128,25 +1128,24 @@ Deno.serve(async (req) => {
     if (action === "search_orders") {
       const query = typeof body.query === "string" ? body.query.trim().slice(0, 100) : "";
       if (!query) return reply({ success: false, error: "query_required" }, 400);
-      const showArchived = body.show_archived === true;
       const customerIds = await findMatchingCustomerIds(db, query);
       const [numberResult, memberResult] = await Promise.all([
         db.from("sk_orders")
           .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,payment_bank,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
-          .eq("is_archived", showArchived).ilike("order_number", `%${query}%`)
-          .order("created_at", { ascending: false }).limit(100),
+          .ilike("order_number", `%${query}%`)
+          .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1000),
         customerIds.length
           ? db.from("sk_orders")
               .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,payment_bank,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
-              .eq("is_archived", showArchived).in("customer_id", customerIds)
-              .order("created_at", { ascending: false }).limit(100)
+              .in("customer_id", customerIds)
+              .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1000)
           : Promise.resolve({ data: [], error: null }),
       ]);
       if (numberResult.error) throw numberResult.error;
       if (memberResult.error) throw memberResult.error;
       const unique = new Map<string, any>();
       [...(numberResult.data || []), ...(memberResult.data || [])].forEach((row: any) => unique.set(String(row.id), row));
-      const rows = [...unique.values()].sort((a: any, b: any) => Date.parse(b.created_at || "") - Date.parse(a.created_at || "")).slice(0, 100);
+      const rows = [...unique.values()].sort((a: any, b: any) => Date.parse(b.created_at || "") - Date.parse(a.created_at || "")).slice(0, 1000);
       const withMembers = await attachMemberCodes(db, rows);
       const enriched = await attachOrderCostStatus(db, withMembers);
       return reply({ success: true, data: enriched });
