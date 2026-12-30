@@ -360,14 +360,6 @@ Deno.serve(async (req) => {
       if (!order) return reply({ success: false, error: "order_not_found" }, 404);
       if (restoring && !order.is_archived) return reply({ success: false, error: "order_not_archived" }, 409);
       if (!restoring && order.is_archived) return reply({ success: false, error: "order_already_archived" }, 409);
-      if (restoring) {
-        const { data: latestOrders, error: latestError } = await db.from("sk_orders")
-          .select("id").order("created_at", { ascending: false }).order("id", { ascending: false }).limit(100);
-        if (latestError) throw latestError;
-        if (!(latestOrders || []).some((row: any) => String(row.id) === orderId)) {
-          return reply({ success: false, error: "order_outside_latest_100_auto_archived" }, 409);
-        }
-      }
       const now = new Date().toISOString();
       const patch = restoring
         ? { is_archived: false, archived_at: null, archived_by: null, archive_reason: null, updated_at: now }
@@ -1518,11 +1510,18 @@ Deno.serve(async (req) => {
     }
 
     if (action === "orders") {
-      const showArchived = body.show_archived === true;
-      const { data, error } = await db.from("sk_orders").select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
-        .eq("is_archived", showArchived).order("created_at", { ascending: false }).order("id", { ascending: false }).limit(100);
-      if (error) throw error;
-      const withMembers = await attachMemberCodes(db, data || []);
+      const orderFields = "id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason";
+      const allOrders: any[] = [];
+      const batchSize = 1000;
+      for (let offset = 0; ; offset += batchSize) {
+        const { data, error } = await db.from("sk_orders").select(orderFields)
+          .order("created_at", { ascending: false }).order("id", { ascending: false })
+          .range(offset, offset + batchSize - 1);
+        if (error) throw error;
+        allOrders.push(...(data || []));
+        if (!data || data.length < batchSize) break;
+      }
+      const withMembers = await attachMemberCodes(db, allOrders);
       const enriched = await attachOrderCostStatus(db, withMembers);
       return reply({ success: true, data: enriched });
     }
