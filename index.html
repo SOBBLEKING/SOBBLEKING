@@ -1809,10 +1809,10 @@ html{scroll-padding-top:90px}
   </div>
 </div>
 <section id="checkout" hidden>
-  <div class="section-title"><small>ORDER CHECKOUT</small><h2>確認下單</h2><p>核對商品、付款方式與會員錢包使用金額後，即可建立訂單</p></div>
+  <div class="section-title"><small>ORDER CHECKOUT</small><h2>建立訂單</h2><p>完成會員與商品確認、付款設定後，建立訂單並取得訂單編號。</p></div>
   <div class="checkout-area">
         <div id="checkout-wait-estimate" class="checkout-wait-estimate" role="status">正在更新預計處理時間⋯</div>
-    <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 確認下單</span><i></i><span data-checkout-progress="4">4. 填寫遊戲資料</span><i></i><span data-checkout-progress="5">5. 付款資訊</span></div>
+    <div class="checkout-step-progress" aria-label="結帳步驟"><span data-checkout-progress="1" class="active">1. 會員與商品</span><i></i><span data-checkout-progress="2">2. 付款設定</span><i></i><span data-checkout-progress="3">3. 建立訂單</span><i></i><span data-checkout-progress="4">4. 填寫遊戲資料</span><i></i><span data-checkout-progress="5">5. 付款資訊</span></div>
     <div id="checkout-step-1" class="checkout-step-panel">
     <div class="checkout-agreements" aria-label="下單須知確認">
       <p class="checkout-agreements-intro">建立訂單前，請先閱讀並同意以下下單須知。</p>
@@ -1897,9 +1897,9 @@ html{scroll-padding-top:90px}
       <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="setCheckoutStep(1)">上一步</button><button type="button" class="checkout-step-primary" onclick="advanceCheckoutStep(3)">下一步</button></div>
     </div>
     <div id="checkout-step-3" class="checkout-step-panel" hidden>
-      <div class="checkout-final-review"><strong>確認下單</strong><p>確認商品內容、數量及總金額，確認後建立訂單並取得訂單編號。訂單成立後，請填寫遊戲資料；成功提交後才會顯示付款資訊。</p><div id="checkout-final-total"></div></div>
+      <div class="checkout-final-review"><strong>建立訂單</strong><p>確認商品內容、數量及總金額，確認後建立訂單並取得訂單編號。訂單成立後，請填寫遊戲資料；成功提交後才會顯示付款資訊。</p><div id="checkout-final-total"></div></div>
       <div class="notification-choice-card"><strong class="notification-choice-title">🔔 訂單通知提醒</strong><p class="notification-email-hint">訂單成立後可在會員中心通知中心查看；付款確認及後續訂單進度也會同步透過官方 LINE 通知。</p><div style="display:block;width:100%;max-width:none;box-sizing:border-box;margin-top:12px;padding:11px 12px;border-radius:11px;background:#eaf5fc;color:#456783;font-size:12px;line-height:1.7;white-space:normal;overflow-wrap:anywhere">💙 請先加入 <a href="https://lin.ee/6OE6Tqo" target="_blank" rel="noopener" style="font-weight:850;text-decoration:underline;color:#315f85">SOBBLEKING 官方 LINE</a>，避免漏接重要進度。</div></div>
-    <p id="checkout-result" class="checkout-hint">請確認付款方式，再建立訂單。</p>
+    <p id="checkout-result" class="checkout-hint">確認商品與付款設定後，即可建立訂單。</p>
     <button id="reopen-payment-button" class="payment-copy" type="button" onclick="reopenPaymentModal()" hidden>重新查看付款資訊</button>
     <div class="checkout-actions">
       <button class="checkout-back" type="button" onclick="setCheckoutStep(2)">上一步</button>
@@ -3131,7 +3131,10 @@ function checkoutAmounts(){
 }
 function setCheckoutStep(step){
   let target=Math.max(1,Math.min(5,Number(step)||1));
-  if(target===5 && savedPaymentDetails?.data?.credentials_submitted!==true) target=4;
+  const hasCreatedOrder=!!savedPaymentDetails?.data?.order_id;
+  const credentialsSubmitted=savedPaymentDetails?.data?.credentials_submitted===true;
+  if(target>=4&&!hasCreatedOrder) target=3;
+  if(target===5&&!credentialsSubmitted) target=4;
   [1,2,3,4,5].forEach(n=>{const panel=document.getElementById("checkout-step-"+n);if(panel)panel.hidden=n!==target;const marker=document.querySelector('[data-checkout-progress="'+n+'"]');if(marker)marker.classList.toggle("active",n===target);});
   if(target===3){const total=document.getElementById("checkout-total")?.textContent||"",final=document.getElementById("checkout-final-total");if(final)final.textContent="訂單總額："+total;const submit=document.getElementById("checkout-submit-button");if(submit)submit.disabled=!(window.liff&&liff.isLoggedIn())||orderWasCreated||window.SOBBLEKING_ACCEPTING_ORDERS===false;}
   window.SOBBLEKING_CHECKOUT_STEP=target;
@@ -3171,7 +3174,7 @@ async function goToCheckout(){
   updateCheckoutLineLoginState();
   const submitButton = document.getElementById("checkout-submit-button");
   submitButton.disabled = !(window.liff && liff.isLoggedIn()) || orderWasCreated || window.SOBBLEKING_ACCEPTING_ORDERS===false;
-  submitButton.textContent = window.SOBBLEKING_ACCEPTING_ORDERS===false ? "目前暫停接單" : (orderWasCreated ? "訂單已建立" : (submitButton.disabled ? "請先登入 LINE 會員" : "確認並建立訂單"));
+  submitButton.textContent = window.SOBBLEKING_ACCEPTING_ORDERS===false ? "目前暫停接單" : (orderWasCreated ? "訂單已建立" : (submitButton.disabled ? "請先登入 LINE 會員" : "建立訂單"));
   checkout.hidden = false;
   setCheckoutStep(1);
   checkout.scrollIntoView({behavior:"smooth",block:"start"});
