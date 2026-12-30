@@ -1619,6 +1619,7 @@ Deno.serve(async (req) => {
       const balances = await fetchWalletBalances(db, ids);
       const safe = data.map((row: Record<string, unknown>) => ({
         id: row.id ?? null,
+        customer_id: row.id ?? null,
         is_archived: row.is_archived === true,
         member_code: getFrontendMemberCode(row) || null,
         line_user_id: row.line_user_id ?? null,
@@ -1626,7 +1627,9 @@ Deno.serve(async (req) => {
         wallet_balance: balances.get(String(row.id)) ?? 0,
         created_at: row.created_at ?? null,
       }));
-      return reply({ success: true, data: safe });
+      const withCancellationStats = await attachOrderCancellationStats(db, safe);
+      const result = withCancellationStats.map(({ customer_id, ...row }: any) => row);
+      return reply({ success: true, data: result });
     }
 
     if (action === "topup_campaigns") {
