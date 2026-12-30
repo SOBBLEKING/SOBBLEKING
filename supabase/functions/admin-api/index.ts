@@ -88,29 +88,108 @@ async function attachOrderCostStatus(db: any, rows: any[]) {
 }
 
 async function attachOrderCancellationStats(db: any, rows: any[]) {
-  const customerIds = [...new Set((rows || []).map((row: any) => String(row.customer_id || "")).filter(Boolean))];
+  const customerIds = [...new Set((rows || []).map((row: any) => String(row.customer_id ?? row.id ?? "")).filter(Boolean))];
   if (!customerIds.length) return (rows || []).map((row: any) => ({ ...row, cancellation_count: 0, cancellation_blocked: false, cancellation_exempt: false }));
-  const [eventsResult, accessResult] = await Promise.all([
-    db.from("sk_order_cancellation_events").select("customer_id").in("customer_id", customerIds),
-    db.from("sk_customer_order_access").select("customer_id,exempt_until_cancel_count").in("customer_id", customerIds),
-  ]);
-  if (eventsResult.error || accessResult.error) {
-    console.error("Order cancellation stats unavailable:", eventsResult.error?.message || accessResult.error?.message);
-    return (rows || []).map((row: any) => ({ ...row, cancellation_count: null, cancellation_blocked: false, cancellation_exempt: row.member_code === "SKM74846389" }));
-  }
+
+  // The source of truth is the real order table, not the legacy cancellation-event table.
   const counts = new Map<string, number>();
-  for (const event of eventsResult.data || []) {
-    const id = String(event.customer_id || "");
-    counts.set(id, (counts.get(id) || 0) + 1);
+  for (let offset = 0; offset < customerIds.length; offset += 100) {
+    const customerChunk = customerIds.slice(offset, offset + 100);
+    for (let from = 0; ; from += 500) {
+      const { data: orders, error } = await db.from("sk_orders")
+        .select("customer_id,order_status,is_test_order")
+        .in("customer_id", customerChunk)
+        .eq("order_status", "cancelled")
+        .or("is_test_order.is.null,is_test_order.eq.false")
+        .range(from, from + 499);
+      if (error) {
+        console.error("Real order cancellation stats unavailable:", error.message);
+        return (rows || []).map((row: any) => ({ ...row, cancellation_count: null, cancellation_blocked: false, cancellation_exempt: row.member_code === "SKM74846389" }));
+      }
+      for (const order of orders || []) {
+        const id = String(order.customer_id || "");
+        if (id) counts.set(id, (counts.get(id) || 0) + 1);
+      }
+      if (!orders || orders.length < 500) break;
+    }
   }
-  const restored = new Map<string, number>((accessResult.data || []).map((item: any) => [String(item.customer_id), Number(item.exempt_until_cancel_count || 0)]));
+
+  const { data: accessRows, error: accessError } = await db.from("sk_customer_order_access")
+    .select("customer_id,exempt_until_cancel_count").in("customer_id", customerIds);
+  if (accessError) console.error("Order cancellation exemption lookup failed; real counts remain available:", accessError.message);
+  const restored = new Map<string, number>((accessRows || []).map((item: any) => [String(item.customer_id), Number(item.exempt_until_cancel_count || 0)]));
   return (rows || []).map((row: any) => {
-    const id = String(row.customer_id || "");
+    const id = String(row.customer_id ?? row.id ?? "");
     const count = counts.get(id) || 0;
     const exempt = row.member_code === "SKM74846389";
     return { ...row, cancellation_count: count, cancellation_exempt: exempt,
       cancellation_blocked: !exempt && count >= 3 && count > (restored.get(id) || 0) };
   });
+}
+
+async function fetchCompletedOrderDailyCounts(db: any) {
+  const latestByOrder = new Map<string, { timestamp: number; date: string }>();
+  for (let offset = 0; ; offset += 500) {
+    const { data, error } = await db.from("sk_admin_audit_logs")
+      .select("target_id,created_at,details")
+      .eq("action", "update_order_field")
+      .order("created_at", { ascending: true })
+      .range(offset, offset + 499);
+    if (error) throw error;
+    for (const log of data || []) {
+      const details = log.details || {};
+      if (!["customer_status", "order_status"].includes(String(details.field || "")) || details.new_value !== "completed") continue;
+      const id = String(log.target_id || "");
+      const timestamp = new Date(log.created_at).getTime();
+      if (!id || !Number.isFinite(timestamp)) continue;
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit",
+      }).formatToParts(new Date(timestamp));
+      const part = (type: string) => parts.find((item) => item.type === type)?.value || "";
+      const date = part("year") + "-" + part("month") + "-" + part("day");
+      const prior = latestByOrder.get(id);
+      if (!prior || timestamp >= prior.timestamp) latestByOrder.set(id, { timestamp, date });
+    }
+    if (!data || data.length < 500) break;
+  }
+
+  const eligible = new Set<string>();
+  const ids = [...latestByOrder.keys()];
+  for (let offset = 0; offset < ids.length; offset += 100) {
+    const { data, error } = await db.from("sk_orders")
+      .select("id,order_status,is_test_order")
+      .in("id", ids.slice(offset, offset + 100));
+    if (error) throw error;
+    for (const order of data || []) {
+      if (order.order_status === "completed" && order.is_test_order !== true) eligible.add(String(order.id));
+    }
+  }
+
+  const counts = new Map<string, number>();
+  for (const [id, event] of latestByOrder) {
+    if (!eligible.has(id) || !event.date) continue;
+    counts.set(event.date, (counts.get(event.date) || 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([date, count]) => ({ date, count }));
+}
+
+async function fetchAllOrders(db: any, showArchived: boolean) {
+  const all: Record<string, unknown>[] = [];
+  const pageSize = 500;
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await db.from("sk_orders")
+      .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason,is_test_order")
+      .eq("is_archived", showArchived)
+      .or("is_test_order.is.null,is_test_order.eq.false")
+      .order("created_at", { ascending: false }).order("id", { ascending: false })
+      .range(from, from + pageSize - 1);
+    if (error) throw error;
+    const batch = (data || []) as Record<string, unknown>[];
+    all.push(...batch);
+    if (batch.length < pageSize) break;
+  }
+  return all;
 }
 
 async function fetchAllCustomers(db: any, showArchived: boolean) {
@@ -360,6 +439,14 @@ Deno.serve(async (req) => {
       if (!order) return reply({ success: false, error: "order_not_found" }, 404);
       if (restoring && !order.is_archived) return reply({ success: false, error: "order_not_archived" }, 409);
       if (!restoring && order.is_archived) return reply({ success: false, error: "order_already_archived" }, 409);
+      if (restoring) {
+        const { data: latestOrders, error: latestError } = await db.from("sk_orders")
+          .select("id").order("created_at", { ascending: false }).order("id", { ascending: false }).limit(100);
+        if (latestError) throw latestError;
+        if (!(latestOrders || []).some((row: any) => String(row.id) === orderId)) {
+          return reply({ success: false, error: "order_outside_latest_100_auto_archived" }, 409);
+        }
+      }
       const now = new Date().toISOString();
       const patch = restoring
         ? { is_archived: false, archived_at: null, archived_by: null, archive_reason: null, updated_at: now }
@@ -785,10 +872,9 @@ Deno.serve(async (req) => {
 
     if (action === "revenue_history") {
       const { data: orders, error } = await db.from("sk_orders")
-        .select("id,order_number,customer_id,total_amount,received_amount,wallet_amount_used,external_due,excess_amount,payment_method,payment_bank,payment_status,order_status,login_method,login_surcharge_amount,paid_at,created_at,updated_at,note")
-        .in("payment_status", ["paid", "refunded"])
-        .eq("is_test_order", false)
-        .eq("is_archived", false)
+        .select("id,order_number,customer_id,total_amount,received_amount,wallet_amount_used,external_due,excess_amount,payment_method,payment_bank,payment_status,order_status,login_method,login_surcharge_amount,paid_at,created_at,updated_at,note,is_archived,is_test_order")
+        .eq("order_status", "completed")
+        .or("is_test_order.is.null,is_test_order.eq.false")
         .order("paid_at", { ascending: false, nullsFirst: false })
         .order("created_at", { ascending: false })
         .limit(5000);
@@ -839,6 +925,49 @@ Deno.serve(async (req) => {
       return reply({success:true,data:{enabled:data.login_surcharge_enabled,amount:Number(data.login_surcharge_amount),notice:data.login_surcharge_notice}});
     }
 
+
+    if (action === "get_order_notification_templates") {
+      const { data, error } = await db.from("sk_admin_settings")
+        .select("setting_value").eq("setting_key", "order_notification_templates").maybeSingle();
+      if (error) throw error;
+      return reply({ success: true, data: data?.setting_value || {} });
+    }
+
+    if (action === "save_order_notification_templates") {
+      const templates = body.templates;
+      const keys = ["payment_confirmed", "topup_started", "completed"];
+      if (!templates || typeof templates !== "object" || Array.isArray(templates) ||
+          keys.some((key) => {
+            const item = templates[key];
+            return !item || typeof item !== "object" ||
+              typeof item.title !== "string" || !item.title.trim() || item.title.trim().length > 120 ||
+              typeof item.body !== "string" || !item.body.trim() || item.body.trim().length > 10000 ||
+              typeof item.auto_enabled !== "boolean";
+          })) {
+        return reply({ success: false, error: "invalid_order_notification_templates" }, 400);
+      }
+      const config = Object.fromEntries(keys.map((key) => [key, {
+        title: templates[key].title.trim(),
+        body: templates[key].body.trim(),
+        auto_enabled: templates[key].auto_enabled,
+      }]));
+      const { data, error } = await db.from("sk_admin_settings").upsert({
+        setting_key: "order_notification_templates",
+        setting_value: config,
+        updated_by: email,
+        updated_at: new Date().toISOString(),
+      }, { onConflict: "setting_key" }).select("setting_value").single();
+      if (error) throw error;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email,
+        action: "save_order_notification_templates",
+        target_type: "admin_setting",
+        target_id: "order_notification_templates",
+        details: { template_keys: keys },
+      });
+      if (auditError) console.error("Order notification template audit log failed:", auditError.message);
+      return reply({ success: true, data: data.setting_value });
+    }
 
     if (action === "get_member_system_settings") {
       const { data, error } = await db.from("sk_admin_settings")
@@ -1076,12 +1205,14 @@ Deno.serve(async (req) => {
       const todayStart = new Date(Date.parse(todayTaipei + "T00:00:00+08:00")).toISOString();
       const tomorrowStart = new Date(Date.parse(todayTaipei + "T00:00:00+08:00") + 86400000).toISOString();
       const monthStart = new Date(Date.parse(monthTaipei + "T00:00:00+08:00")).toISOString();
-      const [todayOrders, monthOrders, todayCompletedOrders, todayPaid, monthPaid, newMembers, pendingOrders, pendingRefunds, todayManual, monthManual, members, topups, wallet] = await Promise.all([
-        db.from("sk_orders").select("id", { count: "exact", head: true }).gte("created_at", todayStart).lt("created_at", tomorrowStart).eq("is_test_order", false).eq("is_archived", false),
-        db.from("sk_orders").select("id", { count: "exact", head: true }).gte("created_at", monthStart).lt("created_at", tomorrowStart).eq("is_test_order", false).eq("is_archived", false),
-        db.from("sk_orders").select("id", { count: "exact", head: true }).eq("order_status", "completed").eq("is_archived", false).eq("is_test_order", false).gte("updated_at", todayStart).lt("updated_at", tomorrowStart),
-        db.from("sk_orders").select("total_amount,payment_status").in("payment_status", ["paid", "refunded"]).gte("paid_at", todayStart).lt("paid_at", tomorrowStart).eq("is_test_order", false).eq("order_status", "completed"),
-        db.from("sk_orders").select("total_amount,payment_status").in("payment_status", ["paid", "refunded"]).gte("paid_at", monthStart).lt("paid_at", tomorrowStart).eq("is_test_order", false).eq("order_status", "completed"),
+      const [todayOrders, monthOrders, monthCancelledOrders, monthArchivedOrders, monthCompletedOrders, todayPaid, monthPaid, newMembers, pendingOrders, pendingRefunds, todayManual, monthManual, members, topups, wallet] = await Promise.all([
+        db.from("sk_orders").select("id", { count: "exact", head: true }).gte("created_at", todayStart).lt("created_at", tomorrowStart).or("is_test_order.is.null,is_test_order.eq.false"),
+        db.from("sk_orders").select("id", { count: "exact", head: true }).gte("created_at", monthStart).lt("created_at", tomorrowStart).or("is_test_order.is.null,is_test_order.eq.false"),
+        db.from("sk_orders").select("id", { count: "exact", head: true }).eq("order_status", "cancelled").or("is_test_order.is.null,is_test_order.eq.false").gte("created_at", monthStart).lt("created_at", tomorrowStart),
+        db.from("sk_orders").select("id", { count: "exact", head: true }).eq("is_archived", true).or("is_test_order.is.null,is_test_order.eq.false").gte("created_at", monthStart).lt("created_at", tomorrowStart),
+        db.from("sk_orders").select("id", { count: "exact", head: true }).eq("order_status", "completed").or("is_test_order.is.null,is_test_order.eq.false").gte("created_at", monthStart).lt("created_at", tomorrowStart),
+        db.from("sk_orders").select("total_amount,payment_status").in("payment_status", ["paid", "refunded"]).gte("paid_at", todayStart).lt("paid_at", tomorrowStart).or("is_test_order.is.null,is_test_order.eq.false").eq("order_status", "completed"),
+        db.from("sk_orders").select("total_amount,payment_status").in("payment_status", ["paid", "refunded"]).gte("paid_at", monthStart).lt("paid_at", tomorrowStart).or("is_test_order.is.null,is_test_order.eq.false").eq("order_status", "completed"),
         db.from("customers").select("id", { count: "exact", head: true }).gte("created_at", todayStart).lt("created_at", tomorrowStart).eq("is_archived", false),
         db.from("sk_orders").select("id", { count: "exact", head: true }).not("order_status", "in", "(completed,cancelled)").eq("is_archived", false).eq("is_test_order", false),
         db.from("sk_orders").select("id").or("payment_status.in.(refund_pending,refund_requested,refunding,pending_refund),order_status.in.(refund_pending,refund_requested,refunding,pending_refund)").eq("is_archived", false).eq("is_test_order", false),
@@ -1091,7 +1222,9 @@ Deno.serve(async (req) => {
         db.from("sk_wallet_topup_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
         db.from("sk_wallet_accounts").select("balance"),
       ]);
-      for (const x of [todayOrders, monthOrders, todayCompletedOrders, todayPaid, monthPaid, newMembers, pendingOrders, pendingRefunds, todayManual, monthManual, members, topups, wallet]) if (x.error) throw x.error;
+      for (const x of [todayOrders, monthOrders, monthCancelledOrders, monthArchivedOrders, monthCompletedOrders, todayPaid, monthPaid, newMembers, pendingOrders, pendingRefunds, todayManual, monthManual, members, topups, wallet]) if (x.error) throw x.error;
+      const completedOrdersDaily = await fetchCompletedOrderDailyCounts(db);
+      const todayCompletedOrderCount = completedOrdersDaily.find((row: any) => row.date === todayTaipei)?.count || 0;
       const netPaid = (rows: any[]) => (rows || []).reduce((sum: number, row: any) => sum + (row.payment_status === "paid" ? 1 : -1) * Number(row.total_amount || 0), 0);
       const todayRevenue = netPaid(todayPaid.data || []) + (todayManual.data || []).reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
       const monthRevenue = netPaid(monthPaid.data || []) + (monthManual.data || []).reduce((sum: number, row: any) => sum + Number(row.amount || 0), 0);
@@ -1099,7 +1232,8 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: {
         today_order_count: todayOrders.count || 0,
         month_order_count: monthOrders.count || 0,
-        today_completed_order_count: todayCompletedOrders.count || 0,
+        today_completed_order_count: todayCompletedOrderCount,
+        completed_orders_daily: completedOrdersDaily,
         today_revenue: todayRevenue,
         month_revenue: monthRevenue,
         new_member_count: newMembers.count || 0,
@@ -1128,24 +1262,25 @@ Deno.serve(async (req) => {
     if (action === "search_orders") {
       const query = typeof body.query === "string" ? body.query.trim().slice(0, 100) : "";
       if (!query) return reply({ success: false, error: "query_required" }, 400);
+      const showArchived = body.show_archived === true;
       const customerIds = await findMatchingCustomerIds(db, query);
       const [numberResult, memberResult] = await Promise.all([
         db.from("sk_orders")
           .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,payment_bank,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
-          .ilike("order_number", `%${query}%`)
-          .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1000),
+          .eq("is_archived", showArchived).ilike("order_number", `%${query}%`)
+          .order("created_at", { ascending: false }).limit(100),
         customerIds.length
           ? db.from("sk_orders")
               .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,payment_bank,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason")
-              .in("customer_id", customerIds)
-              .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1000)
+              .eq("is_archived", showArchived).in("customer_id", customerIds)
+              .order("created_at", { ascending: false }).limit(100)
           : Promise.resolve({ data: [], error: null }),
       ]);
       if (numberResult.error) throw numberResult.error;
       if (memberResult.error) throw memberResult.error;
       const unique = new Map<string, any>();
       [...(numberResult.data || []), ...(memberResult.data || [])].forEach((row: any) => unique.set(String(row.id), row));
-      const rows = [...unique.values()].sort((a: any, b: any) => Date.parse(b.created_at || "") - Date.parse(a.created_at || "")).slice(0, 1000);
+      const rows = [...unique.values()].sort((a: any, b: any) => Date.parse(b.created_at || "") - Date.parse(a.created_at || "")).slice(0, 100);
       const withMembers = await attachMemberCodes(db, rows);
       const enriched = await attachOrderCostStatus(db, withMembers);
       return reply({ success: true, data: enriched });
@@ -1168,7 +1303,8 @@ Deno.serve(async (req) => {
       ).slice(0, 100);
       const ids = matchesRaw.map((row: Record<string, unknown>) => String(row.id || "")).filter(Boolean);
       const balances = await fetchWalletBalances(db, ids);
-      const matches = matchesRaw.map((row: Record<string, unknown>) => ({
+      const withCancellationStats = await attachOrderCancellationStats(db, matchesRaw);
+      const matches = withCancellationStats.map((row: Record<string, unknown>) => ({
         ...row, wallet_balance: balances.get(String(row.id)) ?? 0,
       }));
       return reply({ success: true, data: matches });
@@ -1458,7 +1594,8 @@ Deno.serve(async (req) => {
       if (customerError) throw customerError;
       if (!customer) return reply({ success: false, error: "customer_not_found" }, 404);
       const [{ count, error: countError }, { data: access, error: accessError }] = await Promise.all([
-        db.from("sk_order_cancellation_events").select("id", { count: "exact", head: true }).eq("customer_id", customer.id),
+        db.from("sk_orders").select("id", { count: "exact", head: true })
+          .eq("customer_id", customer.id).eq("order_status", "cancelled").or("is_test_order.is.null,is_test_order.eq.false"),
         db.from("sk_customer_order_access").select("exempt_until_cancel_count").eq("customer_id", customer.id).maybeSingle(),
       ]);
       if (countError) throw countError;
@@ -1489,8 +1626,10 @@ Deno.serve(async (req) => {
         return reply({ success: true, data: { customer_id: customer.id, member_code: customer.member_code,
           cancellation_count: 0, is_blocked: false, is_exempt: true }});
       }
-      const { count, error: countError } = await db.from("sk_order_cancellation_events")
-        .select("id", { count: "exact", head: true }).eq("customer_id", customer.id);
+      const { count, error: countError } = await db.from("sk_orders")
+        .select("id", { count: "exact", head: true })
+        .eq("customer_id", customer.id).eq("order_status", "cancelled")
+        .or("is_test_order.is.null,is_test_order.eq.false");
       if (countError) throw countError;
       const cancellationCount = Number(count || 0);
       const { error: saveError } = await db.from("sk_customer_order_access").upsert({
@@ -1509,20 +1648,12 @@ Deno.serve(async (req) => {
     }
 
     if (action === "orders") {
-      const orderFields = "id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_status,order_status,customer_status,payment_method,login_method,note,created_at,updated_at,paid_at,is_archived,archived_at,archived_by,archive_reason";
-      const allOrders: any[] = [];
-      const batchSize = 1000;
-      for (let offset = 0; ; offset += batchSize) {
-        const { data, error } = await db.from("sk_orders").select(orderFields)
-          .order("created_at", { ascending: false }).order("id", { ascending: false })
-          .range(offset, offset + batchSize - 1);
-        if (error) throw error;
-        allOrders.push(...(data || []));
-        if (!data || data.length < batchSize) break;
-      }
-      const withMembers = await attachMemberCodes(db, allOrders);
+      const showArchived = body.show_archived === true;
+      const data = await fetchAllOrders(db, showArchived);
+      const withMembers = await attachMemberCodes(db, data);
       const enriched = await attachOrderCostStatus(db, withMembers);
-      return reply({ success: true, data: enriched });
+      const withCancellationStats = await attachOrderCancellationStats(db, enriched);
+      return reply({ success: true, data: withCancellationStats });
     }
 
     if (action === "manual_wallet_adjustment") {
@@ -1617,8 +1748,9 @@ Deno.serve(async (req) => {
       const data = await fetchAllCustomers(db, showArchived);
       const ids = data.map((row: Record<string, unknown>) => String(row.id || "")).filter(Boolean);
       const balances = await fetchWalletBalances(db, ids);
-      const safe = data.map((row: Record<string, unknown>) => ({
+      const safeBase = data.map((row: Record<string, unknown>) => ({
         id: row.id ?? null,
+        customer_id: row.id ?? null,
         is_archived: row.is_archived === true,
         member_code: getFrontendMemberCode(row) || null,
         line_user_id: row.line_user_id ?? null,
@@ -1626,6 +1758,7 @@ Deno.serve(async (req) => {
         wallet_balance: balances.get(String(row.id)) ?? 0,
         created_at: row.created_at ?? null,
       }));
+      const safe = await attachOrderCancellationStats(db, safeBase);
       return reply({ success: true, data: safe });
     }
 
@@ -2213,6 +2346,132 @@ Deno.serve(async (req) => {
     // Backward compatibility for an older deployed admin page.
     // LINE revenue was removed; return an empty list so stale clients do not show a 400 error.
     if (action === "line_revenue_history") return reply({ success: true, data: [] });
+
+
+    if (action === "get_sk_buddy_templates") {
+      const { data, error } = await db.from("sk_admin_settings")
+        .select("setting_value").eq("setting_key", "sk_buddy_reply_templates").maybeSingle();
+      if (error) throw error;
+      const defaults = [
+        { id:"payment", category:"付款方式說明", title:"付款方式說明", keywords:["付款方式","怎麼付款","支付","轉帳","街口","LINE Pay","iPASS"], body:"目前官網付款方式以結帳頁實際顯示為準：\\n\\n・LINE Pay\\n・街口支付\\n・銀行轉帳\\n・iPASS MONEY 轉帳\\n\\n完成付款後，請依付款資訊頁指示提供必要資料，並等待客服人工核對。送出付款資料不代表已確認收款，請以客服確認結果為準。", enabled:true },
+        { id:"order", category:"訂單查詢", title:"訂單查詢", keywords:["查詢訂單","查訂單","訂單狀態","訂單進度"], body:"您好！請先登入 SOBBLEKING 會員中心查看本人名下的訂單。若需要專人協助，請透過官方 LINE 聯絡客服：https://lin.ee/6OE6Tqo。", enabled:true },
+        { id:"product", category:"商品資訊", title:"商品資訊", keywords:["商品","價格","多少錢","售價"], body:"您好！請告訴我想了解的商品名稱，我會協助您查看商品內容與價格。實際供應及售價以官網商品頁面為準。", enabled:true },
+        { id:"wallet", category:"會員與錢包", title:"會員與錢包", keywords:["會員","錢包","餘額","交易紀錄"], body:"您好！登入會員後，可以查看自己的會員資料、錢包餘額及交易紀錄。為保障帳戶安全，請勿在聊天中提供密碼。", enabled:true },
+        { id:"howto", category:"下單教學", title:"下單教學", keywords:["怎麼下單","下單教學","購買流程"], body:"您好！您可以從官網選擇商品，依序完成付款設定、遊戲資料填寫及付款資訊確認，最後建立訂單。", enabled:true },
+        { id:"human", category:"真人客服", title:"真人客服", keywords:["真人客服","找客服","人工客服","聯絡客服"], body:"您好！若需要專人協助，請透過 SOBBLEKING 官方 LINE 聯絡客服：https://lin.ee/6OE6Tqo\\n\\n客服時間：每日 10:30－23:00。", enabled:true },
+      ];
+      const templates = Array.isArray(data?.setting_value) ? data.setting_value : defaults;
+      return reply({ success:true, data:templates });
+    }
+
+    if (action === "save_sk_buddy_templates") {
+      const templates = Array.isArray(body.templates) ? body.templates : [];
+      if (!templates.length || templates.length > 50) return reply({success:false,error:"invalid_template_count"},400);
+      const seen = new Set();
+      const clean = templates.map((item: any) => {
+        const id = typeof item?.id === "string" ? item.id.trim().slice(0,80) : "";
+        const title = typeof item?.title === "string" ? item.title.trim().slice(0,80) : "";
+        const category = typeof item?.category === "string" ? item.category.trim().slice(0,80) : "";
+        const bodyText = typeof item?.body === "string" ? item.body.trim().slice(0,3000) : "";
+        const keywords = Array.isArray(item?.keywords) ? item.keywords.slice(0,20).map((v: unknown) => String(v ?? "").trim().slice(0,60)).filter(Boolean) : [];
+        if (!id || !title || !category || !bodyText || seen.has(id) || typeof item?.enabled !== "boolean") return null;
+        seen.add(id);
+        return { id, title, category, keywords, body:bodyText, enabled:item.enabled };
+      });
+      if (clean.some((item: any) => !item) || !clean.length) return reply({success:false,error:"invalid_template_fields"},400);
+      const { data, error } = await db.from("sk_admin_settings").upsert({
+        setting_key:"sk_buddy_reply_templates", setting_value:clean, updated_by:email, updated_at:new Date().toISOString()
+      }, { onConflict:"setting_key" }).select("setting_value").single();
+      if (error) throw error;
+      const { error:auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email:email, action:"save_sk_buddy_reply_templates", target_type:"sk_buddy", target_id:"reply_templates",
+        details:{template_count:clean.length, enabled_count:clean.filter((x:any)=>x.enabled).length}
+      });
+      if (auditError) console.error("SK Buddy template audit log failed:",auditError.message);
+      return reply({success:true,data:data.setting_value});
+    }
+
+    if (action === "get_sk_buddy_conversations") {
+      const query = typeof body.query === "string" ? body.query.trim().slice(0,120) : "";
+      const status = ["open","waiting_admin","resolved"].includes(body.status) ? body.status : "";
+      const category = typeof body.category === "string" ? body.category.trim().slice(0,80) : "";
+      let conversationQuery = db.from("sk_buddy_conversations")
+        .select("id,customer_id,status,category,source,last_message_at,created_at,updated_at")
+        .order("last_message_at",{ascending:false}).limit(100);
+      if (status) conversationQuery = conversationQuery.eq("status",status);
+      if (category) conversationQuery = conversationQuery.eq("category",category);
+      if (query) {
+        const { data: matchingMessages, error: messageSearchError } = await db.from("sk_buddy_messages")
+          .select("conversation_id").ilike("body","%"+query+"%").order("created_at",{ascending:false}).limit(300);
+        if (messageSearchError) throw messageSearchError;
+        const ids = [...new Set((matchingMessages||[]).map((x:any)=>x.conversation_id).filter(Boolean))];
+        if (!ids.length) return reply({success:true,data:[]});
+        conversationQuery = conversationQuery.in("id",ids);
+      }
+      const { data: rows, error } = await conversationQuery;
+      if (error) throw error;
+      const ids = (rows||[]).map((x:any)=>x.id);
+      let previews: any[] = [];
+      if (ids.length) {
+        const { data, error:previewError } = await db.from("sk_buddy_messages")
+          .select("conversation_id,sender,body,created_at").in("conversation_id",ids)
+          .order("created_at",{ascending:false}).limit(300);
+        if (previewError) throw previewError;
+        previews = data || [];
+      }
+      const latest = new Map<string,any>();
+      previews.forEach((m:any)=>{if(!latest.has(m.conversation_id))latest.set(m.conversation_id,m);});
+      const customerIds = [...new Set((rows||[]).map((x:any)=>x.customer_id).filter(Boolean))];
+      let customers: any[] = [];
+      if (customerIds.length) {
+        const { data, error:customerError } = await db.from("customers").select("id,display_name,member_code").in("id",customerIds);
+        if (customerError) throw customerError;
+        customers = data || [];
+      }
+      const customerMap = new Map(customers.map((x:any)=>[x.id,x]));
+      return reply({success:true,data:(rows||[]).map((row:any)=>({
+        ...row,
+        member_name:customerMap.get(row.customer_id)?.display_name || null,
+        member_code:customerMap.get(row.customer_id)?.member_code || null,
+        latest_message:latest.get(row.id)?.body || "",
+        latest_sender:latest.get(row.id)?.sender || "",
+        latest_message_at:latest.get(row.id)?.created_at || row.last_message_at
+      }))});
+    }
+
+    if (action === "get_sk_buddy_messages") {
+      const conversationId = typeof body.conversation_id === "string" ? body.conversation_id.trim() : "";
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId)) {
+        return reply({success:false,error:"invalid_conversation_id"},400);
+      }
+      const { data:conversation, error:conversationError } = await db.from("sk_buddy_conversations")
+        .select("id,status,category,source,customer_id,created_at,last_message_at").eq("id",conversationId).maybeSingle();
+      if (conversationError) throw conversationError;
+      if (!conversation) return reply({success:false,error:"conversation_not_found"},404);
+      const { data:messages, error } = await db.from("sk_buddy_messages")
+        .select("id,sender,body,metadata,created_at").eq("conversation_id",conversationId)
+        .order("created_at",{ascending:true}).limit(500);
+      if (error) throw error;
+      return reply({success:true,data:{conversation,messages:messages||[]}});
+    }
+
+    if (action === "update_sk_buddy_conversation") {
+      const conversationId = typeof body.conversation_id === "string" ? body.conversation_id.trim() : "";
+      const status = body.status;
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(conversationId) ||
+          !["open","waiting_admin","resolved"].includes(status)) return reply({success:false,error:"invalid_conversation_update"},400);
+      const { data, error } = await db.from("sk_buddy_conversations")
+        .update({status,updated_at:new Date().toISOString()}).eq("id",conversationId)
+        .select("id,status,category,updated_at").maybeSingle();
+      if (error) throw error;
+      if (!data) return reply({success:false,error:"conversation_not_found"},404);
+      const { error:auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email:email, action:"update_sk_buddy_conversation_status", target_type:"sk_buddy_conversation",
+        target_id:conversationId, details:{status}
+      });
+      if (auditError) console.error("SK Buddy conversation audit log failed:",auditError.message);
+      return reply({success:true,data});
+    }
 
     return reply({ success: false, error: "unknown_action" }, 400);
   } catch (error) {
