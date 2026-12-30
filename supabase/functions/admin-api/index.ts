@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { generateAuthenticationOptions, generateRegistrationOptions, verifyAuthenticationResponse, verifyRegistrationResponse } from "jsr:@simplewebauthn/server@13.3.3";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -270,6 +271,58 @@ async function decryptOrderCredentials(encryptedPayload: string, ivBase64: strin
   return JSON.parse(new TextDecoder().decode(plaintext));
 }
 
+
+const PASSKEY_RP_ID = "sobbleking-admin.vercel.app";
+const PASSKEY_ORIGIN = "https://sobbleking-admin.vercel.app";
+const replyNoStore = (body: Record<string, unknown>, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store, private, max-age=0", "Pragma": "no-cache", "Expires": "0" } });
+
+function base64UrlEncode(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function base64UrlDecode(value: string): Uint8Array {
+  const normalized = String(value || "").replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+  return Uint8Array.from(atob(padded), (char) => char.charCodeAt(0));
+}
+async function sha256Hex(value: string): Promise<string> {
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+  return Array.from(digest).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+async function logCredentialAccess(db: any, orderId: string, adminEmail: string, outcome: "success" | "denied" | "failed", reason: string | null = null) {
+  const { error } = await db.from("sk_order_credential_access_logs").insert({
+    order_id: orderId, admin_email: adminEmail, outcome, reason, updated_at: new Date().toISOString(),
+  });
+  return !error;
+}
+async function hasValidPasskeyGrant(db: any, adminEmail: string, grant: string): Promise<boolean> {
+  if (!grant || grant.length < 24 || grant.length > 256) return false;
+  const tokenHash = await sha256Hex(grant);
+  const { data, error } = await db.from("sk_admin_passkey_grants")
+    .select("id,expires_at,consumed_at")
+    .eq("admin_email", adminEmail).eq("token_hash", tokenHash).maybeSingle();
+  if (error) throw error;
+  return Boolean(data && !data.consumed_at && new Date(data.expires_at).getTime() > Date.now());
+}
+async function latestPasskeyChallenge(db: any, adminEmail: string, purpose: "registration" | "authentication") {
+  const { data, error } = await db.from("sk_admin_passkey_challenges")
+    .select("id,challenge")
+    .eq("admin_email", adminEmail).eq("purpose", purpose)
+    .is("used_at", null).gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+async function consumePasskeyChallenge(db: any, id: string) {
+  const { data, error } = await db.from("sk_admin_passkey_challenges")
+    .update({ used_at: new Date().toISOString() })
+    .eq("id", id).is("used_at", null).select("id").maybeSingle();
+  if (error) throw error;
+  return Boolean(data?.id);
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply({ success: false, error: "method_not_allowed" }, 405);
@@ -303,6 +356,153 @@ Deno.serve(async (req) => {
     const action = typeof body.action === "string" ? body.action : "";
     const limit = Math.min(100, Math.max(1, Number.isInteger(body.limit) ? body.limit : 50));
 
+
+
+    if (action === "passkey_status") {
+      const { data: passkeys, error } = await db.from("sk_admin_passkeys")
+        .select("credential_id").eq("admin_email", email);
+      if (error) throw error;
+      return reply({ success: true, data: { registered: Boolean(passkeys?.length) } });
+    }
+
+    if (action === "passkey_registration_options") {
+      const { data: existing, error } = await db.from("sk_admin_passkeys")
+        .select("credential_id,transports").eq("admin_email", email);
+      if (error) throw error;
+      const userIdDigest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email)));
+      const options = await generateRegistrationOptions({
+        rpName: "SOBBLEKING Admin",
+        rpID: PASSKEY_RP_ID,
+        userID: userIdDigest.slice(0, 16),
+        userName: email,
+        userDisplayName: "SOBBLEKING 管理員",
+        attestationType: "none",
+        authenticatorSelection: {
+          authenticatorAttachment: "platform",
+          residentKey: "required",
+          userVerification: "required",
+        },
+        excludeCredentials: (existing || []).map((item: any) => ({
+          id: String(item.credential_id),
+          transports: Array.isArray(item.transports) ? item.transports : [],
+        })),
+      });
+      const { error: challengeError } = await db.from("sk_admin_passkey_challenges").insert({
+        admin_email: email, challenge: options.challenge, purpose: "registration",
+        expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+      });
+      if (challengeError) throw challengeError;
+      return reply({ success: true, data: options });
+    }
+
+    if (action === "passkey_registration_verify") {
+      const response = body.response;
+      if (!response || typeof response !== "object") return reply({ success: false, error: "passkey_registration_failed" }, 400);
+      const challenge = await latestPasskeyChallenge(db, email, "registration");
+      if (!challenge) return reply({ success: false, error: "passkey_challenge_expired" }, 400);
+      if (!await consumePasskeyChallenge(db, challenge.id)) return reply({ success: false, error: "passkey_challenge_expired" }, 409);
+      let verification: any;
+      try {
+        verification = await verifyRegistrationResponse({
+          response,
+          expectedChallenge: challenge.challenge,
+          expectedOrigin: PASSKEY_ORIGIN,
+          expectedRPID: PASSKEY_RP_ID,
+          requireUserVerification: true,
+        });
+      } catch (error) {
+        console.error("Admin Passkey registration verification failed:", error);
+        return reply({ success: false, error: "passkey_registration_failed" }, 400);
+      }
+      const credential = verification?.registrationInfo?.credential;
+      if (!verification?.verified || !credential?.id || !credential?.publicKey) {
+        return reply({ success: false, error: "passkey_registration_failed" }, 400);
+      }
+      const deviceName = typeof body.device_name === "string" ? body.device_name.trim().slice(0, 100) : "iPhone／Face ID";
+      const { error: saveError } = await db.from("sk_admin_passkeys").upsert({
+        credential_id: credential.id,
+        admin_email: email,
+        public_key: base64UrlEncode(new Uint8Array(credential.publicKey)),
+        counter: Number(credential.counter || 0),
+        transports: Array.isArray(credential.transports) ? credential.transports : [],
+        device_name: deviceName || "iPhone／Face ID",
+      }, { onConflict: "credential_id" });
+      if (saveError) throw saveError;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "admin_passkey_registered", target_type: "admin", target_id: email,
+        details: { device_name: deviceName || "iPhone／Face ID" },
+      });
+      if (auditError) console.error("Admin Passkey registration audit failed:", auditError.message);
+      return reply({ success: true, data: { registered: true } });
+    }
+
+    if (action === "passkey_authentication_options") {
+      const { data: passkeys, error } = await db.from("sk_admin_passkeys")
+        .select("credential_id,transports").eq("admin_email", email);
+      if (error) throw error;
+      if (!passkeys?.length) return reply({ success: false, error: "passkey_not_registered" }, 403);
+      const options = await generateAuthenticationOptions({
+        rpID: PASSKEY_RP_ID,
+        allowCredentials: passkeys.map((item: any) => ({
+          id: String(item.credential_id),
+          transports: Array.isArray(item.transports) ? item.transports : [],
+        })),
+        userVerification: "required",
+      });
+      const { error: challengeError } = await db.from("sk_admin_passkey_challenges").insert({
+        admin_email: email, challenge: options.challenge, purpose: "authentication",
+        expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
+      });
+      if (challengeError) throw challengeError;
+      return reply({ success: true, data: options });
+    }
+
+    if (action === "passkey_authentication_verify") {
+      const response = body.response;
+      if (!response || typeof response !== "object") return reply({ success: false, error: "passkey_verification_failed" }, 400);
+      const challenge = await latestPasskeyChallenge(db, email, "authentication");
+      if (!challenge) return reply({ success: false, error: "passkey_challenge_expired" }, 400);
+      if (!await consumePasskeyChallenge(db, challenge.id)) return reply({ success: false, error: "passkey_challenge_expired" }, 409);
+      const credentialId = String((response as any).id || (response as any).rawId || "");
+      const { data: passkey, error: passkeyError } = await db.from("sk_admin_passkeys")
+        .select("credential_id,public_key,counter,transports")
+        .eq("admin_email", email).eq("credential_id", credentialId).maybeSingle();
+      if (passkeyError) throw passkeyError;
+      if (!passkey) return reply({ success: false, error: "passkey_verification_failed" }, 403);
+      let verification: any;
+      try {
+        verification = await verifyAuthenticationResponse({
+          response,
+          expectedChallenge: challenge.challenge,
+          expectedOrigin: PASSKEY_ORIGIN,
+          expectedRPID: PASSKEY_RP_ID,
+          credential: {
+            id: String(passkey.credential_id),
+            publicKey: base64UrlDecode(String(passkey.public_key)),
+            counter: Number(passkey.counter || 0),
+            transports: Array.isArray(passkey.transports) ? passkey.transports : [],
+          },
+          requireUserVerification: true,
+        });
+      } catch (error) {
+        console.error("Admin Passkey authentication verification failed:", error);
+        return reply({ success: false, error: "passkey_verification_failed" }, 403);
+      }
+      if (!verification?.verified) return reply({ success: false, error: "passkey_verification_failed" }, 403);
+      const { error: updateError } = await db.from("sk_admin_passkeys")
+        .update({ counter: Number(verification.authenticationInfo?.newCounter || 0), last_used_at: new Date().toISOString() })
+        .eq("admin_email", email).eq("credential_id", credentialId);
+      if (updateError) throw updateError;
+      const random = crypto.getRandomValues(new Uint8Array(32));
+      const grant = base64UrlEncode(random);
+      const tokenHash = await sha256Hex(grant);
+      const expiresAt = new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString();
+      const { error: grantError } = await db.from("sk_admin_passkey_grants").insert({
+        admin_email: email, token_hash: tokenHash, expires_at: expiresAt,
+      });
+      if (grantError) throw grantError;
+      return reply({ success: true, data: { grant, expires_at: expiresAt } });
+    }
 
     if (action === "notify_admin_new_order") {
       const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
@@ -565,6 +765,54 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: { items: savedItems || [], missing_cost_count: missingCount, product_cost_total: costTotal } });
     }
 
+
+    if (action === "reveal_order_credentials" || (action === "order_credentials" && Boolean(body.passkey_grant))) {
+      const orderId = typeof body.order_id === "string" ? body.order_id.trim() : "";
+      if (!orderId) return reply({ success: false, error: "order_id_required" }, 400);
+      const grant = typeof body.passkey_grant === "string" ? body.passkey_grant : "";
+      let validGrant = false;
+      try { validGrant = await hasValidPasskeyGrant(db, email, grant); }
+      catch (error) { console.error("Passkey grant lookup failed:", error); }
+      if (!validGrant) {
+        const logged = await logCredentialAccess(db, orderId, email, "denied", "passkey_grant_invalid");
+        return reply({ success: false, error: logged ? "passkey_grant_invalid" : "audit_log_unavailable" }, logged ? 403 : 500);
+      }
+      const { data: order, error: orderError } = await db.from("sk_orders").select("id").eq("id", orderId).maybeSingle();
+      if (orderError) throw orderError;
+      if (!order) {
+        const logged = await logCredentialAccess(db, orderId, email, "failed", "order_not_found");
+        return reply({ success: false, error: logged ? "order_not_found" : "audit_log_unavailable" }, logged ? 404 : 500);
+      }
+      const { data: credential, error: credentialError } = await db.from("sk_order_credentials")
+        .select("encrypted_payload,iv").eq("order_id", orderId).maybeSingle();
+      if (credentialError) throw credentialError;
+      if (!credential) {
+        const logged = await logCredentialAccess(db, orderId, email, "failed", "credential_not_found");
+        return reply({ success: false, error: logged ? "credential_not_found" : "audit_log_unavailable" }, logged ? 404 : 500);
+      }
+      const encryptionKeyHex = Deno.env.get("ORDER_CREDENTIALS_ENCRYPTION_KEY") || "";
+      if (!/^[0-9a-fA-F]{64}$/.test(encryptionKeyHex)) {
+        const logged = await logCredentialAccess(db, orderId, email, "failed", "credentials_encryption_key_missing");
+        return reply({ success: false, error: logged ? "credentials_encryption_key_missing" : "audit_log_unavailable" }, logged ? 500 : 500);
+      }
+      let credentials: any;
+      try {
+        credentials = await decryptOrderCredentials(credential.encrypted_payload, credential.iv, encryptionKeyHex);
+      } catch (error) {
+        console.error("Order credential decryption failed:", error);
+        const logged = await logCredentialAccess(db, orderId, email, "failed", "credentials_decryption_failed");
+        return reply({ success: false, error: logged ? "credentials_decryption_failed" : "audit_log_unavailable" }, 500);
+      }
+      const password = typeof credentials?.password === "string" ? credentials.password : "";
+      if (!password) {
+        const logged = await logCredentialAccess(db, orderId, email, "failed", "password_missing");
+        return reply({ success: false, error: logged ? "password_missing" : "audit_log_unavailable" }, logged ? 404 : 500);
+      }
+      const logged = await logCredentialAccess(db, orderId, email, "success", null);
+      if (!logged) return reply({ success: false, error: "audit_log_unavailable" }, 500);
+      return replyNoStore({ success: true, data: { credentials: { password } } });
+    }
+
     if (action === "order_credentials") {
       const orderId = typeof body.order_id === "string" ? body.order_id : "";
       if (!orderId) return reply({ success: false, error: "order_id_required" }, 400);
@@ -587,28 +835,24 @@ Deno.serve(async (req) => {
       const { data: googleVerification, error: googleVerificationError } = await db.from("sk_order_google_verification")
         .select("status,asked_at,response_at,completed_at,ask_count,updated_at").eq("order_id", orderId).maybeSingle();
       if (googleVerificationError) throw googleVerificationError;
-      let credentials = null;
+      let credentials: any = null;
       let credentialsError: string | null = null;
+      let hasPassword = Boolean(credential);
       if (credential) {
         if (!/^[0-9a-fA-F]{64}$/.test(encryptionKeyHex)) {
           credentialsError = "credentials_encryption_key_missing";
         } else {
           try {
-            credentials = await decryptOrderCredentials(
-              credential.encrypted_payload,
-              credential.iv,
-              encryptionKeyHex,
-            );
+            const decrypted = await decryptOrderCredentials(credential.encrypted_payload, credential.iv, encryptionKeyHex);
+            hasPassword = Boolean(typeof decrypted?.password === "string" && decrypted.password.length > 0);
+            credentials = decrypted && typeof decrypted === "object" ? { ...decrypted } : {};
+            delete credentials.password;
             credentials.submitted_at = credential.submitted_at;
             credentials.updated_at = credential.updated_at;
-            const { error: logError } = await db.from("sk_order_credential_access_logs").insert({
-              order_id: orderId,
-              admin_email: email,
-            });
-            if (logError) console.error("Credential access audit log failed:", logError.message);
           } catch (decryptError) {
-            console.error("Order credential decryption failed:", decryptError);
+            console.error("Order credential metadata decryption failed:", decryptError);
             credentialsError = "credentials_decryption_failed";
+            credentials = null;
           }
         }
       }
@@ -618,7 +862,7 @@ Deno.serve(async (req) => {
         .select("line_user_id").eq("id", order.customer_id).maybeSingle();
       if (orderCustomerError) throw orderCustomerError;
       orderWithMemberCode.line_user_id = orderCustomer?.line_user_id ?? null;
-      return reply({ success: true, data: { order: orderWithMemberCode, items: items || [], credentials, credentials_error: credentialsError, google_verification: googleVerification || { status: "not_asked", ask_count: 0, asked_at: null, response_at: null, completed_at: null }, wallet_payment: {
+      return reply({ success: true, data: { order: orderWithMemberCode, items: items || [], credentials, has_password: hasPassword, credentials_error: credentialsError, google_verification: googleVerification || { status: "not_asked", ask_count: 0, asked_at: null, response_at: null, completed_at: null }, wallet_payment: {
         balance_before: walletUse?.balance_before ?? null,
         balance_after: walletUse?.balance_after ?? null,
         current_balance: walletAccount?.balance ?? null,
