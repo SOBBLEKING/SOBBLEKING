@@ -785,7 +785,7 @@ body.member-page-mode .site-icon-nav .nav-member-dropdown{right:0}
 /* FAQ 獨立頁與分類搜尋 */
 .faq-page-section{display:none}
 body.faq-page-mode main>section:not(#faq-page){display:none!important}
-body.faq-page-mode #faq-page{display:block!important;min-height:calc(100svh - 70px);padding:58px 6% 76px}
+body.faq-page-mode #faq-page{display:block!important;min-height:calc(100svh - 70px);padding:58px 6% 76px}body.faq-page-mode #faq-page>.section-title{text-align:left;margin-left:0;margin-right:0}
 body.faq-page-mode header{display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;min-width:0;gap:8px;padding:10px 12px}
 body.faq-page-mode header .logo{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.05;flex:1 1 auto!important;width:auto!important;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(13px,4vw,18px);letter-spacing:.5px}
 body.faq-page-mode header nav{display:flex!important;flex:0 0 auto!important;width:auto!important;min-width:0;flex-wrap:nowrap!important;align-items:center;justify-content:flex-end;gap:7px;white-space:nowrap}
@@ -866,7 +866,7 @@ body.faq-page-mode .site-icon-nav .nav-member-fallback{width:100%;height:100%;di
 .checkout-ordered-product{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e4eef5}
 .checkout-ordered-product:last-child{border-bottom:0}
 .checkout-ordered-product strong{color:#315f85;white-space:nowrap}
-.checkout-payment-detail{line-height:1.9;overflow-wrap:anywhere}
+.checkout-payment-detail{box-sizing:border-box;width:100%;min-width:0;padding:15px;border:1px solid #d7e7f2;border-radius:14px;background:linear-gradient(145deg,#fff,#f4f9fd);color:#58738d;line-height:1.9;overflow-wrap:anywhere}
 .checkout-payment-section-title{margin:0 0 10px;color:#315f85;font-size:17px;font-weight:850}
 #checkout-step-5 #payment-method-info .payment-copy-inline{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:100%}
 #checkout-step-5 #payment-method-info .payment-copy-inline button{margin-left:auto;flex:0 0 34px}
@@ -879,7 +879,7 @@ body.faq-page-mode .site-icon-nav .nav-member-fallback{width:100%;height:100%;di
 .checkout-step-progress{overflow-x:auto;scrollbar-width:none}
 .checkout-step-progress::-webkit-scrollbar{display:none}
 .checkout-step-progress span{flex:0 0 auto}
-@media(max-width:600px){.checkout-step-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;overflow:visible;align-items:stretch}.checkout-step-progress span{grid-column:span 2;display:flex;align-items:center;justify-content:center;min-width:0;min-height:38px;padding:7px 5px;white-space:normal;text-align:center;line-height:1.35;font-size:11px}.checkout-step-progress i{display:none}.checkout-order-detail-card{padding:14px}.checkout-ordered-product{font-size:12px}}
+@media(max-width:600px){.checkout-step-progress{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;overflow:visible;align-items:stretch}.checkout-step-progress span{grid-column:auto;display:flex;align-items:center;justify-content:center;min-width:0;min-height:38px;padding:6px 2px;white-space:normal;text-align:center;line-height:1.3;font-size:10px}.checkout-step-progress i{display:none}.checkout-order-detail-card{padding:14px}.checkout-ordered-product{font-size:12px}}
 @media(max-width:390px){.checkout-step-progress{gap:5px}.checkout-step-progress span{font-size:10px;padding:6px 3px;min-height:36px}}
 .checkout-final-review strong{display:block;color:#315f85;font-size:16px;margin-bottom:5px}
 #checkout-final-total{margin-top:12px;padding-top:10px;border-top:1px solid #d7e7f2;color:#315f85;font-weight:850;font-size:18px}
@@ -994,7 +994,7 @@ body.faq-page-mode .site-icon-nav .nav-member-fallback{width:100%;height:100%;di
 .site-icon-nav{display:flex;align-items:center;justify-content:flex-end;gap:10px;white-space:nowrap}
 .site-icon-nav .nav-icon{position:relative;width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;padding:0;border:1px solid rgba(118,169,208,.24);border-radius:50%;background:rgba(255,255,255,.9);color:#477fae;box-shadow:0 4px 13px rgba(49,95,133,.07);transition:transform .18s,box-shadow .18s,background .18s}
 .site-icon-nav .nav-icon:hover{transform:translateY(-2px);background:#fff;box-shadow:0 7px 17px rgba(49,95,133,.13);color:#315f85}
-.site-icon-nav .nav-faq{width:auto;min-width:112px;height:42px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;border-radius:24px;background:linear-gradient(135deg,#fff,#eaf5fc);color:#315f85}.site-icon-nav .nav-faq-label{display:block;font-family:Arial,Helvetica,sans-serif;font-size:12px;font-weight:950;letter-spacing:.2px;line-height:1;white-space:nowrap;-webkit-text-stroke:.2px currentColor}.site-icon-nav .nav-faq:hover{background:#fff;color:#315f85}
+.site-icon-nav .nav-faq{width:42px;min-width:42px;height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:center;gap:0;padding:0;border-radius:50%;background:linear-gradient(135deg,#fff,#eaf5fc);color:#315f85}.site-icon-nav .nav-faq-label{display:none}.site-icon-nav .nav-faq:hover{background:#fff;color:#315f85}
 .site-icon-nav .nav-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .site-icon-nav .nav-member{width:auto;min-width:112px;height:42px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;overflow:visible;border-radius:24px;background:linear-gradient(135deg,#fff,#eaf5fc);color:#315f85}.site-icon-nav .nav-member-avatar-wrap{position:relative;width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#e1f0fa}.site-icon-nav .nav-member .nav-member-avatar-wrap>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}.site-icon-nav .nav-member .nav-member-avatar-wrap>img[hidden]{display:none}.site-icon-nav .nav-member-fallback,.site-icon-nav .nav-member-fallback img{width:100%;height:100%;display:grid;place-items:center;object-fit:contain;border-radius:50%}.site-icon-nav .nav-member-label{display:block;font-size:12px;font-weight:850;letter-spacing:.2px;white-space:nowrap}.site-icon-nav .nav-member:hover{background:#fff;color:#315f85}
 .nav-avatar-menu{position:absolute;z-index:1000;top:calc(100% + 9px);right:0;min-width:168px;padding:7px;border:1px solid #dcebf5;border-radius:15px;background:#fff;box-shadow:0 12px 30px rgba(45,86,119,.16);display:grid;gap:3px}
