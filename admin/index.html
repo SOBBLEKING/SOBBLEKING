@@ -3103,5 +3103,46 @@ const group=document.createElement("div");group.className="nav-group";const labe
 nav.addEventListener("click",()=>{document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b===nav));["quickSearchPanel","welcomePanel","workQuickAccess","operationsOverviewPanel","siteOrderControl","processingTimeControl","loginSurchargeControl","paymentSettingsPanel","memberSystemPanel","trafficStatsPanel","moduleDataPanel"].forEach(id=>{const el=$(id);if(el){el.hidden=true;el.style.setProperty("display","none","important");}});const h=document.querySelector("#dashboard .dash-head h1");if(h)h.textContent="活動抽獎管理";panel.style.display="block";panel.hidden=false;if(document.body.classList.contains("admin-menu-open"))document.body.classList.remove("admin-menu-open");if(!campaigns.length&&!draft)reloadAll();else render();});
 render();
 })();</script>
+
+<!-- SOBBLEKING referral feature preview: integrated admin module; demo-only, no database writes. -->
+<style id="sk-referral-admin-preview-style">
+#skReferralAdminPanel{padding:22px;border:1px solid #dceaf5;border-radius:20px;background:rgba(255,255,255,.97);box-shadow:0 12px 34px rgba(49,95,133,.08);margin-top:16px}
+#skReferralAdminPanel[hidden]{display:none!important}
+.sk-ra-banner{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;padding:18px;border-radius:15px;background:linear-gradient(115deg,#477fae,#85b9dc);color:#fff}
+.sk-ra-banner h2{margin:0 0 5px;font-size:21px}.sk-ra-banner p{font-size:12px;color:#edf7fd}
+.sk-ra-tag{border:1px solid #ffffff77;background:#ffffff22;padding:5px 10px;border-radius:30px;font-size:10px;font-weight:850}
+.sk-ra-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}
+.sk-ra-stat{padding:15px;border:1px solid #e1edf5;border-radius:14px;background:#f8fbfe}
+.sk-ra-stat small{display:block;color:#8299ad;font-size:11px}.sk-ra-stat strong{display:block;color:#315f85;font-size:23px;margin-top:4px}
+.sk-ra-section{margin-top:18px;padding:17px;border:1px solid #e2edf5;border-radius:15px;background:#fff}
+.sk-ra-section h3{margin:0 0 12px;color:#315f85;font-size:16px}
+.sk-ra-table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px}.sk-ra-table th,.sk-ra-table td{padding:11px 9px;border-bottom:1px solid #edf2f7;text-align:left}.sk-ra-table th{background:#f5f9fc;color:#7890a5}
+.sk-ra-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sk-ra-settings label{display:grid;gap:6px;color:#58738d;font-size:12px;font-weight:750}
+.sk-ra-settings input{width:100%;min-height:42px;padding:9px 11px;border:1px solid #d7e7f2;border-radius:10px;color:#315f85;background:#fbfdff}
+.sk-ra-note{margin-top:12px;padding:12px;border-radius:12px;background:#f3f9fd;color:#6286a1;font-size:12px;line-height:1.7}
+@media(max-width:760px){.sk-ra-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sk-ra-stat{padding:12px}.sk-ra-stat strong{font-size:20px}.sk-ra-settings{grid-template-columns:1fr}#skReferralAdminPanel{padding:14px}.sk-ra-section{padding:13px}}
+</style>
+<script id="sk-referral-admin-preview-script">
+(()=>{
+ if(window.__SK_REFERRAL_ADMIN_PREVIEW__)return;window.__SK_REFERRAL_ADMIN_PREVIEW__=true;
+ const nav=document.getElementById("moduleNav"),dashboard=document.getElementById("dashboard");if(!nav||!dashboard)return;
+ const group=document.createElement("div");group.className="nav-group";group.innerHTML='<div class="nav-group-title">推薦活動</div><button type="button" id="skReferralAdminNav">好友推薦管理</button>';nav.appendChild(group);
+ const panel=document.createElement("section");panel.id="skReferralAdminPanel";panel.className="data-panel";panel.hidden=true;
+ panel.innerHTML='<div class="sk-ra-banner"><div><h2>好友推薦管理</h2><p>管理推薦關係、成功條件、優惠券發放與活動設定。</p></div><span class="sk-ra-tag">預覽資料・尚未連接資料庫</span></div><div class="sk-ra-stats"><div class="sk-ra-stat"><small>推薦總人數</small><strong>128</strong></div><div class="sk-ra-stat"><small>成功推薦</small><strong>86</strong></div><div class="sk-ra-stat"><small>待完成</small><strong>17</strong></div><div class="sk-ra-stat"><small>已發優惠券</small><strong>86</strong></div></div><section class="sk-ra-section"><h3>推薦會員紀錄</h3><div class="table-wrap"><table class="sk-ra-table"><thead><tr><th>推薦人會員編號</th><th>推薦碼</th><th>被推薦人</th><th>綁定日期</th><th>狀態</th><th>優惠券</th></tr></thead><tbody><tr><td>SK000128</td><td>SK8K29</td><td>會員 •••• 381</td><td>2026/12/30</td><td>已成功</td><td>已發放 $50</td></tr><tr><td>SK000091</td><td>SK2M71</td><td>會員 •••• 624</td><td>2026/12/30</td><td>等待完成訂單</td><td>未發放</td></tr><tr><td>SK000077</td><td>SK7Q14</td><td>會員 •••• 092</td><td>2026/12/29</td><td>已成功</td><td>已發放 $50</td></tr></tbody></table></div></section><section class="sk-ra-section"><h3>優惠券與推薦條件</h3><div class="sk-ra-settings"><label>推薦人獎勵金額（NT$）<input type="number" value="50" readonly></label><label>優惠券有效天數<input type="number" value="30" readonly></label><label>優惠券最低消費（NT$）<input type="number" value="1000" readonly></label><label>發券條件<input type="text" value="被推薦人訂單狀態＝已完成" readonly></label></div><div class="sk-ra-note">防重複規則：禁止自我推薦、同一會員重複綁定、取消／測試訂單發券，以及同一筆訂單重複發券。所有會員資料在正式版將以會員 ID 關聯，推薦紀錄不公開被推薦人的完整個資。</div></section><p style="margin:12px 2px 0;color:#8299ad;font-size:11px">目前僅供檢視介面與欄位配置，表格與統計均為示意，不會修改真實推薦資料或優惠券。</p>';
+ dashboard.appendChild(panel);
+ const btn=group.querySelector("#skReferralAdminNav");
+ btn.addEventListener("click",()=>{
+  const hideIds=["quickSearchPanel","welcomePanel","workQuickAccess","operationsOverviewPanel","siteOrderControl","processingTimeControl","loginSurchargeControl","paymentSettingsPanel","memberSystemPanel","trafficStatsPanel","moduleDataPanel"];
+  hideIds.forEach(id=>{const el=document.getElementById(id);if(el){el.hidden=true;el.style.setProperty("display","none","important");}});
+  dashboard.querySelectorAll(".data-panel").forEach(el=>{if(el!==panel){el.hidden=true;el.style.setProperty("display","none","important");}});
+  panel.hidden=false;panel.style.removeProperty("display");
+  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b===btn));
+  const h=dashboard.querySelector(".dash-head h1");if(h)h.textContent="好友推薦管理";
+  document.body.classList.remove("admin-menu-open");
+ });
+})();
+</script>
+
 </body>
 </html>
