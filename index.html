@@ -4624,32 +4624,46 @@ document.addEventListener("keydown",event=>{
 (()=>{
  if(window.__SK_REFERRAL_CENTER__)return;window.__SK_REFERRAL_CENTER__=true;
  const modal=document.createElement("div");modal.id="skReferralWindow";modal.hidden=true;
- modal.innerHTML='<div class="sk-referral-window-backdrop" data-sk-referral-close></div><section class="sk-referral-window" role="dialog" aria-modal="true" aria-labelledby="skReferralWindowTitle"><button type="button" class="sk-referral-window-close" aria-label="關閉好友推薦" data-sk-referral-close>×</button><span class="sk-referral-eyebrow">SOBBLEKING FRIEND INVITE</span><h2 id="skReferralWindowTitle">好友推薦中心</h2><p>邀請新朋友一起加入 SOBBLEKING，享受寶可夢代儲服務。</p><div id="skReferralGuest"><div class="sk-referral-coupon"><strong>加入 SOBBLEKING 好友推薦</strong><br>登入或加入會員後，即可查看專屬推薦碼與分享連結。</div><a href="/member" class="sk-referral-login-link">登入／加入會員</a></div><div id="skReferralMember" hidden><div class="sk-referral-card"><div class="sk-referral-top"><div><span class="sk-referral-eyebrow">YOUR PERSONAL CODE</span><h3>專屬好友推薦碼</h3><p>分享專屬連結，邀請新朋友加入。</p></div></div><div class="sk-referral-code-row"><strong id="skReferralCodeValue">讀取中⋯</strong><button type="button" id="skReferralCopyCode">複製推薦碼</button></div><div class="sk-referral-code-row"><strong id="skReferralLinkValue" style="font-size:11px;letter-spacing:0;overflow-wrap:anywhere">讀取中⋯</strong><button type="button" id="skReferralCopyLink">複製連結</button></div><div class="sk-referral-stats"><div class="sk-referral-stat"><small>累計邀請</small><strong id="skReferralTotal">—</strong></div><div class="sk-referral-stat"><small>已完成資格</small><strong id="skReferralQualified">—</strong></div><div class="sk-referral-stat"><small>處理中</small><strong id="skReferralPending">—</strong></div></div><button type="button" class="sk-referral-share" id="skReferralShare">分享好友邀請</button><p id="skReferralMemberStatus" role="status" aria-live="polite" style="margin-top:10px"></p></div></div></section>';
+ modal.innerHTML='<div class="sk-referral-window-backdrop" data-sk-referral-close></div><section class="sk-referral-window" role="dialog" aria-modal="true" aria-labelledby="skReferralWindowTitle"><button type="button" class="sk-referral-window-close" aria-label="關閉好友推薦" data-sk-referral-close>×</button><span class="sk-referral-eyebrow">SOBBLEKING FRIEND INVITE</span><h2 id="skReferralWindowTitle">好友推薦中心</h2><p>邀請新朋友一起加入 SOBBLEKING，享受寶可夢代儲服務。</p><div id="skReferralGuest"><div class="sk-referral-coupon"><strong>加入 SOBBLEKING 好友推薦</strong><br>登入或加入會員後，即可查看專屬推薦碼與分享連結。</div><a href="/member" class="sk-referral-login-link">登入／加入會員</a></div><div id="skReferralMember" hidden><div class="sk-referral-card"><div class="sk-referral-top"><div><span class="sk-referral-eyebrow">YOUR PERSONAL CODE</span><h3>專屬好友推薦碼</h3><p>推薦好友完成首次下單，即可累積推薦獎勵。</p></div></div><div class="sk-referral-code-row"><strong id="skReferralCodeValue">讀取中⋯</strong><button type="button" id="skReferralCopyCode">複製推薦碼與分享文案</button></div><div class="sk-referral-stats"><div class="sk-referral-stat"><small>累計邀請</small><strong id="skReferralTotal">—</strong></div><div class="sk-referral-stat"><small>已完成資格</small><strong id="skReferralQualified">—</strong></div><div class="sk-referral-stat"><small>處理中</small><strong id="skReferralPending">—</strong></div></div><div class="sk-referral-coupon"><strong>好友推薦獎勵</strong><br>新客首次下單：NT$50 優惠券<br>推薦人：NT$20 優惠券</div><div id="skReferralMilestones" class="sk-referral-list"><strong>推薦里程碑</strong></div><p id="skReferralMemberStatus" role="status" aria-live="polite" style="margin-top:10px"></p></div></div></section>';
  document.body.appendChild(modal);
  const close=()=>{modal.hidden=true;document.body.style.overflow="";};
+ const setStatus=message=>{modal.querySelector("#skReferralMemberStatus").textContent=message||"";};
  async function loadReferralData(){
   const guest=modal.querySelector("#skReferralGuest"),member=modal.querySelector("#skReferralMember");
-  if(!(window.liff&&liff.isLoggedIn())){guest.hidden=false;member.hidden=true;return;}
-  guest.hidden=true;member.hidden=false;
-  const status=modal.querySelector("#skReferralMemberStatus");status.textContent="正在讀取推薦資料⋯";
+  guest.hidden=true;member.hidden=true;
   try{
-   const token=liff.getAccessToken();
-   const response=await fetch(REFERRAL_API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action:"member-data",access_token:token})});
+   await ensureLiffInitialized();
+   if(!liff.isLoggedIn()){guest.hidden=false;return;}
+   member.hidden=false;setStatus("正在讀取推薦資料⋯");
+   const token=liff.getAccessToken();if(!token)throw new Error("LINE 登入憑證已失效，請重新登入會員。");
+   const response=await fetch(REFERRAL_API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action:"member-data",access_token:token})});
    const data=await response.json().catch(()=>({}));
-   if(!response.ok||!data.success)throw new Error("目前無法讀取推薦資料，請稍後再試。");
-   const code=String(data.member?.referral_code||"");
-   if(!code)throw new Error("目前尚未取得專屬推薦碼，請重新登入後再試。");
+   if(!response.ok||!data.success)throw new Error(data.error||"目前無法讀取推薦資料，請稍後再試。");
+   const code=String(data.member?.referral_code||"");if(!code)throw new Error("目前尚未取得專屬推薦碼，請重新登入後再試。");
    const link="https://sobbleking-m5kp.vercel.app/?ref="+encodeURIComponent(code);
    modal.querySelector("#skReferralCodeValue").textContent=code;
-   modal.querySelector("#skReferralLinkValue").textContent=link;
    modal.querySelector("#skReferralTotal").textContent=String(data.referral_summary?.total??0);
    modal.querySelector("#skReferralQualified").textContent=String(data.referral_summary?.qualified??0);
    modal.querySelector("#skReferralPending").textContent=String(data.referral_summary?.pending??0);
-   status.textContent="";
-   modal.querySelector("#skReferralCopyCode").onclick=async()=>{try{await navigator.clipboard.writeText(code);status.textContent="推薦碼已複製。";}catch(e){status.textContent="無法自動複製，請手動選取推薦碼。";}};
-   modal.querySelector("#skReferralCopyLink").onclick=async()=>{try{await navigator.clipboard.writeText(link);status.textContent="好友邀請連結已複製。";}catch(e){status.textContent="無法自動複製，請手動複製連結。";}};
-   modal.querySelector("#skReferralShare").onclick=async()=>{const shareText="一起加入 SOBBLEKING 淚眼蜥王國！\n"+link;try{if(navigator.share)await navigator.share({text:shareText,url:link});else{await navigator.clipboard.writeText(shareText);status.textContent="邀請文字已複製。";}}catch(e){if(e?.name!=="AbortError")status.textContent="分享未完成，請改用複製連結。";}};
-  }catch(error){status.textContent=error.message||"推薦資料讀取失敗。";}
+   const qualified=Math.max(0,Number(data.referral_summary?.qualified)||0);
+   const milestones=[{n:1,reward:10},{n:10,reward:30},{n:30,reward:45},{n:66,reward:100}];
+   const progress=modal.querySelector("#skReferralMilestones");progress.replaceChildren();
+   const heading=document.createElement("strong");heading.textContent="推薦里程碑";progress.append(heading);
+   milestones.forEach(m=>{
+    const row=document.createElement("div");row.className="sk-referral-row";row.style.display="block";
+    const label=document.createElement("div");label.textContent=m.n+" 位有效推薦｜獎勵 NT$"+m.reward;
+    const track=document.createElement("div");track.style.cssText="height:7px;margin-top:7px;border-radius:9px;background:#e6f0f7;overflow:hidden";
+    const bar=document.createElement("div");bar.style.cssText="height:100%;border-radius:9px;background:linear-gradient(90deg,#78b5e2,#477faf);width:"+Math.min(100,qualified/m.n*100)+"%";
+    track.append(bar);const state=document.createElement("small");state.textContent=qualified>=m.n?"已達成":qualified+" / "+m.n+" 位有效推薦";
+    row.append(label,track,state);progress.append(row);
+   });
+   modal.querySelector("#skReferralCopyCode").onclick=async()=>{
+    const shareText="代儲就找SOBBLEKING淚眼蜥王國！💦\n\n新客首次下單，立即享有 NT$50 優惠券！\n想儲值Pokémon GO 的話，歡迎來逛逛～\n\n我的專屬推薦碼："+code+"\n\n立即加入："+link+"\n\nSOBBLEKING｜淚眼蜥王國";
+    try{await navigator.clipboard.writeText(shareText);setStatus("推薦碼與完整分享文案已複製。");}
+    catch(e){setStatus("無法自動複製，請稍後再試。");}
+   };
+   setStatus("");
+  }catch(error){guest.hidden=false;member.hidden=false;setStatus(error.message||"推薦資料讀取失敗。");}
  }
  const open=()=>{const menu=document.getElementById("nav-member-dropdown");if(menu)menu.hidden=true;const ref=new URLSearchParams(window.location.search).get("ref");const loginLink=modal.querySelector(".sk-referral-login-link");if(loginLink)loginLink.href=ref?"/member?ref="+encodeURIComponent(ref):"/member";modal.hidden=false;document.body.style.overflow="hidden";loadReferralData();};
  document.addEventListener("click",event=>{const t=event.target instanceof Element?event.target:null;if(!t)return;if(t.closest("#member-menu-referral")){event.preventDefault();open();}if(t.closest("[data-sk-referral-close]"))close();});
@@ -4662,13 +4676,6 @@ document.addEventListener("keydown",event=>{
 <script id="sk-coupon-center-preview-script">
 (()=>{
  if(window.__SK_COUPON_CENTER__)return;window.__SK_COUPON_CENTER__=true;
- function syncMemberMenus(){
-  document.querySelectorAll("#nav-member-dropdown").forEach(menu=>{
-   const add=(id,label,href)=>{if(menu.querySelector("#"+id))return;const el=href?document.createElement("a"):document.createElement("button");el.id=id;el.textContent=label;if(href)el.href=href;else el.type="button";const anchor=menu.querySelector("#member-menu-referral");if(id==="member-menu-coupons"&&anchor)anchor.insertAdjacentElement("afterend",el);else if(id==="member-menu-referral"){const wallet=menu.querySelector("#member-menu-wallet");(wallet||menu.firstElementChild)?.insertAdjacentElement("afterend",el);}else menu.append(el);};
-   add("member-menu-profile","會員資料");add("member-menu-orders","我的訂單");add("member-menu-wallet","錢包紀錄");add("member-menu-referral","好友推薦");add("member-menu-coupons","我的優惠券");add("member-menu-raffle","活動抽獎中心","/raffle.html");
-  });
- }
- syncMemberMenus();new MutationObserver(syncMemberMenus).observe(document.body,{childList:true,subtree:true});
  const modal=document.createElement("div");modal.id="skCouponWindow";modal.hidden=true;
  modal.innerHTML='<div class="sk-coupon-backdrop" data-sk-coupon-close></div><section class="sk-coupon-window" role="dialog" aria-modal="true" aria-labelledby="skCouponTitle"><button class="sk-coupon-close" type="button" data-sk-coupon-close>×</button><span style="font-size:10px;letter-spacing:2px;color:#8aa7bc;font-weight:850">SOBBLEKING COUPONS</span><h2 id="skCouponTitle">我的優惠券</h2><p>集中查看可使用、已使用及已過期的優惠券。</p><div class="sk-coupon-tabs"><button type="button" class="sk-coupon-tab active" data-coupon-tab="available">可使用（0）</button><button type="button" class="sk-coupon-tab" data-coupon-tab="used">已使用（0）</button><button type="button" class="sk-coupon-tab" data-coupon-tab="expired">已過期（0）</button></div><div id="skCouponList" aria-live="polite">正在讀取會員優惠券⋯</div><p style="margin-top:12px">每筆訂單最多使用一張優惠券，不可同時使用或合併折抵。實際折抵金額以建立訂單時的伺服器驗證結果為準。</p></section>';
  document.body.appendChild(modal);
@@ -4678,38 +4685,24 @@ document.addEventListener("keydown",event=>{
  function render(){
   const grouped=groups();
   modal.querySelectorAll("[data-coupon-tab]").forEach(tab=>{const key=tab.dataset.couponTab;const label=key==="available"?"可使用":key==="used"?"已使用":"已過期";tab.textContent=label+"（"+grouped[key].length+"）";tab.classList.toggle("active",key===activeTab);});
-  const list=modal.querySelector("#skCouponList");list.replaceChildren();
-  const items=grouped[activeTab]||[];
+  const list=modal.querySelector("#skCouponList");list.replaceChildren();const items=grouped[activeTab]||[];
   if(!items.length){const empty=document.createElement("p");empty.className="sk-coupon-empty";empty.textContent=activeTab==="available"?"目前沒有可使用的優惠券。":activeTab==="used"?"目前沒有已使用的優惠券紀錄。":"目前沒有已過期的優惠券。";list.append(empty);return;}
-  items.forEach(c=>{
-   const ticket=document.createElement("article");ticket.className="sk-coupon-ticket"+(activeTab==="available"?"":" sk-coupon-muted");
-   const info=document.createElement("div"),title=document.createElement("strong"),small=document.createElement("small"),state=document.createElement("span"),amount=document.createElement("span");
-   title.textContent=String(c.title||"會員優惠券");
-   const expiry=c.expires_at?"有效期限："+new Date(c.expires_at).toLocaleDateString("zh-TW"):"無使用期限";
-   small.textContent="優惠碼："+String(c.code||"")+"｜"+expiry;
-   state.className="sk-coupon-state";state.textContent=activeTab==="available"?"可使用":activeTab==="used"?"已使用":"已過期";
-   amount.className="sk-coupon-amount";amount.textContent=(c.discount_type==="percentage"?"折"+Number(c.discount_value)+"%":"NT$"+Number(c.discount_value||0).toLocaleString("zh-TW"));
-   info.append(title,small,state);ticket.append(info,amount);list.append(ticket);
-  });
+  items.forEach(c=>{const ticket=document.createElement("article");ticket.className="sk-coupon-ticket"+(activeTab==="available"?"":" sk-coupon-muted");const info=document.createElement("div"),title=document.createElement("strong"),small=document.createElement("small"),state=document.createElement("span"),amount=document.createElement("span");title.textContent=String(c.title||"會員優惠券");const expiry=c.expires_at?"有效期限："+new Date(c.expires_at).toLocaleDateString("zh-TW"):"無使用期限";small.textContent="優惠碼："+String(c.code||"")+"｜"+expiry;state.className="sk-coupon-state";state.textContent=activeTab==="available"?"可使用":activeTab==="used"?"已使用":"已過期";amount.className="sk-coupon-amount";amount.textContent=(c.discount_type==="percentage"?"折"+Number(c.discount_value)+"%":"NT$"+Number(c.discount_value||0).toLocaleString("zh-TW"));info.append(title,small,state);ticket.append(info,amount);list.append(ticket);});
  }
  async function load(){
-  const list=modal.querySelector("#skCouponList");
-  if(!(window.liff&&liff.isLoggedIn())){list.textContent="請先使用 LINE 登入會員，才能查看個人優惠券。";coupons=[];render();return;}
-  list.textContent="正在讀取會員優惠券⋯";
+  const list=modal.querySelector("#skCouponList");list.textContent="正在確認 LINE 登入狀態⋯";
   try{
-   const response=await fetch(REFERRAL_API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action:"member-data",access_token:liff.getAccessToken()})});
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok||!data.success)throw new Error("優惠券資料暫時無法讀取，請稍後再試。");
+   await ensureLiffInitialized();
+   if(!liff.isLoggedIn()){coupons=[];list.textContent="請先使用 LINE 登入會員，才能查看個人優惠券。";return;}
+   const token=liff.getAccessToken();if(!token)throw new Error("LINE 登入憑證已失效，請重新登入會員。");
+   list.textContent="正在讀取會員優惠券⋯";
+   const response=await fetch(REFERRAL_API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+token},body:JSON.stringify({action:"member-data",access_token:token})});
+   const data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw new Error(data.error||"優惠券資料暫時無法讀取，請稍後再試。");
    coupons=Array.isArray(data.coupons)?data.coupons:[];activeTab="available";render();
   }catch(error){list.textContent=error.message||"優惠券讀取失敗。";}
  }
  const close=()=>{modal.hidden=true;document.body.style.overflow="";};
- document.addEventListener("click",event=>{
-  const t=event.target instanceof Element?event.target:null;if(!t)return;
-  if(t.closest("#member-menu-coupons")){event.preventDefault();const menu=document.getElementById("nav-member-dropdown");if(menu)menu.hidden=true;modal.hidden=false;document.body.style.overflow="hidden";load();}
-  if(t.closest("[data-sk-coupon-close]"))close();
-  const tab=t.closest("[data-coupon-tab]");if(tab){activeTab=tab.dataset.couponTab;render();}
- });
+ document.addEventListener("click",event=>{const t=event.target instanceof Element?event.target:null;if(!t)return;if(t.closest("#member-menu-coupons")){event.preventDefault();const menu=document.getElementById("nav-member-dropdown");if(menu)menu.hidden=true;modal.hidden=false;document.body.style.overflow="hidden";load();}if(t.closest("[data-sk-coupon-close]"))close();const tab=t.closest("[data-coupon-tab]");if(tab){activeTab=tab.dataset.couponTab;render();}});
  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)close();});
 })();
 </script>
