@@ -2303,7 +2303,7 @@ function effectiveCheckoutDiscount(gross){
 }
 async function loadFirstOrderDiscount(force=false){
  if(!(window.liff&&liff.isLoggedIn())){
-  firstOrderEligible=false;firstOrderEligibilityLoaded=true;renderLoginSurchargePreview();return false;
+  firstOrderEligible=false;firstOrderEligibilityLoaded=false;renderLoginSurchargePreview();return false;
  }
  if(firstOrderEligibilityLoaded&&!force)return firstOrderEligible;
  const token=liff.getAccessToken();if(!token)throw new Error("無法取得 LINE 登入憑證，請重新登入。");
@@ -3242,7 +3242,7 @@ async function goToCheckout(){
     row.append(name,amount);
     summary.appendChild(row);
   });
-  try{await loadLoginSurchargeSettings();if(window.liff&&liff.isLoggedIn())await loadFirstOrderDiscount(true);else{firstOrderEligible=false;firstOrderEligibilityLoaded=true;}}catch(error){alert(error.message||"目前無法讀取結帳優惠設定，請稍後再試。");return;}
+  try{await loadLoginSurchargeSettings();if(window.liff&&liff.isLoggedIn())await loadFirstOrderDiscount(true);else{firstOrderEligible=false;firstOrderEligibilityLoaded=false;}}catch(error){alert(error.message||"目前無法讀取結帳優惠設定，請稍後再試。");return;}
   document.getElementById("checkout-total").textContent = "NT$" + (total+checkoutLoginSurcharge()-effectiveCheckoutDiscount(total+checkoutLoginSurcharge())).toLocaleString("en-US");
   renderLoginSurchargePreview();
   updateCheckoutLineLoginState();
