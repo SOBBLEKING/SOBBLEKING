@@ -829,7 +829,12 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
             <button type="button" data-coupon-recipient-mode="selected" class="logout" aria-pressed="true" style="border-color:#8eb9d9;background:#edf6fc">指定會員發送</button>
             <button type="button" data-coupon-recipient-mode="all" class="logout" aria-pressed="false">全部會員發送</button>
           </div>
-          <div id="couponIssueSelectedFields"><label style="display:grid;gap:6px;font-size:13px;font-weight:750">會員編號（可輸入多位，每行一個）<textarea id="couponIssueMemberCodes" rows="5" placeholder="SKM12345678&#10;SKM12345679" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;resize:vertical;color:var(--ink)"></textarea></label><p style="margin:7px 0 0;color:var(--muted);font-size:12px">系統會逐一核對會員編號；不存在或已封存的會員會列入無效清單，不會被計入發送人數。</p></div>
+          <div id="couponIssueSelectedFields">
+            <label style="display:grid;gap:6px;font-size:13px;font-weight:750">搜尋會員姓名／會員編號<input id="couponIssueMemberSearch" type="search" placeholder="輸入會員名稱或 SKM 會員編號" style="height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink)"></label>
+            <button type="button" class="logout" id="couponIssueMemberSearchBtn" style="margin-top:8px">搜尋會員</button>
+            <div id="couponIssueMemberSearchResults" style="display:grid;gap:6px;margin-top:9px"></div>
+            <div id="couponIssueSelectedMemberSummary" style="margin:8px 0;color:#426d8a;font-size:13px">尚未選擇會員。</div>
+            <label style="display:grid;gap:6px;font-size:13px;font-weight:750">會員編號清單（可貼上多位，每行一個）<textarea id="couponIssueMemberCodes" rows="4" placeholder="SKM12345678&#10;SKM12345679" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;resize:vertical;color:var(--ink)"></textarea></label><p style="margin:7px 0 0;color:var(--muted);font-size:12px">系統會逐一核對會員編號；不存在或已封存的會員會列入無效清單，不會被計入發送人數。</p></div>
           <div id="couponIssueAllHint" hidden style="padding:12px;border-radius:10px;background:#f3f8fc;color:#5d7e98;font-size:13px">將以系統內所有未封存的正式會員為對象，不包含測試或已封存會員。</div>
           <button type="button" id="couponIssuePreviewBtn" class="primary" style="margin-top:14px">預覽發送對象</button>
           <div id="couponIssuePreviewResult" role="status" style="margin-top:12px;color:var(--muted);font-size:13px">尚未預覽發送對象。</div>
@@ -3026,6 +3031,27 @@ $("couponIssueSendBtn").addEventListener("click",async()=>{
   await loadCouponAdminLogs();
  }catch(error){$("couponIssueSendResult").textContent="發送失敗："+error.message;button.textContent="重新嘗試發送";button.disabled=false;}
 });
+let couponIssueSelectedMembers=new Map();
+$("couponIssueMemberSearchBtn").addEventListener("click",async()=>{
+ const q=$("couponIssueMemberSearch").value.trim(),box=$("couponIssueMemberSearchResults"),button=$("couponIssueMemberSearchBtn");
+ if(!q){box.textContent="請輸入會員姓名或會員編號。";return;}
+ button.disabled=true;button.textContent="搜尋中…";box.textContent="正在搜尋正式會員資料…";
+ try{const data=await couponAdminRequest("coupon_member_search",{query:q}),members=data.members||[];
+  box.innerHTML=members.length?members.map(m=>"<div style='display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;border:1px solid #dce8ef;border-radius:10px;background:#f8fbfd'><span><strong>"+esc(m.display_name)+"</strong><br><small>"+esc(m.member_code)+"</small></span><button type='button' class='logout' data-coupon-member-select='"+esc(m.customer_id)+"' data-member-code='"+esc(m.member_code)+"' data-member-name='"+esc(m.display_name)+"'>選取會員</button></div>").join(""):"<p style='font-size:13px;color:var(--muted)'>找不到符合的未封存會員。</p>";
+ }catch(e){box.textContent="搜尋失敗："+e.message;}finally{button.disabled=false;button.textContent="搜尋會員";}
+});
+$("couponIssueMemberSearchResults").addEventListener("click",e=>{
+ const btn=e.target.closest("[data-coupon-member-select]");if(!btn)return;
+ const code=btn.dataset.memberCode||"";if(!code)return;
+ const codes=[...new Set($("couponIssueMemberCodes").value.split(/[\s,，、;；]+/).map(x=>x.trim().toUpperCase()).filter(Boolean))];
+ if(!codes.includes(code.toUpperCase()))codes.push(code.toUpperCase());
+ $("couponIssueMemberCodes").value=codes.join("\n");
+ couponIssueSelectedMembers.set(code.toUpperCase(),{member_code:code,display_name:btn.dataset.memberName||"未命名會員"});
+ $("couponIssueSelectedMemberSummary").textContent="已選擇 "+codes.length+" 位會員："+[...couponIssueSelectedMembers.values()].map(x=>x.display_name+"（"+x.member_code+"）").join("、");
+ btn.textContent="已加入";btn.disabled=true;
+ couponRecipientPreview=null;$("couponIssuePreviewResult").textContent="會員名單已更新，請重新預覽。";$("couponIssueSendBtn").disabled=true;$("couponIssueSendBtn").textContent="請重新預覽後再發送";
+});
+$("couponIssueMemberCodes").addEventListener("input",()=>{couponRecipientPreview=null;$("couponIssuePreviewResult").textContent="會員名單已更新，請重新預覽。";$("couponIssueSendBtn").disabled=true;$("couponIssueSendBtn").textContent="請重新預覽後再發送";});
 function setAdminView(action){
  if(!adminNavRoutes.has(action))return;
  moduleLoadSequence++;
