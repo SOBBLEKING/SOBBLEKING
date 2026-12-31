@@ -1876,6 +1876,7 @@ body.faq-page-mode header .logo .logo-sub{font-family:Arial,Helvetica,sans-serif
     <div id="skReferralCheckout" class="sk-referral-checkout" style="margin:16px 0 12px">
       <label for="skReferralCodeInput">推薦碼／優惠碼（選填）</label>
       <div class="sk-referral-checkout-row"><input id="skReferralCodeInput" type="text" maxlength="50" autocomplete="off" autocapitalize="characters" placeholder="請輸入好友推薦碼或優惠券代碼"><button type="button" id="skReferralApplyButton">套用</button></div>
+      <small id="skReferralDiscountNote" hidden style="display:block;margin-top:5px;color:#315f85;font-weight:700;font-size:12px"></small>
       <small id="skReferralCodeHelp">輸入好友推薦碼可綁定推薦關係並領取新客優惠券；也可直接輸入已領取的優惠券代碼。每筆訂單最多使用一張優惠券。</small>
       <p id="skReferralCodeStatus" role="status" aria-live="polite"></p>
     </div>
@@ -2980,9 +2981,9 @@ async function refreshSiteOrderStatus(){
 
 
 async function applyReferralOrCouponCode(){
- const input=document.getElementById("skReferralCodeInput"),button=document.getElementById("skReferralApplyButton"),status=document.getElementById("skReferralCodeStatus");
+ const input=document.getElementById("skReferralCodeInput"),button=document.getElementById("skReferralApplyButton"),status=document.getElementById("skReferralCodeStatus"),discountNote=document.getElementById("skReferralDiscountNote");
  const code=String(input?.value||"").trim().toUpperCase();
- if(!code){appliedCouponCode="";appliedCouponDiscount=0;if(status)status.textContent="";renderLoginSurchargePreview();return;}
+ if(!code){appliedCouponCode="";appliedCouponDiscount=0;if(status)status.textContent="";if(discountNote){discountNote.textContent="";discountNote.hidden=true;}renderLoginSurchargePreview();return;}
  if(!(window.liff&&liff.isLoggedIn())){if(status)status.textContent="請先使用 LINE 登入會員，再套用推薦碼或優惠券。";return;}
  const token=liff.getAccessToken();if(!token){if(status)status.textContent="無法取得 LINE 登入憑證，請重新登入。";return;}
  if(couponApplyBusy)return;
@@ -2997,15 +2998,16 @@ async function applyReferralOrCouponCode(){
    throw new Error(messages[result.error]||"推薦碼／優惠券目前無法使用，請確認後再試。");
   }
   appliedCouponCode=String(result.coupon_code||"");appliedCouponDiscount=Number(result.discount_amount)||0;
+  if(discountNote){discountNote.textContent="本筆優惠折抵：NT$"+appliedCouponDiscount.toLocaleString("zh-TW");discountNote.hidden=!(appliedCouponDiscount>0);}
   if(input&&appliedCouponCode)input.value=appliedCouponCode;
   renderLoginSurchargePreview();
   if(status)status.textContent=result.was_referral?"推薦碼綁定成功！已發放並套用 NT$"+appliedCouponDiscount.toLocaleString("zh-TW")+" 新客優惠券。":"優惠券已成功套用，本筆訂單折抵 NT$"+appliedCouponDiscount.toLocaleString("zh-TW")+"。";
- }catch(error){if(status)status.textContent=error.message||"驗證失敗，請稍後再試。";}
+ }catch(error){if(status)status.textContent=error.message||"驗證失敗，請稍後再試。";if(discountNote){discountNote.textContent="";discountNote.hidden=true;}}
  finally{couponApplyBusy=false;if(button){button.disabled=false;button.textContent="套用";}}
 }
 document.getElementById("skReferralApplyButton")?.addEventListener("click",applyReferralOrCouponCode);
 document.getElementById("skReferralCodeInput")?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();applyReferralOrCouponCode();}});
-document.getElementById("skReferralCodeInput")?.addEventListener("input",()=>{if(appliedCouponCode){appliedCouponCode="";appliedCouponDiscount=0;renderLoginSurchargePreview();}const status=document.getElementById("skReferralCodeStatus");if(status)status.textContent="";});
+document.getElementById("skReferralCodeInput")?.addEventListener("input",()=>{if(appliedCouponCode){appliedCouponCode="";appliedCouponDiscount=0;renderLoginSurchargePreview();}const status=document.getElementById("skReferralCodeStatus"),discountNote=document.getElementById("skReferralDiscountNote");if(status)status.textContent="";if(discountNote){discountNote.textContent="";discountNote.hidden=true;}});
 
 async function submitOrder(){
   if(!document.getElementById("checkout-consent-order-notice")?.checked){
