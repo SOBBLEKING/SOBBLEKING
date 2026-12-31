@@ -3215,7 +3215,7 @@ function setCheckoutStep(step){
   window.SOBBLEKING_CHECKOUT_STEP=target;
 }
 function advanceCheckoutStep(step){
-  if(step===2&&window.liff&&liff.isLoggedIn()&&!firstOrderEligibilityLoaded){loadFirstOrderDiscount(true).then(()=>setCheckoutStep(step)).catch(error=>alert(error.message||"目前無法確認新客首單優惠資格，請稍後再試。"));return;}
+  if(step===2&&window.liff&&liff.isLoggedIn()&&!firstOrderEligibilityLoaded){loadFirstOrderDiscount(true).then(()=>advanceCheckoutStep(step)).catch(error=>alert(error.message||"目前無法確認新客首單優惠資格，請稍後再試。"));return;}
   if(step===2){const orderNotice=document.getElementById("checkout-consent-order-notice");if(!orderNotice?.checked){alert("請先閱讀並勾選同意 SOBBLEKING 下單須知，才能繼續下單。");if(orderNotice?.disabled){const modal=document.getElementById("checkout-agreement-order-notice-modal");if(modal){modal.hidden=false;document.body.style.overflow="hidden";document.documentElement.style.overflow="hidden";}}return;}}
   if(step>=2&&!(window.liff&&liff.isLoggedIn())){alert("請先使用 LINE 登入會員，再繼續結帳。");document.getElementById("checkout-line-login-button")?.scrollIntoView({behavior:"smooth",block:"center"});return;}
   if(step===4&&!savedPaymentDetails?.data?.order_id){alert("請先完成訂單建立，再填寫遊戲資料。");return;}
