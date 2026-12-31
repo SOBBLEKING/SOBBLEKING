@@ -3077,7 +3077,7 @@ async function saveCampaign(){
  const codes=new Set();for(const p of ps){if(!p.code||!p.title||!Number.isSafeInteger(p.amount)||p.amount<0||!Number.isFinite(p.probability)||p.probability<=0||p.probability>100||codes.has(p.code))return msg("獎項代碼、名稱、金額或機率設定不正確。",true);codes.add(p.code);}
  if(draft.status==="open"&&!ps.some(p=>p.code!=="no_prize"&&p.type!=="no_prize"&&p.title!=="再接再厲"&&(p.qty===undefined||Number(p.qty)>0)))return msg("開放活動前，至少要有一個庫存大於 0 的實際獎項。",true);
  msg("正在儲存正式活動設定…");
- try{const saved=await api("admin_save_campaign",{campaign_id:draft.id||undefined,title:draft.title,description:draft.description,starts_at:draft.starts_at,ends_at:draft.ends_at,status:draft.status,prize_config:ps,appearance_config:draft.appearance_config,audit_action:"save_lucky_draw_campaign"});selectedId=saved.id;msg("正式活動設定已儲存。");await reloadAll();}catch(e){msg("儲存失敗："+e.message,true);}
+ try{const saved=await api("admin_save_campaign",{campaign_id:draft.id||undefined,title:draft.title,description:draft.description,starts_at:new Date(draft.starts_at).toISOString(),ends_at:new Date(draft.ends_at).toISOString(),status:draft.status,prize_config:ps,appearance_config:draft.appearance_config,audit_action:"save_lucky_draw_campaign"});selectedId=saved.id;msg("正式活動設定已儲存。");await reloadAll();}catch(e){msg("儲存失敗："+e.message,true);}
 }
 async function uploadImage(file){
  if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type))return msg("圖片格式僅支援 JPG、PNG、WebP。",true);if(file.size>5*1024*1024)return msg("圖片大小不可超過 5MB。",true);
