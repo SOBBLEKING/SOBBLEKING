@@ -781,7 +781,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
       <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:14px">
         <section style="padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff">
           <h3 style="margin:0 0 12px;font-size:16px">01｜設定優惠券內容</h3>
-          <label style="display:grid;gap:6px;margin:10px 0;font-size:13px;font-weight:750">優惠券名稱<input id="couponIssueTitle" maxlength="100" placeholder="例如：新年回饋優惠券" style="height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink)"></label>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0"><label style="display:grid;gap:6px;font-size:13px;font-weight:750">優惠券名稱（自行設定）<input id="couponIssueTitle" maxlength="100" placeholder="例如：新年回饋優惠券" style="height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink)"></label><label style="display:grid;gap:6px;font-size:13px;font-weight:750">優惠碼（自行設定）<input id="couponIssueCode" maxlength="40" autocomplete="off" placeholder="例如：NEWYEAR50" style="height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-transform:uppercase"></label></div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
             <label style="display:grid;gap:6px;font-size:13px;font-weight:750">折扣類型<select id="couponIssueDiscountType" style="height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"><option value="fixed">固定金額折抵</option><option value="percentage">百分比折扣</option></select></label>
             <label style="display:grid;gap:6px;font-size:13px;font-weight:750">折扣數值<input id="couponIssueDiscountValue" type="number" min="1" step="1" placeholder="例如 50" style="height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink)"></label>
@@ -2909,16 +2909,16 @@ async function loadCouponIssuePanel(){
 document.querySelectorAll("[data-coupon-recipient-mode]").forEach(btn=>btn.addEventListener("click",()=>setCouponRecipientMode(btn.dataset.couponRecipientMode)));
 $("couponIssuePreviewBtn").addEventListener("click",async()=>{
  const button=$("couponIssuePreviewBtn"),result=$("couponIssuePreviewResult");
- const title=$("couponIssueTitle").value.trim(),type=$("couponIssueDiscountType").value,value=Number($("couponIssueDiscountValue").value);
+ const title=$("couponIssueTitle").value.trim(),code=$("couponIssueCode").value.trim().toUpperCase(),type=$("couponIssueDiscountType").value,value=Number($("couponIssueDiscountValue").value);
  const minOrder=Number($("couponIssueMinOrder").value);
- if(!title){result.textContent="請先輸入優惠券名稱。";return;}
+ if(!title){result.textContent="請先輸入優惠券名稱。";return;}\n if(!code){result.textContent="請先自行設定優惠碼。";return;}\n if(!/^[A-Z0-9_-]{3,40}$/.test(code)){result.textContent="優惠碼請使用 3–40 個英文字母、數字、底線或連字號。";return;}
  if(!Number.isFinite(value)||value<=0||(type==="percentage"&&value>100)){result.textContent="請輸入有效的折扣數值。";return;}
  if(!Number.isFinite(minOrder)||minOrder<0){result.textContent="最低消費金額不可小於 0。";return;}
  const codes=couponRecipientMode==="selected"?[...new Set($("couponIssueMemberCodes").value.split(/[\s,，、;；]+/).map(x=>x.trim().toUpperCase()).filter(Boolean))]:[];
  if(couponRecipientMode==="selected"&&!codes.length){result.textContent="請至少輸入一個會員編號。";return;}
  button.disabled=true;button.textContent="正在核對會員資料…";result.textContent="正在讀取真實會員資料…";
  try{
-  const data=await couponPreviewRequest({recipient_mode:couponRecipientMode,member_codes:codes});
+  const data=await couponPreviewRequest({recipient_mode:couponRecipientMode,member_codes:codes,coupon_name:title,coupon_code:code,discount_type:type,discount_value:value,min_order_amount:minOrder,expires_at:$("couponIssueExpiresAt").value||null});
   couponRecipientPreview=data;
   const recipients=data.recipients||[],invalid=data.invalid_member_codes||[];
   const list=recipients.slice(0,30).map(x=>"<div style='padding:7px 0;border-bottom:1px solid #edf2f6'>"+esc(x.member_code)+"｜"+esc(x.display_name)+"</div>").join("");
