@@ -1875,8 +1875,9 @@ body.faq-page-mode header .logo .logo-sub{font-family:Arial,Helvetica,sans-serif
     <div class="checkout-field" id="checkout-login-field"><span>遊戲登入方式</span><div class="payment-methods" role="radiogroup" aria-label="遊戲登入方式"><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC" checked><span>PTC</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Google"><span>Google</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Facebook"><span>Facebook</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC Google"><span>PTC Google</span></label></div><p id="login-surcharge-notice" hidden style="margin:9px 0 0;padding:10px 12px;border:1px solid #d5e8f5;border-radius:11px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7"></p><p id="google-verification-notice" hidden style="width:100%;box-sizing:border-box;white-space:normal;word-break:normal;overflow-wrap:anywhere;text-align:left;margin:9px 0 0;padding:10px 12px;border:1px solid #d5e8f5;border-radius:11px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7">💡 <strong style="display:block;margin-bottom:5px;color:#315f85">登入驗證小提醒</strong><span>使用 Google 或 Facebook 登入時，訂單處理過程中可能需要配合帳號安全驗證。當訂單開始處理時，客服會透過官方 LINE 主動聯繫您，詢問目前是否方便進行驗證。請留意官方 LINE 訊息，並在方便時配合操作，以利訂單順利完成。</span></p></div>
     <div id="skReferralCheckout" class="sk-referral-checkout" style="margin:16px 0 12px">
       <label for="skReferralCodeInput">推薦碼／優惠碼（選填）</label>
-      <input id="skReferralCodeInput" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="請輸入好友推薦碼或優惠券代碼">
-      <small>推薦碼與優惠券擇一使用，每筆訂單最多使用一張優惠券。此欄位目前為預覽介面，尚未連接正式資格驗證、折抵計算及發券流程。</small>
+      <div class="sk-referral-checkout-row"><input id="skReferralCodeInput" type="text" maxlength="50" autocomplete="off" autocapitalize="characters" placeholder="請輸入好友推薦碼或優惠券代碼"><button type="button" id="skReferralApplyButton">套用</button></div>
+      <small id="skReferralCodeHelp">輸入好友推薦碼可綁定推薦關係並領取新客優惠券；也可直接輸入已領取的優惠券代碼。每筆訂單最多使用一張優惠券。</small>
+      <p id="skReferralCodeStatus" role="status" aria-live="polite"></p>
     </div>
     <div class="checkout-grand-total"><span>訂單總額</span><span id="checkout-total">NT$0</span></div>
       <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="backToCart()">返回購物車</button><button type="button" class="checkout-step-primary" id="checkout-notice-next" onclick="advanceCheckoutStep(2)">下一步</button></div>
@@ -2246,6 +2247,7 @@ const ORDER_CREDENTIALS_URL = "https://ksellpcaecuihxjxsolr.supabase.co/function
 const CREATE_TOPUP_REQUEST_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/create-topup-request";
 const CUSTOMER_ORDER_LOOKUP_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/customer-order-lookup";
 const CUSTOMER_NOTIFICATION_CENTER_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/customer-notification-center";
+const REFERRAL_API_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/sk-referral-api";
 
 /* 商品資料庫 ID 與顯示順序 */
 const PRODUCT_ORDER = [
@@ -2277,6 +2279,9 @@ let currentMemberCode = "";
 let memberNotificationPoller = null;
 let currentWalletBalance = 0;
 let checkoutRequestId = null;
+let appliedCouponCode = "";
+let appliedCouponDiscount = 0;
+let couponApplyBusy = false;
 let checkoutCredentialsDraft = null;
 let orderWasCreated = false;
 let savedPaymentDetails = null;
@@ -2294,7 +2299,10 @@ function renderLoginSurchargePreview(){
  const googleNotice=document.getElementById("google-verification-notice");if(googleNotice)googleNotice.hidden=!["Google","PTC Google","Facebook"].includes(selectedCheckoutLoginMethod());
  const summary=document.getElementById("checkout-summary");let row=document.getElementById("checkout-login-surcharge-row");
  if(fee>0){if(!row){row=document.createElement("div");row.id="checkout-login-surcharge-row";row.className="checkout-summary-row";summary.appendChild(row);}row.innerHTML="<span>活動處理費（"+selectedCheckoutLoginMethod()+"）</span><strong>NT$"+fee.toLocaleString("en-US")+"</strong>";}else if(row)row.remove();
- const base=products.reduce((sum,p)=>sum+(cart[p.id]||0)*p.price,0),total=base+fee;document.getElementById("checkout-total").textContent="NT$"+total.toLocaleString("en-US");updateWalletCheckoutPreview(total);
+ const base=products.reduce((sum,p)=>sum+(cart[p.id]||0)*p.price,0),gross=base+fee,discount=Math.min(Math.max(0,appliedCouponDiscount),gross),total=Math.max(0,gross-discount);
+ const couponRow=document.getElementById("checkout-coupon-discount-row");
+ if(discount>0){let row=couponRow;if(!row){row=document.createElement("div");row.id="checkout-coupon-discount-row";row.className="checkout-summary-row";summary.appendChild(row);}row.innerHTML="<span>優惠券折抵</span><strong>−NT$"+discount.toLocaleString("en-US")+"</strong>";}else if(couponRow)couponRow.remove();
+ document.getElementById("checkout-total").textContent="NT$"+total.toLocaleString("en-US");updateWalletCheckoutPreview(total);
 }
 document.querySelectorAll('input[name="checkout-login-method"]').forEach(input=>input.addEventListener("change",renderLoginSurchargePreview));
 
@@ -2971,6 +2979,34 @@ async function refreshSiteOrderStatus(){
 
 
 
+async function applyReferralOrCouponCode(){
+ const input=document.getElementById("skReferralCodeInput"),button=document.getElementById("skReferralApplyButton"),status=document.getElementById("skReferralCodeStatus");
+ const code=String(input?.value||"").trim().toUpperCase();
+ if(!code){appliedCouponCode="";appliedCouponDiscount=0;if(status)status.textContent="";renderLoginSurchargePreview();return;}
+ if(!(window.liff&&liff.isLoggedIn())){if(status)status.textContent="請先使用 LINE 登入會員，再套用推薦碼或優惠券。";return;}
+ const token=liff.getAccessToken();if(!token){if(status)status.textContent="無法取得 LINE 登入憑證，請重新登入。";return;}
+ if(couponApplyBusy)return;
+ couponApplyBusy=true;if(button){button.disabled=true;button.textContent="驗證中⋯";}if(status)status.textContent="正在驗證推薦碼／優惠券⋯";
+ try{
+  const gross=products.reduce((sum,p)=>sum+(cart[p.id]||0)*p.price,0)+checkoutLoginSurcharge();
+  const response=await awaitWithTimeout(fetch(REFERRAL_API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action:"apply-code",access_token:token,code,order_amount:gross})}),15000,"推薦碼／優惠券驗證逾時，請稍後再試。");
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.success){
+   appliedCouponCode="";appliedCouponDiscount=0;renderLoginSurchargePreview();
+   const messages={coupon_or_referral_not_found:"找不到此推薦碼或優惠券，請確認輸入內容。",referral_code_not_found:"推薦碼不存在，請確認後再試。",customer_has_prior_order:"此會員已有下單紀錄，無法再以新客身分綁定推薦碼。",self_referral_not_allowed:"不可使用自己的推薦碼。",referral_already_bound:"此會員已綁定其他推薦人，無法重複綁定。",referral_program_inactive:"好友推薦活動目前未開放。",coupon_not_available:"此優惠券已使用或目前不可使用。",coupon_expired:"此優惠券已過期。",coupon_minimum_not_met:"尚未達到此優惠券的最低消費門檻。",coupon_total_limit_reached:"此優惠券已達使用總量上限。",coupon_customer_limit_reached:"已達此優惠券的個人使用上限。"};
+   throw new Error(messages[result.error]||"推薦碼／優惠券目前無法使用，請確認後再試。");
+  }
+  appliedCouponCode=String(result.coupon_code||"");appliedCouponDiscount=Number(result.discount_amount)||0;
+  if(input&&appliedCouponCode)input.value=appliedCouponCode;
+  renderLoginSurchargePreview();
+  if(status)status.textContent=result.was_referral?"推薦碼綁定成功！已發放並套用 NT$"+appliedCouponDiscount.toLocaleString("zh-TW")+" 新客優惠券。":"優惠券已成功套用，本筆訂單折抵 NT$"+appliedCouponDiscount.toLocaleString("zh-TW")+"。";
+ }catch(error){if(status)status.textContent=error.message||"驗證失敗，請稍後再試。";}
+ finally{couponApplyBusy=false;if(button){button.disabled=false;button.textContent="套用";}}
+}
+document.getElementById("skReferralApplyButton")?.addEventListener("click",applyReferralOrCouponCode);
+document.getElementById("skReferralCodeInput")?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();applyReferralOrCouponCode();}});
+document.getElementById("skReferralCodeInput")?.addEventListener("input",()=>{if(appliedCouponCode){appliedCouponCode="";appliedCouponDiscount=0;renderLoginSurchargePreview();}const status=document.getElementById("skReferralCodeStatus");if(status)status.textContent="";});
+
 async function submitOrder(){
   if(!document.getElementById("checkout-consent-order-notice")?.checked){
     const box=document.getElementById("checkout-result");if(box)box.textContent="請先閱讀並勾選同意 SOBBLEKING 下單須知，再建立訂單。";return;
@@ -2998,7 +3034,7 @@ async function submitOrder(){
   const baseAmount=products.reduce((sum,product)=>sum+(cart[product.id]||0)*product.price,0);
   const loginMethod=selectedCheckoutLoginMethod();
   const loginSurcharge=loginSurchargeSettings.enabled&&loginMethod!=="PTC"?Number(loginSurchargeSettings.amount)||0:0;
-  const totalAmount=baseAmount+loginSurcharge;
+  const totalAmount=Math.max(0,baseAmount+loginSurcharge-appliedCouponDiscount);
   const walletToggle=document.getElementById("wallet-use-toggle");
   const walletInput=document.getElementById("wallet-use-amount");
   const useWallet=walletToggle?.checked===true;
@@ -3041,6 +3077,7 @@ async function submitOrder(){
         wallet_amount:walletAmount,
         login_method:loginMethod,
         login_surcharge_amount:loginSurcharge,
+        coupon_code:appliedCouponCode||null,
         notification_channel:"website_line",
         customer_email:null,
         client_request_id:checkoutRequestId
@@ -3055,7 +3092,7 @@ async function submitOrder(){
     }
     button.textContent = "訂單已建立";
     resultBox.classList.add("order-success");
-    resultBox.textContent = Number(data.external_due||0)<=0 ? "訂單已建立，會員錢包已全額付款。" : Number(data.wallet_amount_used||0)>0 ? "訂單已建立，會員錢包已依選擇金額折抵，請支付剩餘差額。" : "訂單已建立，未使用會員錢包，請依所選方式完成付款。";
+    resultBox.textContent = Number(data.external_due||0)<=0 ? "訂單已建立，會員錢包已全額付款。"+(Number(data.coupon_discount||0)>0?"優惠券另折抵 NT$"+Number(data.coupon_discount).toLocaleString("zh-TW")+"。":"") : Number(data.wallet_amount_used||0)>0 ? "訂單已建立，會員錢包已依選擇金額折抵，請支付剩餘差額。"+(Number(data.coupon_discount||0)>0?"優惠券折抵 NT$"+Number(data.coupon_discount).toLocaleString("zh-TW")+"。":"") : "訂單已建立，未使用會員錢包，請依所選方式完成付款。"+(Number(data.coupon_discount||0)>0?"優惠券折抵 NT$"+Number(data.coupon_discount).toLocaleString("zh-TW")+"。":"");
     const finalPayment={method:data.payment_method||payment.method,bank:""};
     data.credentials_submitted=false;
     savedPaymentDetails={data,payment:finalPayment};
@@ -4562,8 +4599,14 @@ document.addEventListener("keydown",event=>{
 .sk-referral-coupon{margin-top:12px;padding:12px 14px;border-radius:13px;background:linear-gradient(110deg,#eff8fd,#f9fcff);border:1px solid #d9eaf5;color:#456f8f;font-size:12px;line-height:1.7}
 .sk-referral-checkout{margin:14px 0;padding:14px;border:1px solid #dceaf5;border-radius:14px;background:#f7fbfe}
 .sk-referral-checkout label{display:block;margin-bottom:6px;color:#315f85;font-weight:850;font-size:13px}
-.sk-referral-checkout input{width:100%;min-height:44px;padding:10px 13px;border:1px solid #cbdfee;border-radius:10px;background:#fff;color:#315f85;font:inherit}
+.sk-referral-checkout-row{display:flex;gap:8px;align-items:stretch}
+.sk-referral-checkout input{flex:1;min-width:0;min-height:44px;padding:10px 13px;border:1px solid #cbdfee;border-radius:10px;background:#fff;color:#315f85;font:inherit}
+.sk-referral-checkout button{flex:0 0 auto;min-width:76px;padding:0 17px;border-radius:10px;background:linear-gradient(135deg,#477faf,#78b5e2);color:#fff;font-weight:800}
+.sk-referral-checkout button:disabled{opacity:.6;cursor:wait}
 .sk-referral-checkout small{display:block;margin-top:6px;color:#8299ad;font-size:11px}
+#skReferralCodeStatus{min-height:0;margin:7px 0 0;color:#477faf;font-size:12px;font-weight:700}
+#skReferralCodeStatus:empty{display:none}
+@media(max-width:420px){.sk-referral-checkout-row{gap:6px}.sk-referral-checkout button{min-width:68px;padding:0 12px}}
 @media(max-width:520px){.sk-referral-card{padding:16px}.sk-referral-stats{gap:6px}.sk-referral-stat{padding:10px 8px}.sk-referral-stat strong{font-size:18px}.sk-referral-code-row{padding:10px}.sk-referral-code-row strong{font-size:19px}}
 </style>
 <script id="sk-referral-preview-script">
