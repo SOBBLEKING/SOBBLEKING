@@ -1506,6 +1506,7 @@ body.faq-page-mode header .logo .logo-sub{font-family:Arial,Helvetica,sans-serif
         <button type="button" id="member-menu-profile">會員資料</button>
         <button type="button" id="member-menu-orders">我的訂單</button>
         <button type="button" id="member-menu-wallet">錢包紀錄</button>
+        <button type="button" id="member-menu-referral">好友推薦</button>
         <a href="/raffle.html" id="member-menu-raffle">活動抽獎中心</a>
         <button type="button" id="nav-member-logout" hidden>登出會員</button>
         <a href="/member" id="nav-member-login-link">登入／加入會員</a>
@@ -4117,6 +4118,7 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
   <button type="button" id="member-menu-profile">會員資料</button>
   <button type="button" id="member-menu-orders">我的訂單</button>
   <button type="button" id="member-menu-wallet">錢包紀錄</button>
+        <button type="button" id="member-menu-referral">好友推薦</button>
   <a href="/raffle.html" id="member-menu-raffle">活動抽獎中心</a>
   <button type="button" id="nav-member-logout" hidden>登出會員</button>
   <a href="/member" id="nav-member-login-link">登入／加入會員</a>
@@ -4131,6 +4133,7 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
    <button type="button" id="member-menu-profile">會員資料</button>
    <button type="button" id="member-menu-orders">我的訂單</button>
    <button type="button" id="member-menu-wallet">錢包紀錄</button>
+        <button type="button" id="member-menu-referral">好友推薦</button>
    <a href="/raffle.html" id="member-menu-raffle">活動抽獎中心</a>
    <button type="button" id="nav-member-logout" hidden>登出會員</button>
    <a href="/member" id="nav-member-login-link">登入／加入會員</a>
@@ -4532,6 +4535,7 @@ document.addEventListener("keydown",event=>{
 
 <!-- SOBBLEKING referral feature preview: integrated into the real storefront layout; demo-only, no database writes. -->
 <style id="sk-referral-preview-style">
+#skReferralWindow[hidden]{display:none!important}#skReferralWindow{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;padding:18px;box-sizing:border-box}.sk-referral-window-backdrop{position:absolute;inset:0;background:rgba(25,49,69,.48);backdrop-filter:blur(5px)}.sk-referral-window{position:relative;width:min(520px,100%);max-height:min(82dvh,760px);overflow:auto;padding:26px;border:1px solid #dcebf5;border-radius:24px;background:linear-gradient(145deg,#fff,#f0f8fd);box-shadow:0 24px 80px rgba(26,67,99,.22);box-sizing:border-box}.sk-referral-window h2{margin:7px 0;color:#315f85;font-size:24px}.sk-referral-window>p{color:#71869b;font-size:13px;line-height:1.7}.sk-referral-window-close{position:absolute;right:14px;top:12px;width:36px;height:36px;border:1px solid #dceaf5;border-radius:50%;background:#fff;color:#52748f;font-size:24px;line-height:1}.sk-referral-window .sk-referral-preview-tag{display:inline-block;margin-top:8px}.sk-referral-window .sk-referral-code-row{margin-top:16px}@media(max-width:520px){.sk-referral-window{padding:22px 17px;border-radius:20px;max-height:86dvh}.sk-referral-window h2{font-size:21px}}
 .sk-referral-card{margin:18px 0 22px;padding:20px;border:1px solid rgba(169,210,237,.72);border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(229,243,252,.92));box-shadow:0 10px 28px rgba(49,95,133,.07)}
 .sk-referral-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .sk-referral-eyebrow{font-size:10px;letter-spacing:2px;font-weight:850;color:#8aa7bc}
@@ -4555,13 +4559,15 @@ document.addEventListener("keydown",event=>{
 <script id="sk-referral-preview-script">
 (()=>{
  if(window.__SK_REFERRAL_PREVIEW__)return;window.__SK_REFERRAL_PREVIEW__=true;
- const member=document.getElementById("member-center-dashboard");
- if(member&&!document.getElementById("skReferralMemberCard")){
-  const card=document.createElement("section");card.id="skReferralMemberCard";card.className="sk-referral-card";
-  card.innerHTML='<div class="sk-referral-top"><div><span class="sk-referral-eyebrow">SOBBLEKING FRIEND INVITE</span><h3>好友推薦</h3><p>邀請新朋友加入 SOBBLEKING，好友完成符合資格的訂單後，即可獲得推薦回饋。</p></div><span class="sk-referral-preview-tag">預覽資料</span></div><div class="sk-referral-code-row"><div><small style="display:block;color:#8299ad;font-size:10px">你的專屬推薦碼</small><strong>SK8K29</strong></div><button type="button" id="skReferralCopy">複製推薦碼</button></div><div class="sk-referral-stats"><div class="sk-referral-stat"><small>成功推薦</small><strong>3 位</strong></div><div class="sk-referral-stat"><small>待完成</small><strong>1 位</strong></div><div class="sk-referral-stat"><small>已取得優惠券</small><strong>3 張</strong></div></div><div style="font-size:12px;font-weight:850;color:#456f8f">推薦紀錄</div><div class="sk-referral-list"><div class="sk-referral-row"><span>好友 A・已成功</span><strong style="color:#43805b">已發券</strong></div><div class="sk-referral-row"><span>好友 B・已成功</span><strong style="color:#43805b">已發券</strong></div><div class="sk-referral-row"><span>好友 C・處理中</span><strong style="color:#8b9aaa">等待完成訂單</strong></div></div><div class="sk-referral-coupon"><strong>推薦回饋規則</strong><br>成功推薦可獲 NT$50 優惠券；發券日起 30 天內有效，單筆訂單滿 NT$1,000 可使用。每位會員限被推薦一次。</div><p style="margin-top:9px">目前為功能預覽，顯示資料為示意，不會寫入會員帳戶或產生真實優惠券。</p>';
-  const shortcuts=member.querySelector(".member-center-shortcuts");if(shortcuts)member.insertBefore(card,shortcuts);else member.appendChild(card);
-  card.querySelector("#skReferralCopy")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText("SK8K29");card.querySelector("#skReferralCopy").textContent="已複製";}catch(e){card.querySelector("#skReferralCopy").textContent="請手動複製";}});
- }
+ const referralModal=document.createElement("div");
+ referralModal.id="skReferralWindow";referralModal.hidden=true;
+ referralModal.innerHTML='<div class="sk-referral-window-backdrop" data-sk-referral-close></div><section class="sk-referral-window" role="dialog" aria-modal="true" aria-labelledby="skReferralWindowTitle"><button type="button" class="sk-referral-window-close" aria-label="關閉好友推薦" data-sk-referral-close>×</button><span class="sk-referral-eyebrow">SOBBLEKING FRIEND INVITE</span><h2 id="skReferralWindowTitle">好友推薦中心</h2><p>邀請新朋友加入 SOBBLEKING，好友完成符合資格的訂單後，即可獲得推薦回饋。</p><span class="sk-referral-preview-tag">介面預覽</span><div class="sk-referral-code-row"><div><small style="display:block;color:#8299ad;font-size:10px">你的專屬推薦碼</small><strong>SK8K29</strong></div><button type="button" id="skReferralCopy">複製推薦碼</button></div><div class="sk-referral-stats"><div class="sk-referral-stat"><small>成功推薦</small><strong>3 位</strong></div><div class="sk-referral-stat"><small>待完成</small><strong>1 位</strong></div><div class="sk-referral-stat"><small>已取得優惠券</small><strong>3 張</strong></div></div><div style="font-size:12px;font-weight:850;color:#456f8f">推薦紀錄</div><div class="sk-referral-list"><div class="sk-referral-row"><span>好友 A・已成功</span><strong style="color:#43805b">已發券</strong></div><div class="sk-referral-row"><span>好友 B・已成功</span><strong style="color:#43805b">已發券</strong></div><div class="sk-referral-row"><span>好友 C・處理中</span><strong style="color:#8b9aaa">等待完成訂單</strong></div></div><div class="sk-referral-coupon"><strong>推薦回饋規則</strong><br>成功推薦可獲 NT$50 優惠券；發券日起 30 天內有效，單筆訂單滿 NT$1,000 可使用。每位會員限被推薦一次。</div><p style="margin-top:9px">目前顯示為示意資料，尚未連接正式會員資料及優惠券系統。</p></section>';
+ document.body.appendChild(referralModal);
+ const openReferral=()=>{const menu=document.getElementById("nav-member-dropdown");if(menu)menu.hidden=true;referralModal.hidden=false;document.body.style.overflow="hidden";};
+ const closeReferral=()=>{referralModal.hidden=true;document.body.style.overflow="";};
+ document.addEventListener("click",event=>{const t=event.target instanceof Element?event.target:null;if(!t)return;if(t.closest("#member-menu-referral")){event.preventDefault();openReferral();}if(t.closest("[data-sk-referral-close]"))closeReferral();});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!referralModal.hidden)closeReferral();});
+ referralModal.querySelector("#skReferralCopy")?.addEventListener("click",async()=>{const b=referralModal.querySelector("#skReferralCopy");try{await navigator.clipboard.writeText("SK8K29");b.textContent="已複製";}catch(e){b.textContent="請手動複製";}});
  const checkout=document.getElementById("checkout-step-2");
  if(checkout&&!document.getElementById("skReferralCheckout")){
   const box=document.createElement("div");box.id="skReferralCheckout";box.className="sk-referral-checkout";
