@@ -1379,8 +1379,8 @@ body{padding-top:76px!important}
 html{scroll-padding-top:90px}
 @media(max-width:520px){body{padding-top:60px!important}html{scroll-padding-top:72px}}
 /* 會員視窗依照 LINE 登入狀態切換，避免 CSS 顯示規則蓋過 hidden */
-#nav-member-login-link[hidden],#nav-member-logout[hidden],#member-menu-profile[hidden],#member-menu-orders[hidden],#member-menu-wallet[hidden],#member-menu-referral[hidden],#member-menu-coupons[hidden],#member-menu-raffle[hidden],#nav-member-dropdown .member-account-popover-head[hidden]{display:none!important}
-#nav-member-dropdown.is-logged-out>:not(#nav-member-login-link){display:none!important}
+#nav-member-login-link[hidden],#nav-member-logout[hidden],#member-menu-profile[hidden],#member-menu-orders[hidden],#member-menu-wallet[hidden],#member-menu-coupons[hidden],#member-menu-raffle[hidden],#nav-member-dropdown .member-account-popover-head[hidden]{display:none!important}
+#nav-member-dropdown.is-logged-out>:not(#nav-member-login-link):not(#member-menu-referral){display:none!important}
 </style>
 
 <style id="checkout-agreement-modal-styles">
@@ -3898,9 +3898,10 @@ function syncNavMemberMenu(){
   if(center)center.hidden=!loggedIn;
   if(login)login.hidden=loggedIn;
   const notificationItem=document.getElementById("nav-member-notifications");if(notificationItem)notificationItem.hidden=!loggedIn;
-   ["member-menu-profile","member-menu-orders","member-menu-wallet","member-menu-referral","member-menu-coupons","member-menu-raffle"].forEach(id=>{
+   ["member-menu-profile","member-menu-orders","member-menu-wallet","member-menu-coupons","member-menu-raffle"].forEach(id=>{
     const item=document.getElementById(id);if(item)item.hidden=!loggedIn;
   });
+  const referralItem=document.getElementById("member-menu-referral");if(referralItem)referralItem.hidden=false;
   const identity=document.querySelector("#nav-member-dropdown .member-account-popover-head");if(identity)identity.hidden=!loggedIn;
   const label=document.querySelector(".nav-member-label");
   if(label){label.textContent=loggedIn?"":"會員登入";label.hidden=loggedIn;}
@@ -4570,7 +4571,7 @@ document.addEventListener("keydown",event=>{
  if(window.__SK_REFERRAL_PREVIEW__)return;window.__SK_REFERRAL_PREVIEW__=true;
  const referralModal=document.createElement("div");
  referralModal.id="skReferralWindow";referralModal.hidden=true;
- referralModal.innerHTML='<div class="sk-referral-window-backdrop" data-sk-referral-close></div><section class="sk-referral-window" role="dialog" aria-modal="true" aria-labelledby="skReferralWindowTitle"><button type="button" class="sk-referral-window-close" aria-label="關閉好友推薦" data-sk-referral-close>×</button><span class="sk-referral-eyebrow">SOBBLEKING FRIEND INVITE</span><h2 id="skReferralWindowTitle">好友推薦中心</h2><p>邀請新朋友加入 SOBBLEKING，好友完成符合資格的訂單後，即可獲得推薦回饋。</p><span class="sk-referral-preview-tag">介面預覽</span><div class="sk-referral-code-row"><div><small style="display:block;color:#8299ad;font-size:10px">你的專屬推薦碼</small><strong>SKR48271639</strong></div><button type="button" id="skReferralCopy">複製推薦碼</button></div><div class="sk-referral-stats"><div class="sk-referral-stat"><small>成功推薦</small><strong>3 位</strong></div><div class="sk-referral-stat"><small>待完成</small><strong>1 位</strong></div><div class="sk-referral-stat"><small>已取得優惠券</small><strong>3 張</strong></div></div><div style="font-size:12px;font-weight:850;color:#456f8f">推薦紀錄</div><div class="sk-referral-list"><div class="sk-referral-row"><span>好友 A・已成功</span><strong style="color:#43805b">已發券</strong></div><div class="sk-referral-row"><span>好友 B・已成功</span><strong style="color:#43805b">已發券</strong></div><div class="sk-referral-row"><span>好友 C・處理中</span><strong style="color:#8b9aaa">等待完成訂單</strong></div></div><div class="sk-referral-coupon"><strong>推薦回饋規則</strong><br>推薦人累計成功推薦達指定里程碑才發放獎勵：第 1 位 NT$10、第 10 位 NT$30、第 30 位 NT$45、第 66 位 NT$100；未達指定名次不發放。被推薦的新客首單折抵 NT$50。每筆訂單最多使用一張優惠券，不可合併使用。</div><p style="margin-top:9px">目前顯示為示意資料，尚未連接正式會員資料及優惠券系統。</p></section>';
+ referralModal.innerHTML='<div class="sk-referral-window-backdrop" data-sk-referral-close></div><section class="sk-referral-window" role="dialog" aria-modal="true" aria-labelledby="skReferralWindowTitle"><button type="button" class="sk-referral-window-close" aria-label="關閉好友推薦" data-sk-referral-close>×</button><span class="sk-referral-eyebrow">SOBBLEKING FRIEND INVITE</span><h2 id="skReferralWindowTitle">好友推薦中心</h2><p>邀請新朋友一起加入 SOBBLEKING，享受寶可夢代儲服務。</p><div class="sk-referral-coupon"><strong>加入 SOBBLEKING 好友推薦</strong><br>登入或加入會員後，即可查看自己的專屬推薦碼與分享連結。未登入時不會顯示任何會員的推薦碼、推薦紀錄或私人資料。</div><a href="/member" class="sk-referral-login-link">登入／加入會員</a><p style="margin-top:10px;font-size:11px">此頁為推薦功能預覽入口；不會在未登入狀態建立推薦綁定或發放優惠券。</p></section>'
  document.body.appendChild(referralModal);
  const openReferral=()=>{const menu=document.getElementById("nav-member-dropdown");if(menu)menu.hidden=true;referralModal.hidden=false;document.body.style.overflow="hidden";};
  const closeReferral=()=>{referralModal.hidden=true;document.body.style.overflow="";};
