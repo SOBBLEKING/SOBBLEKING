@@ -2283,6 +2283,7 @@ let checkoutRequestId = null;
 let appliedCouponCode = "";
 let appliedCouponDiscount = 0;
 let firstOrderEligible = false;
+let firstOrderDiscountAmount = 0;
 let firstOrderEligibilityLoaded = false;
 let couponApplyBusy = false;
 let checkoutCredentialsDraft = null;
@@ -2299,11 +2300,11 @@ function selectedCheckoutLoginMethod(){return document.querySelector('input[name
 function checkoutLoginSurcharge(){return loginSurchargeSettings.enabled&&selectedCheckoutLoginMethod()!=="PTC"?Math.max(0,Number(loginSurchargeSettings.amount)||0):0;}
 function effectiveCheckoutDiscount(gross){
  const amount=Math.max(0,Number(gross)||0);
- return appliedCouponCode?Math.min(amount,Math.max(0,Number(appliedCouponDiscount)||0)):(firstOrderEligible?Math.min(amount,50):0);
+ return appliedCouponCode?Math.min(amount,Math.max(0,Number(appliedCouponDiscount)||0)):(firstOrderEligible?Math.min(amount,Math.max(0,Number(firstOrderDiscountAmount)||0)):0);
 }
 async function loadFirstOrderDiscount(force=false){
  if(!(window.liff&&liff.isLoggedIn())){
-  firstOrderEligible=false;firstOrderEligibilityLoaded=false;renderLoginSurchargePreview();return false;
+  firstOrderEligible=false;firstOrderDiscountAmount=0;firstOrderEligibilityLoaded=false;renderLoginSurchargePreview();return false;
  }
  if(firstOrderEligibilityLoaded&&!force)return firstOrderEligible;
  const token=liff.getAccessToken();if(!token)throw new Error("無法取得 LINE 登入憑證，請重新登入。");
@@ -2313,7 +2314,8 @@ async function loadFirstOrderDiscount(force=false){
  }),15000,"新客首單優惠讀取逾時，請稍後再試。");
  const result=await response.json().catch(()=>({}));
  if(!response.ok||!result.success)throw new Error(result.error||"目前無法確認新客首單優惠資格，請稍後再試。");
- firstOrderEligible=result.first_order_eligible===true&&Number(result.first_order_discount)>0;
+ firstOrderDiscountAmount=Math.max(0,Number(result.first_order_discount)||0);
+ firstOrderEligible=result.first_order_eligible===true&&firstOrderDiscountAmount>0;
  firstOrderEligibilityLoaded=true;renderLoginSurchargePreview();return firstOrderEligible;
 }
 function renderLoginSurchargePreview(){
@@ -3242,7 +3244,7 @@ async function goToCheckout(){
     row.append(name,amount);
     summary.appendChild(row);
   });
-  try{await loadLoginSurchargeSettings();if(window.liff&&liff.isLoggedIn())await loadFirstOrderDiscount(true);else{firstOrderEligible=false;firstOrderEligibilityLoaded=false;}}catch(error){alert(error.message||"目前無法讀取結帳優惠設定，請稍後再試。");return;}
+  try{await loadLoginSurchargeSettings();if(window.liff&&liff.isLoggedIn())await loadFirstOrderDiscount(true);else{firstOrderEligible=false;firstOrderDiscountAmount=0;firstOrderEligibilityLoaded=false;}}catch(error){alert(error.message||"目前無法讀取結帳優惠設定，請稍後再試。");return;}
   document.getElementById("checkout-total").textContent = "NT$" + (total+checkoutLoginSurcharge()-effectiveCheckoutDiscount(total+checkoutLoginSurcharge())).toLocaleString("en-US");
   renderLoginSurchargePreview();
   updateCheckoutLineLoginState();
