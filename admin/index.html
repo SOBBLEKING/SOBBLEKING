@@ -3229,7 +3229,7 @@ rows.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b
 
 let issueMode="selected",issuePreview=null,issueSelected=new Map();
 const issueEl=id=>panel.querySelector("#"+id);
-const issueCodes=()=>[...new Set(String(issueEl("skCaIssueCodes").value||"").split(/[\\s,，、;；]+/).map(x=>x.trim().toUpperCase()).filter(Boolean))];
+const issueCodes=()=>[...new Set(String(issueEl("skCaIssueCodes").value||"").split(/[\s,，、;；]+/).map(x=>x.trim().toUpperCase()).filter(Boolean))];
 function issueResetPreview(messageText="設定已變更，請重新預覽發送對象。"){issuePreview=null;issueEl("skCaIssuePreviewResult").textContent=messageText;issueEl("skCaIssueSendBtn").disabled=true;issueEl("skCaIssueSendBtn").textContent="請先預覽發送對象";}
 function setIssueMode(mode){issueMode=mode==="all"?"all":"selected";issueResetPreview("發送對象已變更，請重新預覽。");panel.querySelectorAll("[data-issue-mode]").forEach(b=>{const active=b.dataset.issueMode===issueMode;b.setAttribute("aria-pressed",String(active));b.style.background=active?"#edf6fc":"#fff";b.style.borderColor=active?"#8eb9d9":"#d6e6f1";});issueEl("skCaIssueSelectedFields").hidden=issueMode!=="selected";issueEl("skCaIssueAllHint").hidden=issueMode!=="all";}
 panel.querySelectorAll("[data-issue-mode]").forEach(b=>b.addEventListener("click",()=>setIssueMode(b.dataset.issueMode)));
