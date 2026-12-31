@@ -1873,6 +1873,11 @@ body.faq-page-mode header .logo .logo-sub{font-family:Arial,Helvetica,sans-serif
     <div id="checkout-member-number-row" class="checkout-member-number" hidden><span>會員編號</span><strong id="checkout-member-number"></strong><span id="checkout-member-copy-status" class="checkout-member-copy-status" aria-live="polite"></span><button type="button" class="checkout-member-copy" onclick="copyCheckoutMemberNumber()" aria-label="複製會員編號" title="複製會員編號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div>
     <div id="checkout-summary" class="checkout-summary"></div>
     <div class="checkout-field" id="checkout-login-field"><span>遊戲登入方式</span><div class="payment-methods" role="radiogroup" aria-label="遊戲登入方式"><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC" checked><span>PTC</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Google"><span>Google</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Facebook"><span>Facebook</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC Google"><span>PTC Google</span></label></div><p id="login-surcharge-notice" hidden style="margin:9px 0 0;padding:10px 12px;border:1px solid #d5e8f5;border-radius:11px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7"></p><p id="google-verification-notice" hidden style="width:100%;box-sizing:border-box;white-space:normal;word-break:normal;overflow-wrap:anywhere;text-align:left;margin:9px 0 0;padding:10px 12px;border:1px solid #d5e8f5;border-radius:11px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7">💡 <strong style="display:block;margin-bottom:5px;color:#315f85">登入驗證小提醒</strong><span>使用 Google 或 Facebook 登入時，訂單處理過程中可能需要配合帳號安全驗證。當訂單開始處理時，客服會透過官方 LINE 主動聯繫您，詢問目前是否方便進行驗證。請留意官方 LINE 訊息，並在方便時配合操作，以利訂單順利完成。</span></p></div>
+    <div id="skReferralCheckout" class="sk-referral-checkout" style="margin:16px 0 12px">
+      <label for="skReferralCodeInput">推薦碼／優惠碼（選填）</label>
+      <input id="skReferralCodeInput" type="text" maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="請輸入好友推薦碼或優惠券代碼">
+      <small>推薦碼與優惠券擇一使用，每筆訂單最多使用一張優惠券。此欄位目前為預覽介面，尚未連接正式資格驗證、折抵計算及發券流程。</small>
+    </div>
     <div class="checkout-grand-total"><span>訂單總額</span><span id="checkout-total">NT$0</span></div>
       <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="backToCart()">返回購物車</button><button type="button" class="checkout-step-primary" id="checkout-notice-next" onclick="advanceCheckoutStep(2)">下一步</button></div>
     </div>
@@ -4572,12 +4577,6 @@ document.addEventListener("keydown",event=>{
  document.addEventListener("click",event=>{const t=event.target instanceof Element?event.target:null;if(!t)return;if(t.closest("#member-menu-referral")){event.preventDefault();openReferral();}if(t.closest("[data-sk-referral-close]"))closeReferral();});
  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!referralModal.hidden)closeReferral();});
  referralModal.querySelector("#skReferralCopy")?.addEventListener("click",async()=>{const b=referralModal.querySelector("#skReferralCopy");try{await navigator.clipboard.writeText("SKR48271639");b.textContent="已複製";}catch(e){b.textContent="請手動複製";}});
- const checkout=document.getElementById("checkout-step-2");
- if(checkout&&!document.getElementById("skReferralCheckout")){
-  const box=document.createElement("div");box.id="skReferralCheckout";box.className="sk-referral-checkout";
-  box.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><label for="skReferralCodeInput">好友推薦碼（選填）</label><span style="font-size:11px;color:#43805b;font-weight:750">新客首單折抵 NT$50</span></div><input id="skReferralCodeInput" type="text" maxlength="11" autocomplete="off" autocapitalize="characters" placeholder="例如 SKR48271639"><small>輸入好友提供的 SKR＋8 碼數字推薦碼。符合新客資格並成功綁定推薦碼後，首單可折抵 NT$50。每筆訂單最多使用一張優惠券；此為預覽示意，尚未連接實際驗證與折抵。</small>';
-  const wallet=checkout.querySelector("#wallet-checkout-summary");if(wallet)wallet.insertAdjacentElement("afterend",box);else checkout.appendChild(box);
- }
 })();
 </script>
 <style id="sk-coupon-center-preview-style">
