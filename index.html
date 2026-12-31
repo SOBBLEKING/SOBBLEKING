@@ -3802,6 +3802,15 @@ async function registerOrLoginMember({navigateToMember=false}={}){
     }catch(profileError){console.warn("LINE 頭像讀取失敗，使用預設會員圖示：",profileError);}
     currentCustomerId=result.customer_id||result.customer?.id||result.member?.customer_id||result.member?.id||result.wallet?.customer_id||null;
     showMember(memberData,result.wallet,result.topup_history,result.transaction_history);
+    const incomingReferralCode=new URLSearchParams(window.location.search).get("ref");
+    if(incomingReferralCode){
+      try{
+        const bindResponse=await fetch(REFERRAL_API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action:"bind",access_token:accessToken,referral_code:incomingReferralCode})});
+        const bindResult=await bindResponse.json().catch(()=>({}));
+        if(bindResponse.ok&&bindResult.success){history.replaceState({},document.title,window.location.pathname+window.location.hash);}
+        else console.info("Referral link binding was not applied:",bindResult.error||"unknown_error");
+      }catch(bindError){console.warn("Referral link binding could not be completed:",bindError);}
+    }
     loginSucceeded=true;
     try{syncNavMemberMenu();}catch(error){console.warn("會員導覽列更新失敗：",error);}
     // 只有使用者主動點擊登入時才導向會員中心；背景恢復登入狀態不得改變目前頁面。
@@ -4582,7 +4591,7 @@ document.addEventListener("keydown",event=>{
 
 <!-- SOBBLEKING referral feature preview: integrated into the real storefront layout; demo-only, no database writes. -->
 <style id="sk-referral-preview-style">
-#skReferralWindow[hidden]{display:none!important}#skReferralWindow{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;padding:18px;box-sizing:border-box}.sk-referral-window-backdrop{position:absolute;inset:0;background:rgba(25,49,69,.48);backdrop-filter:blur(5px)}.sk-referral-window{position:relative;width:min(520px,100%);max-height:min(82dvh,760px);overflow:auto;padding:26px;border:1px solid #dcebf5;border-radius:24px;background:linear-gradient(145deg,#fff,#f0f8fd);box-shadow:0 24px 80px rgba(26,67,99,.22);box-sizing:border-box}.sk-referral-window h2{margin:7px 0;color:#315f85;font-size:24px}.sk-referral-window>p{color:#71869b;font-size:13px;line-height:1.7}.sk-referral-window-close{position:absolute;right:14px;top:12px;width:36px;height:36px;border:1px solid #dceaf5;border-radius:50%;background:#fff;color:#52748f;font-size:24px;line-height:1}.sk-referral-window .sk-referral-preview-tag{display:inline-block;margin-top:8px}.sk-referral-window .sk-referral-code-row{margin-top:16px}@media(max-width:520px){.sk-referral-window{padding:22px 17px;border-radius:20px;max-height:86dvh}.sk-referral-window h2{font-size:21px}}
+#skReferralWindow[hidden]{display:none!important}#skReferralWindow{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;padding:18px;box-sizing:border-box}.sk-referral-window-backdrop{position:absolute;inset:0;background:rgba(25,49,69,.48);backdrop-filter:blur(5px)}.sk-referral-window{position:relative;width:min(520px,100%);max-height:min(82dvh,760px);overflow:auto;padding:26px;border:1px solid #dcebf5;border-radius:24px;background:linear-gradient(145deg,#fff,#f0f8fd);box-shadow:0 24px 80px rgba(26,67,99,.22);box-sizing:border-box}.sk-referral-window h2{margin:7px 0;color:#315f85;font-size:24px}.sk-referral-window>p{color:#71869b;font-size:13px;line-height:1.7}.sk-referral-window-close{position:absolute;right:14px;top:12px;width:36px;height:36px;border:1px solid #dceaf5;border-radius:50%;background:#fff;color:#52748f;font-size:24px;line-height:1}.sk-referral-window .sk-referral-preview-tag{display:inline-block;margin-top:8px}.sk-referral-window .sk-referral-code-row{margin-top:16px}.sk-referral-login-link{display:flex;align-items:center;justify-content:center;width:min(300px,100%);min-height:48px;margin:18px auto 0;padding:12px 22px;border:0;border-radius:999px;background:linear-gradient(135deg,#477faf,#78b5e2);color:#fff!important;font-size:15px;font-weight:850;letter-spacing:.4px;text-align:center;box-shadow:0 7px 18px rgba(71,127,175,.22);transition:transform .2s,box-shadow .2s}.sk-referral-login-link:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(71,127,175,.28)}.sk-referral-login-link:focus-visible{outline:3px solid rgba(120,181,226,.38);outline-offset:3px}@media(max-width:520px){.sk-referral-window{padding:22px 17px;border-radius:20px;max-height:86dvh}.sk-referral-window h2{font-size:21px}}
 .sk-referral-card{margin:18px 0 22px;padding:20px;border:1px solid rgba(169,210,237,.72);border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(229,243,252,.92));box-shadow:0 10px 28px rgba(49,95,133,.07)}
 .sk-referral-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .sk-referral-eyebrow{font-size:10px;letter-spacing:2px;font-weight:850;color:#8aa7bc}
@@ -4611,16 +4620,38 @@ document.addEventListener("keydown",event=>{
 </style>
 <script id="sk-referral-preview-script">
 (()=>{
- if(window.__SK_REFERRAL_PREVIEW__)return;window.__SK_REFERRAL_PREVIEW__=true;
- const referralModal=document.createElement("div");
- referralModal.id="skReferralWindow";referralModal.hidden=true;
- referralModal.innerHTML='<div class="sk-referral-window-backdrop" data-sk-referral-close></div><section class="sk-referral-window" role="dialog" aria-modal="true" aria-labelledby="skReferralWindowTitle"><button type="button" class="sk-referral-window-close" aria-label="關閉好友推薦" data-sk-referral-close>×</button><span class="sk-referral-eyebrow">SOBBLEKING FRIEND INVITE</span><h2 id="skReferralWindowTitle">好友推薦中心</h2><p>邀請新朋友一起加入 SOBBLEKING，享受寶可夢代儲服務。</p><div class="sk-referral-coupon"><strong>加入 SOBBLEKING 好友推薦</strong><br>登入或加入會員後，即可查看自己的專屬推薦碼與分享連結。未登入時不會顯示任何會員的推薦碼、推薦紀錄或私人資料。</div><a href="/member" class="sk-referral-login-link">登入／加入會員</a><p style="margin-top:10px;font-size:11px">此頁為推薦功能預覽入口；不會在未登入狀態建立推薦綁定或發放優惠券。</p></section>';
- document.body.appendChild(referralModal);
- const openReferral=()=>{const menu=document.getElementById("nav-member-dropdown");if(menu)menu.hidden=true;referralModal.hidden=false;document.body.style.overflow="hidden";};
- const closeReferral=()=>{referralModal.hidden=true;document.body.style.overflow="";};
- document.addEventListener("click",event=>{const t=event.target instanceof Element?event.target:null;if(!t)return;if(t.closest("#member-menu-referral")){event.preventDefault();openReferral();}if(t.closest("[data-sk-referral-close]"))closeReferral();});
- document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!referralModal.hidden)closeReferral();});
- referralModal.querySelector("#skReferralCopy")?.addEventListener("click",async()=>{const b=referralModal.querySelector("#skReferralCopy");try{await navigator.clipboard.writeText("SKR48271639");b.textContent="已複製";}catch(e){b.textContent="請手動複製";}});
+ if(window.__SK_REFERRAL_CENTER__)return;window.__SK_REFERRAL_CENTER__=true;
+ const modal=document.createElement("div");modal.id="skReferralWindow";modal.hidden=true;
+ modal.innerHTML='<div class="sk-referral-window-backdrop" data-sk-referral-close></div><section class="sk-referral-window" role="dialog" aria-modal="true" aria-labelledby="skReferralWindowTitle"><button type="button" class="sk-referral-window-close" aria-label="關閉好友推薦" data-sk-referral-close>×</button><span class="sk-referral-eyebrow">SOBBLEKING FRIEND INVITE</span><h2 id="skReferralWindowTitle">好友推薦中心</h2><p>邀請新朋友一起加入 SOBBLEKING，享受寶可夢代儲服務。</p><div id="skReferralGuest"><div class="sk-referral-coupon"><strong>加入 SOBBLEKING 好友推薦</strong><br>登入或加入會員後，即可查看專屬推薦碼與分享連結。</div><a href="/member" class="sk-referral-login-link">登入／加入會員</a></div><div id="skReferralMember" hidden><div class="sk-referral-card"><div class="sk-referral-top"><div><span class="sk-referral-eyebrow">YOUR PERSONAL CODE</span><h3>專屬好友推薦碼</h3><p>分享專屬連結，邀請新朋友加入。</p></div></div><div class="sk-referral-code-row"><strong id="skReferralCodeValue">讀取中⋯</strong><button type="button" id="skReferralCopyCode">複製推薦碼</button></div><div class="sk-referral-code-row"><strong id="skReferralLinkValue" style="font-size:11px;letter-spacing:0;overflow-wrap:anywhere">讀取中⋯</strong><button type="button" id="skReferralCopyLink">複製連結</button></div><div class="sk-referral-stats"><div class="sk-referral-stat"><small>累計邀請</small><strong id="skReferralTotal">—</strong></div><div class="sk-referral-stat"><small>已完成資格</small><strong id="skReferralQualified">—</strong></div><div class="sk-referral-stat"><small>處理中</small><strong id="skReferralPending">—</strong></div></div><button type="button" class="sk-referral-share" id="skReferralShare">分享好友邀請</button><p id="skReferralMemberStatus" role="status" aria-live="polite" style="margin-top:10px"></p></div></div></section>';
+ document.body.appendChild(modal);
+ const close=()=>{modal.hidden=true;document.body.style.overflow="";};
+ async function loadReferralData(){
+  const guest=modal.querySelector("#skReferralGuest"),member=modal.querySelector("#skReferralMember");
+  if(!(window.liff&&liff.isLoggedIn())){guest.hidden=false;member.hidden=true;return;}
+  guest.hidden=true;member.hidden=false;
+  const status=modal.querySelector("#skReferralMemberStatus");status.textContent="正在讀取推薦資料⋯";
+  try{
+   const token=liff.getAccessToken();
+   const response=await fetch(REFERRAL_API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action:"member-data",access_token:token})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok||!data.success)throw new Error("目前無法讀取推薦資料，請稍後再試。");
+   const code=String(data.member?.referral_code||"");
+   if(!code)throw new Error("目前尚未取得專屬推薦碼，請重新登入後再試。");
+   const link="https://sobbleking-m5kp.vercel.app/?ref="+encodeURIComponent(code);
+   modal.querySelector("#skReferralCodeValue").textContent=code;
+   modal.querySelector("#skReferralLinkValue").textContent=link;
+   modal.querySelector("#skReferralTotal").textContent=String(data.referral_summary?.total??0);
+   modal.querySelector("#skReferralQualified").textContent=String(data.referral_summary?.qualified??0);
+   modal.querySelector("#skReferralPending").textContent=String(data.referral_summary?.pending??0);
+   status.textContent="";
+   modal.querySelector("#skReferralCopyCode").onclick=async()=>{try{await navigator.clipboard.writeText(code);status.textContent="推薦碼已複製。";}catch(e){status.textContent="無法自動複製，請手動選取推薦碼。";}};
+   modal.querySelector("#skReferralCopyLink").onclick=async()=>{try{await navigator.clipboard.writeText(link);status.textContent="好友邀請連結已複製。";}catch(e){status.textContent="無法自動複製，請手動複製連結。";}};
+   modal.querySelector("#skReferralShare").onclick=async()=>{const shareText="一起加入 SOBBLEKING 淚眼蜥王國！\n"+link;try{if(navigator.share)await navigator.share({text:shareText,url:link});else{await navigator.clipboard.writeText(shareText);status.textContent="邀請文字已複製。";}}catch(e){if(e?.name!=="AbortError")status.textContent="分享未完成，請改用複製連結。";}};
+  }catch(error){status.textContent=error.message||"推薦資料讀取失敗。";}
+ }
+ const open=()=>{const menu=document.getElementById("nav-member-dropdown");if(menu)menu.hidden=true;modal.hidden=false;document.body.style.overflow="hidden";loadReferralData();};
+ document.addEventListener("click",event=>{const t=event.target instanceof Element?event.target:null;if(!t)return;if(t.closest("#member-menu-referral")){event.preventDefault();open();}if(t.closest("[data-sk-referral-close]"))close();});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)close();});
 })();
 </script>
 <style id="sk-coupon-center-preview-style">
