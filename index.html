@@ -3001,7 +3001,7 @@ async function applyReferralOrCouponCode(){
   if(discountNote){discountNote.textContent="本筆優惠折抵：NT$"+appliedCouponDiscount.toLocaleString("zh-TW");discountNote.hidden=!(appliedCouponDiscount>0);}
   if(input&&appliedCouponCode)input.value=appliedCouponCode;
   renderLoginSurchargePreview();
-  if(status)status.textContent=result.was_referral?"推薦碼綁定成功！已發放並套用 NT$"+appliedCouponDiscount.toLocaleString("zh-TW")+" 新客優惠券。":"優惠券已成功套用，本筆訂單折抵 NT$"+appliedCouponDiscount.toLocaleString("zh-TW")+"。";
+  if(status)status.textContent=result.was_referral?"推薦關係已成功綁定！被推薦人完成首筆有效訂單後，推薦人即可依階級領取獎勵。":"優惠券已成功套用，本筆訂單折抵 NT$"+appliedCouponDiscount.toLocaleString("zh-TW")+"。";
  }catch(error){if(status)status.textContent=error.message||"驗證失敗，請稍後再試。";if(discountNote){discountNote.textContent="";discountNote.hidden=true;}}
  finally{couponApplyBusy=false;if(button){button.disabled=false;button.textContent="套用";}}
 }
@@ -4624,7 +4624,7 @@ document.addEventListener("keydown",event=>{
 (()=>{
  if(window.__SK_REFERRAL_CENTER__)return;window.__SK_REFERRAL_CENTER__=true;
  const modal=document.createElement("div");modal.id="skReferralWindow";modal.hidden=true;
- modal.innerHTML='<div class="sk-referral-window-backdrop" data-sk-referral-close></div><section class="sk-referral-window" role="dialog" aria-modal="true" aria-labelledby="skReferralWindowTitle"><button type="button" class="sk-referral-window-close" aria-label="關閉好友推薦" data-sk-referral-close>×</button><span class="sk-referral-eyebrow">SOBBLEKING FRIEND INVITE</span><h2 id="skReferralWindowTitle">好友推薦中心</h2><p>邀請新朋友一起加入 SOBBLEKING，享受寶可夢代儲服務。</p><div id="skReferralGuest"><div class="sk-referral-coupon"><strong>加入 SOBBLEKING 好友推薦</strong><br>登入或加入會員後，即可查看專屬推薦碼與分享連結。</div><a href="/member" class="sk-referral-login-link">登入／加入會員</a></div><div id="skReferralMember" hidden><div class="sk-referral-card"><div class="sk-referral-top"><div><span class="sk-referral-eyebrow">YOUR PERSONAL CODE</span><h3>專屬好友推薦碼</h3><p>推薦好友完成首次下單，即可累積推薦獎勵。</p></div></div><div class="sk-referral-code-row"><strong id="skReferralCodeValue">讀取中⋯</strong><button type="button" id="skReferralCopyCode">複製推薦碼與分享文案</button></div><div class="sk-referral-stats"><div class="sk-referral-stat"><small>累計邀請</small><strong id="skReferralTotal">—</strong></div><div class="sk-referral-stat"><small>已完成資格</small><strong id="skReferralQualified">—</strong></div><div class="sk-referral-stat"><small>處理中</small><strong id="skReferralPending">—</strong></div></div><div class="sk-referral-coupon"><strong>好友推薦獎勵</strong><br>新客首次下單：NT$50 優惠券<br>推薦人：NT$20 優惠券</div><div id="skReferralMilestones" class="sk-referral-list"><strong>推薦里程碑</strong></div><p id="skReferralMemberStatus" role="status" aria-live="polite" style="margin-top:10px"></p></div></div></section>';
+ modal.innerHTML='<div class="sk-referral-window-backdrop" data-sk-referral-close></div><section class="sk-referral-window" role="dialog" aria-modal="true" aria-labelledby="skReferralWindowTitle"><button type="button" class="sk-referral-window-close" aria-label="關閉好友推薦" data-sk-referral-close>×</button><span class="sk-referral-eyebrow">SOBBLEKING FRIEND INVITE</span><h2 id="skReferralWindowTitle">好友推薦中心</h2><p>邀請新朋友一起加入 SOBBLEKING，享受寶可夢代儲服務。</p><div id="skReferralGuest"><div class="sk-referral-coupon"><strong>加入 SOBBLEKING 好友推薦</strong><br>登入或加入會員後，即可查看專屬推薦碼與分享連結。</div><a href="/member" class="sk-referral-login-link">登入／加入會員</a></div><div id="skReferralMember" hidden><div class="sk-referral-card"><div class="sk-referral-top"><div><span class="sk-referral-eyebrow">YOUR PERSONAL CODE</span><h3>專屬好友推薦碼</h3><p>推薦好友完成首次下單，即可累積推薦獎勵。</p></div></div><div class="sk-referral-code-row"><strong id="skReferralCodeValue">讀取中⋯</strong><button type="button" id="skReferralCopyCode">複製推薦碼與分享文案</button></div><div class="sk-referral-stats"><div class="sk-referral-stat"><small>累計邀請</small><strong id="skReferralTotal">—</strong></div><div class="sk-referral-stat"><small>已完成資格</small><strong id="skReferralQualified">—</strong></div><div class="sk-referral-stat"><small>處理中</small><strong id="skReferralPending">—</strong></div></div><div class="sk-referral-coupon"><strong>好友推薦獎勵</strong><br>推薦人於被推薦人完成首筆有效訂單後，依成功推薦階級領取優惠券。<br>被推薦會員不會額外獲得推薦專屬優惠。</div><div id="skReferralMilestones" class="sk-referral-list"><strong>推薦里程碑</strong></div><p id="skReferralMemberStatus" role="status" aria-live="polite" style="margin-top:10px"></p></div></div></section>';
  document.body.appendChild(modal);
  const close=()=>{modal.hidden=true;document.body.style.overflow="";};
  const setStatus=message=>{modal.querySelector("#skReferralMemberStatus").textContent=message||"";};
@@ -4658,7 +4658,7 @@ document.addEventListener("keydown",event=>{
     row.append(label,track,state);progress.append(row);
    });
    modal.querySelector("#skReferralCopyCode").onclick=async()=>{
-    const shareText="代儲就找SOBBLEKING淚眼蜥王國！💦\n\n新客首次下單，立即享有 NT$50 優惠券！\n想儲值Pokémon GO 的話，歡迎來逛逛～\n\n我的專屬推薦碼："+code+"\n\n立即加入："+link+"\n\nSOBBLEKING｜淚眼蜥王國";
+    const shareText="代儲就找SOBBLEKING淚眼蜥王國！💦\n\n想儲值Pokémon GO 的話，歡迎來逛逛～\n\n我的專屬推薦碼："+code+"\n\n立即加入："+link+"\n\nSOBBLEKING｜淚眼蜥王國";
     try{await navigator.clipboard.writeText(shareText);setStatus("推薦碼與完整分享文案已複製。");}
     catch(e){setStatus("無法自動複製，請稍後再試。");}
    };
