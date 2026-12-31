@@ -4529,6 +4529,48 @@ document.addEventListener("keydown",event=>{
   if(event.key==="Escape"&&modal&&!modal.hidden)closeCheckoutPaymentPopup();
 });
 </script>
+
+<!-- SOBBLEKING referral feature preview: integrated into the real storefront layout; demo-only, no database writes. -->
+<style id="sk-referral-preview-style">
+.sk-referral-card{margin:18px 0 22px;padding:20px;border:1px solid rgba(169,210,237,.72);border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(229,243,252,.92));box-shadow:0 10px 28px rgba(49,95,133,.07)}
+.sk-referral-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.sk-referral-eyebrow{font-size:10px;letter-spacing:2px;font-weight:850;color:#8aa7bc}
+.sk-referral-card h3{margin:3px 0 4px;color:#315f85;font-size:19px}
+.sk-referral-card p{color:#71869b;font-size:12px;line-height:1.7}
+.sk-referral-preview-tag{border:1px solid #d7e8f4;background:#f3f9fd;color:#6286a1;border-radius:30px;padding:5px 10px;font-size:10px;font-weight:850}
+.sk-referral-code-row{display:flex;align-items:center;gap:9px;margin:15px 0;padding:12px 14px;border:1px dashed #a9cbe2;border-radius:13px;background:#fff}
+.sk-referral-code-row strong{font:900 22px/1.2 Arial,sans-serif;letter-spacing:2px;color:#315f85;flex:1}
+.sk-referral-code-row button,.sk-referral-share{border:0;border-radius:22px;padding:10px 15px;background:linear-gradient(135deg,#477faf,#78b5e2);color:#fff;font-size:12px;font-weight:850}
+.sk-referral-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0}
+.sk-referral-stat{padding:12px;border:1px solid #e1edf5;border-radius:13px;background:rgba(255,255,255,.8)}
+.sk-referral-stat small{display:block;color:#8299ad;font-size:10px}.sk-referral-stat strong{display:block;margin-top:4px;color:#315f85;font-size:20px}
+.sk-referral-list{display:grid;gap:8px;margin-top:10px}.sk-referral-row{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #e6eff5;border-radius:11px;background:#fff;font-size:12px;color:#58738d}
+.sk-referral-coupon{margin-top:12px;padding:12px 14px;border-radius:13px;background:linear-gradient(110deg,#eff8fd,#f9fcff);border:1px solid #d9eaf5;color:#456f8f;font-size:12px;line-height:1.7}
+.sk-referral-checkout{margin:14px 0;padding:14px;border:1px solid #dceaf5;border-radius:14px;background:#f7fbfe}
+.sk-referral-checkout label{display:block;margin-bottom:6px;color:#315f85;font-weight:850;font-size:13px}
+.sk-referral-checkout input{width:100%;min-height:44px;padding:10px 13px;border:1px solid #cbdfee;border-radius:10px;background:#fff;color:#315f85;font:inherit}
+.sk-referral-checkout small{display:block;margin-top:6px;color:#8299ad;font-size:11px}
+@media(max-width:520px){.sk-referral-card{padding:16px}.sk-referral-stats{gap:6px}.sk-referral-stat{padding:10px 8px}.sk-referral-stat strong{font-size:18px}.sk-referral-code-row{padding:10px}.sk-referral-code-row strong{font-size:19px}}
+</style>
+<script id="sk-referral-preview-script">
+(()=>{
+ if(window.__SK_REFERRAL_PREVIEW__)return;window.__SK_REFERRAL_PREVIEW__=true;
+ const member=document.getElementById("member-center-dashboard");
+ if(member&&!document.getElementById("skReferralMemberCard")){
+  const card=document.createElement("section");card.id="skReferralMemberCard";card.className="sk-referral-card";
+  card.innerHTML='<div class="sk-referral-top"><div><span class="sk-referral-eyebrow">SOBBLEKING FRIEND INVITE</span><h3>好友推薦</h3><p>邀請新朋友加入 SOBBLEKING，好友完成符合資格的訂單後，即可獲得推薦回饋。</p></div><span class="sk-referral-preview-tag">預覽資料</span></div><div class="sk-referral-code-row"><div><small style="display:block;color:#8299ad;font-size:10px">你的專屬推薦碼</small><strong>SK8K29</strong></div><button type="button" id="skReferralCopy">複製推薦碼</button></div><div class="sk-referral-stats"><div class="sk-referral-stat"><small>成功推薦</small><strong>3 位</strong></div><div class="sk-referral-stat"><small>待完成</small><strong>1 位</strong></div><div class="sk-referral-stat"><small>已取得優惠券</small><strong>3 張</strong></div></div><div style="font-size:12px;font-weight:850;color:#456f8f">推薦紀錄</div><div class="sk-referral-list"><div class="sk-referral-row"><span>好友 A・已成功</span><strong style="color:#43805b">已發券</strong></div><div class="sk-referral-row"><span>好友 B・已成功</span><strong style="color:#43805b">已發券</strong></div><div class="sk-referral-row"><span>好友 C・處理中</span><strong style="color:#8b9aaa">等待完成訂單</strong></div></div><div class="sk-referral-coupon"><strong>推薦回饋規則</strong><br>成功推薦可獲 NT$50 優惠券；發券日起 30 天內有效，單筆訂單滿 NT$1,000 可使用。每位會員限被推薦一次。</div><p style="margin-top:9px">目前為功能預覽，顯示資料為示意，不會寫入會員帳戶或產生真實優惠券。</p>';
+  const shortcuts=member.querySelector(".member-center-shortcuts");if(shortcuts)member.insertBefore(card,shortcuts);else member.appendChild(card);
+  card.querySelector("#skReferralCopy")?.addEventListener("click",async()=>{try{await navigator.clipboard.writeText("SK8K29");card.querySelector("#skReferralCopy").textContent="已複製";}catch(e){card.querySelector("#skReferralCopy").textContent="請手動複製";}});
+ }
+ const checkout=document.getElementById("checkout-step-2");
+ if(checkout&&!document.getElementById("skReferralCheckout")){
+  const box=document.createElement("div");box.id="skReferralCheckout";box.className="sk-referral-checkout";
+  box.innerHTML='<label for="skReferralCodeInput">好友推薦碼（選填）</label><input id="skReferralCodeInput" type="text" maxlength="24" autocomplete="off" placeholder="請輸入好友提供的推薦碼"><small>預覽欄位：目前不會套用推薦關係或影響訂單金額。</small>';
+  const wallet=checkout.querySelector("#wallet-checkout-summary");if(wallet)wallet.insertAdjacentElement("afterend",box);else checkout.appendChild(box);
+ }
+})();
+</script>
+
 </body>
 </html>
 
