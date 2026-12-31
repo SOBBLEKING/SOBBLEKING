@@ -2911,7 +2911,9 @@ $("couponIssuePreviewBtn").addEventListener("click",async()=>{
  const button=$("couponIssuePreviewBtn"),result=$("couponIssuePreviewResult");
  const title=$("couponIssueTitle").value.trim(),code=$("couponIssueCode").value.trim().toUpperCase(),type=$("couponIssueDiscountType").value,value=Number($("couponIssueDiscountValue").value);
  const minOrder=Number($("couponIssueMinOrder").value);
- if(!title){result.textContent="請先輸入優惠券名稱。";return;}\n if(!code){result.textContent="請先自行設定優惠碼。";return;}\n if(!/^[A-Z0-9_-]{3,40}$/.test(code)){result.textContent="優惠碼請使用 3–40 個英文字母、數字、底線或連字號。";return;}
+ if(!title){result.textContent="請先輸入優惠券名稱。";return;}
+ if(!code){result.textContent="請先自行設定優惠碼。";return;}
+ if(!/^[A-Z0-9_-]{3,40}$/.test(code)){result.textContent="優惠碼請使用 3–40 個英文字母、數字、底線或連字號。";return;}
  if(!Number.isFinite(value)||value<=0||(type==="percentage"&&value>100)){result.textContent="請輸入有效的折扣數值。";return;}
  if(!Number.isFinite(minOrder)||minOrder<0){result.textContent="最低消費金額不可小於 0。";return;}
  const codes=couponRecipientMode==="selected"?[...new Set($("couponIssueMemberCodes").value.split(/[\s,，、;；]+/).map(x=>x.trim().toUpperCase()).filter(Boolean))]:[];
