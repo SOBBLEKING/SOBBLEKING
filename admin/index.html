@@ -508,7 +508,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
   <main id="dashboard" class="dashboard">
     <aside id="adminSidebar" aria-label="後台功能選單"><div class="side-title">SOBBLEKING MENU</div><nav class="module-nav" id="moduleNav">
       <div class="nav-group"><div class="nav-group-title">工作總覽</div><button data-action="overview">工作總覽</button></div><div class="nav-group"><div class="nav-group-title">營運總覽</div><button data-action="operations_overview">營運數據總覽</button></div>
-      <div class="nav-group"><div class="nav-group-title">主要功能</div><button data-action="orders">訂單管理</button><button data-action="completed_orders">已完成訂單</button><button data-action="pending_orders" id="pendingOrdersNavBtn">待處理訂單 <span id="pendingOrdersCount" class="nav-count">0</span></button><button data-action="topups">儲值管理</button><button data-action="members">會員管理</button></div>
+      <div class="nav-group"><div class="nav-group-title">主要功能</div><button data-action="orders">訂單管理</button><button data-action="completed_orders">已完成訂單</button><button data-action="pending_orders" id="pendingOrdersNavBtn">待處理訂單 <span id="pendingOrdersCount" class="nav-count">0</span></button><button data-action="topups">儲值管理</button><button data-action="members">會員管理</button><button data-action="coupon_issue">會員優惠券發送</button></div>
       <div class="nav-group"><div class="nav-group-title">營運管理</div><button data-action="revenue">營業額報表</button><button data-action="traffic">網站流量統計</button><button data-action="topup_campaigns">儲值活動</button><button data-action="wallet_transactions">會員餘額異動 <span id="walletTransactionsCount" class="nav-count" hidden>0</span></button><button data-action="products">商品管理</button></div>
       <div class="nav-group"><div class="nav-group-title">系統設定</div><button data-action="member_settings">SOBBSTARS 會員制度</button><button data-action="payment_settings">付款設定</button><button data-action="website_settings">網站設定</button><button data-action="announcements">公告管理</button><button data-action="audit_logs">管理員紀錄</button><button data-action="sk_buddy">SK Buddy 客服管理</button></div>
     </nav>
@@ -775,6 +775,38 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
       <p style="font-size:12px;color:#71869b;margin:9px 2px 0">官網依台灣時間的付款日期統計；實際淨利＝已收款－退款－商品成本。成本只採用下單時快照；歷史訂單或未設定成本的商品不會假設為 NT$0。金流手續費目前尚未納入，因系統尚未記錄實際手續費。</p>
     </div><div id="panelMessage" class="pending">正在讀取資料…</div>
       <div class="table-wrap"><table id="dataTable"><thead></thead><tbody></tbody></table></div>
+    </section>
+    <section class="data-panel" id="couponIssuePanel" hidden style="margin-top:0">
+      <div class="panel-head"><div><h2>會員優惠券發送</h2><p>依真實會員資料預覽發送對象；目前為預覽模式，不會實際建立優惠券。</p></div></div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:14px">
+        <section style="padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff">
+          <h3 style="margin:0 0 12px;font-size:16px">01｜設定優惠券內容</h3>
+          <label style="display:grid;gap:6px;margin:10px 0;font-size:13px;font-weight:750">優惠券名稱<input id="couponIssueTitle" maxlength="100" placeholder="例如：新年回饋優惠券" style="height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink)"></label>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+            <label style="display:grid;gap:6px;font-size:13px;font-weight:750">折扣類型<select id="couponIssueDiscountType" style="height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"><option value="fixed">固定金額折抵</option><option value="percentage">百分比折扣</option></select></label>
+            <label style="display:grid;gap:6px;font-size:13px;font-weight:750">折扣數值<input id="couponIssueDiscountValue" type="number" min="1" step="1" placeholder="例如 50" style="height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink)"></label>
+            <label style="display:grid;gap:6px;font-size:13px;font-weight:750">最低消費金額<input id="couponIssueMinOrder" type="number" min="0" step="1" value="0" style="height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink)"></label>
+            <label style="display:grid;gap:6px;font-size:13px;font-weight:750">優惠券到期日<input id="couponIssueExpiresAt" type="date" style="height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;color:var(--ink)"></label>
+          </div>
+          <p style="margin:9px 0 0;color:var(--muted);font-size:12px">折扣數值請輸入金額或百分比；到期日可留空表示不設定期限。</p>
+        </section>
+        <section style="padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff">
+          <h3 style="margin:0 0 12px;font-size:16px">02｜選擇發送對象</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+            <button type="button" data-coupon-recipient-mode="selected" class="logout" aria-pressed="true" style="border-color:#8eb9d9;background:#edf6fc">指定會員發送</button>
+            <button type="button" data-coupon-recipient-mode="all" class="logout" aria-pressed="false">全部會員發送</button>
+          </div>
+          <div id="couponIssueSelectedFields"><label style="display:grid;gap:6px;font-size:13px;font-weight:750">會員編號（可輸入多位，每行一個）<textarea id="couponIssueMemberCodes" rows="5" placeholder="SKM12345678&#10;SKM12345679" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;resize:vertical;color:var(--ink)"></textarea></label><p style="margin:7px 0 0;color:var(--muted);font-size:12px">系統會逐一核對會員編號；不存在或已封存的會員會列入無效清單，不會被計入發送人數。</p></div>
+          <div id="couponIssueAllHint" hidden style="padding:12px;border-radius:10px;background:#f3f8fc;color:#5d7e98;font-size:13px">將以系統內所有未封存的正式會員為對象，不包含測試或已封存會員。</div>
+          <button type="button" id="couponIssuePreviewBtn" class="primary" style="margin-top:14px">預覽發送對象</button>
+          <div id="couponIssuePreviewResult" role="status" style="margin-top:12px;color:var(--muted);font-size:13px">尚未預覽發送對象。</div>
+        </section>
+        <section style="padding:16px;border:1px solid var(--line);border-radius:14px;background:#f7fbfe">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><strong style="font-size:15px">03｜發送確認</strong><span style="font-size:11px;font-weight:800;color:#9a7437;background:#fff6e7;border:1px solid #f0dfbd;border-radius:20px;padding:5px 10px">預覽模式</span></div>
+          <p style="margin:8px 0;color:#6f879c;font-size:13px;line-height:1.7">目前只開放讀取真實會員名單及預覽發送人數，尚未啟用實際發券。此預覽不會新增、修改或發送任何會員優惠券。</p>
+          <button type="button" id="couponIssueSendBtn" class="primary" disabled style="opacity:.45;cursor:not-allowed">正式發送（預覽版暫不執行）</button>
+        </section>
+      </div>
     </section>
   </main>
 </div>
@@ -2846,18 +2878,68 @@ $("skBuddyTemplateList")?.addEventListener("click",async e=>{
  if(action==="delete"){if(!confirm("確定刪除「"+(t.title||"這則自動回覆")+"」？"))return;const removed=skBuddyTemplates.splice(i,1)[0];try{await saveSkBuddyTemplates();skBuddyEditingIds.delete(removed.id);$("skBuddyTemplatesMessage").textContent="已刪除這則自動回覆。";}catch(err){skBuddyTemplates.splice(i,0,removed);renderSkBuddyTemplates();$("skBuddyTemplatesMessage").textContent="刪除失敗："+err.message;}return;}
  if(action==="confirm"){try{await saveSkBuddyTemplates();skBuddyEditingIds.delete(t.id);renderSkBuddyTemplates();}catch(err){$("skBuddyTemplatesMessage").textContent="儲存失敗："+err.message;}}
 });
+async function couponPreviewRequest(extra={}) {
+ const {data:{session}}=await client.auth.getSession();
+ if(!session?.access_token)throw new Error("登入已逾時，請重新登入。");
+ const res=await fetch(SUPABASE_URL+"/functions/v1/admin-api-preview",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action:"coupon_issue_preview",...extra})});
+ const json=await res.json().catch(()=>({}));
+ if(!res.ok||!json.success)throw new Error(json.error||"會員資料讀取失敗");
+ return json.data;
+}
+let couponRecipientMode="selected";
+let couponRecipientPreview=null;
+function setCouponRecipientMode(mode){
+ couponRecipientMode=mode==="all"?"all":"selected";
+ couponRecipientPreview=null;
+ document.querySelectorAll("[data-coupon-recipient-mode]").forEach(btn=>{
+  const active=btn.dataset.couponRecipientMode===couponRecipientMode;
+  btn.setAttribute("aria-pressed",String(active));
+  btn.style.borderColor=active?"#8eb9d9":"var(--line)";
+  btn.style.background=active?"#edf6fc":"#fff";
+ });
+ $("couponIssueSelectedFields").hidden=couponRecipientMode!=="selected";
+ $("couponIssueAllHint").hidden=couponRecipientMode!=="all";
+ $("couponIssuePreviewResult").textContent="尚未預覽發送對象。";
+}
+async function loadCouponIssuePanel(){
+ couponRecipientPreview=null;
+ setCouponRecipientMode(couponRecipientMode);
+ $("couponIssuePreviewResult").textContent="請設定優惠券內容與發送對象，再按「預覽發送對象」。";
+}
+document.querySelectorAll("[data-coupon-recipient-mode]").forEach(btn=>btn.addEventListener("click",()=>setCouponRecipientMode(btn.dataset.couponRecipientMode)));
+$("couponIssuePreviewBtn").addEventListener("click",async()=>{
+ const button=$("couponIssuePreviewBtn"),result=$("couponIssuePreviewResult");
+ const title=$("couponIssueTitle").value.trim(),type=$("couponIssueDiscountType").value,value=Number($("couponIssueDiscountValue").value);
+ const minOrder=Number($("couponIssueMinOrder").value);
+ if(!title){result.textContent="請先輸入優惠券名稱。";return;}
+ if(!Number.isFinite(value)||value<=0||(type==="percentage"&&value>100)){result.textContent="請輸入有效的折扣數值。";return;}
+ if(!Number.isFinite(minOrder)||minOrder<0){result.textContent="最低消費金額不可小於 0。";return;}
+ const codes=couponRecipientMode==="selected"?[...new Set($("couponIssueMemberCodes").value.split(/[\s,，、;；]+/).map(x=>x.trim().toUpperCase()).filter(Boolean))]:[];
+ if(couponRecipientMode==="selected"&&!codes.length){result.textContent="請至少輸入一個會員編號。";return;}
+ button.disabled=true;button.textContent="正在核對會員資料…";result.textContent="正在讀取真實會員資料…";
+ try{
+  const data=await couponPreviewRequest({recipient_mode:couponRecipientMode,member_codes:codes});
+  couponRecipientPreview=data;
+  const recipients=data.recipients||[],invalid=data.invalid_member_codes||[];
+  const list=recipients.slice(0,30).map(x=>"<div style='padding:7px 0;border-bottom:1px solid #edf2f6'>"+esc(x.member_code)+"｜"+esc(x.display_name)+"</div>").join("");
+  const more=recipients.length>30?"<p style='color:#8299ad'>另有 "+(recipients.length-30)+" 位會員未展開顯示。</p>":"";
+  const invalidHtml=invalid.length?"<div style='margin-top:10px;padding:10px;border:1px solid #f0d4d4;border-radius:10px;background:#fff7f7;color:#a34d4d'><strong>無效會員編號（"+invalid.length+"）</strong><p style='margin:5px 0 0;overflow-wrap:anywhere'>"+invalid.map(esc).join("、")+"</p></div>":"";
+  result.innerHTML="<div style='padding:12px;border:1px solid #cfe3f2;border-radius:12px;background:#f3f9fd'><strong style='font-size:18px;color:#315f85'>符合發送條件："+recipients.length+" 位會員</strong><p style='margin:5px 0;color:#6f879c'>"+(couponRecipientMode==="all"?"全部未封存會員":"已核對指定會員編號")+"</p>"+(recipients.length?list:"<p>沒有符合條件的會員。</p>")+more+"</div>"+invalidHtml;
+ }catch(error){couponRecipientPreview=null;result.textContent="會員核對失敗："+error.message;}
+ finally{button.disabled=false;button.textContent="重新預覽發送對象";}
+});
 function setAdminView(action){
  if(!adminNavRoutes.has(action))return;
  moduleLoadSequence++;
- const overview=action==="overview",operationsOverview=action==="operations_overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings",traffic=action==="traffic",buddy=action==="sk_buddy";
- const listModule=!overview&&!operationsOverview&&!website&&!payment&&!memberSettings&&!traffic&&!buddy;
+ const overview=action==="overview",operationsOverview=action==="operations_overview",website=action==="website_settings",payment=action==="payment_settings",memberSettings=action==="member_settings",traffic=action==="traffic",buddy=action==="sk_buddy",couponIssue=action==="coupon_issue";
+ const listModule=!overview&&!operationsOverview&&!website&&!payment&&!memberSettings&&!traffic&&!buddy&&!couponIssue;
  const show=(id,value)=>{const el=$(id);if(!el)return;el.hidden=!value;if(value)el.style.removeProperty("display");else el.style.setProperty("display","none","important");};
  show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);
- show("operationsOverviewPanel",operationsOverview);show("skBuddyPanel",buddy);
+ show("operationsOverviewPanel",operationsOverview);show("skBuddyPanel",buddy);show("couponIssuePanel",couponIssue);
  show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
  show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("trafficStatsPanel",traffic);show("moduleDataPanel",listModule);
  const tablePanel=$("dataTable")?.closest(".data-panel");if(tablePanel){tablePanel.hidden=!listModule;if(listModule)tablePanel.style.removeProperty("display");else tablePanel.style.setProperty("display","none","important");}
- const title=overview?"工作總覽":operationsOverview?"營運總覽":website?"網站設定":payment?"付款設定":memberSettings?"SOBBSTARS 會員制度":traffic?"網站流量統計":buddy?"SK Buddy 客服管理":(labels[action]||"管理後台");
+ const title=overview?"工作總覽":operationsOverview?"營運總覽":website?"網站設定":payment?"付款設定":memberSettings?"SOBBSTARS 會員制度":traffic?"網站流量統計":buddy?"SK Buddy 客服管理":couponIssue?"會員優惠券發送":(labels[action]||"管理後台");
  const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
  document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action===action));
  if(website){loadSiteOrderSettings();loadProcessingTimeSettings();loadLoginSurchargeSettings();}
@@ -2865,9 +2947,10 @@ function setAdminView(action){
  if(overview){loadOverview();document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b.dataset.action==="overview"));}
  else if(operationsOverview)loadModule("operations_overview");
  else if(traffic)loadTrafficStats();
+ else if(couponIssue)loadCouponIssuePanel();
  else if(listModule)loadModule(action);
 }
-const adminNavRoutes=new Set(["overview","operations_overview","orders","completed_orders","pending_orders","topups","members","revenue","traffic","topup_campaigns","wallet_transactions","products","member_settings","payment_settings","website_settings","announcements","audit_logs","sk_buddy"]);
+const adminNavRoutes=new Set(["overview","operations_overview","orders","completed_orders","pending_orders","topups","members","coupon_issue","revenue","traffic","topup_campaigns","wallet_transactions","products","member_settings","payment_settings","website_settings","announcements","audit_logs","sk_buddy"]);
 document.querySelectorAll("#moduleNav button[data-action]").forEach(button=>{
  button.addEventListener("click",event=>{
   event.preventDefault();
