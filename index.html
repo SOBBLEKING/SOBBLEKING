@@ -1380,6 +1380,7 @@ html{scroll-padding-top:90px}
 @media(max-width:520px){body{padding-top:60px!important}html{scroll-padding-top:72px}}
 /* 會員視窗依照 LINE 登入狀態切換，避免 CSS 顯示規則蓋過 hidden */
 #nav-member-login-link[hidden],#nav-member-logout[hidden],#member-menu-profile[hidden],#member-menu-orders[hidden],#member-menu-wallet[hidden],#member-menu-referral[hidden],#member-menu-coupons[hidden],#member-menu-raffle[hidden],#nav-member-dropdown .member-account-popover-head[hidden]{display:none!important}
+#nav-member-dropdown.is-logged-out>:not(#nav-member-login-link){display:none!important}
 </style>
 
 <style id="checkout-agreement-modal-styles">
@@ -3898,6 +3899,7 @@ function syncNavMemberMenu(){
   const identity=document.querySelector("#nav-member-dropdown .member-account-popover-head");if(identity)identity.hidden=!loggedIn;
   const label=document.querySelector(".nav-member-label");
   if(label){label.textContent=loggedIn?"":"會員登入";label.hidden=loggedIn;}
+  if(dropdown)dropdown.classList.toggle("is-logged-out",!loggedIn);
   if(button){
     button.classList.toggle("is-avatar-only",loggedIn);
     button.setAttribute("aria-label",loggedIn?"開啟會員視窗":"會員登入");
