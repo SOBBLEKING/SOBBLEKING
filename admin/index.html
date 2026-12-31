@@ -793,8 +793,8 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 <label style="display:grid;gap:6px;font-size:13px;font-weight:750">開始時間<input id="couponAdminStartsAt" type="datetime-local" style="height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;color:var(--ink)"></label>
 <label style="display:grid;gap:6px;font-size:13px;font-weight:750">結束時間<input id="couponAdminEndsAt" type="datetime-local" style="height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;color:var(--ink)"></label>
 <label style="display:grid;gap:6px;font-size:13px;font-weight:750">適用對象<select id="couponAdminAudience" style="height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"><option value="all">全體會員</option><option value="new_members">新會員（尚無訂單）</option><option value="selected">指定會員</option></select></label>
-<label style="display:grid;gap:6px;font-size:13px;font-weight:750">發放方式<select id="couponAdminDistribution" style="height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"><option value="manual">手動發放／輸入優惠碼</option><option value="automatic">自動發放（依適用條件）</option></select></label>
-<label style="display:flex;align-items:center;gap:9px;font-size:13px;font-weight:750"><input id="couponAdminActive" type="checkbox" checked style="width:18px;height:18px">立即啟用優惠券</label>
+<label style="display:grid;gap:6px;font-size:13px;font-weight:750">發放方式<select id="couponAdminDistribution" style="height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)"><option value="manual">手動發放／輸入優惠碼</option><option value="automatic">自動發放（觸發條件待設定）</option></select></label>
+<label style="display:flex;align-items:center;gap:9px;font-size:13px;font-weight:750"><input id="couponAdminActive" type="checkbox" checked style="width:18px;height:18px">立即啟用優惠券</label><p style="grid-column:1/-1;font-size:12px;color:#8a6b3d;margin:0">提醒：自動發放目前先保存發放方式設定；自動觸發時機尚未設定。正式自動派發需另行確認觸發條件。</p>
 </div>
 <label id="couponAdminTargetWrap" style="display:none;gap:6px;font-size:13px;font-weight:750;margin-top:10px">指定會員編號（每行一位，可貼上多位）<textarea id="couponAdminTargetCodes" rows="4" placeholder="SKM12345678&#10;SKM12345679" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);border-radius:10px;resize:vertical;color:var(--ink)"></textarea><span style="font-size:12px;color:var(--muted);font-weight:400">儲存時會逐一核對正式會員；不存在或已封存的會員不會被加入。</span></label>
 <label style="display:grid;gap:6px;font-size:13px;font-weight:750;margin-top:10px">優惠券說明／使用備註<textarea id="couponAdminDescription" rows="2" maxlength="1000" placeholder="可填寫活動說明或使用限制" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);border-radius:10px;resize:vertical;color:var(--ink)"></textarea></label>
@@ -2960,7 +2960,7 @@ $("couponAdminSaveBtn").addEventListener("click",async()=>{
  const payload={coupon_id:$("couponAdminId").value||null,code:$("couponAdminCode").value.trim().toUpperCase(),title:$("couponAdminTitle").value.trim(),discount_type:$("couponAdminDiscountType").value,discount_value:Number($("couponAdminDiscountValue").value),min_order_amount:Number($("couponAdminMinOrder").value),max_discount:$("couponAdminMaxDiscount").value.trim()||null,total_limit:$("couponAdminTotalLimit").value.trim()||null,per_customer_limit:Number($("couponAdminPerCustomerLimit").value),starts_at:$("couponAdminStartsAt").value?new Date($("couponAdminStartsAt").value).toISOString():null,ends_at:$("couponAdminEndsAt").value?new Date($("couponAdminEndsAt").value).toISOString():null,audience:$("couponAdminAudience").value,target_member_codes:targetCodes,distribution_mode:$("couponAdminDistribution").value,description:$("couponAdminDescription").value,is_active:$("couponAdminActive").checked};
  if(!payload.title||!payload.code){status.textContent="請填寫優惠券名稱與優惠碼。";return;}if(payload.audience==="selected"&&!targetCodes.length){status.textContent="指定會員模式至少要填一位會員編號。";return;}
  button.disabled=true;button.textContent="儲存中…";status.textContent="正在儲存至正式資料庫…";
- try{await couponAdminRequest("coupon_admin_save",payload);status.textContent="優惠券設定已成功儲存。";couponAdminReset();await loadCouponAdminPanel();}catch(e){status.textContent="儲存失敗："+e.message;}finally{button.disabled=false;button.textContent="儲存優惠券設定";}
+ try{await couponAdminRequest("coupon_admin_save",payload);couponAdminReset();await loadCouponAdminPanel();status.textContent="優惠券設定已成功儲存。";}catch(e){status.textContent="儲存失敗："+e.message;}finally{button.disabled=false;button.textContent="儲存優惠券設定";}
 });
 $("couponAdminRows").addEventListener("click",async e=>{
  const edit=e.target.closest("[data-coupon-admin-edit]"),toggle=e.target.closest("[data-coupon-admin-toggle]"),del=e.target.closest("[data-coupon-admin-delete]");
@@ -2973,6 +2973,7 @@ let couponRecipientPreview=null;
 function setCouponRecipientMode(mode){
  couponRecipientMode=mode==="all"?"all":"selected";
  couponRecipientPreview=null;
+ $("couponIssueSendBtn").disabled=true;$("couponIssueSendBtn").style.opacity=".45";$("couponIssueSendBtn").textContent="請先預覽發送對象";
  document.querySelectorAll("[data-coupon-recipient-mode]").forEach(btn=>{
   const active=btn.dataset.couponRecipientMode===couponRecipientMode;
   btn.setAttribute("aria-pressed",String(active));
@@ -2985,6 +2986,7 @@ function setCouponRecipientMode(mode){
 }
 async function loadCouponIssuePanel(){
  couponRecipientPreview=null;
+ $("couponIssueSendBtn").disabled=true;$("couponIssueSendBtn").style.opacity=".45";$("couponIssueSendBtn").textContent="請先預覽發送對象";
  setCouponRecipientMode(couponRecipientMode);
  $("couponIssuePreviewResult").textContent="請設定優惠券內容與發送對象，再按「預覽發送對象」。";
 }
@@ -3052,6 +3054,10 @@ $("couponIssueMemberSearchResults").addEventListener("click",e=>{
  couponRecipientPreview=null;$("couponIssuePreviewResult").textContent="會員名單已更新，請重新預覽。";$("couponIssueSendBtn").disabled=true;$("couponIssueSendBtn").textContent="請重新預覽後再發送";
 });
 $("couponIssueMemberCodes").addEventListener("input",()=>{couponRecipientPreview=null;$("couponIssuePreviewResult").textContent="會員名單已更新，請重新預覽。";$("couponIssueSendBtn").disabled=true;$("couponIssueSendBtn").textContent="請重新預覽後再發送";});
+["couponIssueTitle","couponIssueCode","couponIssueDiscountType","couponIssueDiscountValue","couponIssueMinOrder","couponIssueMaxDiscount","couponIssueStartsAt","couponIssueExpiresAt","couponIssueQuantity"].forEach(id=>{
+ $(id).addEventListener("input",()=>{couponRecipientPreview=null;$("couponIssueSendBtn").disabled=true;$("couponIssueSendBtn").style.opacity=".45";$("couponIssueSendBtn").textContent="設定已變更，請重新預覽";$("couponIssuePreviewResult").textContent="優惠券內容已變更，請重新預覽發送對象。";});
+ $(id).addEventListener("change",()=>{couponRecipientPreview=null;$("couponIssueSendBtn").disabled=true;$("couponIssueSendBtn").style.opacity=".45";$("couponIssueSendBtn").textContent="設定已變更，請重新預覽";$("couponIssuePreviewResult").textContent="優惠券內容已變更，請重新預覽發送對象。";});
+});
 function setAdminView(action){
  if(!adminNavRoutes.has(action))return;
  moduleLoadSequence++;
