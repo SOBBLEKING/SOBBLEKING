@@ -821,7 +821,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 <label style="display:grid;gap:6px;font-size:13px;font-weight:750">優惠券到期日<input id="couponIssueExpiresAt" type="date" style="height:42px;padding:0 10px;border:1px solid var(--line);border-radius:10px;color:var(--ink)"></label>
 <label style="display:grid;gap:6px;font-size:13px;font-weight:750">每位會員發送數量<input id="couponIssueQuantity" type="number" min="1" max="20" step="1" value="1" style="height:42px;padding:0 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink)"></label>
           </div>
-          <p style="margin:9px 0 0;color:var(--muted);font-size:12px">折扣數值請輸入金額或百分比；到期日可留空表示不設定期限。</p>
+          <p style="margin:9px 0 0;color:var(--muted);font-size:12px">折扣數值請輸入金額或百分比；開始日期與到期日可留空。若要同時出現在上方優惠券清單管理，請先建立相同優惠碼。每位會員發送 1 張時使用原優惠碼；發送多張時系統會自動加上序號尾碼。</p>
         </section>
         <section style="padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff">
           <h3 style="margin:0 0 12px;font-size:16px">02｜選擇發送對象</h3>
@@ -2943,7 +2943,7 @@ async function loadCouponAdminLogs(){
  $("couponAdminIssueLogs").innerHTML="<tr><td colspan='5'>載入中…</td></tr>";$("couponAdminRedemptionLogs").innerHTML="<tr><td colspan='4'>載入中…</td></tr>";
  try{const data=await couponAdminRequest("coupon_admin_logs"),issues=data.issues||[],redemptions=data.redemptions||[],expired=data.expired||[];
  $("couponAdminIssueLogs").innerHTML=issues.length?issues.slice(0,100).map(x=>"<tr><td>"+esc(x.member_code)+"<br><small>"+esc(x.member_name)+"</small></td><td>"+esc(x.coupon_title)+"<br><small>"+esc(x.coupon_code)+"</small></td><td>"+esc(x.quantity)+"</td><td>"+esc(fmt(x.issued_at))+"</td><td>"+(x.status==="success"?"成功":"失敗："+esc(x.error_message||""))+"</td></tr>").join(""):"<tr><td colspan='5'>目前沒有發放紀錄。</td></tr>";
- $("couponAdminRedemptionLogs").innerHTML=redemptions.length?redemptions.slice(0,100).map(x=>"<tr><td>"+esc(x.member_code)+"<br><small>"+esc(x.member_name)+"</small></td><td>"+esc(x.order_id||"—")+"</td><td>NT$ "+Number(x.discount_amount||0).toLocaleString("zh-TW")+"</td><td>"+esc(fmt(x.created_at))+"</td></tr>").join(""):"<tr><td colspan='4'>目前沒有使用紀錄。</td></tr>";
+ $("couponAdminRedemptionLogs").innerHTML=redemptions.length?redemptions.slice(0,100).map(x=>"<tr><td>"+esc(x.member_code)+"<br><small>"+esc(x.member_name)+"</small></td><td>"+esc(x.order_number||x.order_id||"—")+"</td><td>NT$ "+Number(x.discount_amount||0).toLocaleString("zh-TW")+"</td><td>"+esc(fmt(x.created_at))+"</td></tr>").join(""):"<tr><td colspan='4'>目前沒有使用紀錄。</td></tr>";
  $("couponAdminExpiredLogs").innerHTML=expired.length?expired.slice(0,100).map(x=>"<tr><td>"+esc(x.member_code)+"<br><small>"+esc(x.member_name)+"</small></td><td>"+esc(x.title)+"<br><small>"+esc(x.code)+"</small></td><td>"+esc(fmt(x.expires_at))+"</td><td>已過期</td></tr>").join(""):"<tr><td colspan='4'>目前沒有過期紀錄。</td></tr>";$("couponAdminLogsStatus").textContent="已讀取 "+issues.length+" 筆發放、"+redemptions.length+" 筆使用、"+expired.length+" 筆過期紀錄（各最多顯示最近 100 筆）。";
  }catch(e){$("couponAdminLogsStatus").textContent="紀錄讀取失敗："+e.message;$("couponAdminIssueLogs").innerHTML="<tr><td colspan='5'>讀取失敗</td></tr>";$("couponAdminRedemptionLogs").innerHTML="<tr><td colspan='4'>讀取失敗</td></tr>";$("couponAdminExpiredLogs").innerHTML="<tr><td colspan='4'>讀取失敗</td></tr>";}
 }
