@@ -818,7 +818,7 @@ Deno.serve(async (req) => {
       if (!orderId) return reply({ success: false, error: "order_id_required" }, 400);
       const encryptionKeyHex = Deno.env.get("ORDER_CREDENTIALS_ENCRYPTION_KEY") || "";
       const { data: order, error: orderError } = await db.from("sk_orders")
-        .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_method,payment_status,order_status,customer_status,note,created_at,paid_at,received_amount,excess_amount,excess_wallet_credited,login_method,login_surcharge_amount,is_archived,archived_at,archived_by,archive_reason")
+        .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_method,payment_status,order_status,customer_status,note,created_at,paid_at,received_amount,excess_amount,excess_wallet_credited,login_method,login_surcharge_amount,is_archived,archived_at,archived_by,archive_reason,coupon_code,coupon_discount,referral_id")
         .eq("id", orderId).maybeSingle();
       if (orderError) throw orderError;
       if (!order) return reply({ success: false, error: "order_not_found" }, 404);
@@ -832,6 +832,16 @@ Deno.serve(async (req) => {
       if (itemsError) throw itemsError;
       if (walletUseError) throw walletUseError;
       if (walletAccountError) throw walletAccountError;
+      const { data: couponRedemption, error: couponRedemptionError } = await db.from("sk_coupon_redemptions")
+        .select("coupon_id,discount_amount,created_at").eq("order_id", orderId).maybeSingle();
+      if (couponRedemptionError) throw couponRedemptionError;
+      let coupon: any = null;
+      if (couponRedemption?.coupon_id) {
+        const { data: couponRow, error: couponError } = await db.from("sk_coupons")
+          .select("code,title").eq("id", couponRedemption.coupon_id).maybeSingle();
+        if (couponError) throw couponError;
+        coupon = couponRow;
+      }
       const { data: googleVerification, error: googleVerificationError } = await db.from("sk_order_google_verification")
         .select("status,asked_at,response_at,completed_at,ask_count,updated_at").eq("order_id", orderId).maybeSingle();
       if (googleVerificationError) throw googleVerificationError;
@@ -862,7 +872,7 @@ Deno.serve(async (req) => {
         .select("line_user_id").eq("id", order.customer_id).maybeSingle();
       if (orderCustomerError) throw orderCustomerError;
       orderWithMemberCode.line_user_id = orderCustomer?.line_user_id ?? null;
-      return reply({ success: true, data: { order: orderWithMemberCode, items: items || [], credentials, has_password: hasPassword, credentials_error: credentialsError, google_verification: googleVerification || { status: "not_asked", ask_count: 0, asked_at: null, response_at: null, completed_at: null }, wallet_payment: {
+      return reply({ success: true, data: { order: orderWithMemberCode, items: items || [], credentials, has_password: hasPassword, credentials_error: credentialsError, coupon_redemption: couponRedemption ? { ...couponRedemption, coupon_code: coupon?.code || null, coupon_title: coupon?.title || null } : null, coupon, google_verification: googleVerification || { status: "not_asked", ask_count: 0, asked_at: null, response_at: null, completed_at: null }, wallet_payment: {
         balance_before: walletUse?.balance_before ?? null,
         balance_after: walletUse?.balance_after ?? null,
         current_balance: walletAccount?.balance ?? null,
