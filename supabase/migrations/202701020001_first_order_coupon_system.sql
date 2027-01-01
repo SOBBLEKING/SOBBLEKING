@@ -72,13 +72,13 @@ do $$ declare v_customer record; begin
    and not exists(select 1 from public.sk_member_coupons mc where mc.customer_id=c.id and mc.source_type='first_order')
   order by c.created_at
  loop perform public.sk_issue_first_order_coupon(v_customer.id); end loop;
-end; $;
+end; $$;
 
 -- Owner-requested exception: grant one coupon to SKM74846389 regardless of order history.
 do $ declare v_customer_id uuid; begin
  select id into v_customer_id from public.customers where member_code='SKM74846389';
  if v_customer_id is not null then perform public.sk_issue_first_order_coupon(v_customer_id); end if;
-end; $;
+end; $$;
 
 CREATE OR REPLACE FUNCTION public.sk_create_order_v2(p_customer_id uuid, p_items jsonb, p_note text DEFAULT NULL::text, p_client_request_id uuid DEFAULT gen_random_uuid(), p_payment_method text DEFAULT NULL::text, p_payment_bank text DEFAULT NULL::text, p_use_wallet boolean DEFAULT true, p_login_method text DEFAULT 'PTC'::text, p_login_surcharge_amount numeric DEFAULT 0, p_wallet_amount numeric DEFAULT 0, p_coupon_code text DEFAULT NULL::text)
  RETURNS jsonb
