@@ -1877,7 +1877,7 @@ body.faq-page-mode header .logo .logo-sub{font-family:Arial,Helvetica,sans-serif
       <label for="skReferralCodeInput">推薦碼／優惠碼（選填）</label>
       <div class="sk-referral-checkout-row"><input id="skReferralCodeInput" type="text" maxlength="50" autocomplete="off" autocapitalize="characters" placeholder="請輸入好友推薦碼或優惠券代碼"><button type="button" id="skReferralApplyButton">套用</button></div>
       <small id="skReferralDiscountNote" hidden style="display:block;margin-top:5px;color:#315f85;font-weight:700;font-size:12px"></small>
-      <small id="skReferralCodeHelp">輸入好友推薦碼可綁定推薦關係並領取新客優惠券；也可直接輸入已領取的優惠券代碼。每筆訂單最多使用一張優惠券。</small>
+      <small id="skReferralCodeHelp">輸入好友推薦碼可建立推薦關係；首購優惠券會發放至「我的優惠券」，結帳時請手動輸入優惠碼。每筆訂單最多使用一張優惠券。</small>
       <p id="skReferralCodeStatus" role="status" aria-live="polite"></p>
     </div>
     <div class="checkout-grand-total"><span>訂單總額</span><span id="checkout-total">NT$0</span></div>
@@ -3001,7 +3001,7 @@ async function applyReferralOrCouponCode(){
   if(discountNote){discountNote.textContent="本筆優惠折抵：NT$"+appliedCouponDiscount.toLocaleString("zh-TW");discountNote.hidden=!(appliedCouponDiscount>0);}
   if(input&&appliedCouponCode)input.value=appliedCouponCode;
   renderLoginSurchargePreview();
-  if(status)status.textContent=result.was_referral?"推薦碼綁定成功！已發放並套用 NT$"+appliedCouponDiscount.toLocaleString("zh-TW")+" 新客優惠券。":"優惠券已成功套用，本筆訂單折抵 NT$"+appliedCouponDiscount.toLocaleString("zh-TW")+"。";
+  if(status)status.textContent=result.was_referral?"推薦關係已成功綁定；推薦人獎勵依活動規則計算。首購優惠券請至「我的優惠券」查看。":"優惠券已成功套用，本筆訂單折抵 NT$"+appliedCouponDiscount.toLocaleString("zh-TW")+"。";
  }catch(error){if(status)status.textContent=error.message||"驗證失敗，請稍後再試。";if(discountNote){discountNote.textContent="";discountNote.hidden=true;}}
  finally{couponApplyBusy=false;if(button){button.disabled=false;button.textContent="套用";}}
 }
