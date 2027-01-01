@@ -2504,12 +2504,12 @@ async function openOrderDetail(orderId){
   const couponInfo=data.coupon_info||{},couponUsed=Boolean(couponInfo.used);
   const recordedDiscount=Number(couponInfo.discount_amount??o.coupon_discount??0);
   const couponRows=[
-   field("優惠券使用狀態",couponInfo.record_missing?"有優惠折抵（核銷資料未完整）":couponUsed?"已使用優惠券":"未使用優惠券"),
-   field("優惠券名稱",couponUsed?(couponInfo.title||"未記錄名稱"):"—"),
-   field("優惠券代碼",couponUsed?(couponInfo.code||"未記錄代碼"):"—"),
-   field("優惠券折抵金額",money(recordedDiscount))
+   field("優惠使用狀態",couponInfo.first_order_discount?"已套用新客首單優惠":couponInfo.record_missing?"有優惠折抵（核銷資料未完整）":couponUsed?"已使用優惠券":"未使用優惠券"),
+   field(couponInfo.first_order_discount?"優惠方案名稱":"優惠券名稱",couponUsed?(couponInfo.title||"未記錄名稱"):"—"),
+   field(couponInfo.first_order_discount?"優惠套用方式":"優惠券代碼",couponUsed?(couponInfo.code||"未記錄代碼"):"—"),
+   field("實際折抵金額",money(recordedDiscount))
   ].join("");
-  html+="<section class=\"order-detail-section\"><h3>04｜優惠券資訊</h3><div class=\"order-detail-grid\">"+couponRows+"</div>"+(couponInfo.record_missing?"<p style=\"margin:10px 0 0;color:#a66a26;font-size:12px\">訂單有實際折抵金額，但資料庫未找到對應的優惠券核銷紀錄；系統不會猜測優惠券名稱。</p>":"")+"</section>";
+  html+="<section class=\"order-detail-section\"><h3>04｜優惠／優惠券資訊</h3><div class=\"order-detail-grid\">"+couponRows+"</div>"+(couponInfo.first_order_discount?"<p style=\"margin:10px 0 0;color:#527f9c;font-size:12px\">此筆為系統自動套用的新客首單優惠，並非輸入優惠碼核銷的優惠券，因此沒有獨立優惠券代碼。</p>":couponInfo.record_missing?"<p style=\"margin:10px 0 0;color:#a66a26;font-size:12px\">訂單有實際折抵金額，但資料庫未找到對應的優惠券核銷紀錄；系統不會猜測優惠券名稱。</p>":"")+"</section>";
   const initialCostFilled=items.filter(item=>item.unit_cost!==null&&item.unit_cost!==undefined).length;
   html+="<section class=\"order-detail-section\"><h3>04｜逐筆實際成本 <span id=\"orderCostCompleteness\" class=\"cost-completeness "+(initialCostFilled===items.length?"is-complete":"")+"\">"+initialCostFilled+"／"+items.length+" 項已填</span></h3><p style=\"color:#71869b;font-size:12px;line-height:1.7\">系統會先帶入商品管理設定的單件成本（預設視為非首儲）；若這筆訂單遇到首儲或特殊報價，請直接修改成本與類型。每筆訂單成本獨立保存，不會跟著商品參考成本日後變動。</p>"+(costRows||"<div class=\"order-detail-field\">沒有可編輯的商品項目。</div>")+"<div style=\"display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px\"><button type=\"button\" class=\"primary\" id=\"saveOrderItemCostsBtn\" style=\"width:auto;padding:0 20px\">儲存成本</button><span id=\"orderItemCostsMessage\" role=\"status\" style=\"font-size:12px;color:#71869b\">"+(items.length?"請輸入各商品實際成本。":"")+"</span></div></section>";
   const walletUsed=Number(o.wallet_amount_used||0),externalDue=Number(o.external_due??(Number(o.total_amount||0)-walletUsed)),walletInfo=data.wallet_payment||{};
