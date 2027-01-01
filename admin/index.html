@@ -2503,11 +2503,15 @@ async function openOrderDetail(orderId){
   html+="<section class=\"order-detail-section\"><h3>03｜商品明細</h3><div class=\"order-product-list\">"+(itemRows||"<div class=\"order-detail-field\">此訂單沒有商品明細。</div>")+"</div></section>";
   const initialCostFilled=items.filter(item=>item.unit_cost!==null&&item.unit_cost!==undefined).length;
   html+="<section class=\"order-detail-section\"><h3>04｜逐筆實際成本 <span id=\"orderCostCompleteness\" class=\"cost-completeness "+(initialCostFilled===items.length?"is-complete":"")+"\">"+initialCostFilled+"／"+items.length+" 項已填</span></h3><p style=\"color:#71869b;font-size:12px;line-height:1.7\">系統會先帶入商品管理設定的單件成本（預設視為非首儲）；若這筆訂單遇到首儲或特殊報價，請直接修改成本與類型。每筆訂單成本獨立保存，不會跟著商品參考成本日後變動。</p>"+(costRows||"<div class=\"order-detail-field\">沒有可編輯的商品項目。</div>")+"<div style=\"display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px\"><button type=\"button\" class=\"primary\" id=\"saveOrderItemCostsBtn\" style=\"width:auto;padding:0 20px\">儲存成本</button><span id=\"orderItemCostsMessage\" role=\"status\" style=\"font-size:12px;color:#71869b\">"+(items.length?"請輸入各商品實際成本。":"")+"</span></div></section>";
-  const walletUsed=Number(o.wallet_amount_used||0),externalDue=Number(o.external_due??(Number(o.total_amount||0)-walletUsed)),walletInfo=data.wallet_payment||{};
+  const walletUsed=Number(o.wallet_amount_used||0),externalDue=Number(o.external_due??(Number(o.total_amount||0)-walletUsed)),walletInfo=data.wallet_payment||{},couponInfo=data.coupon||{};
   html+="<section class=\"order-detail-section\"><h3>04｜付款資訊</h3><div class=\"order-detail-grid\">"+
    field("付款方式",o.payment_method||"—")+
    field("付款狀態",paymentLabels[o.payment_status]||o.payment_status||"—")+
    field("訂單金額",money(o.total_amount))+
+   field("優惠券使用",couponInfo.used?"有使用":"未使用")+
+   field("優惠券名稱",couponInfo.used?(couponInfo.title||"名稱資料未取得"):"—")+
+   field("優惠碼",couponInfo.used?(couponInfo.code||"—"):"—")+
+   field("優惠券折抵金額",couponInfo.used?money(couponInfo.discount_amount):money(0))+
    field("會員錢包折抵",money(walletUsed))+
    field("尚需外部付款",money(externalDue))+
    field("實際收款金額",o.received_amount==null?"尚未確認":money(o.received_amount))+
