@@ -3008,7 +3008,7 @@ async function applyReferralOrCouponCode(){
   if(discountNote){discountNote.textContent="本筆優惠折抵：NT$"+appliedCouponDiscount.toLocaleString("zh-TW");discountNote.hidden=!(appliedCouponDiscount>0);}
   if(input&&appliedCouponCode)input.value=appliedCouponCode;
   renderLoginSurchargePreview();
-  if(status)status.textContent=result.was_referral?"推薦碼綁定成功！已發放並套用 NT$"+appliedCouponDiscount.toLocaleString("zh-TW")+" 新客優惠券。":"優惠券已成功套用，本筆訂單折抵 NT$"+appliedCouponDiscount.toLocaleString("zh-TW")+"。";
+  if(status)status.textContent=result.was_referral?"推薦關係已成功綁定；推薦獎勵將依活動規則計算。":"優惠券已成功套用，本筆訂單折抵 NT$"+appliedCouponDiscount.toLocaleString("zh-TW")+"。";
  }catch(error){if(status)status.textContent=error.message||"驗證失敗，請稍後再試。";if(discountNote){discountNote.textContent="";discountNote.hidden=true;}}
  finally{couponApplyBusy=false;if(button){button.disabled=false;button.textContent="套用";}}
 }
@@ -4634,15 +4634,23 @@ document.addEventListener("keydown",event=>{
   const list=modal.querySelector("#skCouponList");list.replaceChildren();
   const items=grouped[activeTab]||[];
   if(!items.length){const empty=document.createElement("p");empty.className="sk-coupon-empty";empty.textContent=activeTab==="available"?"目前沒有可使用的優惠券。":activeTab==="used"?"目前沒有已使用的優惠券紀錄。":"目前沒有已過期的優惠券。";list.append(empty);return;}
+  const currentCartAmount=()=>{try{return products.reduce((sum,p)=>sum+(cart[p.id]||0)*p.price,0)+(typeof checkoutLoginSurcharge==="function"?checkoutLoginSurcharge():0);}catch(_){return null;}};
   items.forEach(c=>{
    const ticket=document.createElement("article");ticket.className="sk-coupon-ticket"+(activeTab==="available"?"":" sk-coupon-muted");
-   const info=document.createElement("div"),title=document.createElement("strong"),small=document.createElement("small"),state=document.createElement("span"),amount=document.createElement("span");
+   const info=document.createElement("div"),title=document.createElement("strong"),codeRow=document.createElement("div"),codeText=document.createElement("strong"),copy=document.createElement("button"),small=document.createElement("small"),state=document.createElement("span"),amount=document.createElement("span");
    title.textContent=String(c.title||"會員優惠券");
-   const expiry=c.expires_at?"有效期限："+new Date(c.expires_at).toLocaleDateString("zh-TW"):"無使用期限";
-   small.textContent="優惠碼："+String(c.code||"")+"｜"+expiry;
-   state.className="sk-coupon-state";state.textContent=activeTab==="available"?"可使用":activeTab==="used"?"已使用":"已過期";
+   codeRow.style.cssText="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px";
+   codeText.textContent=String(c.code||"");codeText.style.cssText="font-size:14px;letter-spacing:.7px;color:#315f85";
+   copy.type="button";copy.textContent="複製優惠碼";copy.style.cssText="border:1px solid #cfe2f0;border-radius:8px;background:#fff;color:#477faf;padding:5px 9px;font-size:11px;font-weight:800";
+   copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(String(c.code||""));copy.textContent="已複製";}catch(_){const temp=document.createElement("textarea");temp.value=String(c.code||"");document.body.appendChild(temp);temp.select();try{document.execCommand("copy");copy.textContent="已複製";}catch(__){copy.textContent="請手動複製";}temp.remove();}});
+   codeRow.append(codeText,copy);
+   const expiry=c.expires_at?"有效期限："+new Date(c.expires_at).toLocaleDateString("zh-TW"):"無使用期限",minimum=Number(c.min_order_amount||0);
+   small.textContent=expiry+"｜最低消費："+(minimum>0?"NT$"+minimum.toLocaleString("zh-TW"):"無最低消費");
+   state.className="sk-coupon-state";state.textContent=activeTab==="available"?"未使用":activeTab==="used"?"已使用":"已過期";
    amount.className="sk-coupon-amount";amount.textContent=(c.discount_type==="percentage"?"折"+Number(c.discount_value)+"%":"NT$"+Number(c.discount_value||0).toLocaleString("zh-TW"));
-   info.append(title,small,state);ticket.append(info,amount);list.append(ticket);
+   info.append(title,codeRow,small,state);
+   if(activeTab==="available"&&minimum>0){const current=currentCartAmount();if(current!==null&&current<minimum){const remain=document.createElement("small");remain.textContent="目前購物金額 NT$"+Math.floor(current).toLocaleString("zh-TW")+"，還差 NT$"+Math.ceil(minimum-current).toLocaleString("zh-TW")+" 達到使用門檻";remain.style.cssText="display:block;margin-top:6px;color:#b27636;font-weight:800";info.append(remain);}}
+   ticket.append(info,amount);list.append(ticket);
   });
  }
  async function load(){
