@@ -851,13 +851,17 @@ Deno.serve(async (req) => {
       }
       const recordedDiscount = Number(redemption?.discount_amount ?? order.coupon_discount ?? 0);
       const hasCouponRecord = Boolean(memberCoupon || redemption || order.coupon_code);
+      // The order RPC automatically applies the new-customer first-order discount
+      // when no coupon code is supplied. It is not a coupon redemption and has no code.
+      const isFirstOrderDiscount = !hasCouponRecord && recordedDiscount > 0;
       const couponInfo = {
-        used: hasCouponRecord || recordedDiscount > 0,
-        title: memberCoupon?.title || couponMaster?.title || (hasCouponRecord ? null : null),
-        code: memberCoupon?.code || couponMaster?.code || order.coupon_code || null,
+        used: hasCouponRecord || isFirstOrderDiscount,
+        title: memberCoupon?.title || couponMaster?.title || (isFirstOrderDiscount ? "新客首單優惠" : null),
+        code: memberCoupon?.code || couponMaster?.code || order.coupon_code || (isFirstOrderDiscount ? "系統自動套用（無優惠碼）" : null),
         discount_amount: recordedDiscount,
-        record_missing: recordedDiscount > 0 && !hasCouponRecord,
-        source: memberCoupon ? "member_coupon" : redemption ? "coupon_redemption" : order.coupon_code ? "order_code" : recordedDiscount > 0 ? "discount_without_redemption_record" : null,
+        record_missing: recordedDiscount > 0 && !hasCouponRecord && !isFirstOrderDiscount,
+        first_order_discount: isFirstOrderDiscount,
+        source: memberCoupon ? "member_coupon" : redemption ? "coupon_redemption" : order.coupon_code ? "order_code" : isFirstOrderDiscount ? "first_order_discount" : recordedDiscount > 0 ? "discount_without_redemption_record" : null,
       };
       const { data: googleVerification, error: googleVerificationError } = await db.from("sk_order_google_verification")
         .select("status,asked_at,response_at,completed_at,ask_count,updated_at").eq("order_id", orderId).maybeSingle();
