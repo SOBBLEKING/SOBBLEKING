@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SOBBLEKING｜首購優惠測試預覽</title>
+<style>
+:root{--ink:#315b78;--muted:#718ba0;--line:#dceaf3;--blue:#6daed3;--pale:#f2f9fd;--deep:#397da8}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#edf7fc,#f9fcff 55%,#eaf5fb);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif;color:var(--ink);padding:28px 16px 56px}
+.wrap{max-width:760px;margin:auto}.brand{text-align:center;margin:8px 0 24px}.brand b{font-size:22px;letter-spacing:2px}.brand small{display:block;letter-spacing:3px;color:#85a9bf;font-size:10px;margin-top:4px}
+.notice{border:1px solid #f0d8a8;background:#fffaf0;color:#88652d;border-radius:14px;padding:12px 15px;font-size:12px;line-height:1.7;margin-bottom:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 12px 34px #7fa9c21a;margin-bottom:16px}
+h1{font-size:21px;margin:0 0 6px} .sub{font-size:13px;color:var(--muted);margin:0 0 20px}
+.steps{display:flex;gap:7px;margin:0 0 20px}.step{flex:1;text-align:center;font-size:11px;color:#9ab0bf;padding:10px 3px;border-bottom:3px solid #e6eff5}.step.active{color:var(--deep);border-color:var(--blue);font-weight:700}
+label{display:block;font-size:13px;font-weight:700;margin:16px 0 7px}input,select{width:100%;border:1px solid #d8e7f0;border-radius:11px;padding:13px;font-size:15px;color:var(--ink);background:#fbfdff}
+.member{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--pale);border:1px solid var(--line);padding:12px 14px;border-radius:12px;font-size:13px}.pill{background:#e3f3fc;color:#397da8;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:700;white-space:nowrap}
+.discount{margin-top:16px;padding:16px;border:1px solid #b8d9ed;border-radius:15px;background:linear-gradient(135deg,#f0f9ff,#e7f4fc)}.discount-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.discount strong{font-size:15px}.amount{font-size:24px;color:#287eae;font-weight:800}.hint{font-size:12px;color:#66849a;margin-top:8px;line-height:1.65}
+.row{display:flex;justify-content:space-between;padding:9px 0;font-size:14px;border-bottom:1px dashed #e5eef4}.row.total{font-weight:800;font-size:17px;border:0;padding-top:14px}.save{color:#2783ad;font-weight:700}
+button{border:0;background:linear-gradient(100deg,#79b9dc,#579bc5);color:white;font-weight:700;font-size:15px;border-radius:12px;padding:14px 18px;width:100%;margin-top:18px;cursor:pointer;box-shadow:0 6px 16px #579bc533}
+.small{font-size:11px;color:#91a7b6;text-align:center;margin-top:13px}
+@media(max-width:480px){body{padding:18px 12px 40px}.card{padding:17px}.step{font-size:10px}}
+</style></head><body><main class="wrap">
+<header class="brand"><b>SOBBLEKING｜淚眼蜥王國</b><small>SOBBLE PARADISE</small></header>
+<div class="notice">測試預覽｜僅供確認首購優惠顯示方式。此頁不會建立訂單、不會扣款、不會寫入會員或錢包資料，也不會更動正式官網。</div>
+<section class="card"><h1>確認首購優惠顯示</h1><p class="sub">模擬會員下單時，在「付款設定」看到的優惠折抵資訊。</p>
+<div class="steps"><div class="step">01 會員與商品</div><div class="step active">02 付款設定</div><div class="step">03 確認下單</div></div>
+<div class="member"><span>測試會員　<strong>SKM74846389</strong></span><span class="pill">首購測試資格</span></div>
+<label for="price">商品小計（NT$）</label><input id="price" type="number" min="0" step="1" value="500">
+<div class="discount"><div class="discount-top"><strong>🎁 新會員首購優惠</strong><span class="pill">滿 $500 折 $50</span></div><div id="discountState" class="hint">已符合首購優惠門檻，將自動折抵 NT$50。</div></div>
+<div style="margin-top:18px"><div class="row"><span>商品小計</span><strong id="subtotal">NT$500</strong></div><div class="row"><span>首購優惠折抵</span><strong class="save" id="discount">− NT$50</strong></div><div class="row total"><span>折抵後金額</span><span id="total">NT$450</span></div></div>
+<button type="button" id="next">查看下一步：確認下單</button><p class="small">此預覽以測試資格模擬顯示；正式資格仍依正式系統規則判定。</p>
+</section>
+<section class="card" id="confirm" hidden><h1>確認下單</h1><p class="sub">優惠再次列於確認頁，讓會員建立訂單前清楚看到折抵金額。</p><div class="row"><span>商品小計</span><strong id="cSubtotal">NT$500</strong></div><div class="row"><span>首購優惠折抵</span><strong class="save" id="cDiscount">− NT$50</strong></div><div class="row total"><span>應付金額</span><span id="cTotal">NT$450</span></div><p class="hint">確認內容後才可繼續建立訂單。本測試頁不提供實際建立訂單功能。</p></section>
+</main><script>
+const price=document.getElementById('price');const money=n=>'NT$'+Math.max(0,n).toLocaleString('zh-TW');function update(){const n=Math.max(0,Math.floor(Number(price.value)||0));const d=n>=500?50:0;document.getElementById('subtotal').textContent=money(n);document.getElementById('discount').textContent=d?'− '+money(d):money(0);document.getElementById('total').textContent=money(n-d);document.getElementById('discountState').textContent=d?'已符合首購優惠門檻，將自動折抵 NT$50。':'未達 NT$500，尚不符合首購優惠門檻。';document.getElementById('cSubtotal').textContent=money(n);document.getElementById('cDiscount').textContent=d?'− '+money(d):money(0);document.getElementById('cTotal').textContent=money(n-d)}price.addEventListener('input',update);document.getElementById('next').addEventListener('click',()=>{update();document.getElementById('confirm').hidden=false;document.getElementById('confirm').scrollIntoView({behavior:'smooth',block:'nearest'})});update();
+</script></body></html>
