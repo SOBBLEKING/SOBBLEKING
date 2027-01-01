@@ -1561,6 +1561,24 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: enriched });
     }
 
+    if (action === "coupon_member_search") {
+      const query = typeof body.query === "string" ? body.query.trim().slice(0, 100).toLowerCase() : "";
+      if (!query) return reply({ success: false, error: "query_required" }, 400);
+      // Coupon issuance searches only active, non-archived member records.
+      const customers = await fetchAllCustomers(db, false);
+      const members = (customers || []).filter((row: Record<string, unknown>) => {
+        const code = getFrontendMemberCode(row);
+        const name = row.name ?? row.display_name ?? row.line_display_name ?? row.customer_name ?? "未命名會員";
+        return [row.id, code, row.customer_code, row.member_no, row.line_user_id, name]
+          .some(value => String(value ?? "").toLowerCase().includes(query));
+      }).slice(0, 100).map((row: Record<string, unknown>) => ({
+        customer_id: String(row.id),
+        member_code: getFrontendMemberCode(row) || "",
+        display_name: String(row.name ?? row.display_name ?? row.line_display_name ?? row.customer_name ?? "未命名會員"),
+      }));
+      return reply({ success: true, data: { members } });
+    }
+
     if (action === "search_members") {
       const query = typeof body.query === "string" ? body.query.trim().slice(0, 100).toLowerCase() : "";
       if (!query) return reply({ success: false, error: "query_required" }, 400);
