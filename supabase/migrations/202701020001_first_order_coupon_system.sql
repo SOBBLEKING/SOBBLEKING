@@ -181,8 +181,8 @@ begin
     'public.sk_create_order_v2(uuid,jsonb,text,uuid,text,text,boolean,text,numeric,numeric,text)'::regprocedure
   );
 
-  if pg_catalog.strpos('v_first_order_discount' in v_definition) = 0
-     or pg_catalog.strpos('new_customer_discount' in v_definition) = 0 then
+  if pg_catalog.strpos(v_definition, 'v_first_order_discount') = 0
+     or pg_catalog.strpos(v_definition, 'new_customer_discount') = 0 then
     raise exception 'unexpected_sk_create_order_v2_definition';
   end if;
 
@@ -234,9 +234,9 @@ $resp$,
 $resp$
   );
 
-  if pg_catalog.strpos('v_first_order_discount' in v_definition) > 0
-     or pg_catalog.strpos('v_first_order_eligible' in v_definition) > 0
-     or pg_catalog.strpos('new_customer_discount' in v_definition) > 0 then
+  if pg_catalog.strpos(v_definition, 'v_first_order_discount') > 0
+     or pg_catalog.strpos(v_definition, 'v_first_order_eligible') > 0
+     or pg_catalog.strpos(v_definition, 'new_customer_discount') > 0 then
     raise exception 'automatic_first_order_discount_removal_incomplete';
   end if;
 
