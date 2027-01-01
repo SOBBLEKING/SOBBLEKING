@@ -4575,10 +4575,12 @@ document.addEventListener("keydown",event=>{
   </div>
   <div class="skcp-checkout">
    <h3>下單折抵示意</h3>
-   <p>訂單原金額：NT$600。尚未輸入優惠碼時，折抵金額為 NT$0。</p>
+   <p>可調整訂單金額，查看最低消費門檻。未輸入優惠碼前不會自動折抵。</p>
+   <div class="skcp-inputrow"><input id="skcp-order-amount" type="number" min="0" step="1" value="400" aria-label="訂單原金額"><span style="align-self:center;color:#7890a4;font-size:12px">訂單原金額（NT$）</span></div>
+   <div class="skcp-hint" id="skcp-minimum-hint" aria-live="polite">尚差 NT$100 才符合 NT$500 最低消費。</div>
    <div class="skcp-inputrow"><input id="skcp-code-input" type="text" placeholder="請輸入優惠券代碼" autocomplete="off"><button id="skcp-apply" type="button">套用優惠碼</button></div>
    <div class="skcp-hint" id="skcp-apply-hint" aria-live="polite">請先輸入優惠碼，系統不會自動扣除首購優惠。</div>
-   <div class="skcp-total"><span>應付金額</span><span id="skcp-payable">NT$600</span></div>
+   <div class="skcp-total"><span>應付金額</span><span id="skcp-payable">NT$400</span></div>
   </div>
   <p class="skcp-intro" style="margin-top:12px">每筆訂單最多使用一張優惠券，不可合併折抵。實際可用資格、最低消費及折抵金額，正式版會由伺服器再次驗證。</p>
  </section>
@@ -4599,13 +4601,18 @@ document.addEventListener("keydown",event=>{
  root.addEventListener("click",e=>{if(e.target===root){root.classList.remove("open");root.setAttribute("aria-hidden","true");}});
  tabs.forEach(x=>x.addEventListener("click",()=>setTab(x.dataset.tab)));
  bindCopy();
- const input=document.getElementById("skcp-code-input"),hint=document.getElementById("skcp-apply-hint"),payable=document.getElementById("skcp-payable");
+ const input=document.getElementById("skcp-code-input"),hint=document.getElementById("skcp-apply-hint"),payable=document.getElementById("skcp-payable"),amountInput=document.getElementById("skcp-order-amount"),minimumHint=document.getElementById("skcp-minimum-hint");
+ const money=n=>"NT$"+Math.max(0,n).toLocaleString("zh-TW");
+ function refreshAmount(){const amount=Math.max(0,Math.floor(Number(amountInput.value)||0));minimumHint.textContent=amount<500?"尚差 "+money(500-amount)+" 才符合 NT$500 最低消費。":"已達 NT$500 最低消費門檻。";payable.textContent=money(amount);}
+ amountInput.addEventListener("input",()=>{refreshAmount();hint.textContent="金額已變更，請重新套用優惠碼；未輸入前不會折抵。";});
  document.getElementById("skcp-apply").addEventListener("click",()=>{
-  const code=input.value.trim().toUpperCase();
-  if(!code){hint.textContent="請先輸入優惠碼；目前沒有任何折抵。";payable.textContent="NT$600";return;}
-  if(code!=="SKN12345678"){hint.textContent="找不到此優惠碼，請確認後再試。";payable.textContent="NT$600";return;}
-  hint.textContent="優惠碼已套用，折抵 NT$50。";payable.textContent="NT$550";
+  const code=input.value.trim().toUpperCase(),amount=Math.max(0,Math.floor(Number(amountInput.value)||0));
+  if(!code){hint.textContent="請先輸入優惠碼；目前沒有任何折抵。";payable.textContent=money(amount);return;}
+  if(code!=="SKN12345678"){hint.textContent="找不到此優惠碼，請確認後再試。";payable.textContent=money(amount);return;}
+  if(amount<500){hint.textContent="尚未達最低消費，還差 "+money(500-amount)+"；目前不折抵。";payable.textContent=money(amount);return;}
+  hint.textContent="優惠碼已手動套用，折抵 NT$50。";payable.textContent=money(amount-50);
  });
+ refreshAmount();
  document.addEventListener("keydown",e=>{if(e.key==="Escape"){root.classList.remove("open");root.setAttribute("aria-hidden","true");}});
 })();
 </script>
