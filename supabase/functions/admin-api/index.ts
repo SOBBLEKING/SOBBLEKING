@@ -832,28 +832,32 @@ Deno.serve(async (req) => {
       if (itemsError) throw itemsError;
       if (walletUseError) throw walletUseError;
       if (walletAccountError) throw walletAccountError;
-      const [{ data: memberCoupon, error: memberCouponError }, { data: legacyRedemption, error: legacyRedemptionError }] = await Promise.all([
+      const [{ data: memberCoupon, error: memberCouponError }, { data: redemption, error: redemptionError }] = await Promise.all([
         db.from("sk_member_coupons").select("title,code,discount_type,discount_value,coupon_id").eq("redeemed_order_id", orderId).maybeSingle(),
-        db.from("coupon_redemptions").select("discount_amount,coupon_id").eq("order_id", orderId).maybeSingle(),
+        db.from("sk_coupon_redemptions").select("coupon_id,discount_amount").eq("order_id", orderId).maybeSingle(),
       ]);
       if (memberCouponError) throw memberCouponError;
-      if (legacyRedemptionError) throw legacyRedemptionError;
+      if (redemptionError) throw redemptionError;
       let couponMaster: any = null;
-      if (memberCoupon?.coupon_id) {
-        const { data, error } = await db.from("sk_coupons").select("title,code").eq("id", memberCoupon.coupon_id).maybeSingle();
+      const couponId = memberCoupon?.coupon_id || redemption?.coupon_id || null;
+      if (couponId) {
+        const { data, error } = await db.from("sk_coupons").select("title,code").eq("id", couponId).maybeSingle();
         if (error) throw error;
         couponMaster = data;
-      } else if (legacyRedemption?.coupon_id) {
-        const { data, error } = await db.from("coupons").select("name,code").eq("id", legacyRedemption.coupon_id).maybeSingle();
+      } else if (order.coupon_code) {
+        const { data, error } = await db.from("sk_coupons").select("title,code").eq("code", order.coupon_code).maybeSingle();
         if (error) throw error;
         couponMaster = data;
       }
+      const recordedDiscount = Number(redemption?.discount_amount ?? order.coupon_discount ?? 0);
+      const hasCouponRecord = Boolean(memberCoupon || redemption || order.coupon_code);
       const couponInfo = {
-        used: Boolean(memberCoupon || legacyRedemption || order.coupon_code),
-        title: memberCoupon?.title || couponMaster?.title || couponMaster?.name || null,
+        used: hasCouponRecord || recordedDiscount > 0,
+        title: memberCoupon?.title || couponMaster?.title || (hasCouponRecord ? null : null),
         code: memberCoupon?.code || couponMaster?.code || order.coupon_code || null,
-        discount_amount: Number(legacyRedemption?.discount_amount ?? order.coupon_discount ?? 0),
-        source: memberCoupon ? "member_coupon" : legacyRedemption ? "legacy_coupon" : order.coupon_code ? "order_code" : null,
+        discount_amount: recordedDiscount,
+        record_missing: recordedDiscount > 0 && !hasCouponRecord,
+        source: memberCoupon ? "member_coupon" : redemption ? "coupon_redemption" : order.coupon_code ? "order_code" : recordedDiscount > 0 ? "discount_without_redemption_record" : null,
       };
       const { data: googleVerification, error: googleVerificationError } = await db.from("sk_order_google_verification")
         .select("status,asked_at,response_at,completed_at,ask_count,updated_at").eq("order_id", orderId).maybeSingle();
