@@ -13,6 +13,15 @@ function respond(body: Record<string, unknown>, status = 200) {
   });
 }
 
+function hexToBytes(hex: string): Uint8Array {
+  return new Uint8Array(hex.match(/.{2}/g)!.map((part) => parseInt(part, 16)));
+}
+function toBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
 function formatCustomerNotification(message: string) {
   let text = String(message || "").replace(/\\n/g, "\n");
   text = text.replace(
@@ -65,11 +74,30 @@ Deno.serve(async (req) => {
     const paymentBank = typeof body.payment_bank === "string" ? body.payment_bank : "";
     const loginMethod = typeof body.login_method === "string" ? body.login_method : "";
     const requestedSurcharge = Number(body.login_surcharge_amount ?? 0);
+    const credentialsInput = body.credentials && typeof body.credentials === "object" ? body.credentials : null;
+    const encryptionKeyHex = Deno.env.get("ORDER_CREDENTIALS_ENCRYPTION_KEY") || "";
+    const credentialDraft = credentialsInput ? {
+      game_nickname: typeof credentialsInput.game_nickname === "string" ? credentialsInput.game_nickname.trim().slice(0, 100) : "",
+      login_method: typeof credentialsInput.login_method === "string" ? credentialsInput.login_method.trim().slice(0, 60) : "",
+      account: typeof credentialsInput.account === "string" ? credentialsInput.account.trim().slice(0, 200) : "",
+      password: typeof credentialsInput.password === "string" ? credentialsInput.password.slice(0, 500) : "",
+      note: typeof credentialsInput.note === "string" ? credentialsInput.note.trim().slice(0, 500) : "",
+    } : null;
+    if (credentialDraft && (!/^[0-9a-fA-F]{64}$/.test(encryptionKeyHex) ||
+      !credentialDraft.game_nickname || !credentialDraft.account || !credentialDraft.password ||
+      !["PTC", "PTC Google", "Google", "Facebook"].includes(credentialDraft.login_method) ||
+      credentialDraft.login_method !== loginMethod)) {
+      return respond({ success: false, error: "invalid_or_unavailable_game_credentials" }, 400);
+    }
     const requestedWalletAmount = Number(body.wallet_amount ?? 0);
-    const allowedMethods = ["銀行匯款", "LINE Pay", "iPASS MONEY"];
+    const couponCode = typeof body.coupon_code === "string" ? body.coupon_code.trim().slice(0, 50) : "";
+    const allowedMethods = ["銀行匯款", "LINE Pay", "iPASS MONEY", "街口支付"];
+    // A wallet-only order sends this sentinel from the storefront. The database RPC
+    // independently verifies that the requested wallet amount covers the full total.
+    const walletOnlyPayment = paymentMethod === "會員卡餘額" && requestedWalletAmount > 0;
     if (!["PTC","Google","Facebook","PTC Google"].includes(loginMethod) || !Number.isSafeInteger(requestedSurcharge) || requestedSurcharge < 0) return respond({ success:false, error:"invalid_login_method_or_surcharge" },400);
     if (!Number.isSafeInteger(requestedWalletAmount) || requestedWalletAmount < 0) return respond({ success:false, error:"invalid_wallet_amount" },400);
-    if (!allowedMethods.includes(paymentMethod)) {
+    if (!allowedMethods.includes(paymentMethod) && !walletOnlyPayment) {
       return respond({ success: false, error: "invalid_payment_method" }, 400);
     }
     if (paymentBank !== "") return respond({ success: false, error: "unexpected_payment_bank" }, 400);
@@ -108,6 +136,30 @@ Deno.serve(async (req) => {
       return respond({ success: false, error: "member_record_not_found" }, 404);
     }
 
+    // Enforce the lifetime cancellation threshold on the server, not only in the UI.
+    const memberCode = String(customer.member_code || customer.customer_code || customer.member_no || "").replace(/^SB(?=[0-9-])/, "SK").toUpperCase();
+    const cancellationExempt = memberCode === "SKM74846389";
+    if (!cancellationExempt) {
+      const [{ count: cancellationCount, error: cancellationError }, { data: accessRow, error: accessError }] = await Promise.all([
+        admin.from("sk_order_cancellation_events").select("id", { count: "exact", head: true }).eq("customer_id", customer.id),
+        admin.from("sk_customer_order_access").select("exempt_until_cancel_count").eq("customer_id", customer.id).maybeSingle(),
+      ]);
+      if (cancellationError || accessError) {
+        console.error("Order cancellation restriction check failed:", cancellationError?.message || accessError?.message);
+        return respond({ success: false, error: "cancellation_check_unavailable" }, 503);
+      }
+      const totalCancelled = Number(cancellationCount || 0);
+      const restoredThrough = Number(accessRow?.exempt_until_cancel_count || 0);
+      if (totalCancelled >= 3 && totalCancelled > restoredThrough) {
+        return respond({
+          success: false,
+          error: "cancellation_limit_reached",
+          cancellation_count: totalCancelled,
+          threshold: 3,
+        }, 403);
+      }
+    }
+
     const { data: surchargeSettings, error: settingsError } = await admin.from("sk_site_settings").select("login_surcharge_enabled,login_surcharge_amount").eq("id", true).maybeSingle();
     if (settingsError) throw settingsError;
     const surchargeEnabled=surchargeSettings?.login_surcharge_enabled===true;
@@ -119,7 +171,13 @@ Deno.serve(async (req) => {
       quantity: Number(item?.quantity),
     }));
 
-    const { data, error } = await admin.rpc("sk_create_order", {
+    const { error: rewardExpiryError } = await admin.rpc("sk_expire_lucky_draw_rewards_for_customer", { p_customer_id: customer.id });
+    if (rewardExpiryError) {
+      console.error("Lucky draw reward expiry check failed:", rewardExpiryError.message);
+      return respond({ success: false, error: "wallet_expiry_check_failed" }, 503);
+    }
+
+    const { data, error } = await admin.rpc("sk_create_order_v2", {
       p_customer_id: customer.id,
       p_items: normalizedItems,
       p_note: note,
@@ -130,6 +188,7 @@ Deno.serve(async (req) => {
       p_login_method: loginMethod,
       p_login_surcharge_amount: expectedSurcharge,
       p_wallet_amount: requestedWalletAmount,
+      p_coupon_code: couponCode || null,
     });
 
     if (error) {
@@ -158,6 +217,67 @@ Deno.serve(async (req) => {
     const effectivePaymentBank = "";
 
     if (!orderId) return respond({ success: false, error: "order_id_missing" }, 500);
+
+    // Refresh the displayed wallet balance on idempotent retries as well.
+    if (order.reused === true) {
+      const { data: walletAccount, error: walletBalanceError } = await admin
+        .from("sk_wallet_accounts").select("balance").eq("customer_id", customer.id).maybeSingle();
+      if (walletBalanceError) console.error("Idempotent order wallet balance lookup failed:", walletBalanceError.message);
+      else if (walletAccount) order.wallet_balance_after = Number(walletAccount.balance);
+    }
+
+    // The new checkout sends credentials only with the final order submission.
+    // The RPC is idempotent, so a retry after a transient credential-save failure
+    // reuses the same order and wallet debit before safely retrying this upsert.
+    if (credentialDraft) {
+      const payload = JSON.stringify(credentialDraft);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await crypto.subtle.importKey("raw", hexToBytes(encryptionKeyHex), { name: "AES-GCM" }, false, ["encrypt"]);
+      const encrypted = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(payload)));
+      const now = new Date().toISOString();
+      const { error: credentialSaveError } = await admin.from("sk_order_credentials").upsert({
+        order_id: orderId,
+        customer_id: customer.id,
+        encrypted_payload: toBase64(encrypted),
+        iv: toBase64(iv),
+        submitted_at: now,
+        updated_at: now,
+      }, { onConflict: "order_id" });
+      if (credentialSaveError) {
+        console.error("Final order credential encryption/save failed:", credentialSaveError.message);
+        return respond({ success: false, error: "credentials_save_failed", order_created: true,
+          order_id: orderId, order_number: String(order.order_number || "") }, 503);
+      }
+
+      const { data: currentOrder, error: currentOrderError } = await admin.from("sk_orders")
+        .select("customer_status,order_number").eq("id", orderId).eq("customer_id", customer.id).maybeSingle();
+      if (currentOrderError) {
+        console.error("Final order status lookup failed:", currentOrderError.message);
+        return respond({ success: false, error: "credentials_saved_status_pending", order_created: true,
+          order_id: orderId, order_number: String(order.order_number || "") }, 503);
+      }
+      if (["created", "waiting_payment"].includes(String(currentOrder?.customer_status || "created"))) {
+        if (currentOrder?.customer_status === "created") {
+          const { error: statusError } = await admin.from("sk_orders").update({
+            customer_status: "waiting_payment", updated_at: now,
+          }).eq("id", orderId).eq("customer_status", "created");
+          if (statusError) console.error("Final order waiting-payment status update failed:", statusError.message);
+        }
+        const { data: existingCredentialNotice, error: noticeLookupError } = await admin.from("sk_customer_notifications")
+          .select("id").eq("record_type", "order").eq("record_id", orderId)
+          .eq("event_type", "order_waiting_confirmation").limit(1).maybeSingle();
+        if (noticeLookupError) console.error("Final order notification lookup failed:", noticeLookupError.message);
+        else if (!existingCredentialNotice) {
+          const { error: credentialNoticeError } = await admin.from("sk_customer_notifications").insert({
+            customer_id: customer.id, record_type: "order", record_id: orderId,
+            record_number: String(order.order_number || ""), event_type: "order_waiting_confirmation",
+            title: "等待客服確認",
+            body: "已收到您提供的遊戲資料，目前正在等待客服核對付款及資料。確認完成後會更新訂單進度，請留意會員中心通知。",
+          });
+          if (credentialNoticeError) console.error("Final order notification insert failed:", credentialNoticeError.message);
+        }
+      }
+    }
 
     // Website notification for a newly created order; LINE remains manual-only to preserve OA quota.
     if (order.reused !== true) {
@@ -260,7 +380,7 @@ Deno.serve(async (req) => {
     }
     // Routine new-order alerts use email and the admin dashboard; preserve LINE push quota.
 
-    return respond({ ...order, customer_notification: customerNotification });
+    return respond({ ...order, credentials_submitted: credentialDraft ? true : undefined, customer_notification: customerNotification });
   } catch (error) {
     console.error("create-order error:", error);
     return respond({ success: false, error: "internal_server_error" }, 500);
