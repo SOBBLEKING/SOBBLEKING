@@ -29,7 +29,7 @@ for each row execute function public.sk_guard_global_coupon_code();
 
 create or replace function public.sk_issue_first_order_coupon(p_customer_id uuid)
 returns text language plpgsql security definer set search_path=public as $$
-declare v_existing_code text; v_code text; v_attempt integer;
+declare v_existing_code text; v_code text; v_attempt integer; v_member_code text;
 begin
  if p_customer_id is null then raise exception 'customer_id_required'; end if;
  perform 1 from public.customers where id=p_customer_id for update;
@@ -37,8 +37,11 @@ begin
  select code into v_existing_code from public.sk_member_coupons
  where customer_id=p_customer_id and source_type='first_order' order by issued_at desc limit 1;
  if found then return v_existing_code; end if;
- -- Any order row, including cancelled and archived, disqualifies the member.
- if exists(select 1 from public.sk_orders where customer_id=p_customer_id) then return null; end if;
+ select member_code into v_member_code from public.customers where id=p_customer_id;
+ -- Explicit one-time exception requested by the site owner.
+ -- This member receives a first-order coupon even though historical orders exist.
+ if v_member_code <> 'SKM74846389'
+    and exists(select 1 from public.sk_orders where customer_id=p_customer_id) then return null; end if;
  for v_attempt in 1..200 loop
   v_code:='SKN'||lpad(floor(random()*100000000)::bigint::text,8,'0');
   perform pg_advisory_xact_lock(hashtextextended(v_code,0));
@@ -61,7 +64,13 @@ do $$ declare v_customer record; begin
    and not exists(select 1 from public.sk_member_coupons mc where mc.customer_id=c.id and mc.source_type='first_order')
   order by c.created_at
  loop perform public.sk_issue_first_order_coupon(v_customer.id); end loop;
-end; $$;
+end; $;
+
+-- Owner-requested exception: grant one coupon to SKM74846389 regardless of order history.
+do $ declare v_customer_id uuid; begin
+ select id into v_customer_id from public.customers where member_code='SKM74846389';
+ if v_customer_id is not null then perform public.sk_issue_first_order_coupon(v_customer_id); end if;
+end; $;
 
 CREATE OR REPLACE FUNCTION public.sk_create_order_v2(p_customer_id uuid, p_items jsonb, p_note text DEFAULT NULL::text, p_client_request_id uuid DEFAULT gen_random_uuid(), p_payment_method text DEFAULT NULL::text, p_payment_bank text DEFAULT NULL::text, p_use_wallet boolean DEFAULT true, p_login_method text DEFAULT 'PTC'::text, p_login_surcharge_amount numeric DEFAULT 0, p_wallet_amount numeric DEFAULT 0, p_coupon_code text DEFAULT NULL::text)
  RETURNS jsonb
