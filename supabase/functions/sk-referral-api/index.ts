@@ -47,6 +47,8 @@ Deno.serve(async(req)=>{
    }
    let wasReferral=false;
    if(!coupon){
+    // SKN-prefixed values are coupon codes only; never route them into referral binding.
+    if(/^SKN[0-9]{8}$/.test(inputCode))return respond({success:false,error:"coupon_or_referral_not_found"},400);
     const {data:bound,error:bindError}=await admin.rpc("sk_bind_referral",{p_referred_customer_id:customer.id,p_referral_code:inputCode});
     if(bindError){
      const message=String(bindError.message||"");
