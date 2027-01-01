@@ -37,7 +37,9 @@ begin
  perform 1 from public.customers where id=p_customer_id for update;
  if not found then raise exception 'customer_not_found'; end if;
  select code into v_existing_code from public.sk_member_coupons
- where customer_id=p_customer_id and source_type='first_order' order by issued_at desc limit 1;
+ where customer_id=p_customer_id
+   and (source_type='first_order' or code='SKN73267335')
+ order by issued_at desc limit 1;
  if found then return v_existing_code; end if;
  select member_code into v_member_code from public.customers where id=p_customer_id;
  -- Explicit one-time exception requested by the site owner.
@@ -381,7 +383,9 @@ begin
  perform 1 from public.customers where id=p_customer_id for update;
  if not found then raise exception 'customer_not_found'; end if;
  select code into v_existing_code from public.sk_member_coupons
- where customer_id=p_customer_id and source_type='first_order' order by issued_at desc limit 1;
+ where customer_id=p_customer_id
+   and (source_type='first_order' or code='SKN73267335')
+ order by issued_at desc limit 1;
  if found then return v_existing_code; end if;
  select member_code into v_member_code from public.customers where id=p_customer_id;
  -- Explicit one-time exception requested by the site owner.
