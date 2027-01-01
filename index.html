@@ -1379,7 +1379,8 @@ body{padding-top:76px!important}
 html{scroll-padding-top:90px}
 @media(max-width:520px){body{padding-top:60px!important}html{scroll-padding-top:72px}}
 /* 會員視窗依照 LINE 登入狀態切換，避免 CSS 顯示規則蓋過 hidden */
-#nav-member-login-link[hidden],#nav-member-logout[hidden],#member-menu-profile[hidden],#member-menu-orders[hidden],#member-menu-wallet[hidden]{display:none!important}
+#nav-member-login-link[hidden],#nav-member-logout[hidden],#member-menu-profile[hidden],#member-menu-orders[hidden],#member-menu-wallet[hidden],#member-menu-coupons[hidden],#member-menu-raffle[hidden],#nav-member-dropdown .member-account-popover-head[hidden]{display:none!important}
+#nav-member-dropdown.is-logged-out>:not(#nav-member-login-link):not(#member-menu-referral){display:none!important}
 </style>
 
 <style id="checkout-agreement-modal-styles">
@@ -1506,6 +1507,8 @@ body.faq-page-mode header .logo .logo-sub{font-family:Arial,Helvetica,sans-serif
         <button type="button" id="member-menu-profile">會員資料</button>
         <button type="button" id="member-menu-orders">我的訂單</button>
         <button type="button" id="member-menu-wallet">錢包紀錄</button>
+        <button type="button" id="member-menu-referral">好友推薦</button>
+        <button type="button" id="member-menu-coupons">我的優惠券</button>
         <a href="/raffle.html" id="member-menu-raffle">活動抽獎中心</a>
         <button type="button" id="nav-member-logout" hidden>登出會員</button>
         <a href="/member" id="nav-member-login-link">登入／加入會員</a>
@@ -1870,6 +1873,13 @@ body.faq-page-mode header .logo .logo-sub{font-family:Arial,Helvetica,sans-serif
     <div id="checkout-member-number-row" class="checkout-member-number" hidden><span>會員編號</span><strong id="checkout-member-number"></strong><span id="checkout-member-copy-status" class="checkout-member-copy-status" aria-live="polite"></span><button type="button" class="checkout-member-copy" onclick="copyCheckoutMemberNumber()" aria-label="複製會員編號" title="複製會員編號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></div>
     <div id="checkout-summary" class="checkout-summary"></div>
     <div class="checkout-field" id="checkout-login-field"><span>遊戲登入方式</span><div class="payment-methods" role="radiogroup" aria-label="遊戲登入方式"><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC" checked><span>PTC</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Google"><span>Google</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="Facebook"><span>Facebook</span></label><label class="payment-method-option"><input type="radio" name="checkout-login-method" value="PTC Google"><span>PTC Google</span></label></div><p id="login-surcharge-notice" hidden style="margin:9px 0 0;padding:10px 12px;border:1px solid #d5e8f5;border-radius:11px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7"></p><p id="google-verification-notice" hidden style="width:100%;box-sizing:border-box;white-space:normal;word-break:normal;overflow-wrap:anywhere;text-align:left;margin:9px 0 0;padding:10px 12px;border:1px solid #d5e8f5;border-radius:11px;background:#f3f9fd;color:#58738d;font-size:12px;line-height:1.7">💡 <strong style="display:block;margin-bottom:5px;color:#315f85">登入驗證小提醒</strong><span>使用 Google 或 Facebook 登入時，訂單處理過程中可能需要配合帳號安全驗證。當訂單開始處理時，客服會透過官方 LINE 主動聯繫您，詢問目前是否方便進行驗證。請留意官方 LINE 訊息，並在方便時配合操作，以利訂單順利完成。</span></p></div>
+    <div id="skReferralCheckout" class="sk-referral-checkout" style="margin:16px 0 12px">
+      <label for="skReferralCodeInput">推薦碼／優惠碼（選填）</label>
+      <div class="sk-referral-checkout-row"><input id="skReferralCodeInput" type="text" maxlength="50" autocomplete="off" autocapitalize="characters" placeholder="請輸入好友推薦碼或優惠券代碼"><button type="button" id="skReferralApplyButton">套用</button></div>
+      <small id="skReferralDiscountNote" hidden style="display:block;margin-top:5px;color:#315f85;font-weight:700;font-size:12px"></small>
+      <small id="skReferralCodeHelp">輸入好友推薦碼可綁定推薦關係並領取新客優惠券；也可直接輸入已領取的優惠券代碼。每筆訂單最多使用一張優惠券。</small>
+      <p id="skReferralCodeStatus" role="status" aria-live="polite"></p>
+    </div>
     <div class="checkout-grand-total"><span>訂單總額</span><span id="checkout-total">NT$0</span></div>
       <div class="checkout-step-actions"><button type="button" class="checkout-step-secondary" onclick="backToCart()">返回購物車</button><button type="button" class="checkout-step-primary" id="checkout-notice-next" onclick="advanceCheckoutStep(2)">下一步</button></div>
     </div>
@@ -2238,6 +2248,7 @@ const ORDER_CREDENTIALS_URL = "https://ksellpcaecuihxjxsolr.supabase.co/function
 const CREATE_TOPUP_REQUEST_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/create-topup-request";
 const CUSTOMER_ORDER_LOOKUP_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/customer-order-lookup";
 const CUSTOMER_NOTIFICATION_CENTER_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/customer-notification-center";
+const REFERRAL_API_URL = "https://ksellpcaecuihxjxsolr.supabase.co/functions/v1/sk-referral-api";
 
 /* 商品資料庫 ID 與顯示順序 */
 const PRODUCT_ORDER = [
@@ -2269,6 +2280,9 @@ let currentMemberCode = "";
 let memberNotificationPoller = null;
 let currentWalletBalance = 0;
 let checkoutRequestId = null;
+let appliedCouponCode = "";
+let appliedCouponDiscount = 0;
+let couponApplyBusy = false;
 let checkoutCredentialsDraft = null;
 let orderWasCreated = false;
 let savedPaymentDetails = null;
@@ -2286,7 +2300,10 @@ function renderLoginSurchargePreview(){
  const googleNotice=document.getElementById("google-verification-notice");if(googleNotice)googleNotice.hidden=!["Google","PTC Google","Facebook"].includes(selectedCheckoutLoginMethod());
  const summary=document.getElementById("checkout-summary");let row=document.getElementById("checkout-login-surcharge-row");
  if(fee>0){if(!row){row=document.createElement("div");row.id="checkout-login-surcharge-row";row.className="checkout-summary-row";summary.appendChild(row);}row.innerHTML="<span>活動處理費（"+selectedCheckoutLoginMethod()+"）</span><strong>NT$"+fee.toLocaleString("en-US")+"</strong>";}else if(row)row.remove();
- const base=products.reduce((sum,p)=>sum+(cart[p.id]||0)*p.price,0),total=base+fee;document.getElementById("checkout-total").textContent="NT$"+total.toLocaleString("en-US");updateWalletCheckoutPreview(total);
+ const base=products.reduce((sum,p)=>sum+(cart[p.id]||0)*p.price,0),gross=base+fee,discount=Math.min(Math.max(0,appliedCouponDiscount),gross),total=Math.max(0,gross-discount);
+ const couponRow=document.getElementById("checkout-coupon-discount-row");
+ if(discount>0){let row=couponRow;if(!row){row=document.createElement("div");row.id="checkout-coupon-discount-row";row.className="checkout-summary-row";summary.appendChild(row);}row.innerHTML="<span>優惠券折抵</span><strong>−NT$"+discount.toLocaleString("en-US")+"</strong>";}else if(couponRow)couponRow.remove();
+ document.getElementById("checkout-total").textContent="NT$"+total.toLocaleString("en-US");updateWalletCheckoutPreview(total);
 }
 document.querySelectorAll('input[name="checkout-login-method"]').forEach(input=>input.addEventListener("change",renderLoginSurchargePreview));
 
@@ -2963,6 +2980,35 @@ async function refreshSiteOrderStatus(){
 
 
 
+async function applyReferralOrCouponCode(){
+ const input=document.getElementById("skReferralCodeInput"),button=document.getElementById("skReferralApplyButton"),status=document.getElementById("skReferralCodeStatus"),discountNote=document.getElementById("skReferralDiscountNote");
+ const code=String(input?.value||"").trim().toUpperCase();
+ if(!code){appliedCouponCode="";appliedCouponDiscount=0;if(status)status.textContent="";if(discountNote){discountNote.textContent="";discountNote.hidden=true;}renderLoginSurchargePreview();return;}
+ if(!(window.liff&&liff.isLoggedIn())){if(status)status.textContent="請先使用 LINE 登入會員，再套用推薦碼或優惠券。";return;}
+ const token=liff.getAccessToken();if(!token){if(status)status.textContent="無法取得 LINE 登入憑證，請重新登入。";return;}
+ if(couponApplyBusy)return;
+ couponApplyBusy=true;if(button){button.disabled=true;button.textContent="驗證中⋯";}if(status)status.textContent="正在驗證推薦碼／優惠券⋯";
+ try{
+  const gross=products.reduce((sum,p)=>sum+(cart[p.id]||0)*p.price,0)+checkoutLoginSurcharge();
+  const response=await awaitWithTimeout(fetch(REFERRAL_API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action:"apply-code",access_token:token,code,order_amount:gross})}),15000,"推薦碼／優惠券驗證逾時，請稍後再試。");
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.success){
+   appliedCouponCode="";appliedCouponDiscount=0;renderLoginSurchargePreview();
+   const messages={coupon_or_referral_not_found:"找不到此推薦碼或優惠券，請確認輸入內容。",referral_code_not_found:"推薦碼不存在，請確認後再試。",customer_has_prior_order:"此會員已有下單紀錄，無法再以新客身分綁定推薦碼。",self_referral_not_allowed:"不可使用自己的推薦碼。",referral_already_bound:"此會員已綁定其他推薦人，無法重複綁定。",referral_program_inactive:"好友推薦活動目前未開放。",coupon_not_available:"此優惠券已使用或目前不可使用。",coupon_expired:"此優惠券已過期。",coupon_minimum_not_met:"尚未達到此優惠券的最低消費門檻。",coupon_total_limit_reached:"此優惠券已達使用總量上限。",coupon_customer_limit_reached:"已達此優惠券的個人使用上限。"};
+   throw new Error(messages[result.error]||"推薦碼／優惠券目前無法使用，請確認後再試。");
+  }
+  appliedCouponCode=String(result.coupon_code||"");appliedCouponDiscount=Number(result.discount_amount)||0;
+  if(discountNote){discountNote.textContent="本筆優惠折抵：NT$"+appliedCouponDiscount.toLocaleString("zh-TW");discountNote.hidden=!(appliedCouponDiscount>0);}
+  if(input&&appliedCouponCode)input.value=appliedCouponCode;
+  renderLoginSurchargePreview();
+  if(status)status.textContent=result.was_referral?"推薦碼綁定成功！已發放並套用 NT$"+appliedCouponDiscount.toLocaleString("zh-TW")+" 新客優惠券。":"優惠券已成功套用，本筆訂單折抵 NT$"+appliedCouponDiscount.toLocaleString("zh-TW")+"。";
+ }catch(error){if(status)status.textContent=error.message||"驗證失敗，請稍後再試。";if(discountNote){discountNote.textContent="";discountNote.hidden=true;}}
+ finally{couponApplyBusy=false;if(button){button.disabled=false;button.textContent="套用";}}
+}
+document.getElementById("skReferralApplyButton")?.addEventListener("click",applyReferralOrCouponCode);
+document.getElementById("skReferralCodeInput")?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();applyReferralOrCouponCode();}});
+document.getElementById("skReferralCodeInput")?.addEventListener("input",()=>{if(appliedCouponCode){appliedCouponCode="";appliedCouponDiscount=0;renderLoginSurchargePreview();}const status=document.getElementById("skReferralCodeStatus"),discountNote=document.getElementById("skReferralDiscountNote");if(status)status.textContent="";if(discountNote){discountNote.textContent="";discountNote.hidden=true;}});
+
 async function submitOrder(){
   if(!document.getElementById("checkout-consent-order-notice")?.checked){
     const box=document.getElementById("checkout-result");if(box)box.textContent="請先閱讀並勾選同意 SOBBLEKING 下單須知，再建立訂單。";return;
@@ -2990,7 +3036,7 @@ async function submitOrder(){
   const baseAmount=products.reduce((sum,product)=>sum+(cart[product.id]||0)*product.price,0);
   const loginMethod=selectedCheckoutLoginMethod();
   const loginSurcharge=loginSurchargeSettings.enabled&&loginMethod!=="PTC"?Number(loginSurchargeSettings.amount)||0:0;
-  const totalAmount=baseAmount+loginSurcharge;
+  const totalAmount=Math.max(0,baseAmount+loginSurcharge-appliedCouponDiscount);
   const walletToggle=document.getElementById("wallet-use-toggle");
   const walletInput=document.getElementById("wallet-use-amount");
   const useWallet=walletToggle?.checked===true;
@@ -3033,6 +3079,7 @@ async function submitOrder(){
         wallet_amount:walletAmount,
         login_method:loginMethod,
         login_surcharge_amount:loginSurcharge,
+        coupon_code:appliedCouponCode||null,
         notification_channel:"website_line",
         customer_email:null,
         client_request_id:checkoutRequestId
@@ -3047,7 +3094,7 @@ async function submitOrder(){
     }
     button.textContent = "訂單已建立";
     resultBox.classList.add("order-success");
-    resultBox.textContent = Number(data.external_due||0)<=0 ? "訂單已建立，會員錢包已全額付款。" : Number(data.wallet_amount_used||0)>0 ? "訂單已建立，會員錢包已依選擇金額折抵，請支付剩餘差額。" : "訂單已建立，未使用會員錢包，請依所選方式完成付款。";
+    resultBox.textContent = Number(data.external_due||0)<=0 ? "訂單已建立，會員錢包已全額付款。"+(Number(data.coupon_discount||0)>0?"優惠券另折抵 NT$"+Number(data.coupon_discount).toLocaleString("zh-TW")+"。":"") : Number(data.wallet_amount_used||0)>0 ? "訂單已建立，會員錢包已依選擇金額折抵，請支付剩餘差額。"+(Number(data.coupon_discount||0)>0?"優惠券折抵 NT$"+Number(data.coupon_discount).toLocaleString("zh-TW")+"。":"") : "訂單已建立，未使用會員錢包，請依所選方式完成付款。"+(Number(data.coupon_discount||0)>0?"優惠券折抵 NT$"+Number(data.coupon_discount).toLocaleString("zh-TW")+"。":"");
     const finalPayment={method:data.payment_method||payment.method,bank:""};
     data.credentials_submitted=false;
     savedPaymentDetails={data,payment:finalPayment};
@@ -3757,6 +3804,15 @@ async function registerOrLoginMember({navigateToMember=false}={}){
     }catch(profileError){console.warn("LINE 頭像讀取失敗，使用預設會員圖示：",profileError);}
     currentCustomerId=result.customer_id||result.customer?.id||result.member?.customer_id||result.member?.id||result.wallet?.customer_id||null;
     showMember(memberData,result.wallet,result.topup_history,result.transaction_history);
+    const incomingReferralCode=new URLSearchParams(window.location.search).get("ref");
+    if(incomingReferralCode){
+      try{
+        const bindResponse=await fetch(REFERRAL_API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action:"bind",access_token:accessToken,referral_code:incomingReferralCode})});
+        const bindResult=await bindResponse.json().catch(()=>({}));
+        if(bindResponse.ok&&bindResult.success){history.replaceState({},document.title,window.location.pathname+window.location.hash);}
+        else console.info("Referral link binding was not applied:",bindResult.error||"unknown_error");
+      }catch(bindError){console.warn("Referral link binding could not be completed:",bindError);}
+    }
     loginSucceeded=true;
     try{syncNavMemberMenu();}catch(error){console.warn("會員導覽列更新失敗：",error);}
     // 只有使用者主動點擊登入時才導向會員中心；背景恢復登入狀態不得改變目前頁面。
@@ -3888,13 +3944,16 @@ function syncNavMemberMenu(){
   const login=document.getElementById("nav-member-login-link");
   if(logout)logout.hidden=!loggedIn;
   if(center)center.hidden=!loggedIn;
-  if(login)login.hidden=loggedIn;
+  if(login){login.hidden=loggedIn;const referralParam=new URLSearchParams(window.location.search).get("ref");login.href=referralParam?"/member?ref="+encodeURIComponent(referralParam):"/member";}
   const notificationItem=document.getElementById("nav-member-notifications");if(notificationItem)notificationItem.hidden=!loggedIn;
-   ["member-menu-profile","member-menu-orders","member-menu-wallet"].forEach(id=>{
+   ["member-menu-profile","member-menu-orders","member-menu-wallet","member-menu-coupons","member-menu-raffle"].forEach(id=>{
     const item=document.getElementById(id);if(item)item.hidden=!loggedIn;
   });
+  const referralItem=document.getElementById("member-menu-referral");if(referralItem)referralItem.hidden=false;
+  const identity=document.querySelector("#nav-member-dropdown .member-account-popover-head");if(identity)identity.hidden=!loggedIn;
   const label=document.querySelector(".nav-member-label");
   if(label){label.textContent=loggedIn?"":"會員登入";label.hidden=loggedIn;}
+  if(dropdown)dropdown.classList.toggle("is-logged-out",!loggedIn);
   if(button){
     button.classList.toggle("is-avatar-only",loggedIn);
     button.setAttribute("aria-label",loggedIn?"開啟會員視窗":"會員登入");
@@ -4117,6 +4176,7 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
   <button type="button" id="member-menu-profile">會員資料</button>
   <button type="button" id="member-menu-orders">我的訂單</button>
   <button type="button" id="member-menu-wallet">錢包紀錄</button>
+        <button type="button" id="member-menu-referral">好友推薦</button>
   <a href="/raffle.html" id="member-menu-raffle">活動抽獎中心</a>
   <button type="button" id="nav-member-logout" hidden>登出會員</button>
   <a href="/member" id="nav-member-login-link">登入／加入會員</a>
@@ -4131,6 +4191,7 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
    <button type="button" id="member-menu-profile">會員資料</button>
    <button type="button" id="member-menu-orders">我的訂單</button>
    <button type="button" id="member-menu-wallet">錢包紀錄</button>
+        <button type="button" id="member-menu-referral">好友推薦</button>
    <a href="/raffle.html" id="member-menu-raffle">活動抽獎中心</a>
    <button type="button" id="nav-member-logout" hidden>登出會員</button>
    <a href="/member" id="nav-member-login-link">登入／加入會員</a>
@@ -4528,6 +4589,231 @@ document.addEventListener("keydown",event=>{
   const modal=document.getElementById("checkout-payment-modal");
   if(event.key==="Escape"&&modal&&!modal.hidden)closeCheckoutPaymentPopup();
 });
+</script>
+
+<!-- SOBBLEKING referral feature preview: integrated into the real storefront layout; demo-only, no database writes. -->
+<style id="sk-referral-preview-style">
+#skReferralWindow[hidden]{display:none!important}#skReferralWindow{position:fixed;inset:0;z-index:2147483001;display:grid;place-items:center;padding:18px;box-sizing:border-box}.sk-referral-window-backdrop{position:absolute;inset:0;background:rgba(25,49,69,.48);backdrop-filter:blur(5px)}.sk-referral-window{position:relative;width:min(520px,100%);max-height:min(82dvh,760px);overflow:auto;padding:26px;border:1px solid #dcebf5;border-radius:24px;background:linear-gradient(145deg,#fff,#f0f8fd);box-shadow:0 24px 80px rgba(26,67,99,.22);box-sizing:border-box}.sk-referral-window h2{margin:7px 0;color:#315f85;font-size:24px}.sk-referral-window>p{color:#71869b;font-size:13px;line-height:1.7}.sk-referral-window-close{position:absolute;right:14px;top:12px;width:36px;height:36px;border:1px solid #dceaf5;border-radius:50%;background:#fff;color:#52748f;font-size:24px;line-height:1}.sk-referral-window .sk-referral-preview-tag{display:inline-block;margin-top:8px}.sk-referral-window .sk-referral-code-row{margin-top:16px}.sk-referral-login-link{display:flex;align-items:center;justify-content:center;width:min(300px,100%);min-height:48px;margin:18px auto 0;padding:12px 22px;border:0;border-radius:999px;background:linear-gradient(135deg,#477faf,#78b5e2);color:#fff!important;font-size:15px;font-weight:850;letter-spacing:.4px;text-align:center;box-shadow:0 7px 18px rgba(71,127,175,.22);transition:transform .2s,box-shadow .2s}.sk-referral-login-link:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(71,127,175,.28)}.sk-referral-login-link:focus-visible{outline:3px solid rgba(120,181,226,.38);outline-offset:3px}@media(max-width:520px){.sk-referral-window{padding:22px 17px;border-radius:20px;max-height:86dvh}.sk-referral-window h2{font-size:21px}}
+.sk-referral-card{margin:18px 0 22px;padding:20px;border:1px solid rgba(169,210,237,.72);border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.96),rgba(229,243,252,.92));box-shadow:0 10px 28px rgba(49,95,133,.07)}
+.sk-referral-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.sk-referral-eyebrow{font-size:10px;letter-spacing:2px;font-weight:850;color:#8aa7bc}
+.sk-referral-card h3{margin:3px 0 4px;color:#315f85;font-size:19px}
+.sk-referral-card p{color:#71869b;font-size:12px;line-height:1.7}
+.sk-referral-preview-tag{border:1px solid #d7e8f4;background:#f3f9fd;color:#6286a1;border-radius:30px;padding:5px 10px;font-size:10px;font-weight:850}
+.sk-referral-code-row{display:flex;align-items:center;gap:9px;margin:15px 0;padding:12px 14px;border:1px dashed #a9cbe2;border-radius:13px;background:#fff}
+.sk-referral-code-row strong{font:900 22px/1.2 Arial,sans-serif;letter-spacing:2px;color:#315f85;flex:1}
+.sk-referral-code-row button,.sk-referral-share{border:0;border-radius:22px;padding:10px 15px;background:linear-gradient(135deg,#477faf,#78b5e2);color:#fff;font-size:12px;font-weight:850}
+.sk-referral-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0}
+.sk-referral-stat{padding:12px;border:1px solid #e1edf5;border-radius:13px;background:rgba(255,255,255,.8)}
+.sk-referral-stat small{display:block;color:#8299ad;font-size:10px}.sk-referral-stat strong{display:block;margin-top:4px;color:#315f85;font-size:20px}
+.sk-referral-list{display:grid;gap:8px;margin-top:10px}.sk-referral-row{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #e6eff5;border-radius:11px;background:#fff;font-size:12px;color:#58738d}
+.sk-referral-coupon{margin-top:12px;padding:12px 14px;border-radius:13px;background:linear-gradient(110deg,#eff8fd,#f9fcff);border:1px solid #d9eaf5;color:#456f8f;font-size:12px;line-height:1.7}
+.sk-referral-checkout{margin:14px 0;padding:14px;border:1px solid #dceaf5;border-radius:14px;background:#f7fbfe}
+.sk-referral-checkout label{display:block;margin-bottom:6px;color:#315f85;font-weight:850;font-size:13px}
+.sk-referral-checkout-row{display:flex;gap:8px;align-items:stretch}
+.sk-referral-checkout input{flex:1;min-width:0;min-height:44px;padding:10px 13px;border:1px solid #cbdfee;border-radius:10px;background:#fff;color:#315f85;font:inherit}
+.sk-referral-checkout button{flex:0 0 auto;min-width:76px;padding:0 17px;border-radius:10px;background:linear-gradient(135deg,#477faf,#78b5e2);color:#fff;font-weight:800}
+.sk-referral-checkout button:disabled{opacity:.6;cursor:wait}
+.sk-referral-checkout small{display:block;margin-top:6px;color:#8299ad;font-size:11px}
+#skReferralCodeStatus{min-height:0;margin:7px 0 0;color:#477faf;font-size:12px;font-weight:700}
+#skReferralCodeStatus:empty{display:none}
+@media(max-width:420px){.sk-referral-checkout-row{gap:6px}.sk-referral-checkout button{min-width:68px;padding:0 12px}}
+@media(max-width:520px){.sk-referral-card{padding:16px}.sk-referral-stats{gap:6px}.sk-referral-stat{padding:10px 8px}.sk-referral-stat strong{font-size:18px}.sk-referral-code-row{padding:10px}.sk-referral-code-row strong{font-size:19px}}
+</style>
+<script id="sk-referral-preview-script">
+(()=>{
+ if(window.__SK_REFERRAL_CENTER__)return;window.__SK_REFERRAL_CENTER__=true;
+ const modal=document.createElement("div");modal.id="skReferralWindow";modal.hidden=true;
+ modal.innerHTML='<div class="sk-referral-window-backdrop" data-sk-referral-close></div><section class="sk-referral-window" role="dialog" aria-modal="true" aria-labelledby="skReferralWindowTitle"><button type="button" class="sk-referral-window-close" aria-label="關閉好友推薦" data-sk-referral-close>×</button><span class="sk-referral-eyebrow">SOBBLEKING FRIEND INVITE</span><h2 id="skReferralWindowTitle">好友推薦中心</h2><p>邀請新朋友一起加入 SOBBLEKING，享受寶可夢代儲服務。</p><div id="skReferralGuest"><div class="sk-referral-coupon"><strong>加入 SOBBLEKING 好友推薦</strong><br>登入或加入會員後，即可查看專屬推薦碼與分享連結。</div><a href="/member" class="sk-referral-login-link">登入／加入會員</a></div><div id="skReferralMember" hidden><div class="sk-referral-card"><div class="sk-referral-top"><div><span class="sk-referral-eyebrow">YOUR PERSONAL CODE</span><h3>專屬好友推薦碼</h3><p>分享專屬連結，邀請新朋友加入。</p></div></div><div class="sk-referral-code-row"><strong id="skReferralCodeValue">讀取中⋯</strong><button type="button" id="skReferralCopyCode">複製推薦碼</button></div><div class="sk-referral-code-row"><strong id="skReferralLinkValue" style="font-size:11px;letter-spacing:0;overflow-wrap:anywhere">讀取中⋯</strong><button type="button" id="skReferralCopyLink">複製連結</button></div><div class="sk-referral-stats"><div class="sk-referral-stat"><small>累計邀請</small><strong id="skReferralTotal">—</strong></div><div class="sk-referral-stat"><small>已完成資格</small><strong id="skReferralQualified">—</strong></div><div class="sk-referral-stat"><small>處理中</small><strong id="skReferralPending">—</strong></div></div><button type="button" class="sk-referral-share" id="skReferralShare">分享好友邀請</button><p id="skReferralMemberStatus" role="status" aria-live="polite" style="margin-top:10px"></p></div></div></section>';
+ document.body.appendChild(modal);
+ const close=()=>{modal.hidden=true;document.body.style.overflow="";};
+ async function loadReferralData(){
+  const guest=modal.querySelector("#skReferralGuest"),member=modal.querySelector("#skReferralMember");
+  if(!(window.liff&&liff.isLoggedIn())){guest.hidden=false;member.hidden=true;return;}
+  guest.hidden=true;member.hidden=false;
+  const status=modal.querySelector("#skReferralMemberStatus");status.textContent="正在讀取推薦資料⋯";
+  try{
+   const token=liff.getAccessToken();
+   const response=await fetch(REFERRAL_API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action:"member-data",access_token:token})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok||!data.success)throw new Error("目前無法讀取推薦資料，請稍後再試。");
+   const code=String(data.member?.referral_code||"");
+   if(!code)throw new Error("目前尚未取得專屬推薦碼，請重新登入後再試。");
+   const link="https://sobbleking-m5kp.vercel.app/?ref="+encodeURIComponent(code);
+   modal.querySelector("#skReferralCodeValue").textContent=code;
+   modal.querySelector("#skReferralLinkValue").textContent=link;
+   modal.querySelector("#skReferralTotal").textContent=String(data.referral_summary?.total??0);
+   modal.querySelector("#skReferralQualified").textContent=String(data.referral_summary?.qualified??0);
+   modal.querySelector("#skReferralPending").textContent=String(data.referral_summary?.pending??0);
+   status.textContent="";
+   modal.querySelector("#skReferralCopyCode").onclick=async()=>{try{await navigator.clipboard.writeText(code);status.textContent="推薦碼已複製。";}catch(e){status.textContent="無法自動複製，請手動選取推薦碼。";}};
+   modal.querySelector("#skReferralCopyLink").onclick=async()=>{try{await navigator.clipboard.writeText(link);status.textContent="好友邀請連結已複製。";}catch(e){status.textContent="無法自動複製，請手動複製連結。";}};
+   modal.querySelector("#skReferralShare").onclick=async()=>{const shareText="一起加入 SOBBLEKING 淚眼蜥王國！\n"+link;try{if(navigator.share)await navigator.share({text:shareText,url:link});else{await navigator.clipboard.writeText(shareText);status.textContent="邀請文字已複製。";}}catch(e){if(e?.name!=="AbortError")status.textContent="分享未完成，請改用複製連結。";}};
+  }catch(error){status.textContent=error.message||"推薦資料讀取失敗。";}
+ }
+ const open=()=>{const menu=document.getElementById("nav-member-dropdown");if(menu)menu.hidden=true;const ref=new URLSearchParams(window.location.search).get("ref");const loginLink=modal.querySelector(".sk-referral-login-link");if(loginLink)loginLink.href=ref?"/member?ref="+encodeURIComponent(ref):"/member";modal.hidden=false;document.body.style.overflow="hidden";loadReferralData();};
+ document.addEventListener("click",event=>{const t=event.target instanceof Element?event.target:null;if(!t)return;if(t.closest("#member-menu-referral")){event.preventDefault();open();}if(t.closest("[data-sk-referral-close]"))close();});
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)close();});
+})();
+</script>
+<style id="sk-coupon-center-preview-style">
+#skCouponWindow[hidden]{display:none!important}
+#skCouponWindow{position:fixed;inset:0;z-index:2147483002;display:grid;place-items:center;padding:18px}
+.sk-coupon-backdrop{position:absolute;inset:0;background:rgba(25,49,69,.48);backdrop-filter:blur(5px)}
+.sk-coupon-window{position:relative;width:min(520px,100%);max-height:min(82dvh,760px);overflow:auto;padding:25px;border:1px solid #dcebf5;border-radius:23px;background:linear-gradient(145deg,#fff,#f0f8fd);box-shadow:0 24px 80px rgba(26,67,99,.22)}
+.sk-coupon-window h2{margin:7px 0;color:#315f85;font-size:23px}
+.sk-coupon-window p{color:#71869b;font-size:12px;line-height:1.7}
+.sk-coupon-close{position:absolute;right:13px;top:12px;width:35px;height:35px;border:1px solid #dceaf5;border-radius:50%;background:#fff;color:#52748f;font-size:23px}
+.sk-coupon-tabs{display:flex;gap:7px;margin:16px 0}
+.sk-coupon-tab{flex:1;padding:9px;border:1px solid #d8e8f3;border-radius:11px;background:#fff;color:#58738d;font-size:12px;font-weight:800}
+.sk-coupon-tab.active{background:#477faf;border-color:#477faf;color:#fff}
+.sk-coupon-ticket{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:10px 0;padding:15px;border:1px solid #d9eaf5;border-left:5px solid #78b5e2;border-radius:14px;background:linear-gradient(110deg,#fff,#f2f9fe)}
+.sk-coupon-ticket-info{min-width:0;flex:1}
+.sk-coupon-ticket-title{display:block;color:#315f85;font-size:16px;font-weight:850;overflow-wrap:anywhere}
+.sk-coupon-code-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px}
+.sk-coupon-code{color:#315f85;font-size:14px;font-weight:850;letter-spacing:.7px;overflow-wrap:anywhere}
+.sk-coupon-copy{border:1px solid #cfe2f0;border-radius:8px;background:#fff;color:#477faf;padding:6px 9px;font-size:11px;font-weight:800;white-space:nowrap}
+.sk-coupon-detail{display:block;margin-top:7px;color:#71869b;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.sk-coupon-state{display:inline-block;margin-top:8px;padding:3px 9px;border-radius:20px;background:#edf7f1;color:#43805b;font-size:10px;font-weight:800}
+.sk-coupon-amount{color:#477faf;font-size:22px;font-weight:900;white-space:nowrap}
+.sk-coupon-muted{background:#f6f8fa;border-color:#e6edf2}
+.sk-coupon-muted .sk-coupon-amount{color:#9aaaba}
+.sk-coupon-remaining{display:block;margin-top:7px;color:#b27636;font-size:11px;font-weight:850;line-height:1.55}
+.sk-coupon-empty{text-align:center;padding:24px 12px;border:1px dashed #d6e6f1;border-radius:14px;background:#f7fbfe}
+@media(max-width:520px){.sk-coupon-window{padding:21px 16px}.sk-coupon-ticket{padding:12px;gap:8px}.sk-coupon-ticket-title{font-size:14px}.sk-coupon-amount{font-size:19px}}
+</style>
+<script id="sk-coupon-center-preview-script">
+(()=>{
+ if(window.__SK_COUPON_CENTER__)return;
+ window.__SK_COUPON_CENTER__=true;
+ function syncMemberMenus(){
+  document.querySelectorAll("#nav-member-dropdown").forEach(menu=>{
+   const add=(id,label,href)=>{
+    if(menu.querySelector("#"+id))return;
+    const el=href?document.createElement("a"):document.createElement("button");
+    el.id=id;el.textContent=label;
+    if(href)el.href=href;else el.type="button";
+    const anchor=menu.querySelector("#member-menu-referral");
+    if(id==="member-menu-coupons"&&anchor)anchor.insertAdjacentElement("afterend",el);
+    else if(id==="member-menu-referral"){
+     const wallet=menu.querySelector("#member-menu-wallet");
+     (wallet||menu.firstElementChild)?.insertAdjacentElement("afterend",el);
+    }else menu.append(el);
+   };
+   add("member-menu-profile","會員資料");
+   add("member-menu-orders","我的訂單");
+   add("member-menu-wallet","錢包紀錄");
+   add("member-menu-referral","好友推薦");
+   add("member-menu-coupons","我的優惠券");
+   add("member-menu-raffle","活動抽獎中心","/raffle.html");
+  });
+ }
+ syncMemberMenus();
+ new MutationObserver(syncMemberMenus).observe(document.body,{childList:true,subtree:true});
+
+ const modal=document.createElement("div");
+ modal.id="skCouponWindow";
+ modal.hidden=true;
+ modal.innerHTML='<div class="sk-coupon-backdrop" data-sk-coupon-close></div><section class="sk-coupon-window" role="dialog" aria-modal="true" aria-labelledby="skCouponTitle"><button class="sk-coupon-close" type="button" data-sk-coupon-close aria-label="關閉">×</button><span style="font-size:10px;letter-spacing:2px;color:#8aa7bc;font-weight:850">SOBBLEKING COUPONS</span><h2 id="skCouponTitle">我的優惠券</h2><p>查看優惠內容、優惠碼、使用門檻及目前狀態。</p><div class="sk-coupon-tabs"><button type="button" class="sk-coupon-tab active" data-coupon-tab="available">可使用（0）</button><button type="button" class="sk-coupon-tab" data-coupon-tab="used">已使用（0）</button><button type="button" class="sk-coupon-tab" data-coupon-tab="expired">已過期（0）</button></div><div id="skCouponList" aria-live="polite">正在讀取會員優惠券⋯</div><p style="margin-top:12px">每筆訂單最多使用一張優惠券，不可同時使用或合併折抵。結帳時請自行輸入優惠碼，實際折抵以伺服器驗證結果為準。</p></section>';
+ document.body.appendChild(modal);
+
+ let coupons=[],activeTab="available";
+ const isExpired=c=>c.status==="expired"||c.status==="revoked"||(c.expires_at&&new Date(c.expires_at).getTime()<=Date.now());
+ const groups=()=>({
+  available:coupons.filter(c=>c.status==="available"&&!isExpired(c)),
+  used:coupons.filter(c=>c.status==="redeemed"),
+  expired:coupons.filter(isExpired)
+ });
+ function currentCartAmount(){
+  try{
+   if(!Array.isArray(products)||typeof cart!=="object")return null;
+   return products.reduce((sum,p)=>sum+(Number(cart[p.id])||0)*Number(p.price||0),0)
+    +(typeof checkoutLoginSurcharge==="function"?Number(checkoutLoginSurcharge())||0:0);
+  }catch(_){return null;}
+ }
+ function money(value){return "NT$"+Math.max(0,Math.floor(Number(value)||0)).toLocaleString("zh-TW");}
+ function render(){
+  const grouped=groups();
+  modal.querySelectorAll("[data-coupon-tab]").forEach(tab=>{
+   const key=tab.dataset.couponTab,label=key==="available"?"可使用":key==="used"?"已使用":"已過期";
+   tab.textContent=label+"（"+grouped[key].length+"）";
+   tab.classList.toggle("active",key===activeTab);
+  });
+  const list=modal.querySelector("#skCouponList");
+  list.replaceChildren();
+  const items=grouped[activeTab]||[];
+  if(!items.length){
+   const empty=document.createElement("p");empty.className="sk-coupon-empty";
+   empty.textContent=activeTab==="available"?"目前沒有可使用的優惠券。":activeTab==="used"?"目前沒有已使用的優惠券紀錄。":"目前沒有已過期的優惠券。";
+   list.append(empty);return;
+  }
+  items.forEach(c=>{
+   const expired=isExpired(c),ticket=document.createElement("article");
+   ticket.className="sk-coupon-ticket"+(activeTab==="available"?"":" sk-coupon-muted");
+   const info=document.createElement("div");info.className="sk-coupon-ticket-info";
+   const title=document.createElement("strong");title.className="sk-coupon-ticket-title";title.textContent=String(c.title||"會員優惠券");
+   const codeRow=document.createElement("div");codeRow.className="sk-coupon-code-row";
+   const code=document.createElement("strong");code.className="sk-coupon-code";code.textContent=String(c.code||"");
+   const copy=document.createElement("button");copy.type="button";copy.className="sk-coupon-copy";copy.textContent="複製優惠碼";
+   copy.addEventListener("click",async()=>{
+    const value=String(c.code||"");if(!value)return;
+    try{await navigator.clipboard.writeText(value);copy.textContent="已複製";}
+    catch(_){
+     const temp=document.createElement("textarea");temp.value=value;temp.setAttribute("readonly","");temp.style.position="fixed";temp.style.opacity="0";
+     document.body.appendChild(temp);temp.select();
+     try{document.execCommand("copy");copy.textContent="已複製";}catch(__){copy.textContent="請手動複製";}
+     temp.remove();
+    }
+   });
+   codeRow.append(code,copy);
+   const discount=document.createElement("small");discount.className="sk-coupon-detail";
+   discount.textContent="折抵金額："+(c.discount_type==="percentage"?"折"+Number(c.discount_value||0)+"%":"NT$"+Number(c.discount_value||0).toLocaleString("zh-TW"));
+   const minimum=Number(c.min_order_amount||0),minimumLine=document.createElement("small");minimumLine.className="sk-coupon-detail";
+   minimumLine.textContent="最低消費："+(minimum>0?money(minimum):"無最低消費");
+   const expiryLine=document.createElement("small");expiryLine.className="sk-coupon-detail";
+   expiryLine.textContent="到期日："+(c.expires_at?new Date(c.expires_at).toLocaleDateString("zh-TW",{year:"numeric",month:"2-digit",day:"2-digit"}):"無使用期限");
+   const state=document.createElement("span");state.className="sk-coupon-state";
+   state.textContent=c.status==="redeemed"?"已使用":c.status==="revoked"?"已失效":expired?"已過期":"未使用";
+   info.append(title,codeRow,discount,minimumLine,expiryLine,state);
+   if(activeTab==="available"&&minimum>0){
+    const current=currentCartAmount();
+    if(current!==null&&current<minimum){
+     const remain=document.createElement("small");remain.className="sk-coupon-remaining";
+     remain.textContent="目前購物金額 "+money(current)+"，還差 "+money(minimum-current)+" 即可使用";
+     info.append(remain);
+    }
+   }
+   const amount=document.createElement("span");amount.className="sk-coupon-amount";
+   amount.textContent=c.discount_type==="percentage"?"折"+Number(c.discount_value||0)+"%":money(c.discount_value);
+   ticket.append(info,amount);list.append(ticket);
+  });
+ }
+ async function load(){
+  const list=modal.querySelector("#skCouponList");
+  if(!(window.liff&&liff.isLoggedIn())){
+   coupons=[];list.textContent="請先使用 LINE 登入會員，才能查看個人優惠券。";return;
+  }
+  list.textContent="正在讀取會員優惠券⋯";
+  try{
+   const response=await fetch(REFERRAL_API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY},body:JSON.stringify({action:"member-data",access_token:liff.getAccessToken()})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok||!data.success)throw new Error("優惠券資料暫時無法讀取，請稍後再試。");
+   coupons=Array.isArray(data.coupons)?data.coupons:[];
+   activeTab="available";render();
+  }catch(error){list.textContent=error.message||"優惠券讀取失敗。";}
+ }
+ const close=()=>{modal.hidden=true;document.body.style.overflow="";};
+ document.addEventListener("click",event=>{
+  const target=event.target instanceof Element?event.target:null;if(!target)return;
+  if(target.closest("#member-menu-coupons")){
+   event.preventDefault();const menu=document.getElementById("nav-member-dropdown");if(menu)menu.hidden=true;
+   modal.hidden=false;document.body.style.overflow="hidden";load();
+  }
+  if(target.closest("[data-sk-coupon-close]"))close();
+  const tab=target.closest("[data-coupon-tab]");if(tab){activeTab=tab.dataset.couponTab;render();}
+ });
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)close();});
+})();
 </script>
 </body>
 </html>
