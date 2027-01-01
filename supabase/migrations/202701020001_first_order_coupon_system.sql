@@ -140,7 +140,7 @@ begin
       'total_amount', v_existing.total_amount,
       'coupon_code', v_existing.coupon_code,
       'coupon_discount', v_existing.coupon_discount,
-      'first_order_discount', false,
+      'first_order_discount', (v_existing.coupon_code is null and coalesce(v_existing.coupon_discount,0)>0),
       'wallet_amount_used', coalesce(v_existing.wallet_amount_used, 0),
       'external_due', coalesce(v_existing.external_due, v_existing.total_amount),
       'payment_method', v_existing.payment_method,
