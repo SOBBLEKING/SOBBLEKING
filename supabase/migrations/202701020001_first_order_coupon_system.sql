@@ -75,7 +75,7 @@ do $$ declare v_customer record; begin
 end; $$;
 
 -- Owner-requested exception: grant one coupon to SKM74846389 regardless of order history.
-do $ declare v_customer_id uuid; begin
+do $$ declare v_customer_id uuid; begin
  select id into v_customer_id from public.customers where member_code='SKM74846389';
  if v_customer_id is not null then perform public.sk_issue_first_order_coupon(v_customer_id); end if;
 end; $$;
