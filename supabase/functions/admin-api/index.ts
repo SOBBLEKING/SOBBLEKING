@@ -818,7 +818,7 @@ Deno.serve(async (req) => {
       if (!orderId) return reply({ success: false, error: "order_id_required" }, 400);
       const encryptionKeyHex = Deno.env.get("ORDER_CREDENTIALS_ENCRYPTION_KEY") || "";
       const { data: order, error: orderError } = await db.from("sk_orders")
-        .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_method,payment_status,order_status,customer_status,note,created_at,paid_at,received_amount,excess_amount,excess_wallet_credited,login_method,login_surcharge_amount,is_archived,archived_at,archived_by,archive_reason")
+        .select("id,order_number,customer_id,total_amount,wallet_amount_used,external_due,payment_method,payment_status,order_status,customer_status,note,created_at,paid_at,received_amount,excess_amount,excess_wallet_credited,login_method,login_surcharge_amount,is_archived,archived_at,archived_by,archive_reason,coupon_code,coupon_discount,referral_id")
         .eq("id", orderId).maybeSingle();
       if (orderError) throw orderError;
       if (!order) return reply({ success: false, error: "order_not_found" }, 404);
@@ -832,6 +832,29 @@ Deno.serve(async (req) => {
       if (itemsError) throw itemsError;
       if (walletUseError) throw walletUseError;
       if (walletAccountError) throw walletAccountError;
+      const [{ data: memberCoupon, error: memberCouponError }, { data: legacyRedemption, error: legacyRedemptionError }] = await Promise.all([
+        db.from("sk_member_coupons").select("title,code,discount_type,discount_value,coupon_id").eq("redeemed_order_id", orderId).maybeSingle(),
+        db.from("coupon_redemptions").select("discount_amount,coupon_id").eq("order_id", orderId).maybeSingle(),
+      ]);
+      if (memberCouponError) throw memberCouponError;
+      if (legacyRedemptionError) throw legacyRedemptionError;
+      let couponMaster: any = null;
+      if (memberCoupon?.coupon_id) {
+        const { data, error } = await db.from("sk_coupons").select("title,code").eq("id", memberCoupon.coupon_id).maybeSingle();
+        if (error) throw error;
+        couponMaster = data;
+      } else if (legacyRedemption?.coupon_id) {
+        const { data, error } = await db.from("coupons").select("name,code").eq("id", legacyRedemption.coupon_id).maybeSingle();
+        if (error) throw error;
+        couponMaster = data;
+      }
+      const couponInfo = {
+        used: Boolean(memberCoupon || legacyRedemption || order.coupon_code),
+        title: memberCoupon?.title || couponMaster?.title || couponMaster?.name || null,
+        code: memberCoupon?.code || couponMaster?.code || order.coupon_code || null,
+        discount_amount: Number(legacyRedemption?.discount_amount ?? order.coupon_discount ?? 0),
+        source: memberCoupon ? "member_coupon" : legacyRedemption ? "legacy_coupon" : order.coupon_code ? "order_code" : null,
+      };
       const { data: googleVerification, error: googleVerificationError } = await db.from("sk_order_google_verification")
         .select("status,asked_at,response_at,completed_at,ask_count,updated_at").eq("order_id", orderId).maybeSingle();
       if (googleVerificationError) throw googleVerificationError;
@@ -862,7 +885,7 @@ Deno.serve(async (req) => {
         .select("line_user_id").eq("id", order.customer_id).maybeSingle();
       if (orderCustomerError) throw orderCustomerError;
       orderWithMemberCode.line_user_id = orderCustomer?.line_user_id ?? null;
-      return reply({ success: true, data: { order: orderWithMemberCode, items: items || [], credentials, has_password: hasPassword, credentials_error: credentialsError, google_verification: googleVerification || { status: "not_asked", ask_count: 0, asked_at: null, response_at: null, completed_at: null }, wallet_payment: {
+      return reply({ success: true, data: { order: orderWithMemberCode, items: items || [], coupon_info: couponInfo, credentials, has_password: hasPassword, credentials_error: credentialsError, google_verification: googleVerification || { status: "not_asked", ask_count: 0, asked_at: null, response_at: null, completed_at: null }, wallet_payment: {
         balance_before: walletUse?.balance_before ?? null,
         balance_after: walletUse?.balance_after ?? null,
         current_balance: walletAccount?.balance ?? null,
