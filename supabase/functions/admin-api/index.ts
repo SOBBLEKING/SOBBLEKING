@@ -1617,9 +1617,32 @@ Deno.serve(async (req) => {
         ...order,
         items: itemsByOrder.get(String(order.id || "")) || [],
       }));
+      const { data: memberReferralRows, error: memberReferralError } = await db.from("sk_referrals")
+        .select("id,referrer_customer_id,referred_customer_id,referral_code,status,created_at,qualified_at")
+        .or("referrer_customer_id.eq." + customerId + ",referred_customer_id.eq." + customerId)
+        .order("created_at", { ascending: false });
+      if (memberReferralError) throw memberReferralError;
+      const relatedCustomerIds = [...new Set((memberReferralRows || []).flatMap((row: any) => [row.referrer_customer_id, row.referred_customer_id]).filter((id: string) => id && id !== customerId))];
+      let relatedCustomers: any[] = [];
+      if (relatedCustomerIds.length) {
+        const { data, error } = await db.from("customers").select("id,member_code,display_name").in("id", relatedCustomerIds);
+        if (error) throw error;
+        relatedCustomers = data || [];
+      }
+      const relatedCustomerMap = new Map(relatedCustomers.map((row: any) => [row.id, row]));
+      const referredBy = (memberReferralRows || []).find((row: any) => row.referred_customer_id === customerId);
+      const referredMembers = (memberReferralRows || []).filter((row: any) => row.referrer_customer_id === customerId).map((row: any) => ({
+        member_code: getFrontendMemberCode(relatedCustomerMap.get(row.referred_customer_id)) || null,
+        status: row.status,
+        created_at: row.created_at,
+        qualified_at: row.qualified_at,
+      }));
       const member = {
         id: customer.id,
         member_code: getFrontendMemberCode(customer) || null,
+        referral_code: customer.referral_code || null,
+        referred_by_member_code: referredBy ? (getFrontendMemberCode(relatedCustomerMap.get(referredBy.referrer_customer_id)) || null) : null,
+        referred_members: referredMembers,
         name: customer.name ?? customer.display_name ?? customer.line_display_name ?? customer.customer_name ?? "未命名會員",
         line_display_name: customer.line_display_name ?? null,
         line_user_id: customer.line_user_id ?? null,
@@ -2742,6 +2765,109 @@ Deno.serve(async (req) => {
       });
       if (auditError) console.error("SK Buddy conversation audit log failed:",auditError.message);
       return reply({success:true,data});
+    }
+
+    if (action === "referral_admin_get") {
+      const [
+        { data: referralSettings, error: settingsError },
+        { data: referralRows, error: referralsError },
+        { data: rewardRows, error: rewardsError },
+        { data: memberRows, error: membersError },
+      ] = await Promise.all([
+        db.from("sk_referral_settings").select("*").eq("id", true).maybeSingle(),
+        db.from("sk_referrals").select("*").order("created_at", { ascending: false }).limit(2000),
+        db.from("sk_referral_reward_ledger").select("*").order("created_at", { ascending: false }).limit(2000),
+        db.from("customers").select("id,member_code,display_name,referral_code,created_at").not("referral_code", "is", null).order("created_at", { ascending: false }).limit(5000),
+      ]);
+      if (settingsError) throw settingsError;
+      if (referralsError) throw referralsError;
+      if (rewardsError) throw rewardsError;
+      if (membersError) throw membersError;
+      const referrals = referralRows || [];
+      const rewards = rewardRows || [];
+      const members = memberRows || [];
+      const memberMap = new Map(members.map((row: any) => [row.id, row]));
+      const referrerCounts = new Map<string, number>();
+      const qualifiedCounts = new Map<string, number>();
+      const rewardTotals = new Map<string, number>();
+      for (const row of referrals) {
+        const id = String(row.referrer_customer_id || "");
+        referrerCounts.set(id, (referrerCounts.get(id) || 0) + 1);
+        if (row.status === "qualified") qualifiedCounts.set(id, (qualifiedCounts.get(id) || 0) + 1);
+      }
+      for (const row of rewards) {
+        const id = String(row.referrer_customer_id || "");
+        rewardTotals.set(id, (rewardTotals.get(id) || 0) + Number(row.reward_amount || 0));
+      }
+      const referralsWithMembers = referrals.map((row: any) => ({
+        ...row,
+        referrer: memberMap.get(row.referrer_customer_id) ? {
+          member_code: getFrontendMemberCode(memberMap.get(row.referrer_customer_id)),
+          display_name: memberMap.get(row.referrer_customer_id).display_name || null,
+        } : null,
+        referred: memberMap.get(row.referred_customer_id) ? {
+          member_code: getFrontendMemberCode(memberMap.get(row.referred_customer_id)),
+          display_name: memberMap.get(row.referred_customer_id).display_name || null,
+        } : null,
+      }));
+      const membersWithStats = members.map((row: any) => ({
+        id: row.id,
+        member_code: getFrontendMemberCode(row) || null,
+        display_name: row.display_name || null,
+        referral_code: row.referral_code || null,
+        created_at: row.created_at,
+        referral_count: referrerCounts.get(row.id) || 0,
+        qualified_referral_count: qualifiedCounts.get(row.id) || 0,
+        reward_total: rewardTotals.get(row.id) || 0,
+      }));
+      const qualified = referrals.filter((row: any) => row.status === "qualified").length;
+      return reply({
+        success: true,
+        data: {
+          settings: referralSettings || {
+            is_active: false, qualifying_order_status: "completed", new_customer_discount: 50,
+            new_customer_coupon_validity_days: null, referrer_reward_amount: 0,
+            referrer_coupon_validity_days: null, milestone_tiers: [],
+          },
+          referrals: referralsWithMembers,
+          reward_ledger: rewards,
+          members: membersWithStats,
+          stats: { total: referrals.length, qualified, pending: referrals.length - qualified, rewards_issued: rewards.length },
+        },
+      });
+    }
+
+    if (action === "referral_admin_save") {
+      const tiers = Array.isArray(body.milestone_tiers) ? body.milestone_tiers : [];
+      if (tiers.length > 100 || tiers.some((tier: any) =>
+        !Number.isSafeInteger(Number(tier?.threshold)) || Number(tier.threshold) < 1 ||
+        !Number.isSafeInteger(Number(tier?.reward)) || Number(tier.reward) < 1
+      )) return reply({ success: false, error: "invalid_referral_milestone_tiers" }, 400);
+      const settings = {
+        id: true,
+        is_active: body.is_active === true,
+        qualifying_order_status: body.qualifying_order_status === "paid" ? "paid" : "completed",
+        new_customer_discount: Number.isSafeInteger(Number(body.new_customer_discount)) && Number(body.new_customer_discount) >= 0 ? Number(body.new_customer_discount) : 50,
+        new_customer_coupon_validity_days: body.new_customer_coupon_validity_days == null ? null : Number(body.new_customer_coupon_validity_days),
+        referrer_reward_amount: Number.isSafeInteger(Number(body.referrer_reward_amount)) && Number(body.referrer_reward_amount) >= 0 ? Number(body.referrer_reward_amount) : 0,
+        referrer_coupon_validity_days: body.referrer_coupon_validity_days == null ? null : Number(body.referrer_coupon_validity_days),
+        milestone_tiers: tiers.map((tier: any) => ({ threshold: Number(tier.threshold), reward: Number(tier.reward) })),
+        updated_at: new Date().toISOString(),
+      };
+      for (const key of ["new_customer_coupon_validity_days", "referrer_coupon_validity_days"] as const) {
+        const value = settings[key];
+        if (value !== null && (!Number.isSafeInteger(value) || value < 1 || value > 3650)) {
+          return reply({ success: false, error: "invalid_referral_coupon_validity_days" }, 400);
+        }
+      }
+      const { data, error } = await db.from("sk_referral_settings").upsert(settings, { onConflict: "id" }).select("*").single();
+      if (error) throw error;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "save_referral_settings", target_type: "referral_settings",
+        target_id: "true", details: { is_active: settings.is_active, milestone_tier_count: tiers.length },
+      });
+      if (auditError) console.error("Referral settings audit log failed:", auditError.message);
+      return reply({ success: true, data });
     }
 
     return reply({ success: false, error: "unknown_action" }, 400);
