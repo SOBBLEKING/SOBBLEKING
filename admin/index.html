@@ -991,7 +991,7 @@ async function adminRequest(action,query="",extra={}) {
  const requestPromise=(async()=>{
   const {data:{session}}=await client.auth.getSession();
   if(!session?.access_token)throw new Error("登入已逾時，請重新登入。");
-  const res=await fetch(SUPABASE_URL+"/functions/v1/"+(location.hostname==="sobbleking-admin.vercel.app"?"admin-api":"admin-api-preview"),{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,limit:100,query,...extra}),signal:controller.signal});
+  const res=await fetch(SUPABASE_URL+"/functions/v1/"+(["sobbleking-admin.vercel.app","admin.sobbleking.com"].includes(location.hostname)?"admin-api":"admin-api-preview"),{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,limit:100,query,...extra}),signal:controller.signal});
   const json=await res.json().catch(()=>({}));
   if(!res.ok||!json.success)throw new Error(json.error||"讀取資料失敗");
   return json.data;
