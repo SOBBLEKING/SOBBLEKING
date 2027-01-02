@@ -503,6 +503,39 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 #skReferralAdminPanel .sk-ra-tier-table button{border:1px solid #d7e7f2;border-radius:8px;padding:6px 9px;background:#fff;color:#52748f;font-size:10px}
 #skReferralAdminPanel .sk-ra-empty{padding:18px;text-align:center;color:#8299ad;font-size:12px}
 @media(max-width:620px){#skReferralAdminPanel .sk-ra-section-head{display:grid}#skReferralAdminPanel .sk-ra-section-head>.sk-ra-primary{width:100%}#skReferralAdminPanel .sk-ra-footer{align-items:stretch}#skReferralAdminPanel .sk-ra-footer button{width:100%}}
+
+#skReferralAdminPanel{width:100%;min-width:0;overflow:hidden}
+#skReferralAdminPanel .sk-ra-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:20px 22px;border:1px solid #dceaf5;border-radius:16px;background:linear-gradient(120deg,#edf7fd,#fff);margin-bottom:14px}
+#skReferralAdminPanel .sk-ra-banner h2{margin:0 0 5px;font-size:20px;color:#315f85}
+#skReferralAdminPanel .sk-ra-banner p{margin:0;color:#71869b;font-size:12px;line-height:1.6}
+#skReferralAdminPanel .sk-ra-tag{display:inline-flex;align-items:center;padding:7px 11px;border-radius:30px;background:#e3f2fc;color:#477fae;font-size:11px;font-weight:800;white-space:nowrap}
+#skReferralAdminPanel .sk-ra-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+#skReferralAdminPanel .sk-ra-stat{min-width:0;padding:15px;border:1px solid #dceaf5;border-radius:14px;background:#fff}
+#skReferralAdminPanel .sk-ra-stat small{display:block;color:#8299ad;font-size:11px}
+#skReferralAdminPanel .sk-ra-stat strong{display:block;margin-top:7px;color:#315f85;font-size:24px;font-weight:850;font-variant-numeric:tabular-nums}
+#skReferralAdminPanel .sk-ra-section{min-width:0;padding:17px;margin:0 0 14px;border:1px solid #dceaf5;border-radius:15px;background:#fff}
+#skReferralAdminPanel .sk-ra-section>h3,#skReferralAdminPanel .sk-ra-section-head h3{margin:0 0 12px;color:#315f85;font-size:15px}
+#skReferralAdminPanel .sk-ra-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#skReferralAdminPanel .sk-ra-settings label{display:grid;gap:6px;min-width:0;color:#52748f;font-size:12px;font-weight:750}
+#skReferralAdminPanel .sk-ra-settings>div{display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+#skReferralAdminPanel .sk-ra-table{width:100%;min-width:620px;border-collapse:collapse;font-size:12px}
+#skReferralAdminPanel .sk-ra-table th,#skReferralAdminPanel .sk-ra-table td{padding:11px 10px;border-bottom:1px solid #e8f0f6;text-align:left;vertical-align:middle}
+#skReferralAdminPanel .sk-ra-table th{color:#71869b;background:#f7fbfe;font-weight:800;white-space:nowrap}
+#skReferralAdminPanel .sk-ra-table td{color:#456b8b}
+#skReferralAdminPanel .sk-ra-table td button{cursor:pointer}
+#skReferralAdminPanel .sk-ra-section .table-wrap{width:100%;max-width:100%;overflow-x:auto}
+#skReferralAdminPanel .sk-ra-empty{margin:0}
+@media(max-width:760px){
+#skReferralAdminPanel{padding:13px;border-radius:15px}
+#skReferralAdminPanel .sk-ra-banner{padding:15px;align-items:flex-start}
+#skReferralAdminPanel .sk-ra-banner h2{font-size:18px}
+#skReferralAdminPanel .sk-ra-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#skReferralAdminPanel .sk-ra-stat{padding:12px}
+#skReferralAdminPanel .sk-ra-stat strong{font-size:21px}
+#skReferralAdminPanel .sk-ra-section{padding:13px}
+#skReferralAdminPanel .sk-ra-settings{grid-template-columns:minmax(0,1fr)}
+#skReferralAdminPanel .sk-ra-table{min-width:560px}
+}
 </style>
 </head>
 <body>
@@ -3382,7 +3415,7 @@ el("skRaTierCancel").addEventListener("click",resetTier);
 el("skRaTierSave").addEventListener("click",()=>{const threshold=Number(el("skRaTierCount").value),reward=Number(el("skRaTierReward").value);if(!Number.isSafeInteger(threshold)||threshold<1||!Number.isSafeInteger(reward)||reward<1){alert("請輸入有效人數與獎勵金額");return;}const tiers=settings.milestone_tiers.slice();if(tiers.some((t,i)=>Number(t.threshold)===threshold&&i!==editing)){alert("此推薦人數已設定");return;}if(editing===null)tiers.push({threshold,reward});else tiers[editing]={threshold,reward};settings.milestone_tiers=tiers;resetTier();render();});
 el("skRaTierRows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=Number(b.dataset.edit??b.dataset.del);if(b.dataset.edit!==undefined){editing=i;const t=settings.milestone_tiers[i];el("skRaTierCount").value=t.threshold;el("skRaTierReward").value=t.reward;el("skRaTierForm").hidden=false;el("skRaTierSave").textContent="儲存修改";}else if(b.dataset.del!==undefined){if(confirm("確定刪除此級距？")){settings.milestone_tiers.splice(i,1);render();}}});
 el("skRaSave").addEventListener("click",async()=>{const payload={is_active:el("skRaEnabled").value==="true",qualifying_order_status:el("skRaTrigger").value,new_customer_discount:Number(el("skRaNewAmount").value),new_customer_coupon_validity_days:el("skRaNewDays").value===""?null:Number(el("skRaNewDays").value),referrer_reward_amount:0,referrer_coupon_validity_days:el("skRaRefDays").value===""?null:Number(el("skRaRefDays").value),milestone_tiers:settings.milestone_tiers};el("skRaSaveState").textContent="儲存中⋯";try{await adminRequest("referral_admin_save","",payload);await load();el("skRaSaveState").textContent="已寫入正式資料庫";}catch(e){el("skRaSaveState").textContent="儲存失敗："+e.message;}});
-const btn=group.querySelector("#skReferralAdminNav");btn.addEventListener("click",()=>{const workOverview=document.getElementById("workQuickAccess");if(workOverview){workOverview.hidden=true;workOverview.style.setProperty("display","none","important");}document.body.classList.add("sk-special-admin-module");dashboard.querySelectorAll(".data-panel").forEach(x=>{if(x!==panel){x.hidden=true;x.style.setProperty("display","none","important");}});panel.hidden=false;panel.style.removeProperty("display");document.querySelectorAll("#moduleNav button").forEach(x=>x.classList.toggle("active",x===btn));const h=dashboard.querySelector(".dash-head h1");if(h)h.textContent="好友推薦管理";document.body.classList.remove("admin-menu-open");load();});
+const btn=group.querySelector("#skReferralAdminNav");btn.addEventListener("click",()=>{const workOverview=document.getElementById("workQuickAccess");if(workOverview){workOverview.hidden=true;workOverview.style.removeProperty("display");}document.body.classList.remove("sk-special-admin-module");dashboard.querySelectorAll(".data-panel").forEach(x=>{if(x!==panel){x.hidden=true;x.style.removeProperty("display");}});panel.hidden=false;panel.style.removeProperty("display");document.querySelectorAll("#moduleNav button").forEach(x=>x.classList.toggle("active",x===btn));const h=dashboard.querySelector(".dash-head h1");if(h)h.textContent="好友推薦管理";document.body.classList.remove("admin-menu-open");load();});
 })();
 
 </script>
