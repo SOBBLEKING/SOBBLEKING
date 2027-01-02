@@ -486,23 +486,74 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 </style>
 <!-- Admin deployment trigger 2026-11-27 -->
 <style id="sk-referral-admin-redesign-style">
-#skReferralAdminPanel .sk-ra-section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-#skReferralAdminPanel .sk-ra-section-head h3{margin:0 0 5px}
-#skReferralAdminPanel .sk-ra-section-head p{margin:0;color:#8299ad;font-size:11px;line-height:1.6}
-#skReferralAdminPanel .sk-ra-pill{display:inline-flex;padding:5px 9px;border-radius:30px;background:#eaf5fc;color:#477fae;font-size:10px;font-weight:800;white-space:nowrap}
-#skReferralAdminPanel .sk-ra-settings input,#skReferralAdminPanel .sk-ra-settings select{width:100%;min-height:42px;padding:9px 11px;border:1px solid #d7e7f2;border-radius:10px;color:#315f85;background:#fbfdff;font:inherit}
-#skReferralAdminPanel .sk-ra-primary,#skReferralAdminPanel .sk-ra-secondary{border-radius:10px;padding:10px 15px;font-size:11px;font-weight:850;cursor:pointer}
-#skReferralAdminPanel .sk-ra-primary{border:0;background:linear-gradient(135deg,#477fae,#79b2dc);color:#fff}
-#skReferralAdminPanel .sk-ra-secondary{border:1px solid #d7e7f2;background:#fff;color:#52748f}
-#skReferralAdminPanel .sk-ra-tier-form{padding:15px;border:1px solid #dceaf5;border-radius:13px;background:#f7fbfe;margin:12px 0}
-#skReferralAdminPanel .sk-ra-actions,#skReferralAdminPanel .sk-ra-footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:13px}
-#skReferralAdminPanel .sk-ra-actions button:not(.sk-ra-primary){border:1px solid #d7e7f2;border-radius:10px;padding:8px 12px;background:#fff;color:#52748f;font-size:11px}
-#skReferralAdminPanel .sk-ra-footer{padding:15px;border:1px solid #dceaf5;border-radius:14px;background:#f7fbfe}
-#skReferralAdminPanel .sk-ra-footer span{color:#8299ad;font-size:11px}
-#skReferralAdminPanel .sk-ra-tier-table{min-width:520px}
-#skReferralAdminPanel .sk-ra-tier-table button{border:1px solid #d7e7f2;border-radius:8px;padding:6px 9px;background:#fff;color:#52748f;font-size:10px}
-#skReferralAdminPanel .sk-ra-empty{padding:18px;text-align:center;color:#8299ad;font-size:12px}
-@media(max-width:620px){#skReferralAdminPanel .sk-ra-section-head{display:grid}#skReferralAdminPanel .sk-ra-section-head>.sk-ra-primary{width:100%}#skReferralAdminPanel .sk-ra-footer{align-items:stretch}#skReferralAdminPanel .sk-ra-footer button{width:100%}}
+/* Referral management — calm aqua admin dashboard */
+#skReferralAdminPanel{box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:0;background:transparent;border:0;box-shadow:none}
+#skReferralAdminPanel *{box-sizing:border-box}
+#skReferralAdminPanel .sk-ra-banner{position:relative;display:flex;align-items:center;justify-content:space-between;gap:18px;overflow:hidden;padding:25px 27px;margin:0 0 16px;border:1px solid #d8e9f3;border-radius:20px;background:linear-gradient(115deg,#eaf6fc 0%,#f5fbfe 54%,#fff 100%)}
+#skReferralAdminPanel .sk-ra-banner:after{content:"";position:absolute;width:190px;height:190px;right:9%;top:-118px;border:1px solid #c7e2f1;border-radius:50%;box-shadow:0 0 0 22px #dceef855,0 0 0 46px #eaf5fb55;pointer-events:none}
+#skReferralAdminPanel .sk-ra-banner>div{position:relative;z-index:1}
+#skReferralAdminPanel .sk-ra-banner h2{margin:0 0 7px;color:#244f6e;font-size:23px;letter-spacing:.2px;font-weight:850}
+#skReferralAdminPanel .sk-ra-banner p{max-width:620px;margin:0;color:#6d8799;font-size:12px;line-height:1.8}
+#skReferralAdminPanel .sk-ra-tag{position:relative;z-index:1;display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid #cce3f1;border-radius:999px;background:#ffffffc9;color:#477fae;font-size:11px;font-weight:800;white-space:nowrap}
+#skReferralAdminPanel .sk-ra-tag:before{content:"";width:7px;height:7px;border-radius:50%;background:#62a9ce;box-shadow:0 0 0 3px #62a9ce22}
+#skReferralAdminPanel .sk-ra-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+#skReferralAdminPanel .sk-ra-stat{position:relative;min-width:0;overflow:hidden;padding:17px 18px;border:1px solid #e0ebf2;border-radius:16px;background:#fff;box-shadow:0 5px 18px #315f8508}
+#skReferralAdminPanel .sk-ra-stat:after{content:"";position:absolute;right:-17px;bottom:-27px;width:76px;height:76px;border:1px solid #d9eaf4;border-radius:50%;box-shadow:0 0 0 12px #eff7fb}
+#skReferralAdminPanel .sk-ra-stat small{position:relative;z-index:1;display:block;color:#7a91a3;font-size:11px;font-weight:700;letter-spacing:.2px}
+#skReferralAdminPanel .sk-ra-stat strong{position:relative;z-index:1;display:block;margin-top:9px;color:#315f85;font-size:27px;font-weight:850;line-height:1.15;font-variant-numeric:tabular-nums}
+#skReferralAdminPanel .sk-ra-section{min-width:0;padding:21px 22px;margin:0 0 15px;border:1px solid #e1ebf2;border-radius:18px;background:#fff;box-shadow:0 5px 18px #315f8507}
+#skReferralAdminPanel .sk-ra-section>h3,#skReferralAdminPanel .sk-ra-section-head h3{margin:0 0 6px;color:#315f85;font-size:16px;font-weight:850;letter-spacing:.1px}
+#skReferralAdminPanel .sk-ra-section-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 17px}
+#skReferralAdminPanel .sk-ra-section-head p{margin:0;color:#8195a5;font-size:11px;line-height:1.7}
+#skReferralAdminPanel .sk-ra-settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-top:17px}
+#skReferralAdminPanel .sk-ra-settings label{display:grid;gap:7px;min-width:0;color:#55748b;font-size:12px;font-weight:750}
+#skReferralAdminPanel .sk-ra-settings input,#skReferralAdminPanel .sk-ra-settings select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #dbe7ee;border-radius:11px;outline:none;background:#fbfdff;color:#315f85;font:inherit;font-size:13px;transition:border-color .15s,box-shadow .15s}
+#skReferralAdminPanel .sk-ra-settings input:focus,#skReferralAdminPanel .sk-ra-settings select:focus{border-color:#82b5d4;box-shadow:0 0 0 3px #82b5d422}
+#skReferralAdminPanel .sk-ra-settings input:disabled,#skReferralAdminPanel .sk-ra-settings select:disabled{background:#f2f5f7;color:#9aaab5;cursor:not-allowed}
+#skReferralAdminPanel .sk-ra-settings>div{display:flex;align-items:end;gap:9px;flex-wrap:wrap}
+#skReferralAdminPanel .sk-ra-primary,#skReferralAdminPanel .sk-ra-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:9px 15px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;transition:transform .15s,box-shadow .15s,background .15s}
+#skReferralAdminPanel .sk-ra-primary{border:1px solid #477fae;background:linear-gradient(135deg,#477fae,#72a9ce);color:#fff;box-shadow:0 4px 10px #477fae20}
+#skReferralAdminPanel .sk-ra-primary:hover{transform:translateY(-1px);box-shadow:0 6px 14px #477fae30}
+#skReferralAdminPanel .sk-ra-secondary{border:1px solid #d8e6ef;background:#fff;color:#55748b}
+#skReferralAdminPanel .sk-ra-secondary:hover{background:#f4f9fc}
+#skReferralAdminPanel button:disabled{opacity:.42;cursor:not-allowed;transform:none}
+#skReferralAdminPanel .sk-ra-footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:19px;padding-top:16px;border-top:1px solid #edf2f6}
+#skReferralAdminPanel .sk-ra-footer span{color:#8398a7;font-size:11px}
+#skReferralAdminPanel .sk-ra-tier-form{padding:16px;margin:0 0 16px;border:1px solid #dceaf3;border-radius:13px;background:#f7fbfe}
+#skReferralAdminPanel .sk-ra-table{width:100%;min-width:590px;border-collapse:separate;border-spacing:0;font-size:12px}
+#skReferralAdminPanel .sk-ra-table th{padding:12px 13px;border-bottom:1px solid #dfeaf1;background:#f5f9fc;color:#6c8496;text-align:left;font-size:11px;font-weight:800;white-space:nowrap}
+#skReferralAdminPanel .sk-ra-table th:first-child{border-radius:9px 0 0 0}
+#skReferralAdminPanel .sk-ra-table th:last-child{border-radius:0 9px 0 0}
+#skReferralAdminPanel .sk-ra-table td{padding:13px;border-bottom:1px solid #edf2f5;color:#48677f;vertical-align:middle;line-height:1.55}
+#skReferralAdminPanel .sk-ra-table tbody tr:hover td{background:#f9fcfe}
+#skReferralAdminPanel .sk-ra-table tbody tr:last-child td{border-bottom:0}
+#skReferralAdminPanel .sk-ra-table td strong{display:inline-block;padding:4px 8px;border:1px solid #dcecf5;border-radius:7px;background:#f1f8fc;color:#356e94;font-size:11px;letter-spacing:.5px}
+#skReferralAdminPanel .sk-ra-tier-table{min-width:460px}
+#skReferralAdminPanel .sk-ra-tier-table button{border:1px solid #d8e6ef;border-radius:8px;padding:6px 10px;background:#fff;color:#55748b;font-size:11px;font-weight:750}
+#skReferralAdminPanel .sk-ra-section .table-wrap{width:100%;max-width:100%;overflow-x:auto;border:1px solid #e8eff4;border-radius:11px}
+#skReferralAdminPanel .sk-ra-empty{padding:22px;margin:0;text-align:center;color:#91a3b0;font-size:12px}
+#skReferralAdminPanel #skRaMemberSearch{min-height:40px;outline:none}
+#skReferralAdminPanel #skRaMemberSearch:focus{border-color:#82b5d4!important;box-shadow:0 0 0 3px #82b5d422}
+#skReferralAdminPanel #skRaMemberPagination{padding-top:14px;border-top:1px solid #edf2f6}
+#skReferralAdminPanel #skRaError{padding:0 2px;margin:4px 0;color:#a34d4d;font-size:12px;line-height:1.7}
+@media(max-width:900px){#skReferralAdminPanel .sk-ra-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+#skReferralAdminPanel .sk-ra-banner{align-items:flex-start;padding:19px 17px;border-radius:16px}
+#skReferralAdminPanel .sk-ra-banner h2{font-size:20px}
+#skReferralAdminPanel .sk-ra-banner p{font-size:11px}
+#skReferralAdminPanel .sk-ra-stats{gap:8px}
+#skReferralAdminPanel .sk-ra-stat{padding:13px 14px;border-radius:13px}
+#skReferralAdminPanel .sk-ra-stat strong{font-size:23px}
+#skReferralAdminPanel .sk-ra-section{padding:16px 13px;border-radius:15px}
+#skReferralAdminPanel .sk-ra-section-head{align-items:flex-start}
+#skReferralAdminPanel .sk-ra-settings{grid-template-columns:minmax(0,1fr);gap:12px}
+#skReferralAdminPanel .sk-ra-settings>div{align-items:center}
+#skReferralAdminPanel .sk-ra-footer{align-items:flex-start}
+#skReferralAdminPanel .sk-ra-footer button{width:100%}
+#skReferralAdminPanel #skRaMemberSearch{width:100%!important}
+#skReferralAdminPanel #skRaMemberSearchBtn{flex:1}
+#skReferralAdminPanel #skRaMemberPagination{align-items:flex-start!important}
+}
 </style>
 </head>
 <body>
