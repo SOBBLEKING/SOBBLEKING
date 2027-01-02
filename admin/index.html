@@ -3484,13 +3484,54 @@ if(!nav||!dashboard||typeof adminRequest!=="function")return;
 const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 const panel=document.createElement("section");panel.id="skLimitedOfferPanel";panel.className="sk-lo-embedded-panel";panel.hidden=false;
-panel.innerHTML='<div class="sk-lo-hero"><div><h2>商品管理｜限時優惠設定</h2><p>指定商品、優惠價格與活動期間；前台自動顯示優惠標籤、原價、優惠價及即時倒數。</p></div><span class="sk-lo-state">功能預覽</span></div><div class="sk-lo-grid"><section class="sk-lo-card"><h3>優惠活動設定</h3><div class="sk-lo-form"><label class="full">指定商品<select id="skLoProduct"><option value="">讀取商品中⋯</option></select></label><label>優惠方式<select id="skLoType"><option value="price">設定優惠售價</option><option value="percent">設定折扣百分比</option></select></label><label id="skLoValueLabel">優惠售價（NT$）<input id="skLoValue" type="number" min="1" step="1" value="120"></label><label>優惠標籤<input id="skLoTag" maxlength="20" value="限時優惠" placeholder="例如：限時優惠"></label><label class="sk-lo-check"><input id="skLoEnabled" type="checkbox" checked> 啟用此優惠</label><label>開始時間（台灣時間）<input id="skLoStart" type="datetime-local"></label><label>結束時間（台灣時間）<input id="skLoEnd" type="datetime-local"></label></div><div class="sk-lo-actions"><button type="button" class="sk-lo-btn" id="skLoRefresh">更新畫面預覽</button><span class="sk-lo-status" id="skLoStatus">載入商品資料中⋯</span></div><p class="sk-lo-note">預覽模式不會儲存設定、不會修改商品原價，也不會建立訂單。正式功能會以此處作為唯一管理入口；優惠開始自動生效，到期自動恢復原價。</p></section><section class="sk-lo-card"><h3>前台優惠呈現預覽</h3><div class="sk-lo-preview"><span class="tag" id="skLoPreviewTag">限時優惠</span><small id="skLoPreviewName">商品名稱</small><strong id="skLoPreviewPrice">NT$120 <del>NT$150</del></strong><div class="timer" id="skLoPreviewTimer">優惠倒數 01:30:00</div></div><p class="sk-lo-note">前台只顯示即時倒數，不另外顯示截止日期時間。優惠商品與一般商品維持相同卡片尺寸、圖片比例及高度。</p></section></div>';
+panel.innerHTML='<div class="sk-lo-hero"><div><h2>商品管理｜限時優惠設定</h2><p>指定商品、優惠價格與活動期間；前台自動顯示優惠標籤、原價、優惠價及即時倒數。</p></div><span class="sk-lo-state">功能預覽</span></div><div class="sk-lo-grid"><section class="sk-lo-card"><h3>優惠活動設定</h3><div class="sk-lo-form"><label class="full">指定商品<select id="skLoProduct"><option value="">讀取商品中⋯</option></select></label><label>優惠方式<select id="skLoType"><option value="price">設定優惠售價</option><option value="percent">設定折扣百分比</option></select></label><label id="skLoValueLabel">優惠售價（NT$）<input id="skLoValue" type="number" min="1" step="1" value="120"></label><label>優惠標籤<input id="skLoTag" maxlength="20" value="限時優惠" placeholder="例如：限時優惠"></label><label class="sk-lo-check"><input id="skLoEnabled" type="checkbox" checked> 啟用此優惠</label><label>開始時間（台灣時間）<input id="skLoStart" type="datetime-local"></label><label>結束時間（台灣時間）<input id="skLoEnd" type="datetime-local"></label></div><div class="sk-lo-actions"><button type="button" class="sk-lo-btn" id="skLoRefresh">更新畫面預覽</button><span class="sk-lo-status" id="skLoStatus">載入商品資料中⋯</span></div><p class="sk-lo-note">預覽模式不會儲存設定、不會修改商品原價，也不會建立訂單。正式功能會以此處作為唯一管理入口；優惠開始自動生效，到期自動恢復原價。</p></section><section class="sk-lo-card"><h3>前台優惠呈現預覽</h3><div class="sk-lo-preview"><span class="tag" id="skLoPreviewTag">限時優惠</span><small id="skLoPreviewName">商品名稱</small><strong id="skLoPreviewPrice">NT$120 <del>NT$150</del></strong><div class="timer" id="skLoPreviewTimer">優惠倒數 01:30:00</div></div><p class="sk-lo-note">前台同時顯示台灣時間的截止日期與即時倒數。優惠商品與一般商品維持相同卡片尺寸、圖片比例及高度。</p></section></div>';
 const productEditor=document.getElementById("productEditor");if(!productEditor)return;
 productEditor.appendChild(panel);
 const el=id=>panel.querySelector("#"+id);let products=[];let endsAt=Date.now()+90*60*1000;let timer=null;
 function selected(){return products.find(p=>String(p.id)===el("skLoProduct").value)||products[0]||null;}
 function update(){const p=selected();if(!p)return;const type=el("skLoType").value,val=Number(el("skLoValue").value||0);let sale=type==="percent"?Math.round(Number(p.price)*(100-val)/100):Math.round(val);sale=Math.max(0,Math.min(Number(p.price),sale));el("skLoValueLabel").firstChild.textContent=type==="percent"?"折扣百分比（%）":"優惠售價（NT$）";el("skLoPreviewName").textContent=p.name;el("skLoPreviewPrice").innerHTML="NT$"+sale.toLocaleString("zh-TW")+" <del>NT$"+Number(p.price).toLocaleString("zh-TW")+"</del>";el("skLoPreviewTag").textContent=el("skLoTag").value.trim()||"限時優惠";el("skLoPreviewTag").style.opacity=el("skLoEnabled").checked?"1":".45";el("skLoPreviewTimer").textContent=el("skLoEnabled").checked?"優惠倒數 01:30:00":"優惠未啟用";el("skLoStatus").textContent="畫面已更新（僅預覽）";}
-async function load(){try{products=await adminRequest("products");products=(products||[]).filter(p=>p&&p.is_active!==false);el("skLoProduct").innerHTML=products.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+'｜NT
+async function load(){try{products=await adminRequest("products");products=(products||[]).filter(p=>p&&p.is_active!==false);el("skLoProduct").innerHTML=products.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+'｜NT||'<option value="">目前沒有啟用中的商品</option>';const p=products[0];if(p)el("skLoValue").value=Math.max(1,Math.round(Number(p.price)*.9));update();}catch(e){el("skLoProduct").innerHTML='<option value="">商品資料讀取失敗</option>';el("skLoStatus").textContent="讀取失敗："+e.message;}}
+["skLoProduct","skLoType","skLoValue","skLoTag","skLoEnabled","skLoStart","skLoEnd"].forEach(id=>el(id).addEventListener("input",update));
+el("skLoRefresh").addEventListener("click",update);
+el("skLoType").addEventListener("change",()=>{const p=selected();if(p)el("skLoValue").value=el("skLoType").value==="percent"?10:Math.max(1,Math.round(Number(p.price)*.9));update();});
+el("skLoRefresh").addEventListener("click",()=>{update();el("skLoStatus").textContent="已更新預覽（尚未儲存）";});
+load();
+})();
+</script>
+
+<script id="sk-raffle-admin-navigation-isolation">
+(()=> {
+ const nav=document.getElementById("moduleNav"),dashboard=document.getElementById("dashboard"),panel=document.getElementById("drawCenterPanel");
+ if(!nav||!dashboard||!panel)return;
+ if(!dashboard.contains(panel))dashboard.appendChild(panel);
+ const group=document.createElement("div");group.className="nav-group";
+ group.innerHTML='<div class="nav-group-title">活動管理</div><button type="button" id="skRaffleAdminNav">活動抽獎管理</button>';
+ nav.appendChild(group);
+ const btn=group.querySelector("#skRaffleAdminNav");
+ const close=()=>{panel.hidden=true;panel.style.setProperty("display","none","important");btn.classList.remove("active");};
+ const open=()=>{
+  const quick=document.getElementById("workQuickAccess");if(quick){quick.hidden=true;quick.style.setProperty("display","none","important");}
+  dashboard.querySelectorAll(".data-panel").forEach(x=>{if(x!==panel){x.hidden=true;x.style.setProperty("display","none","important");}});
+  panel.hidden=false;panel.style.removeProperty("display");
+  nav.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===btn));
+  const h=dashboard.querySelector(".dash-head h1");if(h)h.textContent="活動抽獎管理";
+  document.body.classList.remove("admin-menu-open");
+ };
+ nav.addEventListener("click",event=>{
+  const clicked=event.target.closest("button");
+  if(!clicked)return;
+  if(clicked===btn){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();open();}
+  else close();
+ },true);
+ dashboard.addEventListener("click",event=>{
+  const clicked=event.target.closest("button");
+  if(!clicked||panel.contains(clicked))return;
+  if(clicked.matches("[data-quick-action],[data-ops-go],#adminMenuBtn")||clicked.closest("#adminSidebar [data-action]"))close();
+ },true);
+ close();
+})();
+</script>
+</body>
 </html>+Number(p.price).toLocaleString("zh-TW")+'</option>').join("")||'<option value="">目前沒有啟用中的商品</option>';const p=products[0];if(p)el("skLoValue").value=Math.max(1,Math.round(Number(p.price)*.9));update();}catch(e){el("skLoProduct").innerHTML='<option value="">商品資料讀取失敗</option>';el("skLoStatus").textContent="讀取失敗："+e.message;}}
 ["skLoProduct","skLoType","skLoValue","skLoTag","skLoEnabled","skLoStart","skLoEnd"].forEach(id=>el(id).addEventListener("input",update));
 el("skLoRefresh").addEventListener("click",update);
