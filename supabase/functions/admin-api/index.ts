@@ -2765,7 +2765,17 @@ Deno.serve(async (req) => {
         .order("sort_order", { ascending: true })
         .order("name", { ascending: true });
       if (error) throw error;
-      return reply({ success: true, data: data || [] });
+      const ids = (data || []).map((row: any) => row.id);
+      let sales: any[] = [];
+      if (ids.length) {
+        const { data: saleRows, error: saleError } = await db.from("sk_product_flash_sales")
+          .select("product_id,discount_type,sale_price,discount_percent,starts_at,ends_at,is_enabled,badge")
+          .in("product_id", ids);
+        if (saleError && saleError.code !== "42P01" && saleError.code !== "PGRST205") throw saleError;
+        sales = saleRows || [];
+      }
+      const byProduct = new Map(sales.map((sale: any) => [String(sale.product_id), sale]));
+      return reply({ success: true, data: (data || []).map((row: any) => ({ ...row, flash_sale: byProduct.get(String(row.id)) || null })) });
     }
 
     if (action === "product_categories") {
@@ -2874,6 +2884,36 @@ Deno.serve(async (req) => {
         : await db.from("products").insert(values).select("id,name,subtitle,category,price,cost,is_active,sort_order,image_url").single();
       if (result.error) throw result.error;
       if (!result.data) return reply({ success: false, error: "product_not_found" }, 404);
+      if (body.flash_sale && typeof body.flash_sale === "object") {
+        const fs = body.flash_sale;
+        const enabled = fs.is_enabled === true;
+        if (enabled) {
+          const startsAt = typeof fs.starts_at === "string" ? new Date(fs.starts_at) : null;
+          const endsAt = typeof fs.ends_at === "string" ? new Date(fs.ends_at) : null;
+          const type = fs.discount_type;
+          const salePrice = fs.sale_price == null ? null : Number(fs.sale_price);
+          const percent = fs.discount_percent == null ? null : Number(fs.discount_percent);
+          if (!startsAt || !endsAt || !Number.isFinite(startsAt.getTime()) || !Number.isFinite(endsAt.getTime()) || endsAt <= startsAt ||
+              !["fixed", "percent"].includes(type) ||
+              (type === "fixed" && (!Number.isSafeInteger(salePrice) || salePrice < 0 || salePrice >= price || percent !== null)) ||
+              (type === "percent" && (!Number.isInteger(percent) || percent < 1 || percent > 99 || salePrice !== null))) {
+            return reply({ success: false, error: "invalid_flash_sale" }, 400);
+          }
+          const saleValues = {
+            product_id: result.data.id, discount_type: type, sale_price: salePrice,
+            discount_percent: percent, starts_at: startsAt.toISOString(), ends_at: endsAt.toISOString(),
+            is_enabled: true, badge: String(fs.badge || "限時優惠").trim().slice(0, 20) || "限時優惠",
+            updated_at: new Date().toISOString(),
+          };
+          const { error: saleError } = await db.from("sk_product_flash_sales").upsert(saleValues, { onConflict: "product_id" });
+          if (saleError) throw saleError;
+        } else {
+          const { error: saleError } = await db.from("sk_product_flash_sales")
+            .update({ is_enabled: false, updated_at: new Date().toISOString() })
+            .eq("product_id", result.data.id);
+          if (saleError && saleError.code !== "42P01" && saleError.code !== "PGRST205") throw saleError;
+        }
+      }
       const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
         admin_email: email,
         action: productId ? "update_product" : "create_product",
