@@ -2311,7 +2311,7 @@ function renderLoginSurchargePreview(){
  const googleNotice=document.getElementById("google-verification-notice");if(googleNotice)googleNotice.hidden=!["Google","PTC Google","Facebook"].includes(selectedCheckoutLoginMethod());
  const summary=document.getElementById("checkout-summary");let row=document.getElementById("checkout-login-surcharge-row");
  if(fee>0){if(!row){row=document.createElement("div");row.id="checkout-login-surcharge-row";row.className="checkout-summary-row";summary.appendChild(row);}row.innerHTML="<span>活動處理費（"+selectedCheckoutLoginMethod()+"）</span><strong>NT$"+fee.toLocaleString("en-US")+"</strong>";}else if(row)row.remove();
- const base=products.reduce((sum,p)=>sum+(cart[p.id]||0)*p.price,0),gross=base+fee,discount=Math.min(Math.max(0,appliedCouponDiscount),gross),total=Math.max(0,gross-discount);
+ const base=products.reduce((sum,p)=>sum+(cart[p.id]||0)*getProductOffer(p).price,0),gross=base+fee,discount=Math.min(Math.max(0,appliedCouponDiscount),gross),total=Math.max(0,gross-discount);
  const couponRow=document.getElementById("checkout-coupon-discount-row");
  if(discount>0){let row=couponRow;if(!row){row=document.createElement("div");row.id="checkout-coupon-discount-row";row.className="checkout-summary-row";summary.appendChild(row);}row.innerHTML="<span>優惠券折抵</span><strong>−NT$"+discount.toLocaleString("en-US")+"</strong>";}else if(couponRow)couponRow.remove();
  document.getElementById("checkout-total").textContent="NT$"+total.toLocaleString("en-US");updateWalletCheckoutPreview(total);
@@ -2996,7 +2996,7 @@ async function submitOrder(){
     resultBox.textContent = "無法取得 LINE 登入憑證，請重新登入後再試。";
     return;
   }
-  const baseAmount=products.reduce((sum,product)=>sum+(cart[product.id]||0)*product.price,0);
+  const baseAmount=products.reduce((sum,product)=>sum+(cart[product.id]||0)*getProductOffer(product).price,0);
   const loginMethod=selectedCheckoutLoginMethod();
   const loginSurcharge=loginSurchargeSettings.enabled&&loginMethod!=="PTC"?Number(loginSurchargeSettings.amount)||0:0;
   const totalAmount=Math.max(0,baseAmount+loginSurcharge-appliedCouponDiscount);
@@ -3138,7 +3138,7 @@ bindWalletCheckoutControls();
 
 function checkoutCredentialValues(){return{game_nickname:document.getElementById("credential-game-nickname")?.value.trim()||"",login_method:document.getElementById("credential-login-method")?.value||selectedCheckoutLoginMethod(),account:document.getElementById("credential-account")?.value.trim()||"",password:document.getElementById("credential-password")?.value||"",note:document.getElementById("credential-note")?.value.trim()||""};}
 function checkoutAmounts(){
- const base=products.reduce((sum,p)=>sum+(cart[p.id]||0)*Number(p.price||0),0),loginMethod=selectedCheckoutLoginMethod();
+ const base=products.reduce((sum,p)=>sum+(cart[p.id]||0)*getProductOffer(p).price,0),loginMethod=selectedCheckoutLoginMethod();
  const surcharge=loginSurchargeSettings.enabled&&loginMethod!=="PTC"?Number(loginSurchargeSettings.amount)||0:0,total=base+surcharge;
  const useWallet=document.getElementById("wallet-use-toggle")?.checked===true,walletAmount=useWallet?Number(document.getElementById("wallet-use-amount")?.value||0):0,due=Math.max(0,total-walletAmount);
  return{base,total,surcharge,useWallet,walletAmount,due,payment:due>0?getSelectedPayment():{method:"會員卡餘額",bank:""}};
@@ -3171,7 +3171,8 @@ async function goToCheckout(){
   summary.innerHTML = "";
   selected.forEach(product=>{
     const quantity = cart[product.id];
-    const subtotal = product.price * quantity;
+    const unitPrice=getProductOffer(product).price;
+    const subtotal = unitPrice * quantity;
     total += subtotal;
     const row = document.createElement("div");
     row.className = "checkout-summary-row";
