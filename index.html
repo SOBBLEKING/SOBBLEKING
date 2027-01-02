@@ -1470,6 +1470,17 @@ body.faq-page-mode header .logo .logo-sub{font-family:Arial,Helvetica,sans-serif
 .checkout-payment-popup-line{border-color:color-mix(in srgb,var(--payment-accent) 30%,white)!important;color:var(--payment-accent)!important}
 </style>
 
+<style id="sobbleking-flash-sale-style">
+.products{align-items:start!important}
+.product{align-self:start;min-width:0}
+.product.flash-sale-product{display:flex;flex-direction:column;align-items:stretch}
+.flash-sale-badge{display:inline-flex;align-items:center;align-self:center;width:max-content;max-width:100%;margin:0 0 8px;padding:5px 10px;border-radius:999px;background:#fff0f1;border:1px solid #f2cbd0;color:#b34e5c;font-size:11px;font-weight:900;letter-spacing:.3px}
+.price-original{margin-left:8px;color:#91a5b6;font-size:12px;text-decoration:line-through;font-weight:600}
+.flash-sale-meta{margin:7px 0 0;padding:0;border:0;background:transparent;color:#527b9b;font-size:11px;line-height:1.5;text-align:center}
+.flash-sale-countdown{font-variant-numeric:tabular-nums;font-weight:900;color:#315f85}
+.product.flash-sale-product .product-actions-row{margin-top:auto}
+@media(max-width:600px){.flash-sale-badge{font-size:10px;padding:4px 8px}.flash-sale-meta{font-size:10px}.price-original{font-size:10px;margin-left:5px}}
+</style>
 </head>
 <body>
 
@@ -1502,7 +1513,7 @@ body.faq-page-mode header .logo .logo-sub{font-family:Arial,Helvetica,sans-serif
         <span class="nav-member-label">會員登入</span><span class="nav-member-notification-dot" id="nav-member-notification-dot" aria-label="有未讀通知" hidden></span>
       </button>
       <div class="nav-member-dropdown member-account-popover" id="nav-member-dropdown" hidden>
-        <div class="member-account-popover-head"><span class="member-account-popover-avatar"><span id="member-menu-avatar-fallback">💧</span><img id="member-menu-avatar" alt="會員頭像" hidden></span><span class="member-account-popover-identity"><strong id="member-menu-name">SOBBSTARS 會員</strong><span class="member-account-popover-code-row"><small id="member-menu-code">會員編號載入中</small><button type="button" class="member-menu-copy" onclick="copyNavMemberCode(event)" aria-label="複製會員編號" title="複製會員編號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></span><small id="member-menu-copy-status" class="member-menu-copy-status" aria-live="polite"></small></span></div>
+        <div class="member-account-popover-head"><span class="member-account-popover-avatar"><span id="member-menu-avatar-fallback">💧</span><img id="member-menu-avatar" alt="會員頭像" hidden></span><span class="member-account-popover-identity"><strong id="member-menu-name">SOBBSTARS 會員</strong><span class="member-account-popover-code-row"><small id="member-menu-code">會員編號載入中</small></span></span></div>
         <button type="button" id="nav-member-notifications" hidden>通知中心</button>
         <button type="button" id="member-menu-profile">會員資料</button>
         <button type="button" id="member-menu-orders">我的訂單</button>
@@ -1877,7 +1888,7 @@ body.faq-page-mode header .logo .logo-sub{font-family:Arial,Helvetica,sans-serif
       <label for="skReferralCodeInput">推薦碼／優惠碼（選填）</label>
       <div class="sk-referral-checkout-row"><input id="skReferralCodeInput" type="text" maxlength="50" autocomplete="off" autocapitalize="characters" placeholder="請輸入好友推薦碼或優惠券代碼"><button type="button" id="skReferralApplyButton">套用</button></div>
       <small id="skReferralDiscountNote" hidden style="display:block;margin-top:5px;color:#315f85;font-weight:700;font-size:12px"></small>
-      <small id="skReferralCodeHelp">輸入好友推薦碼可建立推薦關係；首購優惠券會發放至「我的優惠券」，結帳時請手動輸入優惠碼。每筆訂單最多使用一張優惠券。</small>
+      <small id="skReferralCodeHelp">每筆訂單最多使用一張優惠券。</small>
       <p id="skReferralCodeStatus" role="status" aria-live="polite"></p>
     </div>
     <div class="checkout-grand-total"><span>訂單總額</span><span id="checkout-total">NT$0</span></div>
@@ -2330,9 +2341,31 @@ async function loadProducts(){
       .order("name",{ascending:true});
     const {data,error}=await awaitWithTimeout(query,12000,"商品伺服器回應逾時，請重新嘗試。");
     if(error)throw error;
+    let flashSalesByProduct=new Map();
+    try{
+      const {data:saleRows,error:saleError}=await awaitWithTimeout(
+        supabaseClient.from("sk_product_flash_sales")
+          .select("product_id,discount_type,sale_price,discount_percent,starts_at,ends_at,is_enabled,badge")
+          .eq("is_enabled",true).lte("starts_at",new Date().toISOString()).gt("ends_at",new Date().toISOString()),
+        5000,"限時優惠讀取逾時"
+      );
+      if(saleError)throw saleError;
+      flashSalesByProduct=new Map((saleRows||[]).map(row=>[String(row.product_id),row]));
+    }catch(saleError){console.warn("限時優惠暫時無法讀取，商品仍以原價顯示：",saleError);}
     products=(data||[])
       .filter(item=>item&&item.id&&item.name&&Number.isFinite(Number(item.price)))
-      .map(item=>({id:item.id,name:item.name,subtitle:item.subtitle||PRODUCT_DESCRIPTIONS[item.id]||"商品",category:item.category||"其他商品",price:Number(item.price),image_url:item.image_url||"",info_content:item.info_content||""}));
+      .map(item=>{
+        const regularPrice=Number(item.price),sale=flashSalesByProduct.get(String(item.id))||null;
+        const salePrice=sale?(sale.discount_type==="fixed"?Number(sale.sale_price):Math.floor(regularPrice*(100-Number(sale.discount_percent))/100)):regularPrice;
+        const validSale=sale&&Number.isSafeInteger(salePrice)&&salePrice>=0&&salePrice<regularPrice;
+        return {id:item.id,name:item.name,subtitle:item.subtitle||PRODUCT_DESCRIPTIONS[item.id]||"商品",category:item.category||"其他商品",price:validSale?salePrice:regularPrice,regular_price:regularPrice,flash_sale:validSale?sale:null,image_url:item.image_url||"",info_content:item.info_content||""};
+      });
+    const flashSalePreviewMode=new URLSearchParams(window.location.search).get("flash-sale-preview")==="1";
+    if(flashSalePreviewMode&&products.length&&!products.some(product=>product.flash_sale)){
+      const demoProduct=products[0],demoEnd=new Date(Date.now()+26*60*60*1000).toISOString();
+      demoProduct.price=Math.max(0,Math.floor(demoProduct.regular_price*0.8));
+      demoProduct.flash_sale={badge:"限時優惠",ends_at:demoEnd,preview_only:true};
+    }
     try{
       const categoryQuery=supabaseClient.from("sk_product_categories")
         .select("name,sort_order")
@@ -2367,6 +2400,20 @@ async function loadProducts(){
     container.setAttribute("aria-busy","false");
   }
 }
+
+function updateFlashSaleCountdowns(){
+ document.querySelectorAll("[data-flash-sale-countdown]").forEach(node=>{
+  const end=new Date(node.dataset.flashSaleCountdown).getTime(),left=end-Date.now();
+  if(!Number.isFinite(end)||left<=0){
+   node.textContent="優惠已結束，正在更新價格…";
+   if(node.dataset.expiredReloaded!=="1"){node.dataset.expiredReloaded="1";window.setTimeout(()=>loadProducts(),800);}
+   return;
+  }
+  const seconds=Math.floor(left/1000),days=Math.floor(seconds/86400),hours=Math.floor(seconds%86400/3600),minutes=Math.floor(seconds%3600/60),secs=seconds%60;
+  node.textContent="剩餘 "+String(days).padStart(2,"0")+"天 "+String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0")+":"+String(secs).padStart(2,"0");
+ });
+}
+if(!window.__sobblekingFlashSaleTimer)window.__sobblekingFlashSaleTimer=window.setInterval(updateFlashSaleCountdowns,1000);
 
 /* 商品分類：優先依資料庫副標題判斷，避免改動商品資料 */
 function getProductCategory(product){ return String(product.category||"其他商品").trim()||"其他商品"; }
@@ -2403,7 +2450,7 @@ function renderProducts(){
  }
  visibleProducts.forEach(product=>{
   const card=document.createElement("div");
-  card.className="product";
+  card.className="product"+(product.flash_sale?" flash-sale-product":"");
   const title=document.createElement("h3");
   title.textContent=product.name;
   const desc=document.createElement("p");
@@ -2418,10 +2465,16 @@ function renderProducts(){
   amount.className="price-amount";
   amount.textContent=product.price.toLocaleString("en-US");
   price.append(currency,amount);
+  if(product.flash_sale){
+    const original=document.createElement("span");original.className="price-original";
+    original.textContent="NT$"+Number(product.regular_price).toLocaleString("en-US");price.appendChild(original);
+  }
   const button=document.createElement("button");
   button.type="button";
-  button.textContent="加入購物車";
+  const flashSalePreviewMode=new URLSearchParams(window.location.search).get("flash-sale-preview")==="1";
+  button.textContent=flashSalePreviewMode?"畫面預覽中":"加入購物車";
   button.className="add-to-cart-button";
+  if(flashSalePreviewMode){button.disabled=true;button.title="此為限時優惠畫面預覽，不會建立訂單";}
   button.addEventListener("click",()=>animateAddToCart(button,product.id));
   const actions=document.createElement("div");
   actions.className="product-actions-row";
@@ -2437,7 +2490,12 @@ function renderProducts(){
    actions.appendChild(infoButton);
   }
   if(product.image_url){const image=document.createElement("img");image.className="product-image";image.src=product.image_url;image.alt=product.name;image.loading="lazy";image.style.cssText="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:0 0 12px";card.append(image);}
-  card.append(title,desc,price,actions);
+  if(product.flash_sale){
+    const badge=document.createElement("span");badge.className="flash-sale-badge";badge.textContent=product.flash_sale.badge||"限時優惠";
+    const saleMeta=document.createElement("div");saleMeta.className="flash-sale-meta";
+    const countdown=document.createElement("span");countdown.className="flash-sale-countdown";countdown.dataset.flashSaleCountdown=product.flash_sale.ends_at;countdown.textContent="計算剩餘時間…";
+    saleMeta.append(countdown);card.append(badge,title,desc,price,saleMeta,actions);
+  }else card.append(title,desc,price,actions);
   container.appendChild(card);
  });
 }
@@ -4171,7 +4229,7 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     document.title = "會員中心｜SOBBLEKING";
     if(logo) logo.href = "/";
     if(nav){nav.classList.add("site-icon-nav");nav.innerHTML=`<a href="/" class="nav-home-link">返回首頁</a><div class="nav-member-menu-wrap"><button type="button" class="nav-icon nav-member" id="nav-member-menu-button" aria-label="會員選單" aria-haspopup="true" aria-expanded="false"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span><span class="nav-member-notification-dot" id="nav-member-notification-dot" aria-label="有未讀通知" hidden></span></button><div class="nav-member-dropdown member-account-popover" id="nav-member-dropdown" hidden>
-  <div class="member-account-popover-head"><span class="member-account-popover-avatar"><span id="member-menu-avatar-fallback">💧</span><img id="member-menu-avatar" alt="會員頭像" hidden></span><span class="member-account-popover-identity"><strong id="member-menu-name">SOBBSTARS 會員</strong><span class="member-account-popover-code-row"><small id="member-menu-code">會員編號載入中</small><button type="button" class="member-menu-copy" onclick="copyNavMemberCode(event)" aria-label="複製會員編號" title="複製會員編號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></span><small id="member-menu-copy-status" class="member-menu-copy-status" aria-live="polite"></small></span></div>
+  <div class="member-account-popover-head"><span class="member-account-popover-avatar"><span id="member-menu-avatar-fallback">💧</span><img id="member-menu-avatar" alt="會員頭像" hidden></span><span class="member-account-popover-identity"><strong id="member-menu-name">SOBBSTARS 會員</strong><span class="member-account-popover-code-row"><small id="member-menu-code">會員編號載入中</small></span></span></div>
   <button type="button" id="nav-member-notifications" hidden>通知中心</button>
   <button type="button" id="member-menu-profile">會員資料</button>
   <button type="button" id="member-menu-orders">我的訂單</button>
@@ -4186,7 +4244,7 @@ header::before,header::after{box-shadow:none!important;filter:none!important}
     document.title = "常見問題｜SOBBLEKING";
     if(logo) logo.href = "/";
     if(nav){nav.classList.add("site-icon-nav");nav.innerHTML=`<a href="/" class="nav-home-link">返回官網</a><div class="nav-member-menu-wrap"><button type="button" class="nav-icon nav-member" id="nav-member-menu-button" aria-label="會員選單" aria-haspopup="true" aria-expanded="false"><span class="nav-member-avatar-wrap"><span class="nav-member-fallback" aria-hidden="true"><img class="nav-member-sobble" src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/816.png" alt=""></span><img id="nav-member-avatar" alt="LINE 會員頭像" hidden></span><span class="nav-member-notification-dot" id="nav-member-notification-dot" aria-label="有未讀通知" hidden></span></button><div class="nav-member-dropdown member-account-popover" id="nav-member-dropdown" hidden>
-   <div class="member-account-popover-head"><span class="member-account-popover-avatar"><span id="member-menu-avatar-fallback">💧</span><img id="member-menu-avatar" alt="會員頭像" hidden></span><span class="member-account-popover-identity"><strong id="member-menu-name">SOBBSTARS 會員</strong><span class="member-account-popover-code-row"><small id="member-menu-code">會員編號載入中</small><button type="button" class="member-menu-copy" onclick="copyNavMemberCode(event)" aria-label="複製會員編號" title="複製會員編號"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg></button></span><small id="member-menu-copy-status" class="member-menu-copy-status" aria-live="polite"></small></span></div>
+   <div class="member-account-popover-head"><span class="member-account-popover-avatar"><span id="member-menu-avatar-fallback">💧</span><img id="member-menu-avatar" alt="會員頭像" hidden></span><span class="member-account-popover-identity"><strong id="member-menu-name">SOBBSTARS 會員</strong><span class="member-account-popover-code-row"><small id="member-menu-code">會員編號載入中</small></span></span></div>
    <button type="button" id="nav-member-notifications" hidden>通知中心</button>
    <button type="button" id="member-menu-profile">會員資料</button>
    <button type="button" id="member-menu-orders">我的訂單</button>
@@ -4620,11 +4678,25 @@ document.addEventListener("keydown",event=>{
 @media(max-width:420px){.sk-referral-checkout-row{gap:6px}.sk-referral-checkout button{min-width:68px;padding:0 12px}}
 @media(max-width:520px){.sk-referral-card{padding:16px}.sk-referral-stats{gap:6px}.sk-referral-stat{padding:10px 8px}.sk-referral-stat strong{font-size:18px}.sk-referral-code-row{padding:10px}.sk-referral-code-row strong{font-size:19px}}
 </style>
+<style id="sk-referral-window-adjustments">
+.sk-referral-progress{margin:17px 0 14px;padding:15px;border:1px solid #d8e9f5;border-radius:15px;background:linear-gradient(135deg,#f8fcff,#edf7fd)}
+.sk-referral-progress-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#315f85;font-size:13px}
+.sk-referral-progress-head span{font-weight:850;font-variant-numeric:tabular-nums}
+.sk-referral-progress-track{height:11px;margin:12px 0 9px;overflow:hidden;border-radius:20px;background:#dceaf4}
+.sk-referral-progress-track span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#8bc6e8,#477faf);transition:width .35s ease}
+.sk-referral-progress p{margin:0;color:#58738d;font-size:12px;line-height:1.6}
+.sk-referral-share.is-copied{background:#397e9e!important;border-color:#397e9e!important;color:#fff!important}
+.sk-referral-copy-feedback{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:11px;padding:13px 14px;border:1px solid #9fd3b6;border-radius:13px;background:#edf9f1;color:#286b45;font-size:14px;animation:skCopyPop .22s ease-out}
+.sk-referral-copy-feedback[hidden]{display:none!important}
+.sk-referral-copy-feedback span{display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#3b9661;color:white;font-weight:900}
+@keyframes skCopyPop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+#nav-member-dropdown #member-menu-orders,#nav-member-dropdown #member-menu-wallet{display:none!important}
+</style>
 <script id="sk-referral-preview-script">
 (()=>{
  if(window.__SK_REFERRAL_CENTER__)return;window.__SK_REFERRAL_CENTER__=true;
  const modal=document.createElement("div");modal.id="skReferralWindow";modal.hidden=true;
- modal.innerHTML='<div class="sk-referral-window-backdrop" data-sk-referral-close></div><section class="sk-referral-window" role="dialog" aria-modal="true" aria-labelledby="skReferralWindowTitle"><button type="button" class="sk-referral-window-close" aria-label="關閉好友推薦" data-sk-referral-close>×</button><span class="sk-referral-eyebrow">SOBBLEKING FRIEND INVITE</span><h2 id="skReferralWindowTitle">好友推薦中心</h2><p>邀請新朋友一起加入 SOBBLEKING，享受寶可夢代儲服務。</p><div id="skReferralGuest"><div class="sk-referral-coupon"><strong>加入 SOBBLEKING 好友推薦</strong><br>登入或加入會員後，即可查看專屬推薦碼與分享連結。</div><a href="/member" class="sk-referral-login-link">登入／加入會員</a></div><div id="skReferralMember" hidden><div class="sk-referral-card"><div class="sk-referral-top"><div><span class="sk-referral-eyebrow">YOUR PERSONAL CODE</span><h3>專屬好友推薦碼</h3><p>分享專屬連結，邀請新朋友加入。</p></div></div><div class="sk-referral-code-row"><strong id="skReferralCodeValue">讀取中⋯</strong><button type="button" id="skReferralCopyCode">複製推薦碼</button></div><div class="sk-referral-code-row"><strong id="skReferralLinkValue" style="font-size:11px;letter-spacing:0;overflow-wrap:anywhere">讀取中⋯</strong><button type="button" id="skReferralCopyLink">複製連結</button></div><div class="sk-referral-stats"><div class="sk-referral-stat"><small>累計邀請</small><strong id="skReferralTotal">—</strong></div><div class="sk-referral-stat"><small>已完成資格</small><strong id="skReferralQualified">—</strong></div><div class="sk-referral-stat"><small>處理中</small><strong id="skReferralPending">—</strong></div></div><button type="button" class="sk-referral-share" id="skReferralShare">分享好友邀請</button><p id="skReferralMemberStatus" role="status" aria-live="polite" style="margin-top:10px"></p></div></div></section>';
+ modal.innerHTML='<div class="sk-referral-window-backdrop" data-sk-referral-close></div><section class="sk-referral-window" role="dialog" aria-modal="true" aria-labelledby="skReferralWindowTitle"><button type="button" class="sk-referral-window-close" aria-label="關閉好友推薦" data-sk-referral-close>×</button><span class="sk-referral-eyebrow">SOBBLEKING FRIEND INVITE</span><h2 id="skReferralWindowTitle">好友推薦中心</h2><p>邀請新朋友一起加入 SOBBLEKING，享受寶可夢代儲服務。</p><div id="skReferralGuest"><div class="sk-referral-coupon"><strong>加入 SOBBLEKING 好友推薦</strong><br>登入或加入會員後，即可查看專屬推薦碼與推薦獎勵進度。</div><a href="/member" class="sk-referral-login-link">登入／加入會員</a></div><div id="skReferralMember" hidden><div class="sk-referral-card"><div class="sk-referral-top"><div><span class="sk-referral-eyebrow">YOUR REFERRAL</span><h3>我的專屬推薦碼</h3><p>複製分享文案，邀請朋友加入。</p></div></div><div class="sk-referral-code-row"><strong id="skReferralCodeValue">讀取中⋯</strong></div><div class="sk-referral-stats"><div class="sk-referral-stat"><small>累計邀請</small><strong id="skReferralTotal">—</strong></div><div class="sk-referral-stat"><small>已完成資格</small><strong id="skReferralQualified">—</strong></div><div class="sk-referral-stat"><small>處理中</small><strong id="skReferralPending">—</strong></div></div><div class="sk-referral-progress" id="skReferralProgress" aria-live="polite"><div class="sk-referral-progress-head"><strong>推薦獎勵進度</strong><span id="skReferralProgressLabel">讀取中⋯</span></div><div class="sk-referral-progress-track"><span id="skReferralProgressFill"></span></div><p id="skReferralProgressNext">正在讀取獎勵級距⋯</p></div><button type="button" class="sk-referral-share" id="skReferralShare">複製分享文案</button><div id="skReferralCopyFeedback" class="sk-referral-copy-feedback" role="status" aria-live="polite" hidden><span aria-hidden="true">✓</span><strong>已成功複製分享文案！</strong></div><p id="skReferralMemberStatus" role="status" aria-live="polite" style="margin-top:10px"></p></div></div></section>'
  document.body.appendChild(modal);
  const close=()=>{modal.hidden=true;document.body.style.overflow="";};
  async function loadReferralData(){
@@ -4641,14 +4713,49 @@ document.addEventListener("keydown",event=>{
    if(!code)throw new Error("目前尚未取得專屬推薦碼，請重新登入後再試。");
    const link="https://www.sobbleking.com/?ref="+encodeURIComponent(code);
    modal.querySelector("#skReferralCodeValue").textContent=code;
-   modal.querySelector("#skReferralLinkValue").textContent=link;
    modal.querySelector("#skReferralTotal").textContent=String(data.referral_summary?.total??0);
    modal.querySelector("#skReferralQualified").textContent=String(data.referral_summary?.qualified??0);
    modal.querySelector("#skReferralPending").textContent=String(data.referral_summary?.pending??0);
+   const summary=data.referral_summary||{};
+   const rawTiers=data.milestone_tiers||data.referral_settings?.milestone_tiers||data.settings?.milestone_tiers||summary.milestone_tiers||summary.tiers||[];
+   const tiers=(Array.isArray(rawTiers)?rawTiers:[]).map(t=>({count:Number(t.required_referrals??t.referral_count??t.count??t.threshold??t.orders_required),reward:Number(t.reward_amount??t.coupon_amount??t.amount??t.reward)})).filter(t=>Number.isFinite(t.count)&&t.count>0&&Number.isFinite(t.reward)&&t.reward>0).sort((a,b)=>a.count-b.count);
+   const qualified=Number(summary.qualified||0);
+   const progressLabel=modal.querySelector("#skReferralProgressLabel");
+   const progressFill=modal.querySelector("#skReferralProgressFill");
+   const progressNext=modal.querySelector("#skReferralProgressNext");
+   if(tiers.length){
+    const next=tiers.find(t=>qualified<t.count);
+    const previous=[...tiers].reverse().find(t=>qualified>=t.count);
+    const base=previous?.count||0;
+    const target=next?.count||tiers[tiers.length-1].count;
+    const percent=next?Math.max(0,Math.min(100,((qualified-base)/(target-base))*100)):100;
+    progressLabel.textContent=next?(qualified+" / "+next.count+" 人"):"已達成目前所有級距";
+    progressFill.style.width=percent+"%";
+    progressNext.textContent=next?("再完成 "+(next.count-qualified)+" 位好友首筆訂單，即可獲得 NT$"+next.reward+" 優惠券。"):"目前已達成最高獎勵級距。";
+   }else{
+    progressLabel.textContent=qualified+" 位已完成";
+    progressFill.style.width="0%";
+    progressNext.textContent="目前無法讀取後台獎勵級距，請稍後重新開啟。";
+   }
    status.textContent="";
-   modal.querySelector("#skReferralCopyCode").onclick=async()=>{try{await navigator.clipboard.writeText(code);status.textContent="推薦碼已複製。";}catch(e){status.textContent="無法自動複製，請手動選取推薦碼。";}};
-   modal.querySelector("#skReferralCopyLink").onclick=async()=>{try{await navigator.clipboard.writeText(link);status.textContent="好友邀請連結已複製。";}catch(e){status.textContent="無法自動複製，請手動複製連結。";}};
-   modal.querySelector("#skReferralShare").onclick=async()=>{const shareText="一起加入 SOBBLEKING 淚眼蜥王國！\n"+link;try{if(navigator.share)await navigator.share({text:shareText,url:link});else{await navigator.clipboard.writeText(shareText);status.textContent="邀請文字已複製。";}}catch(e){if(e?.name!=="AbortError")status.textContent="分享未完成，請改用複製連結。";}};
+   const shareButton=modal.querySelector("#skReferralShare");
+   const feedback=modal.querySelector("#skReferralCopyFeedback");
+   shareButton.onclick=async()=>{
+    const shareText="代儲就找SOBBLEKING淚眼蜥王國！💦\n\n一起加入我們，想儲值 Pokémon GO 歡迎來逛逛～\n\n我的專屬推薦碼："+code+"\n立即加入："+link+"\n\nSOBBLEKING｜淚眼蜥王國";
+    try{
+     if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(shareText);
+     else{
+      const temp=document.createElement("textarea");temp.value=shareText;temp.setAttribute("readonly","");temp.style.position="fixed";temp.style.opacity="0";document.body.appendChild(temp);temp.select();
+      const copied=document.execCommand("copy");temp.remove();if(!copied)throw new Error("copy_failed");
+     }
+     feedback.hidden=false;shareButton.textContent="已複製！";shareButton.classList.add("is-copied");
+     status.textContent="";
+     window.clearTimeout(shareButton._copyResetTimer);
+     shareButton._copyResetTimer=window.setTimeout(()=>{shareButton.textContent="複製分享文案";shareButton.classList.remove("is-copied");},2600);
+    }catch(e){
+     feedback.hidden=true;status.textContent="複製未成功，請確認瀏覽器剪貼簿權限後再試。";
+    }
+   };
   }catch(error){status.textContent=error.message||"推薦資料讀取失敗。";}
  }
  const open=()=>{const menu=document.getElementById("nav-member-dropdown");if(menu)menu.hidden=true;const ref=new URLSearchParams(window.location.search).get("ref");const loginLink=modal.querySelector(".sk-referral-login-link");if(loginLink)loginLink.href=ref?"/member?ref="+encodeURIComponent(ref):"/member";modal.hidden=false;document.body.style.overflow="hidden";loadReferralData();};
@@ -4688,6 +4795,7 @@ document.addEventListener("keydown",event=>{
  window.__SK_COUPON_CENTER__=true;
  function syncMemberMenus(){
   document.querySelectorAll("#nav-member-dropdown").forEach(menu=>{
+   ["member-menu-orders","member-menu-wallet"].forEach(id=>menu.querySelector("#"+id)?.remove());
    const add=(id,label,href)=>{
     if(menu.querySelector("#"+id))return;
     const el=href?document.createElement("a"):document.createElement("button");
@@ -4695,14 +4803,10 @@ document.addEventListener("keydown",event=>{
     if(href)el.href=href;else el.type="button";
     const anchor=menu.querySelector("#member-menu-referral");
     if(id==="member-menu-coupons"&&anchor)anchor.insertAdjacentElement("afterend",el);
-    else if(id==="member-menu-referral"){
-     const wallet=menu.querySelector("#member-menu-wallet");
-     (wallet||menu.firstElementChild)?.insertAdjacentElement("afterend",el);
-    }else menu.append(el);
+    else if(id==="member-menu-referral")menu.append(el);
+    else menu.append(el);
    };
    add("member-menu-profile","會員資料");
-   add("member-menu-orders","我的訂單");
-   add("member-menu-wallet","錢包紀錄");
    add("member-menu-referral","好友推薦");
    add("member-menu-coupons","我的優惠券");
    add("member-menu-raffle","活動抽獎中心","/raffle.html");
