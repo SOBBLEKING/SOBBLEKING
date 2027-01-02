@@ -3490,7 +3490,20 @@ productEditor.appendChild(panel);
 const el=id=>panel.querySelector("#"+id);let products=[];let endsAt=Date.now()+90*60*1000;let timer=null;
 function selected(){return products.find(p=>String(p.id)===el("skLoProduct").value)||products[0]||null;}
 function update(){const p=selected();if(!p)return;const type=el("skLoType").value,val=Number(el("skLoValue").value||0);let sale=type==="percent"?Math.round(Number(p.price)*(100-val)/100):Math.round(val);sale=Math.max(0,Math.min(Number(p.price),sale));el("skLoValueLabel").firstChild.textContent=type==="percent"?"折扣百分比（%）":"優惠售價（NT$）";el("skLoPreviewName").textContent=p.name;el("skLoPreviewPrice").innerHTML="NT$"+sale.toLocaleString("zh-TW")+" <del>NT$"+Number(p.price).toLocaleString("zh-TW")+"</del>";el("skLoPreviewTag").textContent=el("skLoTag").value.trim()||"限時優惠";el("skLoPreviewTag").style.opacity=el("skLoEnabled").checked?"1":".45";el("skLoPreviewTimer").textContent=el("skLoEnabled").checked?"優惠倒數 01:30:00":"優惠未啟用";el("skLoStatus").textContent="畫面已更新（僅預覽）";}
-async function load(){try{products=await adminRequest("products");products=(products||[]).filter(p=>p&&p.is_active!==false);el("skLoProduct").innerHTML=products.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+'｜NT||'<option value="">目前沒有啟用中的商品</option>';const p=products[0];if(p)el("skLoValue").value=Math.max(1,Math.round(Number(p.price)*.9));update();}catch(e){el("skLoProduct").innerHTML='<option value="">商品資料讀取失敗</option>';el("skLoStatus").textContent="讀取失敗："+e.message;}}
+async function load(){
+ try{
+  products=await adminRequest("products");
+  products=(products||[]).filter(p=>p&&p.is_active!==false);
+  const select=el("skLoProduct");select.replaceChildren();
+  products.forEach(p=>{const option=document.createElement("option");option.value=String(p.id);option.textContent=String(p.name||"未命名商品")+"｜NT$"+Number(p.price||0).toLocaleString("zh-TW");select.append(option);});
+  if(!products.length){const option=document.createElement("option");option.value="";option.textContent="目前沒有啟用中的商品";select.append(option);}
+  const first=products[0];if(first)el("skLoValue").value=Math.max(1,Math.round(Number(first.price)*.9));
+  update();
+ }catch(e){
+  const option=document.createElement("option");option.value="";option.textContent="商品資料讀取失敗";el("skLoProduct").replaceChildren(option);
+  el("skLoStatus").textContent="讀取失敗："+e.message;
+ }
+}
 ["skLoProduct","skLoType","skLoValue","skLoTag","skLoEnabled","skLoStart","skLoEnd"].forEach(id=>el(id).addEventListener("input",update));
 el("skLoRefresh").addEventListener("click",update);
 el("skLoType").addEventListener("change",()=>{const p=selected();if(p)el("skLoValue").value=el("skLoType").value==="percent"?10:Math.max(1,Math.round(Number(p.price)*.9));update();});
