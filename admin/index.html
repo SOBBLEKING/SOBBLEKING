@@ -3133,7 +3133,7 @@ render();
 })();</script>
 <script>
 (function(){
- const previewHost=location.hostname==="sobbleking-admin-1p0fkbz70-sobbleking.vercel.app";
+ const previewHost=location.hostname==="sobbleking-admin-1p0fkbz70-sobbleking.vercel.app"||new URLSearchParams(location.search).get("flash-sale-preview")==="1";
  if(!previewHost)return;
  const banner=document.createElement("div");
  banner.textContent="功能預覽模式｜僅供檢視介面，所有資料寫入與營運操作均已停用";
