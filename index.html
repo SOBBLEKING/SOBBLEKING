@@ -2429,8 +2429,9 @@ function renderProducts(){
   price.append(currency,amount);
   if(isDemoOffer){
    const original=document.createElement("del");original.className="sk-offer-original";original.textContent="NT$"+product.price.toLocaleString("en-US");
+   const endTime=document.createElement("span");endTime.className="sk-offer-countdown";endTime.id="skOfferPreviewEndTime";endTime.textContent="截止時間 "+new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).format(skOfferPreviewEndAt)+"（台灣時間）";
    const countdown=document.createElement("span");countdown.className="sk-offer-countdown";countdown.id="skOfferPreviewCountdown";countdown.textContent="優惠倒數 01:30:00";
-   price.append(original,countdown);
+   price.append(original,endTime,countdown);
    const badge=document.createElement("span");badge.className="sk-offer-badge";badge.textContent="限時優惠";
    card.appendChild(badge);
   }
