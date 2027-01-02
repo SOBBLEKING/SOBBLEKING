@@ -272,8 +272,22 @@ async function decryptOrderCredentials(encryptedPayload: string, ivBase64: strin
 }
 
 
-const PASSKEY_RP_ID = "sobbleking-admin.vercel.app";
-const PASSKEY_ORIGIN = "https://sobbleking-admin.vercel.app";
+function getPasskeyConfig(req: Request): { rpID: string; origin: string } | null {
+  const rawOrigin = req.headers.get("Origin");
+  if (!rawOrigin) return null;
+  try {
+    const parsed = new URL(rawOrigin);
+    if (parsed.origin !== rawOrigin || parsed.protocol !== "https:") return null;
+    const allowedOrigins: Record<string, string> = {
+      "https://sobbleking-admin.vercel.app": "sobbleking-admin.vercel.app",
+      "https://admin.sobbleking.com": "admin.sobbleking.com",
+    };
+    const rpID = allowedOrigins[parsed.origin];
+    return rpID ? { rpID, origin: parsed.origin } : null;
+  } catch {
+    return null;
+  }
+}
 const replyNoStore = (body: Record<string, unknown>, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store, private, max-age=0", "Pragma": "no-cache", "Expires": "0" } });
 
@@ -359,20 +373,24 @@ Deno.serve(async (req) => {
 
 
     if (action === "passkey_status") {
+      const passkeyConfig = getPasskeyConfig(req);
+      if (!passkeyConfig) return reply({ success: false, error: "passkey_origin_not_allowed" }, 403);
       const { data: passkeys, error } = await db.from("sk_admin_passkeys")
-        .select("credential_id").eq("admin_email", email);
+        .select("credential_id").eq("admin_email", email).eq("rp_id", passkeyConfig.rpID);
       if (error) throw error;
       return reply({ success: true, data: { registered: Boolean(passkeys?.length) } });
     }
 
     if (action === "passkey_registration_options") {
+      const passkeyConfig = getPasskeyConfig(req);
+      if (!passkeyConfig) return reply({ success: false, error: "passkey_origin_not_allowed" }, 403);
       const { data: existing, error } = await db.from("sk_admin_passkeys")
-        .select("credential_id,transports").eq("admin_email", email);
+        .select("credential_id,transports").eq("admin_email", email).eq("rp_id", passkeyConfig.rpID);
       if (error) throw error;
       const userIdDigest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email)));
       const options = await generateRegistrationOptions({
         rpName: "SOBBLEKING Admin",
-        rpID: PASSKEY_RP_ID,
+        rpID: passkeyConfig.rpID,
         userID: userIdDigest.slice(0, 16),
         userName: email,
         userDisplayName: "SOBBLEKING 管理員",
@@ -392,10 +410,12 @@ Deno.serve(async (req) => {
         expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
       });
       if (challengeError) throw challengeError;
-      return reply({ success: true, data: options });
+      return reply({ success: true, data: { ...options, __passkeyDiagnostics: { requestOrigin: req.headers.get("Origin"), selectedRpID: passkeyConfig.rpID } } });
     }
 
     if (action === "passkey_registration_verify") {
+      const passkeyConfig = getPasskeyConfig(req);
+      if (!passkeyConfig) return reply({ success: false, error: "passkey_origin_not_allowed" }, 403);
       const response = body.response;
       if (!response || typeof response !== "object") return reply({ success: false, error: "passkey_registration_failed" }, 400);
       const challenge = await latestPasskeyChallenge(db, email, "registration");
@@ -406,8 +426,8 @@ Deno.serve(async (req) => {
         verification = await verifyRegistrationResponse({
           response,
           expectedChallenge: challenge.challenge,
-          expectedOrigin: PASSKEY_ORIGIN,
-          expectedRPID: PASSKEY_RP_ID,
+          expectedOrigin: passkeyConfig.origin,
+          expectedRPID: passkeyConfig.rpID,
           requireUserVerification: true,
         });
       } catch (error) {
@@ -426,6 +446,7 @@ Deno.serve(async (req) => {
         counter: Number(credential.counter || 0),
         transports: Array.isArray(credential.transports) ? credential.transports : [],
         device_name: deviceName || "iPhone／Face ID",
+        rp_id: passkeyConfig.rpID,
       }, { onConflict: "credential_id" });
       if (saveError) throw saveError;
       const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
@@ -437,12 +458,14 @@ Deno.serve(async (req) => {
     }
 
     if (action === "passkey_authentication_options") {
+      const passkeyConfig = getPasskeyConfig(req);
+      if (!passkeyConfig) return reply({ success: false, error: "passkey_origin_not_allowed" }, 403);
       const { data: passkeys, error } = await db.from("sk_admin_passkeys")
-        .select("credential_id,transports").eq("admin_email", email);
+        .select("credential_id,transports").eq("admin_email", email).eq("rp_id", passkeyConfig.rpID);
       if (error) throw error;
       if (!passkeys?.length) return reply({ success: false, error: "passkey_not_registered" }, 403);
       const options = await generateAuthenticationOptions({
-        rpID: PASSKEY_RP_ID,
+        rpID: passkeyConfig.rpID,
         allowCredentials: passkeys.map((item: any) => ({
           id: String(item.credential_id),
           transports: Array.isArray(item.transports) ? item.transports : [],
@@ -454,10 +477,12 @@ Deno.serve(async (req) => {
         expires_at: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
       });
       if (challengeError) throw challengeError;
-      return reply({ success: true, data: options });
+      return reply({ success: true, data: { ...options, __passkeyDiagnostics: { requestOrigin: req.headers.get("Origin"), selectedRpID: passkeyConfig.rpID } } });
     }
 
     if (action === "passkey_authentication_verify") {
+      const passkeyConfig = getPasskeyConfig(req);
+      if (!passkeyConfig) return reply({ success: false, error: "passkey_origin_not_allowed" }, 403);
       const response = body.response;
       if (!response || typeof response !== "object") return reply({ success: false, error: "passkey_verification_failed" }, 400);
       const challenge = await latestPasskeyChallenge(db, email, "authentication");
@@ -465,8 +490,8 @@ Deno.serve(async (req) => {
       if (!await consumePasskeyChallenge(db, challenge.id)) return reply({ success: false, error: "passkey_challenge_expired" }, 409);
       const credentialId = String((response as any).id || (response as any).rawId || "");
       const { data: passkey, error: passkeyError } = await db.from("sk_admin_passkeys")
-        .select("credential_id,public_key,counter,transports")
-        .eq("admin_email", email).eq("credential_id", credentialId).maybeSingle();
+        .select("credential_id,public_key,counter,transports,rp_id")
+        .eq("admin_email", email).eq("credential_id", credentialId).eq("rp_id", passkeyConfig.rpID).maybeSingle();
       if (passkeyError) throw passkeyError;
       if (!passkey) return reply({ success: false, error: "passkey_verification_failed" }, 403);
       let verification: any;
@@ -474,8 +499,8 @@ Deno.serve(async (req) => {
         verification = await verifyAuthenticationResponse({
           response,
           expectedChallenge: challenge.challenge,
-          expectedOrigin: PASSKEY_ORIGIN,
-          expectedRPID: PASSKEY_RP_ID,
+          expectedOrigin: passkeyConfig.origin,
+          expectedRPID: passkeyConfig.rpID,
           credential: {
             id: String(passkey.credential_id),
             publicKey: base64UrlDecode(String(passkey.public_key)),
@@ -832,16 +857,37 @@ Deno.serve(async (req) => {
       if (itemsError) throw itemsError;
       if (walletUseError) throw walletUseError;
       if (walletAccountError) throw walletAccountError;
-      const { data: couponRedemption, error: couponRedemptionError } = await db.from("sk_coupon_redemptions")
-        .select("coupon_id,discount_amount,created_at").eq("order_id", orderId).maybeSingle();
-      if (couponRedemptionError) throw couponRedemptionError;
-      let coupon: any = null;
-      if (couponRedemption?.coupon_id) {
-        const { data: couponRow, error: couponError } = await db.from("sk_coupons")
-          .select("code,title").eq("id", couponRedemption.coupon_id).maybeSingle();
-        if (couponError) throw couponError;
-        coupon = couponRow;
+      const [{ data: memberCoupon, error: memberCouponError }, { data: redemption, error: redemptionError }] = await Promise.all([
+        db.from("sk_member_coupons").select("title,code,discount_type,discount_value,coupon_id").eq("redeemed_order_id", orderId).maybeSingle(),
+        db.from("sk_coupon_redemptions").select("coupon_id,discount_amount").eq("order_id", orderId).maybeSingle(),
+      ]);
+      if (memberCouponError) throw memberCouponError;
+      if (redemptionError) throw redemptionError;
+      let couponMaster: any = null;
+      const couponId = memberCoupon?.coupon_id || redemption?.coupon_id || null;
+      if (couponId) {
+        const { data, error } = await db.from("sk_coupons").select("title,code").eq("id", couponId).maybeSingle();
+        if (error) throw error;
+        couponMaster = data;
+      } else if (order.coupon_code) {
+        const { data, error } = await db.from("sk_coupons").select("title,code").eq("code", order.coupon_code).maybeSingle();
+        if (error) throw error;
+        couponMaster = data;
       }
+      const recordedDiscount = Number(redemption?.discount_amount ?? order.coupon_discount ?? 0);
+      const hasCouponRecord = Boolean(memberCoupon || redemption || order.coupon_code);
+      // The order RPC automatically applies the new-customer first-order discount
+      // when no coupon code is supplied. It is not a coupon redemption and has no code.
+      const isFirstOrderDiscount = !hasCouponRecord && recordedDiscount > 0;
+      const couponInfo = {
+        used: hasCouponRecord || isFirstOrderDiscount,
+        title: memberCoupon?.title || couponMaster?.title || (isFirstOrderDiscount ? "新客首單優惠" : null),
+        code: memberCoupon?.code || couponMaster?.code || order.coupon_code || (isFirstOrderDiscount ? "系統自動套用（無優惠碼）" : null),
+        discount_amount: recordedDiscount,
+        record_missing: recordedDiscount > 0 && !hasCouponRecord && !isFirstOrderDiscount,
+        first_order_discount: isFirstOrderDiscount,
+        source: memberCoupon ? "member_coupon" : redemption ? "coupon_redemption" : order.coupon_code ? "order_code" : isFirstOrderDiscount ? "first_order_discount" : recordedDiscount > 0 ? "discount_without_redemption_record" : null,
+      };
       const { data: googleVerification, error: googleVerificationError } = await db.from("sk_order_google_verification")
         .select("status,asked_at,response_at,completed_at,ask_count,updated_at").eq("order_id", orderId).maybeSingle();
       if (googleVerificationError) throw googleVerificationError;
@@ -872,7 +918,7 @@ Deno.serve(async (req) => {
         .select("line_user_id").eq("id", order.customer_id).maybeSingle();
       if (orderCustomerError) throw orderCustomerError;
       orderWithMemberCode.line_user_id = orderCustomer?.line_user_id ?? null;
-      return reply({ success: true, data: { order: orderWithMemberCode, items: items || [], credentials, has_password: hasPassword, credentials_error: credentialsError, coupon_redemption: couponRedemption ? { ...couponRedemption, coupon_code: coupon?.code || null, coupon_title: coupon?.title || null } : null, coupon, google_verification: googleVerification || { status: "not_asked", ask_count: 0, asked_at: null, response_at: null, completed_at: null }, wallet_payment: {
+      return reply({ success: true, data: { order: orderWithMemberCode, items: items || [], coupon_info: couponInfo, credentials, has_password: hasPassword, credentials_error: credentialsError, google_verification: googleVerification || { status: "not_asked", ask_count: 0, asked_at: null, response_at: null, completed_at: null }, wallet_payment: {
         balance_before: walletUse?.balance_before ?? null,
         balance_after: walletUse?.balance_after ?? null,
         current_balance: walletAccount?.balance ?? null,
@@ -1540,6 +1586,287 @@ Deno.serve(async (req) => {
       return reply({ success: true, data: enriched });
     }
 
+
+    if (action === "coupon_admin_list") {
+      const { data: coupons, error } = await db.from("sk_coupons").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      const ids = (coupons || []).map((x: any) => x.id);
+      const issued = new Map<string, number>();
+      const redeemed = new Map<string, number>();
+      if (ids.length) {
+        const { data: members, error: memberError } = await db.from("sk_member_coupons").select("coupon_id,status").in("coupon_id", ids);
+        if (memberError) throw memberError;
+        for (const row of members || []) {
+          const id = String(row.coupon_id || "");
+          if (!id) continue;
+          issued.set(id, (issued.get(id) || 0) + 1);
+          if (row.status === "redeemed") redeemed.set(id, (redeemed.get(id) || 0) + 1);
+        }
+      }
+      const customerRows = await fetchAllCustomers(db, false);
+      const memberById = new Map(customerRows.map((x: any) => [String(x.id), x]));
+      return reply({ success: true, data: (coupons || []).map((x: any) => ({
+        ...x,
+        discount_type: x.discount_type === "percent" ? "percentage" : x.discount_type,
+        target_member_codes: (x.target_member_ids || []).map((id: string) => getFrontendMemberCode(memberById.get(String(id)) || {})).filter(Boolean),
+        issued_count: issued.get(String(x.id)) || 0,
+        redeemed_count: redeemed.get(String(x.id)) || 0,
+        remaining_count: x.total_limit == null ? null : Math.max(0, Number(x.total_limit) - (redeemed.get(String(x.id)) || 0))
+      })) });
+    }
+
+    if (action === "coupon_admin_save") {
+      const couponId = typeof body.coupon_id === "string" && body.coupon_id ? body.coupon_id : null;
+      const code = String(body.code || "").trim().toUpperCase();
+      const title = String(body.title || "").trim();
+      const typeInput = String(body.discount_type || "fixed");
+      const type = typeInput === "percentage" || typeInput === "percent" ? "percent" : typeInput;
+      const value = Number(body.discount_value);
+      const minOrder = Number(body.min_order_amount ?? 0);
+      const maxDiscount = body.max_discount == null || body.max_discount === "" ? null : Number(body.max_discount);
+      const totalLimit = body.total_limit == null || body.total_limit === "" ? null : Number(body.total_limit);
+      const perCustomerLimit = Number(body.per_customer_limit ?? 1);
+      const startsAt = body.starts_at || null;
+      const endsAt = body.ends_at || null;
+      const audience = ["all", "new_members", "selected"].includes(String(body.audience)) ? String(body.audience) : "all";
+      const distributionMode = body.distribution_mode === "automatic" ? "automatic" : "manual";
+      const description = String(body.description || "").trim().slice(0, 1000) || null;
+      const rawTargetCodes = Array.isArray(body.target_member_codes) ? body.target_member_codes : [];
+      const targetCodes = [...new Set(rawTargetCodes.map((x: unknown) => String(x || "").trim().toUpperCase()).filter(Boolean))];
+      const invalidCodes: string[] = [];
+      let targetIds: string[] = [];
+      if (audience === "selected") {
+        const customers = await fetchAllCustomers(db, false);
+        const byCode = new Map<string, any>();
+        for (const member of customers) {
+          byCode.set(getFrontendMemberCode(member).toUpperCase(), member);
+          byCode.set(String(member.id || "").toUpperCase(), member);
+        }
+        targetIds = targetCodes.map(code => byCode.get(code)?.id).filter(Boolean).map(String);
+        const found = new Set(targetCodes.filter(code => byCode.has(code)));
+        for (const code of targetCodes) if (!found.has(code)) invalidCodes.push(code);
+        if (!targetIds.length || invalidCodes.length) {
+          return reply({ success: false, error: "invalid_coupon_target_members", invalid_member_codes: invalidCodes }, 400);
+        }
+      }
+      const validDate = (v: unknown) => !v || Number.isFinite(new Date(String(v)).getTime());
+      if (!/^[A-Z0-9_-]{2,50}$/.test(code) || !title || !Number.isSafeInteger(value) || value < 1 ||
+          (type !== "fixed" && type !== "percent") || (type === "percent" && value > 100) ||
+          !Number.isSafeInteger(minOrder) || minOrder < 0 ||
+          (maxDiscount !== null && (!Number.isSafeInteger(maxDiscount) || maxDiscount < 1)) ||
+          (totalLimit !== null && (!Number.isSafeInteger(totalLimit) || totalLimit < 1)) ||
+          !Number.isSafeInteger(perCustomerLimit) || perCustomerLimit < 1 || perCustomerLimit > 1000 ||
+          !validDate(startsAt) || !validDate(endsAt) ||
+          (startsAt && endsAt && new Date(String(endsAt)).getTime() <= new Date(String(startsAt)).getTime())) {
+        return reply({ success: false, error: "invalid_coupon_fields" }, 400);
+      }
+      if (couponId) {
+        const { data: current, error: currentError } = await db.from("sk_coupons").select("id,code").eq("id", couponId).maybeSingle();
+        if (currentError) throw currentError;
+        if (!current) return reply({ success: false, error: "coupon_not_found" }, 404);
+        if (String(current.code).toUpperCase() !== code) {
+          const { count, error: issuedError } = await db.from("sk_member_coupons").select("id", { count: "exact", head: true }).eq("coupon_id", couponId);
+          if (issuedError) throw issuedError;
+          if ((count || 0) > 0) return reply({ success: false, error: "coupon_code_locked_after_issue" }, 409);
+        }
+      }
+      const payload = {
+        code, title, discount_type: type, discount_value: value, min_order_amount: minOrder,
+        max_discount: maxDiscount, total_limit: totalLimit, per_customer_limit: perCustomerLimit,
+        starts_at: startsAt, ends_at: endsAt, audience, target_member_ids: targetIds,
+        distribution_mode: distributionMode, description,
+        is_active: body.is_active !== false, updated_at: new Date().toISOString(), updated_by: email,
+      };
+      let result;
+      if (couponId) {
+        const { data, error } = await db.from("sk_coupons").update(payload).eq("id", couponId).select("*").maybeSingle();
+        if (error) throw error;
+        if (!data) return reply({ success: false, error: "coupon_not_found" }, 404);
+        result = data;
+      } else {
+        const { data, error } = await db.from("sk_coupons").insert(payload).select("*").single();
+        if (error) throw error;
+        result = data;
+      }
+      return reply({ success: true, data: { ...result, discount_type: result.discount_type === "percent" ? "percentage" : result.discount_type, target_member_codes: targetCodes } });
+    }
+
+    if (action === "coupon_admin_toggle") {
+      const id = String(body.coupon_id || "");
+      if (!id) return reply({ success: false, error: "coupon_id_required" }, 400);
+      const { data, error } = await db.from("sk_coupons").update({ is_active: body.is_active === true, updated_at: new Date().toISOString(), updated_by: email }).eq("id", id).select("*").maybeSingle();
+      if (error) throw error;
+      if (!data) return reply({ success: false, error: "coupon_not_found" }, 404);
+      return reply({ success: true, data });
+    }
+
+    if (action === "coupon_admin_delete") {
+      const id = String(body.coupon_id || "");
+      if (!id) return reply({ success: false, error: "coupon_id_required" }, 400);
+      const [{ count: memberCount, error: memberError }, { count: redemptionCount, error: redemptionError }] = await Promise.all([
+        db.from("sk_member_coupons").select("id", { count: "exact", head: true }).eq("coupon_id", id),
+        db.from("sk_coupon_redemptions").select("id", { count: "exact", head: true }).eq("coupon_id", id),
+      ]);
+      if (memberError) throw memberError;
+      if (redemptionError) throw redemptionError;
+      if ((memberCount || 0) > 0 || (redemptionCount || 0) > 0) return reply({ success: false, error: "coupon_has_member_records_cannot_delete" }, 409);
+      const { error } = await db.from("sk_coupons").delete().eq("id", id);
+      if (error) throw error;
+      return reply({ success: true, data: { deleted: true } });
+    }
+
+    if (action === "coupon_admin_logs") {
+      const [{ data: issueRows, error: issueError }, { data: redemptionRows, error: redemptionError }, { data: expiredRows, error: expiredError }, { data: couponRows, error: couponError }] = await Promise.all([
+        db.from("sk_coupon_issue_logs").select("*").order("issued_at", { ascending: false }).limit(100),
+        db.from("sk_coupon_redemptions").select("*").order("created_at", { ascending: false }).limit(100),
+        db.from("sk_member_coupons").select("customer_id,coupon_id,code,title,expires_at,status").lt("expires_at", new Date().toISOString()).in("status", ["available", "expired"]).order("expires_at", { ascending: false }).limit(100),
+        db.from("sk_coupons").select("id,code,title"),
+      ]);
+      if (issueError) throw issueError;
+      if (redemptionError) throw redemptionError;
+      if (expiredError) throw expiredError;
+      if (couponError) throw couponError;
+      const couponMap = new Map((couponRows || []).map((x: any) => [String(x.id), x]));
+      const issuesWithMembers = await attachMemberCodes(db, issueRows || []);
+      const issues = issuesWithMembers.map((x: any) => {
+        const coupon: any = couponMap.get(String(x.coupon_id || "")) || {};
+        return { ...x, coupon_title: x.coupon_title || coupon.title || "—", coupon_code: x.coupon_code || coupon.code || "—" };
+      });
+      const redemptionsWithMembers = await attachMemberCodes(db, redemptionRows || []);
+      const orderIds = [...new Set(redemptionsWithMembers.map((x: any) => String(x.order_id || "")).filter(Boolean))];
+      const orderMap = new Map<string, any>();
+      if (orderIds.length) {
+        const { data: orders, error: orderError } = await db.from("sk_orders").select("id,order_number").in("id", orderIds);
+        if (orderError) throw orderError;
+        for (const order of orders || []) orderMap.set(String(order.id), order);
+      }
+      const redemptions = redemptionsWithMembers.map((x: any) => {
+        const coupon: any = couponMap.get(String(x.coupon_id || "")) || {};
+        return { ...x, coupon_title: coupon.title || "—", coupon_code: coupon.code || "—", order_number: orderMap.get(String(x.order_id || ""))?.order_number || null };
+      });
+      const expiredWithMembers = await attachMemberCodes(db, expiredRows || []);
+      const expired = expiredWithMembers.map((x: any) => ({ ...x, title: x.title || couponMap.get(String(x.coupon_id || ""))?.title || "—", code: x.code || couponMap.get(String(x.coupon_id || ""))?.code || "—" }));
+      return reply({ success: true, data: { issues, redemptions, expired } });
+    }
+
+    if (action === "coupon_issue_preview" || action === "coupon_issue_send") {
+      const mode = body.recipient_mode === "all" ? "all" : "selected";
+      const inputCodes = Array.isArray(body.member_codes) ? body.member_codes.map((x: unknown) => String(x || "").trim().toUpperCase()).filter(Boolean) : [];
+      const customers = await fetchAllCustomers(db, false);
+      let selected = customers;
+      const invalid: string[] = [];
+      if (mode === "selected") {
+        const wanted = new Set(inputCodes);
+        selected = customers.filter((row: any) => wanted.has(getFrontendMemberCode(row).toUpperCase()) || wanted.has(String(row.id || "").toUpperCase()));
+        const found = new Set(selected.flatMap((row: any) => [getFrontendMemberCode(row).toUpperCase(), String(row.id || "").toUpperCase()]));
+        for (const code of inputCodes) if (!found.has(code)) invalid.push(code);
+      }
+      const recipients = selected.map((row: any) => ({
+        customer_id: String(row.id),
+        member_code: getFrontendMemberCode(row) || "",
+        display_name: String(row.name ?? row.display_name ?? row.line_display_name ?? row.customer_name ?? "未命名會員"),
+      }));
+      if (action === "coupon_issue_preview") {
+        return reply({ success: true, data: { recipients, invalid_member_codes: invalid } });
+      }
+
+      const couponName = String(body.coupon_name || "").trim();
+      const couponCode = String(body.coupon_code || "").trim().toUpperCase();
+      const discountType = String(body.discount_type || "fixed");
+      const masterDiscountType = discountType === "percentage" || discountType === "percent" ? "percent" : "fixed";
+      const discountValue = Number(body.discount_value);
+      const minAmount = Number(body.min_order_amount || 0);
+      const maxDiscount = body.max_discount == null || body.max_discount === "" ? null : Number(body.max_discount);
+      const quantity = Number(body.quantity || 1);
+      const parseDate = (value: unknown, endOfDay = false) => {
+        if (!value) return null;
+        const raw = String(value);
+        const date = new Date(raw.length === 10 ? raw + (endOfDay ? "T23:59:59+08:00" : "T00:00:00+08:00") : raw);
+        return Number.isFinite(date.getTime()) ? date.toISOString() : null;
+      };
+      const startsAt = parseDate(body.starts_at);
+      const expiresAt = parseDate(body.expires_at, true);
+      if (!couponName || !/^[A-Z0-9_-]{3,50}$/.test(couponCode) || !Number.isSafeInteger(discountValue) || discountValue < 1 ||
+          (discountType !== "fixed" && discountType !== "percentage" && discountType !== "percent") || (masterDiscountType === "percent" && discountValue > 100) ||
+          !Number.isSafeInteger(minAmount) || minAmount < 0 || (maxDiscount !== null && (!Number.isSafeInteger(maxDiscount) || maxDiscount < 1)) ||
+          !Number.isSafeInteger(quantity) || quantity < 1 || quantity > 20 || !recipients.length || invalid.length ||
+          (quantity > 1 && couponCode.length > 46) || (body.starts_at && !startsAt) || (body.expires_at && !expiresAt) ||
+          (startsAt && expiresAt && Date.parse(expiresAt) <= Date.parse(startsAt))) {
+        return reply({ success: false, error: "invalid_issue_payload" }, 400);
+      }
+
+      const { data: existingCoupon, error: existingError } = await db.from("sk_coupons").select("*").eq("code", couponCode).maybeSingle();
+      if (existingError) throw existingError;
+      let coupon: any = existingCoupon;
+      if (coupon) {
+        const sameDefinition = String(coupon.title) === couponName &&
+          String(coupon.discount_type) === masterDiscountType &&
+          Number(coupon.discount_value) === discountValue &&
+          Number(coupon.min_order_amount || 0) === minAmount &&
+          Number(coupon.max_discount || 0) === Number(maxDiscount || 0) &&
+          (coupon.starts_at ? Date.parse(coupon.starts_at) : 0) === (startsAt ? Date.parse(startsAt) : 0) &&
+          (coupon.ends_at ? Date.parse(coupon.ends_at) : 0) === (expiresAt ? Date.parse(expiresAt) : 0);
+        if (!sameDefinition) return reply({ success: false, error: "coupon_definition_mismatch" }, 409);
+      } else {
+        const { data, error } = await db.from("sk_coupons").insert({
+          code: couponCode, title: couponName, discount_type: masterDiscountType, discount_value: discountValue,
+          total_limit: recipients.length * quantity, per_customer_limit: quantity, starts_at: startsAt, ends_at: expiresAt,
+          is_active: true, min_order_amount: minAmount, max_discount: maxDiscount,
+          description: null, audience: mode === "all" ? "all" : "selected",
+          target_member_ids: mode === "all" ? [] : recipients.map((x: any) => x.customer_id),
+          distribution_mode: "manual", updated_by: email,
+        }).select("*").single();
+        if (error) throw error;
+        coupon = data;
+      }
+
+      const outcomes: any[] = [];
+      for (const member of recipients) {
+        const memberCodes = Array.from({ length: quantity }, (_: unknown, index: number) =>
+          quantity === 1 ? couponCode : couponCode + "-" + String(index + 1).padStart(2, "0"));
+        const insertRows = memberCodes.map(code => ({
+          customer_id: member.customer_id, code, title: couponName,
+          discount_type: discountType === "fixed" ? "fixed" : "percentage", discount_value: discountValue,
+          min_order_amount: minAmount, max_discount: maxDiscount, source_type: "admin", referral_id: null,
+          expires_at: expiresAt, starts_at: startsAt, status: "available",
+          created_by: email, coupon_id: coupon.id,
+        }));
+        const { error: insertError } = await db.from("sk_member_coupons").insert(insertRows);
+        const logRow = {
+          coupon_id: coupon.id, customer_id: member.customer_id, coupon_code: couponCode,
+          coupon_title: couponName, quantity, status: insertError ? "failed" : "success",
+          error_message: insertError?.message || null, admin_email: email,
+        };
+        const { error: logError } = await db.from("sk_coupon_issue_logs").insert(logRow);
+        outcomes.push({
+          member_code: member.member_code, display_name: member.display_name,
+          success: !insertError, error: insertError?.message || (logError ? "issue_log_write_failed" : null),
+        });
+      }
+      const successCount = outcomes.filter((x: any) => x.success).length;
+      return reply({ success: true, data: {
+        recipient_count: recipients.length, success_count: successCount, failure_count: outcomes.length - successCount,
+        quantity_per_member: quantity, total_coupon_count: successCount * quantity, outcomes,
+      } });
+    }
+
+    if (action === "coupon_member_search") {
+      const query = typeof body.query === "string" ? body.query.trim().slice(0, 100).toLowerCase() : "";
+      if (!query) return reply({ success: false, error: "query_required" }, 400);
+      const customers = await fetchAllCustomers(db, false);
+      const members = (customers || []).filter((row: Record<string, unknown>) => {
+        const code = getFrontendMemberCode(row);
+        const name = row.name ?? row.display_name ?? row.line_display_name ?? row.customer_name ?? "未命名會員";
+        return [row.id, code, row.customer_code, row.member_no, row.line_user_id, name]
+          .some(value => String(value ?? "").toLowerCase().includes(query));
+      }).slice(0, 100).map((row: Record<string, unknown>) => ({
+        customer_id: String(row.id),
+        member_code: getFrontendMemberCode(row) || "",
+        display_name: String(row.name ?? row.display_name ?? row.line_display_name ?? row.customer_name ?? "未命名會員"),
+      }));
+      return reply({ success: true, data: { members } });
+    }
+
     if (action === "search_members") {
       const query = typeof body.query === "string" ? body.query.trim().slice(0, 100).toLowerCase() : "";
       if (!query) return reply({ success: false, error: "query_required" }, 400);
@@ -1600,9 +1927,32 @@ Deno.serve(async (req) => {
         ...order,
         items: itemsByOrder.get(String(order.id || "")) || [],
       }));
+      const { data: memberReferralRows, error: memberReferralError } = await db.from("sk_referrals")
+        .select("id,referrer_customer_id,referred_customer_id,referral_code,status,created_at,qualified_at")
+        .or("referrer_customer_id.eq." + customerId + ",referred_customer_id.eq." + customerId)
+        .order("created_at", { ascending: false });
+      if (memberReferralError) throw memberReferralError;
+      const relatedCustomerIds = [...new Set((memberReferralRows || []).flatMap((row: any) => [row.referrer_customer_id, row.referred_customer_id]).filter((id: string) => id && id !== customerId))];
+      let relatedCustomers: any[] = [];
+      if (relatedCustomerIds.length) {
+        const { data, error } = await db.from("customers").select("id,member_code,display_name").in("id", relatedCustomerIds);
+        if (error) throw error;
+        relatedCustomers = data || [];
+      }
+      const relatedCustomerMap = new Map(relatedCustomers.map((row: any) => [row.id, row]));
+      const referredBy = (memberReferralRows || []).find((row: any) => row.referred_customer_id === customerId);
+      const referredMembers = (memberReferralRows || []).filter((row: any) => row.referrer_customer_id === customerId).map((row: any) => ({
+        member_code: getFrontendMemberCode(relatedCustomerMap.get(row.referred_customer_id)) || null,
+        status: row.status,
+        created_at: row.created_at,
+        qualified_at: row.qualified_at,
+      }));
       const member = {
         id: customer.id,
         member_code: getFrontendMemberCode(customer) || null,
+        referral_code: customer.referral_code || null,
+        referred_by_member_code: referredBy ? (getFrontendMemberCode(relatedCustomerMap.get(referredBy.referrer_customer_id)) || null) : null,
+        referred_members: referredMembers,
         name: customer.name ?? customer.display_name ?? customer.line_display_name ?? customer.customer_name ?? "未命名會員",
         line_display_name: customer.line_display_name ?? null,
         line_user_id: customer.line_user_id ?? null,
@@ -2725,6 +3075,109 @@ Deno.serve(async (req) => {
       });
       if (auditError) console.error("SK Buddy conversation audit log failed:",auditError.message);
       return reply({success:true,data});
+    }
+
+    if (action === "referral_admin_get") {
+      const [
+        { data: referralSettings, error: settingsError },
+        { data: referralRows, error: referralsError },
+        { data: rewardRows, error: rewardsError },
+        { data: memberRows, error: membersError },
+      ] = await Promise.all([
+        db.from("sk_referral_settings").select("*").eq("id", true).maybeSingle(),
+        db.from("sk_referrals").select("*").order("created_at", { ascending: false }).limit(2000),
+        db.from("sk_referral_reward_ledger").select("*").order("created_at", { ascending: false }).limit(2000),
+        db.from("customers").select("id,member_code,display_name,referral_code,created_at").not("referral_code", "is", null).order("created_at", { ascending: false }).limit(5000),
+      ]);
+      if (settingsError) throw settingsError;
+      if (referralsError) throw referralsError;
+      if (rewardsError) throw rewardsError;
+      if (membersError) throw membersError;
+      const referrals = referralRows || [];
+      const rewards = rewardRows || [];
+      const members = memberRows || [];
+      const memberMap = new Map(members.map((row: any) => [row.id, row]));
+      const referrerCounts = new Map<string, number>();
+      const qualifiedCounts = new Map<string, number>();
+      const rewardTotals = new Map<string, number>();
+      for (const row of referrals) {
+        const id = String(row.referrer_customer_id || "");
+        referrerCounts.set(id, (referrerCounts.get(id) || 0) + 1);
+        if (row.status === "qualified") qualifiedCounts.set(id, (qualifiedCounts.get(id) || 0) + 1);
+      }
+      for (const row of rewards) {
+        const id = String(row.referrer_customer_id || "");
+        rewardTotals.set(id, (rewardTotals.get(id) || 0) + Number(row.reward_amount || 0));
+      }
+      const referralsWithMembers = referrals.map((row: any) => ({
+        ...row,
+        referrer: memberMap.get(row.referrer_customer_id) ? {
+          member_code: getFrontendMemberCode(memberMap.get(row.referrer_customer_id)),
+          display_name: memberMap.get(row.referrer_customer_id).display_name || null,
+        } : null,
+        referred: memberMap.get(row.referred_customer_id) ? {
+          member_code: getFrontendMemberCode(memberMap.get(row.referred_customer_id)),
+          display_name: memberMap.get(row.referred_customer_id).display_name || null,
+        } : null,
+      }));
+      const membersWithStats = members.map((row: any) => ({
+        id: row.id,
+        member_code: getFrontendMemberCode(row) || null,
+        display_name: row.display_name || null,
+        referral_code: row.referral_code || null,
+        created_at: row.created_at,
+        referral_count: referrerCounts.get(row.id) || 0,
+        qualified_referral_count: qualifiedCounts.get(row.id) || 0,
+        reward_total: rewardTotals.get(row.id) || 0,
+      }));
+      const qualified = referrals.filter((row: any) => row.status === "qualified").length;
+      return reply({
+        success: true,
+        data: {
+          settings: referralSettings || {
+            is_active: false, qualifying_order_status: "completed", new_customer_discount: 50,
+            new_customer_coupon_validity_days: null, referrer_reward_amount: 0,
+            referrer_coupon_validity_days: null, milestone_tiers: [],
+          },
+          referrals: referralsWithMembers,
+          reward_ledger: rewards,
+          members: membersWithStats,
+          stats: { total: referrals.length, qualified, pending: referrals.length - qualified, rewards_issued: rewards.length },
+        },
+      });
+    }
+
+    if (action === "referral_admin_save") {
+      const tiers = Array.isArray(body.milestone_tiers) ? body.milestone_tiers : [];
+      if (tiers.length > 100 || tiers.some((tier: any) =>
+        !Number.isSafeInteger(Number(tier?.threshold)) || Number(tier.threshold) < 1 ||
+        !Number.isSafeInteger(Number(tier?.reward)) || Number(tier.reward) < 1
+      )) return reply({ success: false, error: "invalid_referral_milestone_tiers" }, 400);
+      const settings = {
+        id: true,
+        is_active: body.is_active === true,
+        qualifying_order_status: body.qualifying_order_status === "paid" ? "paid" : "completed",
+        new_customer_discount: Number.isSafeInteger(Number(body.new_customer_discount)) && Number(body.new_customer_discount) >= 0 ? Number(body.new_customer_discount) : 50,
+        new_customer_coupon_validity_days: body.new_customer_coupon_validity_days == null ? null : Number(body.new_customer_coupon_validity_days),
+        referrer_reward_amount: Number.isSafeInteger(Number(body.referrer_reward_amount)) && Number(body.referrer_reward_amount) >= 0 ? Number(body.referrer_reward_amount) : 0,
+        referrer_coupon_validity_days: body.referrer_coupon_validity_days == null ? null : Number(body.referrer_coupon_validity_days),
+        milestone_tiers: tiers.map((tier: any) => ({ threshold: Number(tier.threshold), reward: Number(tier.reward) })),
+        updated_at: new Date().toISOString(),
+      };
+      for (const key of ["new_customer_coupon_validity_days", "referrer_coupon_validity_days"] as const) {
+        const value = settings[key];
+        if (value !== null && (!Number.isSafeInteger(value) || value < 1 || value > 3650)) {
+          return reply({ success: false, error: "invalid_referral_coupon_validity_days" }, 400);
+        }
+      }
+      const { data, error } = await db.from("sk_referral_settings").upsert(settings, { onConflict: "id" }).select("*").single();
+      if (error) throw error;
+      const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
+        admin_email: email, action: "save_referral_settings", target_type: "referral_settings",
+        target_id: "true", details: { is_active: settings.is_active, milestone_tier_count: tiers.length },
+      });
+      if (auditError) console.error("Referral settings audit log failed:", auditError.message);
+      return reply({ success: true, data });
     }
 
     return reply({ success: false, error: "unknown_action" }, 400);
