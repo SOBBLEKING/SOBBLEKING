@@ -2761,7 +2761,7 @@ Deno.serve(async (req) => {
 
     if (action === "products") {
       const { data, error } = await db.from("products")
-        .select("id,name,subtitle,category,price,cost,is_active,sort_order,image_url,info_content")
+        .select("id,name,subtitle,category,price,cost,is_active,sort_order,image_url,info_content,offer_enabled,offer_type,offer_value,offer_tag,offer_starts_at,offer_ends_at")
         .order("sort_order", { ascending: true })
         .order("name", { ascending: true });
       if (error) throw error;
@@ -2858,6 +2858,13 @@ Deno.serve(async (req) => {
       const category = typeof body.category === "string" ? body.category.trim().slice(0, 40) || "其他商品" : "其他商品";
       const infoContent = typeof body.info_content === "string" ? body.info_content.trim().slice(0, 5000) : "";
       const imageUrl = typeof body.image_url === "string" && body.image_url.startsWith("https://") ? body.image_url.slice(0, 2048) : null;
+      const offerEnabled = body.offer_enabled === true;
+      const offerType = body.offer_type === "percent" ? "percent" : "price";
+      const offerValue = body.offer_value === null || body.offer_value === undefined || body.offer_value === "" ? null : Number(body.offer_value);
+      const offerTag = typeof body.offer_tag === "string" ? body.offer_tag.trim().slice(0, 20) || "限時優惠" : "限時優惠";
+      const offerStartsAt = body.offer_starts_at ? new Date(body.offer_starts_at).toISOString() : null;
+      const offerEndsAt = body.offer_ends_at ? new Date(body.offer_ends_at).toISOString() : null;
+      if (offerEnabled && (!Number.isSafeInteger(offerValue) || offerValue! <= 0 || (offerType === "percent" && offerValue! >= 100) || !offerStartsAt || !offerEndsAt || new Date(offerEndsAt) <= new Date(offerStartsAt))) return reply({ success: false, error: "invalid_product_offer" }, 400);
       if (!name || !Number.isSafeInteger(price) || price < 0 || (cost !== null && (!Number.isFinite(cost) || cost < 0 || Math.round(cost * 100) !== cost * 100)) || typeof body.is_active !== "boolean") {
         return reply({ success: false, error: "invalid_product_fields" }, 400);
       }
@@ -2868,10 +2875,10 @@ Deno.serve(async (req) => {
         if (sortError) throw sortError;
         nextSortOrder = Number(lastProduct?.sort_order || 0) + 1;
       }
-      const values = { name, subtitle, category, info_content: infoContent || null, price, cost, is_active: isActive, image_url: imageUrl, ...(!productId ? { sort_order: nextSortOrder } : {}) };
+      const values = { name, subtitle, category, info_content: infoContent || null, price, cost, is_active: isActive, image_url: imageUrl, offer_enabled: offerEnabled, offer_type: offerType, offer_value: offerValue, offer_tag: offerTag, offer_starts_at: offerStartsAt, offer_ends_at: offerEndsAt, ...(!productId ? { sort_order: nextSortOrder } : {}) };
       const result = productId
-        ? await db.from("products").update(values).eq("id", productId).select("id,name,subtitle,category,price,cost,is_active,sort_order,image_url").maybeSingle()
-        : await db.from("products").insert(values).select("id,name,subtitle,category,price,cost,is_active,sort_order,image_url").single();
+        ? await db.from("products").update(values).eq("id", productId).select("id,name,subtitle,category,price,cost,is_active,sort_order,image_url,offer_enabled,offer_type,offer_value,offer_tag,offer_starts_at,offer_ends_at").maybeSingle()
+        : await db.from("products").insert(values).select("id,name,subtitle,category,price,cost,is_active,sort_order,image_url,offer_enabled,offer_type,offer_value,offer_tag,offer_starts_at,offer_ends_at").single();
       if (result.error) throw result.error;
       if (!result.data) return reply({ success: false, error: "product_not_found" }, 404);
       const { error: auditError } = await db.from("sk_admin_audit_logs").insert({
