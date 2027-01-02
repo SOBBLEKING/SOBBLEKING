@@ -4653,7 +4653,7 @@ document.addEventListener("keydown",event=>{
    if(!response.ok||!data.success)throw new Error("目前無法讀取推薦資料，請稍後再試。");
    const code=String(data.member?.referral_code||"");
    if(!code)throw new Error("目前尚未取得專屬推薦碼，請重新登入後再試。");
-   const link="https://sobbleking-m5kp.vercel.app/?ref="+encodeURIComponent(code);
+   const link="https://www.sobbleking.com/?ref="+encodeURIComponent(code);
    modal.querySelector("#skReferralCodeValue").textContent=code;
    modal.querySelector("#skReferralTotal").textContent=String(data.referral_summary?.total??0);
    modal.querySelector("#skReferralQualified").textContent=String(data.referral_summary?.qualified??0);
