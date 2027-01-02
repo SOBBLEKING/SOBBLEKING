@@ -555,6 +555,37 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 #skReferralAdminPanel #skRaMemberPagination{align-items:flex-start!important}
 }
 </style>
+
+<style id="sk-limited-offer-admin-preview-style">
+#skLimitedOfferPanel{box-sizing:border-box;width:100%;min-width:0;padding:0;background:transparent;border:0;box-shadow:none}
+#skLimitedOfferPanel *{box-sizing:border-box}
+#skLimitedOfferPanel .sk-lo-hero{padding:24px 26px;margin:0 0 16px;border:1px solid #d8e9f3;border-radius:19px;background:linear-gradient(115deg,#eaf6fc,#fff);display:flex;justify-content:space-between;align-items:center;gap:16px}
+#skLimitedOfferPanel h2{margin:0 0 7px;color:#315f85;font-size:22px;font-weight:850}
+#skLimitedOfferPanel .sk-lo-hero p{margin:0;color:#71899b;font-size:12px;line-height:1.7}
+#skLimitedOfferPanel .sk-lo-state{padding:7px 11px;border:1px solid #cfe3ef;border-radius:999px;background:#fff;color:#477fae;font-size:11px;font-weight:800;white-space:nowrap}
+#skLimitedOfferPanel .sk-lo-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:15px;align-items:start}
+#skLimitedOfferPanel .sk-lo-card{min-width:0;padding:20px;border:1px solid #e0ebf2;border-radius:17px;background:#fff;box-shadow:0 5px 18px #315f8508}
+#skLimitedOfferPanel .sk-lo-card h3{margin:0 0 15px;color:#315f85;font-size:15px;font-weight:850}
+#skLimitedOfferPanel .sk-lo-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+#skLimitedOfferPanel label{display:grid;gap:7px;min-width:0;color:#55748b;font-size:12px;font-weight:750}
+#skLimitedOfferPanel label.full{grid-column:1/-1}
+#skLimitedOfferPanel input,#skLimitedOfferPanel select{width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid #dbe7ee;border-radius:10px;background:#fbfdff;color:#315f85;font:inherit;font-size:13px}
+#skLimitedOfferPanel input:focus,#skLimitedOfferPanel select:focus{outline:0;border-color:#82b5d4;box-shadow:0 0 0 3px #82b5d422}
+#skLimitedOfferPanel .sk-lo-check{display:flex;align-items:center;gap:9px;min-height:43px}
+#skLimitedOfferPanel .sk-lo-check input{width:17px;min-height:17px}
+#skLimitedOfferPanel .sk-lo-preview{padding:17px;border:1px solid #dceaf3;border-radius:15px;background:linear-gradient(145deg,#f5fbfe,#fff)}
+#skLimitedOfferPanel .sk-lo-preview small{display:block;color:#8195a5;font-size:11px}
+#skLimitedOfferPanel .sk-lo-preview strong{display:block;margin:8px 0;color:#315f85;font-size:25px;font-weight:850}
+#skLimitedOfferPanel .sk-lo-preview del{margin-left:8px;color:#9aaab5;font-size:13px}
+#skLimitedOfferPanel .sk-lo-preview .tag{display:inline-flex;padding:5px 9px;border-radius:999px;background:#477fae;color:white;font-size:11px;font-weight:800}
+#skLimitedOfferPanel .sk-lo-preview .timer{margin-top:11px;color:#477fae;font-size:12px;font-weight:800}
+#skLimitedOfferPanel .sk-lo-note{margin:14px 0 0;padding:11px 13px;border-radius:11px;background:#f2f8fc;color:#6c879a;font-size:11px;line-height:1.7}
+#skLimitedOfferPanel .sk-lo-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+#skLimitedOfferPanel .sk-lo-btn{min-height:40px;padding:9px 15px;border:1px solid #477fae;border-radius:10px;background:linear-gradient(135deg,#477fae,#72a9ce);color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+#skLimitedOfferPanel .sk-lo-status{color:#7d93a4;font-size:11px}
+@media(max-width:850px){#skLimitedOfferPanel .sk-lo-grid{grid-template-columns:1fr}}
+@media(max-width:560px){#skLimitedOfferPanel .sk-lo-hero{align-items:flex-start;flex-direction:column;padding:19px}#skLimitedOfferPanel .sk-lo-card{padding:15px}#skLimitedOfferPanel .sk-lo-form{grid-template-columns:1fr}#skLimitedOfferPanel label.full{grid-column:auto}}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -3433,9 +3464,30 @@ el("skRaTierCancel").addEventListener("click",resetTier);
 el("skRaTierSave").addEventListener("click",()=>{const threshold=Number(el("skRaTierCount").value),reward=Number(el("skRaTierReward").value);if(!Number.isSafeInteger(threshold)||threshold<1||!Number.isSafeInteger(reward)||reward<1){alert("請輸入有效人數與獎勵金額");return;}const tiers=settings.milestone_tiers.slice();if(tiers.some((t,i)=>Number(t.threshold)===threshold&&i!==editing)){alert("此推薦人數已設定");return;}if(editing===null)tiers.push({threshold,reward});else tiers[editing]={threshold,reward};settings.milestone_tiers=tiers;resetTier();render();});
 el("skRaTierRows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=Number(b.dataset.edit??b.dataset.del);if(b.dataset.edit!==undefined){editing=i;const t=settings.milestone_tiers[i];el("skRaTierCount").value=t.threshold;el("skRaTierReward").value=t.reward;el("skRaTierForm").hidden=false;el("skRaTierSave").textContent="儲存修改";}else if(b.dataset.del!==undefined){if(confirm("確定刪除此級距？")){settings.milestone_tiers.splice(i,1);render();}}});
 el("skRaSave").addEventListener("click",async()=>{const payload={is_active:el("skRaEnabled").value==="true",qualifying_order_status:el("skRaTrigger").value,new_customer_discount:Number(el("skRaNewAmount").value),new_customer_coupon_validity_days:el("skRaNewDays").value===""?null:Number(el("skRaNewDays").value),referrer_reward_amount:0,referrer_coupon_validity_days:el("skRaRefDays").value===""?null:Number(el("skRaRefDays").value),milestone_tiers:settings.milestone_tiers};el("skRaSaveState").textContent="儲存中⋯";try{await adminRequest("referral_admin_save","",payload);await load();el("skRaSaveState").textContent="已寫入正式資料庫";}catch(e){el("skRaSaveState").textContent="儲存失敗："+e.message;}});
-const btn=group.querySelector("#skReferralAdminNav");btn.addEventListener("click",()=>{const workOverview=document.getElementById("workQuickAccess");if(workOverview){workOverview.hidden=true;workOverview.style.setProperty("display","none","important");}document.body.classList.add("sk-special-admin-module");dashboard.querySelectorAll(".data-panel").forEach(x=>{if(x!==panel){x.hidden=true;x.style.setProperty("display","none","important");}});panel.hidden=false;panel.style.removeProperty("display");document.querySelectorAll("#moduleNav button").forEach(x=>x.classList.toggle("active",x===btn));const h=dashboard.querySelector(".dash-head h1");if(h)h.textContent="好友推薦管理";document.body.classList.remove("admin-menu-open");load();});
+const btn=group.querySelector("#skReferralAdminNav");btn.addEventListener("click",()=>{const workOverview=document.getElementById("workQuickAccess");if(workOverview){workOverview.hidden=true;workOverview.style.removeProperty("display");}document.body.classList.remove("sk-special-admin-module");dashboard.querySelectorAll(".data-panel").forEach(x=>{if(x!==panel){x.hidden=true;x.style.removeProperty("display");}});panel.hidden=false;panel.style.removeProperty("display");document.querySelectorAll("#moduleNav button").forEach(x=>x.classList.toggle("active",x===btn));const h=dashboard.querySelector(".dash-head h1");if(h)h.textContent="好友推薦管理";document.body.classList.remove("admin-menu-open");load();});
 })();
 
+</script>
+
+<script id="sk-limited-offer-admin-preview-script">
+(()=>{if(window.__SK_LIMITED_OFFER_ADMIN_PREVIEW__)return;window.__SK_LIMITED_OFFER_ADMIN_PREVIEW__=true;
+const nav=document.getElementById("moduleNav"),dashboard=document.getElementById("dashboard");
+if(!nav||!dashboard||typeof adminRequest!=="function")return;
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const group=document.createElement("div");group.className="nav-group";group.innerHTML='<div class="nav-group-title">商品活動</div><button type="button" id="skLimitedOfferNav">限時優惠管理</button>';nav.appendChild(group);
+const panel=document.createElement("section");panel.id="skLimitedOfferPanel";panel.className="data-panel";panel.hidden=true;
+panel.innerHTML='<div class="sk-lo-hero"><div><h2>限時優惠管理</h2><p>指定商品、優惠價格與活動期間；前台自動顯示優惠標籤、原價、優惠價及即時倒數。</p></div><span class="sk-lo-state">功能預覽</span></div><div class="sk-lo-grid"><section class="sk-lo-card"><h3>優惠活動設定</h3><div class="sk-lo-form"><label class="full">指定商品<select id="skLoProduct"><option value="">讀取商品中⋯</option></select></label><label>優惠方式<select id="skLoType"><option value="price">設定優惠售價</option><option value="percent">設定折扣百分比</option></select></label><label id="skLoValueLabel">優惠售價（NT$）<input id="skLoValue" type="number" min="1" step="1" value="120"></label><label>優惠標籤<input id="skLoTag" maxlength="20" value="限時優惠" placeholder="例如：限時優惠"></label><label class="sk-lo-check"><input id="skLoEnabled" type="checkbox" checked> 啟用此優惠</label><label>開始時間（台灣時間）<input id="skLoStart" type="datetime-local"></label><label>結束時間（台灣時間）<input id="skLoEnd" type="datetime-local"></label></div><div class="sk-lo-actions"><button type="button" class="sk-lo-btn" id="skLoRefresh">更新畫面預覽</button><span class="sk-lo-status" id="skLoStatus">載入商品資料中⋯</span></div><p class="sk-lo-note">預覽模式不會儲存設定、不會修改商品原價，也不會建立訂單。正式功能會以此處作為唯一管理入口；優惠開始自動生效，到期自動恢復原價。</p></section><section class="sk-lo-card"><h3>前台優惠呈現預覽</h3><div class="sk-lo-preview"><span class="tag" id="skLoPreviewTag">限時優惠</span><small id="skLoPreviewName">商品名稱</small><strong id="skLoPreviewPrice">NT$120 <del>NT$150</del></strong><div class="timer" id="skLoPreviewTimer">優惠倒數 01:30:00</div></div><p class="sk-lo-note">前台只顯示即時倒數，不另外顯示截止日期時間。優惠商品與一般商品維持相同卡片尺寸、圖片比例及高度。</p></section></div>';
+dashboard.appendChild(panel);
+const el=id=>panel.querySelector("#"+id);let products=[];let endsAt=Date.now()+90*60*1000;let timer=null;
+function selected(){return products.find(p=>String(p.id)===el("skLoProduct").value)||products[0]||null;}
+function update(){const p=selected();if(!p)return;const type=el("skLoType").value,val=Number(el("skLoValue").value||0);let sale=type==="percent"?Math.round(Number(p.price)*(100-val)/100):Math.round(val);sale=Math.max(0,Math.min(Number(p.price),sale));el("skLoValueLabel").firstChild.textContent=type==="percent"?"折扣百分比（%）":"優惠售價（NT$）";el("skLoPreviewName").textContent=p.name;el("skLoPreviewPrice").innerHTML="NT$"+sale.toLocaleString("zh-TW")+" <del>NT$"+Number(p.price).toLocaleString("zh-TW")+"</del>";el("skLoPreviewTag").textContent=el("skLoTag").value.trim()||"限時優惠";el("skLoPreviewTag").style.opacity=el("skLoEnabled").checked?"1":".45";el("skLoPreviewTimer").textContent=el("skLoEnabled").checked?"優惠倒數 01:30:00":"優惠未啟用";el("skLoStatus").textContent="畫面已更新（僅預覽）";}
+async function load(){try{products=await adminRequest("products");products=(products||[]).filter(p=>p&&p.is_active!==false);el("skLoProduct").innerHTML=products.map(p=>'<option value="'+safe(p.id)+'">'+safe(p.name)+'｜NT
+</html>+Number(p.price).toLocaleString("zh-TW")+'</option>').join("")||'<option value="">目前沒有啟用中的商品</option>';const p=products[0];if(p)el("skLoValue").value=Math.max(1,Math.round(Number(p.price)*.9));update();}catch(e){el("skLoProduct").innerHTML='<option value="">商品資料讀取失敗</option>';el("skLoStatus").textContent="讀取失敗："+e.message;}}
+["skLoProduct","skLoType","skLoValue","skLoTag","skLoEnabled","skLoStart","skLoEnd"].forEach(id=>el(id).addEventListener("input",update));
+el("skLoRefresh").addEventListener("click",update);
+el("skLoType").addEventListener("change",()=>{const p=selected();if(p)el("skLoValue").value=el("skLoType").value==="percent"?10:Math.max(1,Math.round(Number(p.price)*.9));update();});
+const btn=group.querySelector("#skLimitedOfferNav");btn.addEventListener("click",()=>{const quick=document.getElementById("workQuickAccess");if(quick){quick.hidden=true;quick.style.removeProperty("display");}document.body.classList.remove("sk-special-admin-module");dashboard.querySelectorAll(".data-panel").forEach(x=>{if(x!==panel){x.hidden=true;x.style.removeProperty("display");}});panel.hidden=false;panel.style.removeProperty("display");document.querySelectorAll("#moduleNav button").forEach(x=>x.classList.toggle("active",x===btn));const h=dashboard.querySelector(".dash-head h1");if(h)h.textContent="限時優惠管理";document.body.classList.remove("admin-menu-open");load();});
+})();
 </script>
 </body>
 </html>
