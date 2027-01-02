@@ -2592,7 +2592,7 @@ async function openOrderDetail(orderId){
    const rpMatches=host===rpID||host.endsWith("."+rpID);
    const errorName=String(error?.name||"Error");
    const errorMessage=String(error?.message||error||"未知錯誤");
-   return new Error("Passkey診斷（"+stage+"）：目前網址="+location.origin+"；API RP ID="+rpID+"；網域符合="+(rpMatches?"是":"否")+"；瀏覽器錯誤="+errorName+"："+errorMessage);
+   const serverOrigin=String(options?.__passkeyDiagnostics?.requestOrigin||"未提供");const serverRpID=String(options?.__passkeyDiagnostics?.selectedRpID||"未提供");return new Error("Passkey診斷（"+stage+"）：目前網址="+location.origin+"；API RP ID="+rpID+"；API收到Origin="+serverOrigin+"；API選用RP ID="+serverRpID+"；網域符合="+(rpMatches?"是":"否")+"；瀏覽器錯誤="+errorName+"："+errorMessage);
   };
   const registerAdminPasskey=async()=>{
    if(!window.PublicKeyCredential||!navigator.credentials)throw new Error("此裝置或瀏覽器不支援 Passkey，請使用支援 Face ID 的 iPhone Safari。");
