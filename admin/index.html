@@ -3486,14 +3486,4 @@ closeReferralPanel();
 
 
 </body>
-</html>+Number(p.price).toLocaleString("zh-TW")+'</option>').join("")||'<option value="">目前沒有啟用中的商品</option>';const p=products[0];if(p)el("skLoValue").value=Math.max(1,Math.round(Number(p.price)*.9));update();}catch(e){el("skLoProduct").innerHTML='<option value="">商品資料讀取失敗</option>';el("skLoStatus").textContent="讀取失敗："+e.message;}}
-["skLoProduct","skLoType","skLoValue","skLoTag","skLoEnabled","skLoStart","skLoEnd"].forEach(id=>el(id).addEventListener("input",update));
-el("skLoRefresh").addEventListener("click",update);
-el("skLoType").addEventListener("change",()=>{const p=selected();if(p)el("skLoValue").value=el("skLoType").value==="percent"?10:Math.max(1,Math.round(Number(p.price)*.9));update();});
-el("skLoRefresh").addEventListener("click",()=>{update();el("skLoStatus").textContent="已更新預覽（尚未儲存）";});
-})();
-</script>
-
-
-</body>
 </html>
