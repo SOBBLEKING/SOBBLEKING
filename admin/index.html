@@ -586,6 +586,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 @media(max-width:850px){#skLimitedOfferPanel .sk-lo-grid{grid-template-columns:1fr}}
 @media(max-width:560px){#skLimitedOfferPanel .sk-lo-hero{align-items:flex-start;flex-direction:column;padding:19px}#skLimitedOfferPanel .sk-lo-card{padding:15px}#skLimitedOfferPanel .sk-lo-form{grid-template-columns:1fr}#skLimitedOfferPanel label.full{grid-column:auto}}
 </style>
+<style id="sk-limited-offer-embedded-style">#productEditor .sk-lo-embedded-panel{display:block!important;margin:18px 0 0;padding:18px;border:1px solid #d7e6f2;border-radius:16px;background:linear-gradient(145deg,#f5faff,#fff);box-shadow:0 8px 24px rgba(49,95,133,.07)}#productEditor .sk-lo-embedded-panel[hidden]{display:none!important}</style>
 </head>
 <body>
 <div class="shell">
@@ -3348,7 +3349,7 @@ document.getElementById("resetOrderExcelDate")?.addEventListener("click",()=>{do
 @media(max-width:760px){#drawCenterPanel{padding:14px!important;margin-top:12px}#drawCenterPanel .panel-head{align-items:flex-start;flex-direction:column;gap:7px}.dc-tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px!important;overflow:visible!important;padding:0 0 4px!important}.dc-tabs button{width:100%;min-width:0;min-height:44px;padding:9px 7px!important;white-space:normal!important;line-height:1.35;font-size:12px}.dc-grid,.dc-overview-columns{grid-template-columns:minmax(0,1fr)!important}.dc-stats,.dc-overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dc-card{padding:13px!important;border-radius:14px}.dc-card h3{font-size:16px;line-height:1.45}.dc-row{min-width:0;flex-wrap:wrap;gap:8px}.dc-lookup-row{grid-template-columns:minmax(0,1fr) 76px!important;flex-wrap:unset!important}.dc-lookup-input{font-size:13px!important;padding:11px 10px!important}.dc-lookup-button{min-width:0;padding:10px 8px!important}.dc-record-filter-row{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dc-record-filter-row button{grid-column:1/-1;width:100%}.dc-table-wrap,.table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.dc-table{min-width:720px}}
 @media(max-width:520px){#drawCenterPanel{padding:10px!important}.dc-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}.dc-stats,.dc-overview-stats{gap:7px!important}.dc-stat,.dc-overview-stat{padding:10px!important}.dc-lookup-row{grid-template-columns:minmax(0,1fr) 68px!important;gap:6px!important}.dc-lookup-input{font-size:12px!important}.dc-record-filter-row{grid-template-columns:minmax(0,1fr)!important}.dc-record-filter-row button{grid-column:auto}.dc-table{min-width:680px}}
 
-</style><section class="data-panel" id="drawCenterPanel">
+</style><section class="data-panel" id="drawCenterPanel" hidden>
 <div class="panel-head"><div><h2>🎁 活動抽獎管理</h2><p>正式資料連線｜活動、獎項、圖片及抽獎紀錄</p></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="dc-status">LIVE｜正式資料</span><button class="dc-btn" type="button" data-action="refresh">重新整理</button></div></div>
 <div class="dc-wrap"><nav class="dc-tabs" id="dcTabs"><button data-tab="overview" class="active">活動總覽</button><button data-tab="settings">基本設定</button><button data-tab="prizes">獎項管理</button><button data-tab="appearance">轉盤外觀</button><button data-tab="chances">抽獎機會</button><button data-tab="records">抽獎紀錄／編號查詢</button><button data-tab="logs">操作紀錄</button></nav><div id="dcMessage" role="status" class="dc-notice" style="display:none;margin:10px 0"></div><div id="dcContent"><div class="dc-card">正在連接正式抽獎資料…</div></div></div>
 </section>
@@ -3481,10 +3482,11 @@ closeReferralPanel();
 const nav=document.getElementById("moduleNav"),dashboard=document.getElementById("dashboard");
 if(!nav||!dashboard||typeof adminRequest!=="function")return;
 const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const group=document.createElement("div");group.className="nav-group";group.innerHTML='<div class="nav-group-title">商品活動</div><button type="button" id="skLimitedOfferNav">限時優惠管理</button>';nav.appendChild(group);
-const panel=document.createElement("section");panel.id="skLimitedOfferPanel";panel.className="data-panel";panel.hidden=true;
-panel.innerHTML='<div class="sk-lo-hero"><div><h2>限時優惠管理</h2><p>指定商品、優惠價格與活動期間；前台自動顯示優惠標籤、原價、優惠價及即時倒數。</p></div><span class="sk-lo-state">功能預覽</span></div><div class="sk-lo-grid"><section class="sk-lo-card"><h3>優惠活動設定</h3><div class="sk-lo-form"><label class="full">指定商品<select id="skLoProduct"><option value="">讀取商品中⋯</option></select></label><label>優惠方式<select id="skLoType"><option value="price">設定優惠售價</option><option value="percent">設定折扣百分比</option></select></label><label id="skLoValueLabel">優惠售價（NT$）<input id="skLoValue" type="number" min="1" step="1" value="120"></label><label>優惠標籤<input id="skLoTag" maxlength="20" value="限時優惠" placeholder="例如：限時優惠"></label><label class="sk-lo-check"><input id="skLoEnabled" type="checkbox" checked> 啟用此優惠</label><label>開始時間（台灣時間）<input id="skLoStart" type="datetime-local"></label><label>結束時間（台灣時間）<input id="skLoEnd" type="datetime-local"></label></div><div class="sk-lo-actions"><button type="button" class="sk-lo-btn" id="skLoRefresh">更新畫面預覽</button><span class="sk-lo-status" id="skLoStatus">載入商品資料中⋯</span></div><p class="sk-lo-note">預覽模式不會儲存設定、不會修改商品原價，也不會建立訂單。正式功能會以此處作為唯一管理入口；優惠開始自動生效，到期自動恢復原價。</p></section><section class="sk-lo-card"><h3>前台優惠呈現預覽</h3><div class="sk-lo-preview"><span class="tag" id="skLoPreviewTag">限時優惠</span><small id="skLoPreviewName">商品名稱</small><strong id="skLoPreviewPrice">NT$120 <del>NT$150</del></strong><div class="timer" id="skLoPreviewTimer">優惠倒數 01:30:00</div></div><p class="sk-lo-note">前台只顯示即時倒數，不另外顯示截止日期時間。優惠商品與一般商品維持相同卡片尺寸、圖片比例及高度。</p></section></div>';
-dashboard.appendChild(panel);
+
+const panel=document.createElement("section");panel.id="skLimitedOfferPanel";panel.className="sk-lo-embedded-panel";panel.hidden=false;
+panel.innerHTML='<div class="sk-lo-hero"><div><h2>商品管理｜限時優惠設定</h2><p>指定商品、優惠價格與活動期間；前台自動顯示優惠標籤、原價、優惠價及即時倒數。</p></div><span class="sk-lo-state">功能預覽</span></div><div class="sk-lo-grid"><section class="sk-lo-card"><h3>優惠活動設定</h3><div class="sk-lo-form"><label class="full">指定商品<select id="skLoProduct"><option value="">讀取商品中⋯</option></select></label><label>優惠方式<select id="skLoType"><option value="price">設定優惠售價</option><option value="percent">設定折扣百分比</option></select></label><label id="skLoValueLabel">優惠售價（NT$）<input id="skLoValue" type="number" min="1" step="1" value="120"></label><label>優惠標籤<input id="skLoTag" maxlength="20" value="限時優惠" placeholder="例如：限時優惠"></label><label class="sk-lo-check"><input id="skLoEnabled" type="checkbox" checked> 啟用此優惠</label><label>開始時間（台灣時間）<input id="skLoStart" type="datetime-local"></label><label>結束時間（台灣時間）<input id="skLoEnd" type="datetime-local"></label></div><div class="sk-lo-actions"><button type="button" class="sk-lo-btn" id="skLoRefresh">更新畫面預覽</button><span class="sk-lo-status" id="skLoStatus">載入商品資料中⋯</span></div><p class="sk-lo-note">預覽模式不會儲存設定、不會修改商品原價，也不會建立訂單。正式功能會以此處作為唯一管理入口；優惠開始自動生效，到期自動恢復原價。</p></section><section class="sk-lo-card"><h3>前台優惠呈現預覽</h3><div class="sk-lo-preview"><span class="tag" id="skLoPreviewTag">限時優惠</span><small id="skLoPreviewName">商品名稱</small><strong id="skLoPreviewPrice">NT$120 <del>NT$150</del></strong><div class="timer" id="skLoPreviewTimer">優惠倒數 01:30:00</div></div><p class="sk-lo-note">前台只顯示即時倒數，不另外顯示截止日期時間。優惠商品與一般商品維持相同卡片尺寸、圖片比例及高度。</p></section></div>';
+const productEditor=document.getElementById("productEditor");if(!productEditor)return;
+productEditor.appendChild(panel);
 const el=id=>panel.querySelector("#"+id);let products=[];let endsAt=Date.now()+90*60*1000;let timer=null;
 function selected(){return products.find(p=>String(p.id)===el("skLoProduct").value)||products[0]||null;}
 function update(){const p=selected();if(!p)return;const type=el("skLoType").value,val=Number(el("skLoValue").value||0);let sale=type==="percent"?Math.round(Number(p.price)*(100-val)/100):Math.round(val);sale=Math.max(0,Math.min(Number(p.price),sale));el("skLoValueLabel").firstChild.textContent=type==="percent"?"折扣百分比（%）":"優惠售價（NT$）";el("skLoPreviewName").textContent=p.name;el("skLoPreviewPrice").innerHTML="NT$"+sale.toLocaleString("zh-TW")+" <del>NT$"+Number(p.price).toLocaleString("zh-TW")+"</del>";el("skLoPreviewTag").textContent=el("skLoTag").value.trim()||"限時優惠";el("skLoPreviewTag").style.opacity=el("skLoEnabled").checked?"1":".45";el("skLoPreviewTimer").textContent=el("skLoEnabled").checked?"優惠倒數 01:30:00":"優惠未啟用";el("skLoStatus").textContent="畫面已更新（僅預覽）";}
@@ -3493,7 +3495,40 @@ async function load(){try{products=await adminRequest("products");products=(prod
 ["skLoProduct","skLoType","skLoValue","skLoTag","skLoEnabled","skLoStart","skLoEnd"].forEach(id=>el(id).addEventListener("input",update));
 el("skLoRefresh").addEventListener("click",update);
 el("skLoType").addEventListener("change",()=>{const p=selected();if(p)el("skLoValue").value=el("skLoType").value==="percent"?10:Math.max(1,Math.round(Number(p.price)*.9));update();});
-const btn=group.querySelector("#skLimitedOfferNav");btn.addEventListener("click",()=>{const quick=document.getElementById("workQuickAccess");if(quick){quick.hidden=true;quick.style.removeProperty("display");}document.body.classList.remove("sk-special-admin-module");dashboard.querySelectorAll(".data-panel").forEach(x=>{if(x!==panel){x.hidden=true;x.style.removeProperty("display");}});panel.hidden=false;panel.style.removeProperty("display");document.querySelectorAll("#moduleNav button").forEach(x=>x.classList.toggle("active",x===btn));const h=dashboard.querySelector(".dash-head h1");if(h)h.textContent="限時優惠管理";document.body.classList.remove("admin-menu-open");load();});
+el("skLoRefresh").addEventListener("click",()=>{update();el("skLoStatus").textContent="已更新預覽（尚未儲存）";});
+})();
+</script>
+
+<script id="sk-raffle-admin-navigation-isolation">
+(()=> {
+ const nav=document.getElementById("moduleNav"),dashboard=document.getElementById("dashboard"),panel=document.getElementById("drawCenterPanel");
+ if(!nav||!dashboard||!panel)return;
+ if(!dashboard.contains(panel))dashboard.appendChild(panel);
+ const group=document.createElement("div");group.className="nav-group";
+ group.innerHTML='<div class="nav-group-title">活動管理</div><button type="button" id="skRaffleAdminNav">活動抽獎管理</button>';
+ nav.appendChild(group);
+ const btn=group.querySelector("#skRaffleAdminNav");
+ const close=()=>{panel.hidden=true;panel.style.setProperty("display","none","important");btn.classList.remove("active");};
+ const open=()=>{
+  const quick=document.getElementById("workQuickAccess");if(quick){quick.hidden=true;quick.style.setProperty("display","none","important");}
+  dashboard.querySelectorAll(".data-panel").forEach(x=>{if(x!==panel){x.hidden=true;x.style.setProperty("display","none","important");}});
+  panel.hidden=false;panel.style.removeProperty("display");
+  nav.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===btn));
+  const h=dashboard.querySelector(".dash-head h1");if(h)h.textContent="活動抽獎管理";
+  document.body.classList.remove("admin-menu-open");
+ };
+ nav.addEventListener("click",event=>{
+  const clicked=event.target.closest("button");
+  if(!clicked)return;
+  if(clicked===btn){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();open();}
+  else close();
+ },true);
+ dashboard.addEventListener("click",event=>{
+  const clicked=event.target.closest("button");
+  if(!clicked||panel.contains(clicked))return;
+  if(clicked.matches("[data-quick-action],[data-ops-go],#adminMenuBtn")||clicked.closest("#adminSidebar [data-action]"))close();
+ },true);
+ close();
 })();
 </script>
 </body>
