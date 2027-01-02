@@ -2465,7 +2465,6 @@ function renderProducts(){
   if(product.flash_sale){
    const badge=document.createElement("span");badge.className="flash-sale-badge";badge.textContent=product.flash_sale.badge||"限時優惠";
    const saleMeta=document.createElement("div");saleMeta.className="flash-sale-meta";
-   const until=document.createElement("strong");until.textContent="優惠至 "+new Intl.DateTimeFormat("zh-TW",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date(product.flash_sale.ends_at));
    const countdown=document.createElement("span");countdown.className="flash-sale-countdown";countdown.dataset.flashSaleCountdown=product.flash_sale.ends_at;countdown.textContent="計算剩餘時間…";
    saleMeta.append(until,countdown);card.append(badge);card.append(title,desc,price,saleMeta,actions);
   }else card.append(title,desc,price,actions);
