@@ -1470,6 +1470,17 @@ body.faq-page-mode header .logo .logo-sub{font-family:Arial,Helvetica,sans-serif
 .checkout-payment-popup-line{border-color:color-mix(in srgb,var(--payment-accent) 30%,white)!important;color:var(--payment-accent)!important}
 </style>
 
+
+<style id="sk-limited-offer-preview-style">
+/* Limited-offer preview styles are scoped to offer cards only. */
+#product-list .product{position:relative}
+#product-list .product.has-limited-offer{border-color:#b9d7e9;box-shadow:0 8px 24px rgba(67,126,163,.12)}
+#product-list .product.has-limited-offer .price{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+#product-list .sk-offer-badge{position:absolute;top:10px;left:10px;z-index:2;padding:5px 9px;border-radius:999px;background:#477fae;color:#fff;font-size:11px;font-weight:800;letter-spacing:.2px}
+#product-list .sk-offer-original{color:#91a2af;font-size:11px;font-weight:600}
+#product-list .sk-offer-countdown{color:#477fae;font-size:10px;font-weight:800;white-space:nowrap}
+#product-list .product.has-limited-offer .add-to-cart-button:disabled{opacity:.65;cursor:not-allowed}
+</style>
 </head>
 <body>
 
@@ -2393,6 +2404,8 @@ function renderProductFilters(){
 }
 
 /* 顯示商品 */
+let skOfferPreviewEndAt=Date.now()+90*60*1000;
+let skOfferPreviewTimer=null;
 function renderProducts(){
  const container=document.getElementById("product-list");
  container.innerHTML="";
@@ -2401,45 +2414,41 @@ function renderProducts(){
   container.innerHTML='<div class="product-status">目前沒有這個分類的商品。</div>';
   return;
  }
- visibleProducts.forEach(product=>{
+ const isOfferPreview=new URLSearchParams(location.search).get("sk-offer-preview")==="1"&&location.hostname.endsWith(".vercel.app")&&location.hostname!=="sobbleking-m5kp.vercel.app";
+ visibleProducts.forEach((product,index)=>{
   const card=document.createElement("div");
-  card.className="product";
-  const title=document.createElement("h3");
-  title.textContent=product.name;
-  const desc=document.createElement("p");
-  desc.className="desc";
-  desc.textContent=product.subtitle||"商品";
-  const price=document.createElement("div");
-  price.className="price";
-  const currency=document.createElement("span");
-  currency.className="price-currency";
-  currency.textContent="NT$";
-  const amount=document.createElement("strong");
-  amount.className="price-amount";
-  amount.textContent=product.price.toLocaleString("en-US");
+  card.className="product"+(isOfferPreview&&index===0?" has-limited-offer":"");
+  const title=document.createElement("h3");title.textContent=product.name;
+  const desc=document.createElement("p");desc.className="desc";desc.textContent=product.subtitle||"商品";
+  const price=document.createElement("div");price.className="price";
+  const currency=document.createElement("span");currency.className="price-currency";currency.textContent="NT$";
+  const amount=document.createElement("strong");amount.className="price-amount";
+  const isDemoOffer=isOfferPreview&&index===0;
+  const salePrice=isDemoOffer?Math.max(1,Math.round(product.price*0.9)):product.price;
+  amount.textContent=salePrice.toLocaleString("en-US");
   price.append(currency,amount);
-  const button=document.createElement("button");
-  button.type="button";
-  button.textContent="加入購物車";
-  button.className="add-to-cart-button";
-  button.addEventListener("click",()=>animateAddToCart(button,product.id));
-  const actions=document.createElement("div");
-  actions.className="product-actions-row";
-  actions.appendChild(button);
+  if(isDemoOffer){
+   const original=document.createElement("del");original.className="sk-offer-original";original.textContent="NT$"+product.price.toLocaleString("en-US");
+   const countdown=document.createElement("span");countdown.className="sk-offer-countdown";countdown.id="skOfferPreviewCountdown";countdown.textContent="優惠倒數 01:30:00";
+   price.append(original,countdown);
+   const badge=document.createElement("span");badge.className="sk-offer-badge";badge.textContent="限時優惠";
+   card.appendChild(badge);
+  }
+  const button=document.createElement("button");button.type="button";button.textContent=isOfferPreview?"預覽模式":"加入購物車";button.className="add-to-cart-button";
+  if(isOfferPreview){button.disabled=true;button.title="預覽模式不會建立真實訂單";}
+  else button.addEventListener("click",()=>animateAddToCart(button,product.id));
+  const actions=document.createElement("div");actions.className="product-actions-row";actions.appendChild(button);
   if(String(product.info_content||"").trim()){
-   const infoButton=document.createElement("button");
-   infoButton.type="button";
-   infoButton.className="product-info-button";
-   infoButton.textContent="ⓘ";
-   infoButton.setAttribute("aria-label","查看"+product.name+"商品資訊");
-   infoButton.title="查看商品資訊";
-   infoButton.addEventListener("click",()=>openProductInfo(product));
-   actions.appendChild(infoButton);
+   const infoButton=document.createElement("button");infoButton.type="button";infoButton.className="product-info-button";infoButton.textContent="ⓘ";infoButton.setAttribute("aria-label","查看"+product.name+"商品資訊");infoButton.title="查看商品資訊";infoButton.addEventListener("click",()=>openProductInfo(product));actions.appendChild(infoButton);
   }
   if(product.image_url){const image=document.createElement("img");image.className="product-image";image.src=product.image_url;image.alt=product.name;image.loading="lazy";image.style.cssText="display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:0 0 12px";card.append(image);}
-  card.append(title,desc,price,actions);
-  container.appendChild(card);
+  card.append(title,desc,price,actions);container.appendChild(card);
  });
+ if(skOfferPreviewTimer)clearInterval(skOfferPreviewTimer);
+ if(new URLSearchParams(location.search).get("sk-offer-preview")==="1"&&location.hostname.endsWith(".vercel.app")&&location.hostname!=="sobbleking-m5kp.vercel.app"){
+  const tick=()=>{const el=document.getElementById("skOfferPreviewCountdown");if(!el)return;const left=Math.max(0,skOfferPreviewEndAt-Date.now());const h=String(Math.floor(left/3600000)).padStart(2,"0"),m=String(Math.floor(left%3600000/60000)).padStart(2,"0"),s=String(Math.floor(left%60000/1000)).padStart(2,"0");el.textContent=left>0?"優惠倒數 "+h+":"+m+":"+s:"優惠已結束";};
+  tick();skOfferPreviewTimer=setInterval(tick,1000);
+ }
 }
 
 let productInfoPreviousOverflow="";
