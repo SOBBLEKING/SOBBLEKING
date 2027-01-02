@@ -2346,6 +2346,12 @@ async function loadProducts(){
         const validSale=sale&&Number.isSafeInteger(salePrice)&&salePrice>=0&&salePrice<regularPrice;
         return {id:item.id,name:item.name,subtitle:item.subtitle||PRODUCT_DESCRIPTIONS[item.id]||"商品",category:item.category||"其他商品",price:validSale?salePrice:regularPrice,regular_price:regularPrice,flash_sale:validSale?sale:null,image_url:item.image_url||"",info_content:item.info_content||""};
       });
+    const flashSalePreviewMode=new URLSearchParams(window.location.search).get("flash-sale-preview")==="1";
+    if(flashSalePreviewMode&&products.length&&!products.some(product=>product.flash_sale)){
+      const demoProduct=products[0],demoEnd=new Date(Date.now()+26*60*60*1000).toISOString();
+      demoProduct.price=Math.max(0,Math.floor(demoProduct.regular_price*0.8));
+      demoProduct.flash_sale={badge:"限時優惠",ends_at:demoEnd,preview_only:true};
+    }
     try{
       const categoryQuery=supabaseClient.from("sk_product_categories")
         .select("name,sort_order")
@@ -2438,8 +2444,9 @@ function renderProducts(){
   if(product.flash_sale){const original=document.createElement("span");original.className="price-original";original.textContent="NT$"+Number(product.regular_price).toLocaleString("en-US");price.appendChild(original);}
   const button=document.createElement("button");
   button.type="button";
-  button.textContent="加入購物車";
+  button.textContent=product.flash_sale?.preview_only?"畫面預覽中":"加入購物車";
   button.className="add-to-cart-button";
+  if(product.flash_sale?.preview_only){button.disabled=true;button.title="此為限時優惠畫面預覽，不會建立訂單";}
   button.addEventListener("click",()=>animateAddToCart(button,product.id));
   const actions=document.createElement("div");
   actions.className="product-actions-row";
