@@ -3131,5 +3131,22 @@ const group=document.createElement("div");group.className="nav-group";const labe
 nav.addEventListener("click",()=>{document.querySelectorAll("#moduleNav button").forEach(b=>b.classList.toggle("active",b===nav));["quickSearchPanel","welcomePanel","workQuickAccess","operationsOverviewPanel","siteOrderControl","processingTimeControl","loginSurchargeControl","paymentSettingsPanel","memberSystemPanel","trafficStatsPanel","moduleDataPanel"].forEach(id=>{const el=$(id);if(el){el.hidden=true;el.style.setProperty("display","none","important");}});const h=document.querySelector("#dashboard .dash-head h1");if(h)h.textContent="活動抽獎管理";panel.style.display="block";panel.hidden=false;if(document.body.classList.contains("admin-menu-open"))document.body.classList.remove("admin-menu-open");if(!campaigns.length&&!draft)reloadAll();else render();});
 render();
 })();</script>
+<script>
+(function(){
+ const previewHost=location.hostname==="sobbleking-admin-1p0fkbz70-sobbleking.vercel.app";
+ if(!previewHost)return;
+ const banner=document.createElement("div");
+ banner.textContent="功能預覽模式｜僅供檢視介面，所有資料寫入與營運操作均已停用";
+ banner.style.cssText="position:sticky;top:0;z-index:99999;padding:10px 14px;text-align:center;background:#fff4d9;border-bottom:1px solid #ead59b;color:#805f1e;font-size:12px;font-weight:800";
+ document.addEventListener("DOMContentLoaded",()=>document.body.prepend(banner),{once:true});
+ document.addEventListener("click",event=>{
+  const button=event.target&&event.target.closest?event.target.closest("button"):null;
+  if(!button)return;
+  if(button.matches("#adminMenuBtn,#logoutBtn,[data-action],[data-product-edit],#productInfoManageBtn,#resetProductBtn"))return;
+  event.preventDefault();event.stopImmediatePropagation();
+  if(button.id==="saveProductBtn")alert("目前是畫面預覽版，尚未連接資料庫儲存；不會修改正式商品資料。");
+ },true);
+})();
+</script>
 </body>
 </html>
