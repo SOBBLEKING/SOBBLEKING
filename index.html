@@ -2404,7 +2404,11 @@ async function loadProducts(){
 function updateFlashSaleCountdowns(){
  document.querySelectorAll("[data-flash-sale-countdown]").forEach(node=>{
   const end=new Date(node.dataset.flashSaleCountdown).getTime(),left=end-Date.now();
-  if(!Number.isFinite(end)||left<=0){node.textContent="優惠已結束，價格即將更新";return;}
+  if(!Number.isFinite(end)||left<=0){
+   node.textContent="優惠已結束，正在更新價格…";
+   if(node.dataset.expiredReloaded!=="1"){node.dataset.expiredReloaded="1";window.setTimeout(()=>loadProducts(),800);}
+   return;
+  }
   const seconds=Math.floor(left/1000),days=Math.floor(seconds/86400),hours=Math.floor(seconds%86400/3600),minutes=Math.floor(seconds%3600/60),secs=seconds%60;
   node.textContent="剩餘 "+String(days).padStart(2,"0")+"天 "+String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0")+":"+String(secs).padStart(2,"0");
  });
@@ -2467,9 +2471,10 @@ function renderProducts(){
   }
   const button=document.createElement("button");
   button.type="button";
-  button.textContent=product.flash_sale?.preview_only?"畫面預覽中":"加入購物車";
+  const flashSalePreviewMode=new URLSearchParams(window.location.search).get("flash-sale-preview")==="1";
+  button.textContent=flashSalePreviewMode?"畫面預覽中":"加入購物車";
   button.className="add-to-cart-button";
-  if(product.flash_sale?.preview_only){button.disabled=true;button.title="此為限時優惠畫面預覽，不會建立訂單";}
+  if(flashSalePreviewMode){button.disabled=true;button.title="此為限時優惠畫面預覽，不會建立訂單";}
   button.addEventListener("click",()=>animateAddToCart(button,product.id));
   const actions=document.createElement("div");
   actions.className="product-actions-row";
