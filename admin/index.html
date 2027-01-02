@@ -586,7 +586,7 @@ table{border-collapse:collapse;width:100%;font-size:13px;min-width:650px}th,td{t
 @media(max-width:850px){#skLimitedOfferPanel .sk-lo-grid{grid-template-columns:1fr}}
 @media(max-width:560px){#skLimitedOfferPanel .sk-lo-hero{align-items:flex-start;flex-direction:column;padding:19px}#skLimitedOfferPanel .sk-lo-card{padding:15px}#skLimitedOfferPanel .sk-lo-form{grid-template-columns:1fr}#skLimitedOfferPanel label.full{grid-column:auto}}
 </style>
-<style id="sk-limited-offer-embedded-style">#productEditor .sk-lo-embedded-panel{display:block!important;margin:18px 0 0;padding:18px;border:1px solid #d7e6f2;border-radius:16px;background:linear-gradient(145deg,#f5faff,#fff);box-shadow:0 8px 24px rgba(49,95,133,.07)}#productEditor .sk-lo-embedded-panel[hidden]{display:none!important}</style>
+<style id="sk-limited-offer-embedded-style">#moduleDataPanel .sk-lo-embedded-panel{display:block;margin:0 0 18px;padding:18px;border:1px solid #d7e6f2;border-radius:16px;background:linear-gradient(145deg,#f5faff,#fff);box-shadow:0 8px 24px rgba(49,95,133,.07)}#moduleDataPanel .sk-lo-embedded-panel[hidden]{display:none!important}</style>
 </head>
 <body>
 <div class="shell">
@@ -3051,7 +3051,7 @@ function setAdminView(action){
  show("quickSearchPanel",overview);show("welcomePanel",overview);show("workQuickAccess",overview);
  show("operationsOverviewPanel",operationsOverview);show("skBuddyPanel",buddy);
  show("siteOrderControl",website);show("processingTimeControl",website);show("loginSurchargeControl",website);
- show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("trafficStatsPanel",traffic);show("moduleDataPanel",listModule);
+ show("paymentSettingsPanel",payment);show("memberSystemPanel",memberSettings);show("trafficStatsPanel",traffic);show("moduleDataPanel",listModule);show("skLimitedOfferPanel",action==="products");
  const tablePanel=$("dataTable")?.closest(".data-panel");if(tablePanel){tablePanel.hidden=!listModule;if(listModule)tablePanel.style.removeProperty("display");else tablePanel.style.setProperty("display","none","important");}
  const title=overview?"工作總覽":operationsOverview?"營運總覽":website?"網站設定":payment?"付款設定":memberSettings?"SOBBSTARS 會員制度":traffic?"網站流量統計":buddy?"SK Buddy 客服管理":(labels[action]||"管理後台");
  const heading=document.querySelector("#dashboard .dash-head h1");if(heading)heading.textContent=title;
@@ -3485,8 +3485,8 @@ const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"
 
 const panel=document.createElement("section");panel.id="skLimitedOfferPanel";panel.className="sk-lo-embedded-panel";panel.hidden=false;
 panel.innerHTML='<div class="sk-lo-hero"><div><h2>商品管理｜限時優惠設定</h2><p>指定商品、優惠價格與活動期間；前台自動顯示優惠標籤、原價、優惠價及即時倒數。</p></div><span class="sk-lo-state">功能預覽</span></div><div class="sk-lo-grid"><section class="sk-lo-card"><h3>優惠活動設定</h3><div class="sk-lo-form"><label class="full">指定商品<select id="skLoProduct"><option value="">讀取商品中⋯</option></select></label><label>優惠方式<select id="skLoType"><option value="price">設定優惠售價</option><option value="percent">設定折扣百分比</option></select></label><label id="skLoValueLabel">優惠售價（NT$）<input id="skLoValue" type="number" min="1" step="1" value="120"></label><label>優惠標籤<input id="skLoTag" maxlength="20" value="限時優惠" placeholder="例如：限時優惠"></label><label class="sk-lo-check"><input id="skLoEnabled" type="checkbox" checked> 啟用此優惠</label><label>開始時間（台灣時間）<input id="skLoStart" type="datetime-local"></label><label>結束時間（台灣時間）<input id="skLoEnd" type="datetime-local"></label></div><div class="sk-lo-actions"><button type="button" class="sk-lo-btn" id="skLoRefresh">更新畫面預覽</button><span class="sk-lo-status" id="skLoStatus">載入商品資料中⋯</span></div><p class="sk-lo-note">預覽模式不會儲存設定、不會修改商品原價，也不會建立訂單。正式功能會以此處作為唯一管理入口；優惠開始自動生效，到期自動恢復原價。</p></section><section class="sk-lo-card"><h3>前台優惠呈現預覽</h3><div class="sk-lo-preview"><span class="tag" id="skLoPreviewTag">限時優惠</span><small id="skLoPreviewName">商品名稱</small><strong id="skLoPreviewPrice">NT$120 <del>NT$150</del></strong><div class="timer" id="skLoPreviewTimer">優惠倒數 01:30:00</div></div><p class="sk-lo-note">前台同時顯示台灣時間的截止日期與即時倒數。優惠商品與一般商品維持相同卡片尺寸、圖片比例及高度。</p></section></div>';
-const productEditor=document.getElementById("productEditor");if(!productEditor)return;
-productEditor.appendChild(panel);
+const productEditor=document.getElementById("moduleDataPanel");if(!productEditor)return;
+panel.hidden=true;productEditor.insertBefore(panel,productEditor.firstChild);
 const el=id=>panel.querySelector("#"+id);let products=[];let endsAt=Date.now()+90*60*1000;let timer=null;
 function selected(){return products.find(p=>String(p.id)===el("skLoProduct").value)||products[0]||null;}
 function update(){const p=selected();if(!p)return;const type=el("skLoType").value,val=Number(el("skLoValue").value||0);let sale=type==="percent"?Math.round(Number(p.price)*(100-val)/100):Math.round(val);sale=Math.max(0,Math.min(Number(p.price),sale));el("skLoValueLabel").firstChild.textContent=type==="percent"?"折扣百分比（%）":"優惠售價（NT$）";el("skLoPreviewName").textContent=p.name;el("skLoPreviewPrice").innerHTML="NT$"+sale.toLocaleString("zh-TW")+" <del>NT$"+Number(p.price).toLocaleString("zh-TW")+"</del>";el("skLoPreviewTag").textContent=el("skLoTag").value.trim()||"限時優惠";el("skLoPreviewTag").style.opacity=el("skLoEnabled").checked?"1":".45";el("skLoPreviewTimer").textContent=el("skLoEnabled").checked?"優惠倒數 01:30:00":"優惠未啟用";el("skLoStatus").textContent="畫面已更新（僅預覽）";}
